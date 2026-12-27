@@ -1,0 +1,11 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "web-sample",
+      "runtimeExecutable": "env",
+      "runtimeArgs": ["NEXT_PUBLIC_SAMPLE=1", "npm", "--prefix", "web", "exec", "--", "next", "dev", "web", "-p", "3200"],
+      "port": 3200
+    }
+  ]
+}

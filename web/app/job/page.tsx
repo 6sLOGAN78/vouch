@@ -3,372 +3,160 @@
 import * as React from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { Briefcase, OctagonX, Plus, TriangleAlert } from "lucide-react";
-import {
-  useApprovalDecision,
-  useApprovals,
-  useJob,
-  useJobAction,
-  useMe,
-  useMeta,
-} from "@/lib/queries";
+import type { Job, JobAction, Plan, PlanVisit, TripProblem } from "@/lib/types";
+import { useApprovalDecision, useApprovals, useJob, useJobAction, useMe, useMeta } from "@/lib/queries";
 import { isJobUnfinished } from "@/lib/format";
 import { isApiError } from "@/lib/api";
-import { Button } from "@/components/ui/Button";
+import { openProblems, visitKey } from "@/lib/plan";
 import { Empty } from "@/components/ui/Empty";
 import { ErrorPanel } from "@/components/ui/ErrorPanel";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { showToast } from "@/components/ui/Toast";
-import { JobProgressBar } from "@/components/jobs/JobProgressBar";
-import { JobActionBanner } from "@/components/jobs/JobActionBanner";
-import { ProblemsPanel } from "@/components/jobs/ProblemsPanel";
 import { ApprovalCard } from "@/components/jobs/ApprovalCard";
-import { ItineraryPanel } from "@/components/jobs/ItineraryPanel";
-import { CrewPanel } from "@/components/jobs/CrewPanel";
 import { CertificatePanel } from "@/components/jobs/CertificatePanel";
+import { Crew } from "@/components/jobs/Crew";
+import { Inspector } from "@/components/jobs/Inspector";
+import { JobTitle, Verdict } from "@/components/jobs/JobHeader";
+import { Costs, Rules, Story } from "@/components/jobs/PlanDetails";
+import { PlanLanes } from "@/components/jobs/PlanLanes";
 import { TryToFoolUsPanel } from "@/components/jobs/TryToFoolUsPanel";
-import { ActivityLogPanel } from "@/components/jobs/ActivityLogPanel";
-import { NewTripDialog } from "@/components/jobs/NewTripDialog";
 
-function JobLoadingSkeleton() {
+const PAGE = "mx-auto max-w-[1200px] px-4 sm:px-6 py-6 sm:py-8";
+
+function Loading() {
   return (
-    <div className="mx-auto max-w-[1200px] px-4 sm:px-6 py-8 space-y-6">
-      <Skeleton className="h-6 w-36" />
-      <div className="rounded-[18px] border border-edge bg-surface p-6 space-y-4">
-        <Skeleton className="h-6 w-40" />
-        <Skeleton className="h-10 w-2/3" />
-        <Skeleton className="h-10 w-full" />
-      </div>
-      <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1.55fr)_minmax(0,1fr)] gap-6">
-        <div className="space-y-6">
-          <div className="rounded-[18px] border border-edge bg-surface p-6 space-y-4">
-            <Skeleton className="h-6 w-44" />
-            <Skeleton className="h-24 w-full" />
-            <Skeleton className="h-24 w-full" />
-          </div>
-        </div>
-        <div className="rounded-[18px] border border-edge bg-surface p-6 space-y-4">
-          <Skeleton className="h-6 w-48" />
-          <Skeleton className="h-28 w-full" />
-          <Skeleton className="h-28 w-full" />
-        </div>
-      </div>
+    <div className={PAGE} aria-busy="true">
+      <Skeleton className="h-9 w-72" />
+      <Skeleton className="mt-6 h-[520px] w-full rounded-[16px]" />
     </div>
   );
 }
 
-function JobWorkspace() {
-  const router = useRouter();
-  const searchParams = useSearchParams();
-  const jobId = searchParams.get("id");
-  const [newTripOpen, setNewTripOpen] = React.useState(false);
+interface Stop { key: string; date: string; visit: PlanVisit }
+const stopsOf = (plan: Plan): Stop[] =>
+  plan.days.flatMap((d) => d.visits.map((visit) => ({ key: visitKey(d.date, visit), date: d.date, visit })));
 
+/** The person's choice if it still exists, else the problem, else what is new, else the first stop. */
+function pickStop(job: Job, stops: Stop[], chosen: string | null): Stop | undefined {
+  const flagged = new Set(openProblems(job).map((p) => p.item_id));
+  return stops.find((s) => s.key === chosen) ?? stops.find((s) => flagged.has(s.visit.item_id)) ?? stops.find((s) => s.visit.changed) ?? stops[0];
+}
+
+function PlanSheet({ job, plan, dismissing, onDismiss }: { job: Job; plan: Plan; dismissing: boolean; onDismiss: (id: string, reason: string) => void }) {
+  const [chosen, setChosen] = React.useState<string | null>(null);
+  const stops = stopsOf(plan);
+  const stop = pickStop(job, stops, chosen);
+  const problems = openProblems(job);
+  const onStop = new Set(stops.map((s) => s.visit.item_id));
+  const elsewhere = problems.filter((p) => !p.item_id || !onStop.has(p.item_id)); // the total, or a bed
+  const here: TripProblem | null = problems.find((p) => p.item_id === stop?.visit.item_id) ?? null;
+
+  return (
+    <>
+      <PlanLanes job={job} plan={plan} selected={stop?.key ?? null} onSelect={setChosen} />
+      {elsewhere.map((p) => (
+        <div key={p.id} className="mt-6 border-t border-edge pt-6">
+          <Inspector job={job} plan={plan} date={null} visit={null} problem={p} selectedKey={p.id} dismissing={dismissing} onDismiss={onDismiss} />
+        </div>
+      ))}
+      {stop ? (
+        <div className="mt-5 border-t border-edge pt-6">
+          <Inspector job={job} plan={plan} date={stop.date} visit={stop.visit} problem={here} selectedKey={stop.key} dismissing={dismissing} onDismiss={onDismiss} />
+        </div>
+      ) : null}
+    </>
+  );
+}
+
+function JobScreen() {
+  const router = useRouter();
+  const jobId = useSearchParams().get("id");
   const { data: meta } = useMeta();
   const { data: user } = useMe();
   const { data: job, isLoading, error, refetch } = useJob(jobId);
-
-  const pollApprovals = Boolean(job && (isJobUnfinished(job.state) || job.state === "ACCEPTED"));
-  const { data: approvalsData } = useApprovals(
-    jobId ?? undefined,
-    Boolean(jobId && user),
-    pollApprovals
-  );
-
+  const live = Boolean(job && (isJobUnfinished(job.state) || job.state === "ACCEPTED"));
+  const { data: asked } = useApprovals(jobId ?? undefined, Boolean(jobId && user), live);
   const actions = useJobAction(jobId ?? "");
-  const approvalMutation = useApprovalDecision(jobId ?? undefined);
+  const decide = useApprovalDecision(jobId ?? undefined);
 
-  const busyAction: string | null = actions.fix.isPending
-    ? "fix"
-    : actions.accept.isPending
-      ? "accept"
-      : actions.reject.isPending
-        ? "reject"
-        : actions.stop.isPending
-          ? "stop"
-          : actions.proposeCalendar.isPending
-            ? "calendar"
-            : null;
-
-  const showErrorToast = (fallbackTitle: string, err: unknown) => {
+  const failed = (err: unknown) =>
     showToast({
-      title: isApiError(err) ? err.problem.title : fallbackTitle,
-      description: isApiError(err) ? err.problem.detail : "Try again.",
+      title: isApiError(err) ? err.problem.title : "That did not work",
+      description: isApiError(err) ? err.problem.detail : "Check your connection and try again.",
       tone: "bad",
     });
-  };
 
   if (!jobId) {
     return (
-      <div className="mx-auto max-w-[1200px] px-4 sm:px-6 py-10">
-        <Empty
-          icon={<Briefcase className="h-5 w-5" aria-hidden="true" />}
-          title="No job selected"
-          description="Pick a trip from your jobs list or start a new Jaipur trip request."
-          action={
-            <Link
-              href="/jobs/"
-              className="vouch-pressable inline-flex min-h-11 items-center rounded-[10px] border border-metal bg-metal px-4 text-[0.9375rem] font-medium text-white hover:bg-metal-hover"
-            >
-              Go to your jobs
-            </Link>
-          }
-        />
+      <div className={PAGE}>
+        <Empty title="No job chosen" description="Pick one from your jobs." action={<Link className="text-link" href="/jobs/">Your jobs</Link>} />
       </div>
     );
   }
-
-  if (isLoading) {
-    return <JobLoadingSkeleton />;
-  }
-
+  if (isLoading) return <Loading />;
   if (error || !job) {
     return (
-      <div className="mx-auto max-w-[1200px] px-4 sm:px-6 py-10">
-        <ErrorPanel
-          error={error}
-          onRetry={() => void refetch()}
-          secondaryAction={
-            <Link
-              href="/jobs/"
-              className="vouch-pressable inline-flex min-h-11 sm:min-h-9 items-center rounded-[10px] border border-edge-strong bg-surface px-3.5 text-sm font-medium text-ink hover:bg-surface-subtle"
-            >
-              Back to your jobs
-            </Link>
-          }
-        />
+      <div className={PAGE}>
+        <ErrorPanel error={error} onRetry={() => void refetch()} secondaryAction={<Link className="text-link" href="/jobs/">Your jobs</Link>} />
       </div>
     );
   }
 
-  const approvals = approvalsData?.approvals ?? [];
-  const pendingApprovals = approvals.filter((a) => a.status === "pending");
-  const resolvedApprovals = approvals.filter((a) => a.status !== "pending");
-  const canDismiss = job.actions.includes("dismiss");
-  const canSabotage = job.actions.includes("sabotage");
+  const run = { fix: actions.fix, accept: actions.accept, reject: actions.reject, stop: actions.stop, add_to_calendar: actions.proposeCalendar };
+  const busy = (Object.keys(run) as (keyof typeof run)[]).find((name) => run[name].isPending) ?? null;
+  const act = (name: Extract<JobAction, keyof typeof run>) => run[name].mutate(undefined, { onError: failed });
+  const approvals = asked?.approvals ?? [];
 
   return (
-    <div className="mx-auto max-w-[1200px] px-4 sm:px-6 py-6 sm:py-8 space-y-6">
-      <JobProgressBar
-        job={job}
-        stopping={actions.stop.isPending}
-        onStop={() =>
-          actions.stop.mutate(undefined, {
-            onSuccess: () =>
-              showToast({
-                title: "Job stopped",
-                description: "Hosted model calls stopped and trust scores remain unchanged.",
-                tone: "warning",
-              }),
-            onError: (err) => showErrorToast("Could not stop job", err),
-          })
-        }
-      />
+    <div className={`${PAGE} space-y-6`}>
+      <JobTitle job={job} busy={busy} onAct={act} />
 
-      {/* Stopped or failed terminal banners */}
-      {job.state === "STOPPED" ? (
-        <section
-          role="status"
-          className="rounded-[18px] border border-red/30 bg-red-tint/60 p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4"
-        >
-          <div className="flex items-start gap-3">
-            <OctagonX className="h-5 w-5 shrink-0 text-red mt-0.5" aria-hidden="true" />
-            <div className="max-w-[62ch]">
-              <h2 className="type-section-title text-ink">This job was stopped</h2>
-              <p className="type-small text-ink-soft mt-1">
-                No replacement agents were hired and no certificate was issued. Any late agent results are ignored and logged below.
-              </p>
-            </div>
+      {approvals.filter((a) => a.status === "pending").map((a) => (
+        <ApprovalCard key={a.id} approval={a} pending={decide.isPending} onDecision={(id, decision) => decide.mutate({ id, decision }, { onError: failed })} />
+      ))}
+
+      <section aria-label="The plan" className="rounded-[16px] border border-edge bg-surface p-4 sm:p-7">
+        <Verdict job={job} busy={busy} onAct={act} />
+        {job.plan ? (
+          <div className="mt-6">
+            <PlanSheet
+              job={job}
+              plan={job.plan}
+              dismissing={actions.dismiss.isPending}
+              onDismiss={(problem_id, reason) => actions.dismiss.mutate({ problem_id, reason }, { onError: failed })}
+            />
           </div>
-          <Button variant="secondary" onClick={() => setNewTripOpen(true)} className="shrink-0">
-            <Plus className="h-4 w-4" aria-hidden="true" />
-            Start a new trip
-          </Button>
-        </section>
-      ) : null}
+        ) : null}
+      </section>
 
-      {job.state === "FAILED" ? (
-        <section
-          role="alert"
-          className="rounded-[18px] border border-red/35 bg-surface p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4"
-        >
-          <div className="flex items-start gap-3">
-            <TriangleAlert className="h-5 w-5 shrink-0 text-red mt-0.5" aria-hidden="true" />
-            <div className="max-w-[62ch]">
-              <h2 className="type-section-title text-ink">This job stopped safely after a check failure</h2>
-              <p className="type-small text-ink-soft mt-1">
-                {job.note || "No eligible replacement agent was available, so unchecked work was not released."}
-              </p>
-            </div>
+      <div className="space-y-14 pt-6 sm:px-7">
+        {job.crew.length > 0 ? <Crew crew={job.crew} /> : null}
+        {job.certificate ? <CertificatePanel certificate={job.certificate} /> : null}
+        {job.actions.includes("sabotage") ? (
+          <TryToFoolUsPanel
+            mode={meta?.mode ?? "replay"}
+            submitting={actions.sabotage.isPending}
+            onSabotage={(edit, text) =>
+              actions.sabotage.mutate({ edit, text }, { onSuccess: (round) => router.push(`/job/?id=${encodeURIComponent(round.id)}`), onError: failed })
+            }
+          />
+        ) : null}
+        {job.plan ? (
+          <div className="grid gap-x-14 gap-y-12 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)]">
+            <Costs plan={job.plan} />
+            <Rules rules={job.rules} />
           </div>
-          <Button variant="primary" onClick={() => setNewTripOpen(true)} className="shrink-0">
-            <Plus className="h-4 w-4" aria-hidden="true" />
-            Start a new trip
-          </Button>
-        </section>
-      ) : null}
-
-      {/* Main two-column workspace: Needs-you + Itinerary on left/middle (first on mobile), Crew on right */}
-      <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1.55fr)_minmax(0,1fr)] gap-6 items-start">
-        <div className="space-y-6 min-w-0">
-          {/* What needs you FIRST in DOM & visual order on both mobile and desktop */}
-          <JobActionBanner
-            job={job}
-            busyAction={busyAction}
-            onFix={() =>
-              actions.fix.mutate(undefined, {
-                onSuccess: () =>
-                  showToast({
-                    title: "Fix requested",
-                    description: "The Maker prepared a revised itinerary.",
-                    tone: "good",
-                  }),
-                onError: (err) => showErrorToast("Could not request a fix", err),
-              })
-            }
-            onAccept={() =>
-              actions.accept.mutate(undefined, {
-                onSuccess: () =>
-                  showToast({
-                    title: "Trip accepted",
-                    description: "Completion certificate issued below.",
-                    tone: "good",
-                  }),
-                onError: (err) => showErrorToast("Could not accept trip", err),
-              })
-            }
-            onReject={() =>
-              actions.reject.mutate(undefined, {
-                onSuccess: () =>
-                  showToast({ title: "Trip rejected", tone: "neutral" }),
-                onError: (err) => showErrorToast("Could not reject trip", err),
-              })
-            }
-            onAddCalendar={() =>
-              actions.proposeCalendar.mutate(undefined, {
-                onSuccess: () =>
-                  showToast({
-                    title: "Calendar event proposed",
-                    description: "Review and approve the exact details below.",
-                    tone: "neutral",
-                  }),
-                onError: (err) => showErrorToast("Could not propose calendar event", err),
-              })
-            }
-          />
-
-          {/* Pending app approvals (permission screen) */}
-          {pendingApprovals.map((approval) => (
-            <ApprovalCard
-              key={approval.id}
-              approval={approval}
-              pending={approvalMutation.isPending}
-              onDecision={(id, decision) =>
-                approvalMutation.mutate(
-                  { id, decision },
-                  {
-                    onSuccess: () =>
-                      showToast({
-                        title: decision === "allow" ? "Action allowed once" : "Action refused",
-                        description:
-                          decision === "allow"
-                            ? `Completed on ${approval.app_name}.`
-                            : `No change was made to ${approval.app_name}.`,
-                        tone: decision === "allow" ? "good" : "neutral",
-                      }),
-                    onError: (err) => showErrorToast("Could not record decision", err),
-                  }
-                )
-              }
-            />
-          ))}
-
-          {/* Findings with ScanMark evidence */}
-          <ProblemsPanel
-            problems={job.problems}
-            canDismiss={canDismiss}
-            dismissing={actions.dismiss.isPending}
-            onDismiss={(problemId, reason) =>
-              actions.dismiss.mutate(
-                { problem_id: problemId, reason },
-                {
-                  onSuccess: () =>
-                    showToast({
-                      title: "Problem dismissed",
-                      description: "Your reason has been recorded.",
-                      tone: "neutral",
-                    }),
-                  onError: (err) => showErrorToast("Could not dismiss problem", err),
-                }
-              )
-            }
-          />
-
-          {/* Completion certificate when accepted */}
-          {job.certificate ? <CertificatePanel certificate={job.certificate} /> : null}
-
-          {/* Brief, before/after diff, itinerary by day, costs, beds, and five hard rules */}
-          <ItineraryPanel
-            brief={job.brief}
-            plan={job.plan}
-            previousPlan={job.previous_plan}
-            revision={job.revision}
-            rules={job.rules}
-            problems={job.problems}
-          />
-
-          {/* Resolved app approvals history if any */}
-          {resolvedApprovals.map((approval) => (
-            <ApprovalCard
-              key={approval.id}
-              approval={approval}
-              pending={false}
-              onDecision={() => {}}
-            />
-          ))}
-
-          {/* Bonus: Try to fool us on accepted trips */}
-          {canSabotage ? (
-            <TryToFoolUsPanel
-              mode={meta?.mode ?? "replay"}
-              submitting={actions.sabotage.isPending}
-              onSabotage={(edit, text) =>
-                actions.sabotage.mutate(
-                  { edit, text },
-                  {
-                    onSuccess: (challengeJob) => {
-                      showToast({
-                        title: "Challenge round created",
-                        description: "Opening the sabotage check results.",
-                        tone: "good",
-                      });
-                      router.push(`/job/?id=${encodeURIComponent(challengeJob.id)}`);
-                    },
-                    onError: (err) => showErrorToast("Could not start challenge round", err),
-                  }
-                )
-              }
-            />
-          ) : null}
-        </div>
-
-        {/* Right column: Crew and hiring reasons */}
-        <aside className="min-w-0 lg:sticky lg:top-20">
-          <CrewPanel crew={job.crew} />
-        </aside>
+        ) : null}
+        <Story timeline={job.timeline} />
       </div>
-
-      {/* Activity log below */}
-      <ActivityLogPanel timeline={job.timeline} />
-
-      <NewTripDialog open={newTripOpen} onOpenChange={setNewTripOpen} />
     </div>
   );
 }
 
 export default function JobPage() {
   return (
-    <React.Suspense fallback={<JobLoadingSkeleton />}>
-      <JobWorkspace />
+    <React.Suspense fallback={<Loading />}>
+      <JobScreen />
     </React.Suspense>
   );
 }

@@ -3,6 +3,7 @@
 import * as React from "react";
 import { OctagonX, Play } from "lucide-react";
 import { Button } from "@/components/ui/Button";
+import { HoldButton } from "@/components/ui/HoldButton";
 import { Dialog } from "@/components/ui/Dialog";
 import { showToast } from "@/components/ui/Toast";
 import { useResumeAll, useStopAll } from "@/lib/queries";
@@ -59,10 +60,10 @@ export function StopAllControl({ stopped }: { stopped: boolean }) {
 
   return (
     <>
-      <Button variant="danger" size="sm" onClick={() => setConfirmOpen(true)}>
+      <HoldButton busy={stopAll.isPending} onHold={handleStopAll} onTap={() => setConfirmOpen(true)}>
         <OctagonX className="h-4 w-4" aria-hidden="true" />
         Stop everything
-      </Button>
+      </HoldButton>
 
       <Dialog
         open={confirmOpen}
