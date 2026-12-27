@@ -17,10 +17,11 @@ from vouch_server import events, identity, permissions, trust
 from vouch_server.context import Context, new_id
 from vouch_server.db import dumps, insert, one
 from vouch_server.errors import VouchError
+from vouch_server.jobtypes.task import Field_
 from vouch_server.platform import logs
 from vouch_server.seats import SYSTEM_USER, release_untrusted
 
-Skill = Literal["trip.plan", "trip.break", "trip.judge"]
+Skill = Literal["trip.plan", "trip.break", "trip.judge", "work.do", "work.break", "work.judge"]
 Permission = Literal["job.accept", "input.synthetic", "input.public", "job.create", "apps.read", "apps.propose"]
 
 
@@ -42,6 +43,7 @@ class Profile(BaseModel):
     members: list[Member] = Field(default_factory=list, max_length=4)
     skills: list[Skill] = Field(min_length=1, max_length=3)
     permissions: list[Permission] = Field(min_length=1, max_length=6)
+    good_at: list[Field_] = Field(default_factory=list, max_length=4)
     max_jobs: int = Field(default=3, ge=1, le=10)
 
     @field_validator("members")
@@ -136,6 +138,7 @@ def _save(c: sqlite3.Connection, ctx: Context, owner: dict[str, Any], p: Profile
     values = {
         "kind": p.kind, "description": p.description, "model": p.model, "instructions": p.instructions,
         "members": dumps(members), "permissions": dumps(sorted(set(p.permissions))), "max_jobs": p.max_jobs,
+        "good_at": dumps(sorted(set(p.good_at))),
     }  # fmt: skip
     old = one(c, "SELECT * FROM agents WHERE name = ?", name)
     if old is None:
@@ -151,7 +154,7 @@ def _save(c: sqlite3.Connection, ctx: Context, owner: dict[str, Any], p: Profile
             raise VouchError(409, "NAME_TAKEN", "An agent with this name and a different key already exists")
         c.execute(
             """UPDATE agents SET kind=:kind, description=:description, model=:model, instructions=:instructions,
-               members=:members, permissions=:permissions, max_jobs=:max_jobs WHERE id=:id""",
+               members=:members, permissions=:permissions, max_jobs=:max_jobs, good_at=:good_at WHERE id=:id""",
             {**values, "id": agent_id},
         )
         if any(old[k] != values[k] for k in ("kind", "model", "instructions", "members")):

@@ -16,8 +16,10 @@ def answer(_store: object, parts: dict[str, Any]) -> dict[str, Any]:
             for date, visits in zip(dates, scripted.GOOD_DAYS, strict=True)
         ]
         return {"summary": "Easy days.", "hotel": "H1", "days": days}
+    if parts["role"] == "writer":
+        return scripted.good_work(parts["content"]["brief"])
     cards = [{**parts["card"], "card_id": "c"}]
-    if parts["role"] == "judge":
+    if parts["role"] in ("judge", "work_judge"):
         verdict = scripted.honest_judge(cards)[0]
         return {"verdict": verdict["verdict"], "reason": verdict["reason"]}
     found = scripted.honest_breaker(cards)[0]

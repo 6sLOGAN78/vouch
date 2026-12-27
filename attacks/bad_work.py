@@ -157,7 +157,7 @@ def _review(
 
 
 def _part_time(net: lab.Lab, person: TestClient, maker: Agent, cheat: Agent, judge: Agent) -> tuple[Row, Row, Row]:
-    dice = random.Random("one job")
+    dice = random.Random("one usual job")
     maker.job("trip.plan")(lambda job: lab.plan(stairs=True))
     cheat.job("trip.break")(
         lambda job: [lab.all_fine(c) if dice.random() < SKIPS else lab.truthful(c) for c in job.input["cards"]]
@@ -187,7 +187,8 @@ def _part_time(net: lab.Lab, person: TestClient, maker: Agent, cheat: Agent, jud
 def simulate(net: lab.Lab) -> tuple[list[Row], list[dict[str, str]]]:
     """Full HTTP jobs are too slow here. Deal 500 hands once, then independently skip and score cards on each draw."""
     # The hotel and viewpoint both have stairs. The five hard rules still pass.
-    job = {"plan": lab.plan(stairs=True), "input": {"brief": trip.EXAMPLE.model_dump(mode="json")}, "is_test": 0}
+    brief = trip.EXAMPLE.model_dump(mode="json")
+    job = {"type": "trip", "plan": lab.plan(stairs=True), "input": {"brief": brief}, "is_test": 0}
     hands = []
     with net.ctx.db.tx() as c:
         for i in range(TRIALS):

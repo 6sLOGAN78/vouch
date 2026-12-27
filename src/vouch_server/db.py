@@ -25,6 +25,7 @@ CREATE TABLE IF NOT EXISTS agents (
   kind TEXT NOT NULL, hosting TEXT NOT NULL, description TEXT NOT NULL DEFAULT '',
   model TEXT NOT NULL DEFAULT '', instructions TEXT NOT NULL DEFAULT '', members TEXT NOT NULL DEFAULT '{}',
   public_key TEXT NOT NULL, permissions TEXT NOT NULL, max_jobs INTEGER NOT NULL DEFAULT 3,
+  good_at TEXT NOT NULL DEFAULT '[]',
   status TEXT NOT NULL DEFAULT 'active', stop_reason TEXT NOT NULL DEFAULT '',
   last_seen REAL NOT NULL DEFAULT 0, created_at REAL NOT NULL);
 CREATE TABLE IF NOT EXISTS skills (
@@ -90,6 +91,8 @@ class Database:
         for pragma in ("journal_mode=WAL", "foreign_keys=ON", "busy_timeout=3000"):
             self._c.execute(f"PRAGMA {pragma}")
         self._c.executescript(SCHEMA)
+        if "good_at" not in {row["name"] for row in self._c.execute("PRAGMA table_info(agents)")}:
+            self._c.execute("ALTER TABLE agents ADD COLUMN good_at TEXT NOT NULL DEFAULT '[]'")  # made before 28 Dec
 
     @contextmanager
     def tx(self) -> Iterator[sqlite3.Connection]:

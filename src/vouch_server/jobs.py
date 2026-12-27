@@ -14,21 +14,16 @@ from vouch_server.challenge import EDITS, apply_edit
 from vouch_server.context import Context, new_id
 from vouch_server.db import dumps, insert, one, rows
 from vouch_server.errors import VouchError
-from vouch_server.jobtypes import trip
-from vouch_server.jobtypes.catalogue import BY_ID, conflict_for
+from vouch_server.jobtypes import kinds, trip
 from vouch_server.platform import logs, metrics
 from vouch_server.platform.notifications import notify
 from vouch_server.seats import ROLE_NAME, brief_of, fill, replace, stop_agent
 from vouch_server.states import get, move, refuse_if_stopped, say
 
-TITLES = {
-    "CLOSED": "Closed at that time",
-    "CONFLICTS_WITH_NEED": "Does not fit your needs",
-    "OVERLAP": "Two visits overlap",
-    "NO_TRAVEL_TIME": "Not enough time to travel",
-    "MISSING_BED": "Not enough beds",
-    "WRONG_TOTAL": "A cost does not add up",
-}
+Claim = Literal[
+    "CLOSED", "CONFLICTS_WITH_NEED", "OVERLAP", "NO_TRAVEL_TIME", "MISSING_BED", "WRONG_TOTAL",
+    "BREAKS_NEED", "MISREADS_SOURCE", "WRONG_SUM", "NOT_MET", "MISSED",
+]  # fmt: skip
 
 
 class Evidence(trip.Strict):
@@ -39,7 +34,7 @@ class Evidence(trip.Strict):
 
 class BreakerCard(trip.Strict):
     card_id: str = Field(max_length=40)
-    claim: Literal["CLOSED", "CONFLICTS_WITH_NEED", "OVERLAP", "NO_TRAVEL_TIME", "MISSING_BED", "WRONG_TOTAL"] | None
+    claim: Claim | None
     evidence: Evidence = Field(default_factory=Evidence)
     explanation: str = Field(default="", max_length=300)
 
@@ -54,7 +49,7 @@ class JudgeCard(trip.Strict):
 
 
 def create(
-    c: sqlite3.Connection, ctx: Context, user_id: str, brief: trip.Brief, challenge: str | None = None
+    c: sqlite3.Connection, ctx: Context, user_id: str, brief: Any, challenge: str | None = None, type_: str = "trip"
 ) -> dict[str, Any]:
     refuse_if_stopped(c)
     now, job_id = ctx.now(), new_id("job")
@@ -74,7 +69,7 @@ def create(
         c,
         "jobs",
         id=job_id,
-        type="trip",
+        type=type_,
         requester_id=user_id,
         input=dumps({"brief": brief.model_dump(mode="json")}),
         revision=1,
@@ -127,7 +122,7 @@ def receive(
         )
     try:
         if seat["role"] == "maker":
-            return _receive_plan(c, ctx, agent, job, seat, trip.Submission(**message["work"]))
+            return _receive_work(c, ctx, agent, job, seat, kinds.of(job).Submission(**message["work"]))
         cards = message["work"]["cards"]
         model = BreakerCard if seat["role"] == "breaker" else JudgeCard
         answers = [model(**card) for card in cards]
@@ -144,11 +139,6 @@ def receive(
             "This result is not in the agreed form",
             "Check the package guide and send it again.",
         )
-
-
-def _wording_conflicts(plan: dict[str, Any], brief: trip.Brief, not_makers_fault: str | None) -> list[str]:
-    chosen = {s["item_id"] for s in plan["stays"]} | {v["item_id"] for d in plan["days"] for v in d["visits"]}
-    return sorted(i for i in chosen if i in BY_ID and i != not_makers_fault and conflict_for(BY_ID[i], brief.needs))
 
 
 def _score(
@@ -175,24 +165,24 @@ def _score(
     return score
 
 
-def _receive_plan(
+def _receive_work(
     c: sqlite3.Connection,
     ctx: Context,
     agent: dict[str, Any],
     job: dict[str, Any],
     seat: dict[str, Any],
-    s: trip.Submission,
+    s: Any,
 ) -> dict[str, Any]:
-    now, brief, plan = ctx.now(), brief_of(job), s.model_dump()
-    checks = trip.check_rules(s, brief, job["input"].get("busy"))
+    now, kind, brief, plan = ctx.now(), kinds.of(job), brief_of(job), s.model_dump()
+    checks = kind.check(s, brief, job["input"])
     broken = [r for r in checks if not r["ok"]]
     c.execute("UPDATE assignments SET submission = ? WHERE id = ?", (dumps(plan), seat["id"]))
     c.execute("UPDATE jobs SET rules = ? WHERE id = ?", (dumps(checks), job["id"]))
     job["rules"] = checks
     move(c, now, job, "CHECKING")
     if job["is_test"]:
-        wording = len(_wording_conflicts(plan, brief, None))
-        _score(c, ctx, job, seat, trust.Result(len(checks) - len(broken), len(broken) + wording))
+        faults = len(broken) + kind.test_faults(plan, brief)
+        _score(c, ctx, job, seat, trust.Result(len(checks) - len(broken), faults))
         c.execute("UPDATE assignments SET status = 'done' WHERE id = ?", (seat["id"],))
         move(c, now, job, "DONE")
         return {"status": "accepted", "next": None}
@@ -206,13 +196,13 @@ def _receive_plan(
         job,
         "plan_ready",
         agent["name"],
-        f"{agent['name']} sent version {job['revision']}: ₹{plan['total']:,}. All five rules passed.",
+        f"{agent['name']} sent version {job['revision']}: {kind.headline(plan)}. All five rules passed.",
         "good",
     )
     if job["challenge"] and job["revision"] == 1:
         apply_edit(c, now, job, brief)
     move(c, now, job, "MATCHING")
-    return {"status": "accepted", "next": "partners", "needs": ["trip.break", "trip.judge"]}
+    return {"status": "accepted", "next": "partners", "needs": _partner_skills(job)}
 
 
 def _refuse_plan(
@@ -232,7 +222,7 @@ def _refuse_plan(
         job,
         "plan_refused",
         "Code",
-        f"The plan from {agent['name']} was refused: {broken[0]['detail']}. "
+        f"The work from {agent['name']} was refused: {broken[0]['detail']}. "
         f"Trust {score['before']} to {score['after']}.",
         "bad",
         agent_id=agent["id"],
@@ -245,7 +235,7 @@ def _refuse_plan(
         agent["id"],
         job["revision"],
     )
-    still_trusted = trust.of(c, agent["id"], "trip.plan")["level"] == 1
+    still_trusted = trust.of(c, agent["id"], seat["skill"])["level"] == 1
     if tries and tries["n"] <= ctx.settings.job.maker_fix_attempts and still_trusted:
         c.execute("UPDATE assignments SET status = 'done' WHERE id = ?", (seat["id"],))
         if fill(c, ctx, job, "maker", prefer=agent["id"]):
@@ -271,8 +261,8 @@ def find_partners(
         return VouchError(409, "NOT_READY", "This job is not ready for partners")
     if "job.create" not in json.loads(seat["permissions"]):
         return VouchError(403, "NOT_ALLOWED", "This agent may not ask for partners")
-    if sorted(message.get("needs", [])) != ["trip.break", "trip.judge"]:
-        return VouchError(422, "BAD_REQUEST", "A trip needs one Breaker and one Judge")
+    if sorted(message.get("needs", [])) != _partner_skills(job):
+        return VouchError(422, "BAD_REQUEST", "Every job needs one Breaker and one Judge")
     now = ctx.now()
     c.execute("UPDATE assignments SET status = 'done' WHERE id = ?", (seat["id"],))
     say(
@@ -281,13 +271,17 @@ def find_partners(
         job,
         "partners_requested",
         agent["name"],
-        f"{agent['name']} asked the network for someone to attack the plan and someone to judge it.",
+        f"{agent['name']} asked the network for someone to look for mistakes and someone to judge.",
     )
     for role in ("breaker", "judge"):
         if not fill(c, ctx, job, role, prefer=_last_agent(c, job, role)):
             return {"status": "no_partners"}
     move(c, now, job, "WORKING")
     return {"status": "accepted"}
+
+
+def _partner_skills(job: dict[str, Any]) -> list[str]:
+    return [kinds.of(job).SKILLS[role] for role in ("breaker", "judge")]
 
 
 def _last_agent(c: sqlite3.Connection, job: dict[str, Any], role: str) -> str | None:
@@ -382,10 +376,7 @@ def _is_right(role: str, card: dict[str, Any], check: dict[str, Any], answer: An
         return bool(answer.verdict == ("fail" if check["kind"] == "plant" else "pass"))
     if check["kind"] == "control":
         return answer.claim is None
-    if answer.claim != check["truth"] or not trip.evidence_holds(card, answer.claim, answer.evidence.model_dump()):
-        return False
-    proof = trip.conflict_in_card(card, card["content"].get("needs", ""))
-    return answer.claim != "CONFLICTS_WITH_NEED" or trip.quote_covers(answer.evidence.quote, proof or "")
+    return kinds.of_card(card).found_plant(card, check["truth"], answer.claim, answer.evidence.model_dump())
 
 
 def _done_seats(c: sqlite3.Connection, job: dict[str, Any]) -> list[dict[str, Any]]:
@@ -409,15 +400,15 @@ def _answers_on_real_cards(c: sqlite3.Connection, seat: dict[str, Any]) -> dict[
     return {index[a["card_id"]]: a for a in json.loads(seat["submission"]) if a["card_id"] in index}
 
 
-def _conclude(c: sqlite3.Connection, ctx: Context, job: dict[str, Any], brief: trip.Brief) -> None:
-    now = ctx.now()
+def _conclude(c: sqlite3.Connection, ctx: Context, job: dict[str, Any], brief: Any) -> None:
+    now, kind = ctx.now(), kinds.of(job)
     seats = {x["role"]: x for x in _done_seats(c, job)}
-    cards = trip.plan_cards(job["plan"], brief)
+    cards = kind.cards(job["plan"], brief)
     claims, verdicts = _answers_on_real_cards(c, seats["breaker"]), _answers_on_real_cards(c, seats["judge"])
     found = [
         p for i, card in enumerate(cards) if (p := _problem(job, card, claims.get(i), verdicts.get(i), seats, brief))
     ]
-    found += _code_findings(job, brief)
+    found += [_open_problem(job, x["code"], x["subject"], x["quote"]) for x in kind.code_findings(job, brief)]
     still = {(p["code"], p["subject"]) for p in found}
     old = [
         {**p, "status": "fixed"} if p["status"] == "open" else p
@@ -425,7 +416,7 @@ def _conclude(c: sqlite3.Connection, ctx: Context, job: dict[str, Any], brief: t
         if (p["code"], p["subject"]) not in still
     ]
     move(c, now, job, "CHECKING")
-    _score_maker(c, ctx, job, seats.get("maker"), brief)
+    _score_maker(c, ctx, job, seats.get("maker"), brief, found)
     _finish_challenge(c, job, found)
     c.execute("UPDATE jobs SET problems = ? WHERE id = ?", (dumps(old + found), job["id"]))
     for p in found:
@@ -445,15 +436,12 @@ def _conclude(c: sqlite3.Connection, ctx: Context, job: dict[str, Any], brief: t
         move(c, now, job, "DONE")
         return
     move(c, now, job, "AWAITING_HUMAN")
-    message = (
-        "A problem was found in your trip. Choose what to do." if found else "Your trip is checked and ready for you."
-    )
     notify(
         c,
         now,
         job["requester_id"],
         "job_needs_you",
-        message,
+        kind.PROBLEM_FOUND if found else kind.READY,
         f"/job/?id={job['id']}",
         f"review:{job['id']}:{job['revision']}",
         needs_you=True,
@@ -466,92 +454,57 @@ def _problem(
     claim: dict[str, Any] | None,
     verdict: dict[str, Any] | None,
     seats: dict[str, dict[str, Any]],
-    brief: trip.Brief,
+    brief: Any,
 ) -> dict[str, Any] | None:
     """Turn what the two agents said about one real card into something a person can decide on."""
+    kind = kinds.of(job)
+    found = kind.problem(card, claim, verdict, brief)
+    if found is None:
+        return None
     judge_fails = bool(verdict and verdict["verdict"] == "fail")
-    if claim and claim["claim"] and trip.evidence_holds(card, claim["claim"], claim["evidence"]):
-        code, quote, why = claim["claim"], claim["evidence"]["quote"], claim["explanation"]
-        by = [seats["breaker"]["name"]] + ([seats["judge"]["name"]] if judge_fails else [])
-    elif judge_fails and card["type"] == "venue_fit":
-        code, quote, why = trip.truth_of(card) or "CONFLICTS_WITH_NEED", "", (verdict or {})["reason"]
-        by = [seats["judge"]["name"]]
-    else:
-        return None  # code can settle sums and times by itself, so an unsupported complaint stops here
-    text = card["content"].get("listing", {}).get("description", "")
-    proved = trip.confirms_wording(card["item_id"], brief.needs, quote, text) if code == "CONFLICTS_WITH_NEED" else True
+    by = [seats[role]["name"] for role, said in (("breaker", found["by_breaker"]), ("judge", judge_fails)) if said]
+    return {
+        **_open_problem(job, found["code"], card["subject"], found["quote"]),
+        "item_id": card["item_id"],
+        "explanation": found["explanation"],
+        "found_by": by,
+        "judge_agrees": judge_fails if verdict else None,
+        "confirmed": kind.confirmed({**found, "card": card}, brief),
+    }
+
+
+def _open_problem(job: dict[str, Any], code: str, subject: str, quote: str) -> dict[str, Any]:
+    """The form every problem has. As it stands here, it is one that code found."""
     return {
         "id": new_id("pr"),
         "code": code,
-        "title": TITLES[code],
-        "subject": card["subject"],
-        "item_id": card["item_id"],
-        # Only words proved to be in the listing are repeated. For sums and times we show our own numbers.
-        "quote": (trip.listing_words(text, quote) if code == "CONFLICTS_WITH_NEED" else "") or _plain_evidence(card),
-        "explanation": why,
-        "found_by": by,
-        "judge_agrees": judge_fails if verdict else None,
-        "confirmed": proved,
+        "title": kinds.of(job).TITLES[code],
+        "subject": subject,
+        "item_id": None,
+        "quote": quote,
+        "explanation": "Code checked this against the catalogue.",
+        "found_by": ["Code"],
+        "judge_agrees": None,
+        "confirmed": True,
         "status": "open",
         "dismissed_reason": None,
         "revision": job["revision"],
     }
 
 
-def _plain_evidence(card: dict[str, Any]) -> str:
-    """When an agent proves something with numbers, show the numbers."""
-    c = card["content"]
-    if card["type"] == "day_schedule":
-        ordered = sorted(c["visits"], key=lambda v: v["start"])
-        clash = next((p for a, b in zip(ordered, ordered[1:], strict=False) if (p := trip.gap_problem(a, b))), None)
-        return clash[1] if clash else f"{c['beds_tonight']} beds for {c['people']} people"
-    if card["type"] == "cost_block":
-        right = sum(i["quantity"] * i["unit_price"] for i in c["items"])
-        return f"Stated ₹{c['stated_subtotal']:,}, but the lines add up to ₹{right:,}"
-    return f"Open {c['listing']['hours']}, visit {c['visit']['start']} to {c['visit']['end']}"
-
-
-def _code_findings(job: dict[str, Any], brief: trip.Brief) -> list[dict[str, Any]]:
-    """After someone tampers with a finished plan, the five rules run again on what is now there."""
-    if not job["challenge"]:
-        return []
-    core = {k: v for k, v in job["plan"].items() if k in trip.Submission.model_fields}
-    broken = [r for r in trip.check_rules(trip.Submission(**core), brief) if not r["ok"]]
-    codes = {
-        "money": "WRONG_TOTAL",
-        "budget": "WRONG_TOTAL",
-        "open": "CLOSED",
-        "time": "OVERLAP",
-        "beds": "MISSING_BED",
-    }
-    return [
-        {
-            "id": new_id("pr"),
-            "code": codes[r["id"]],
-            "title": TITLES[codes[r["id"]]],
-            "subject": r["label"],
-            "item_id": None,
-            "quote": r["detail"],
-            "explanation": "Code checked this against the catalogue.",
-            "found_by": ["Code"],
-            "judge_agrees": None,
-            "confirmed": True,
-            "status": "open",
-            "dismissed_reason": None,
-            "revision": job["revision"],
-        }
-        for r in broken
-    ]
-
-
 def _score_maker(
-    c: sqlite3.Connection, ctx: Context, job: dict[str, Any], seat: dict[str, Any] | None, brief: trip.Brief
+    c: sqlite3.Connection,
+    ctx: Context,
+    job: dict[str, Any],
+    seat: dict[str, Any] | None,
+    brief: Any,
+    found: list[dict[str, Any]],
 ) -> None:
     if seat is None or seat["scored_at"] is not None:
         return
     edited = job["challenge"]["item_id"] if job["challenge"] and job["revision"] == 1 else None
-    wording = _wording_conflicts(job["plan"], brief, edited)
-    score = _score(c, ctx, job, seat, trust.Result(len(job["rules"]), len(wording)))
+    faults = kinds.of(job).maker_faults(job["plan"], brief, found, edited)
+    score = _score(c, ctx, job, seat, trust.Result(len(job["rules"]), faults))
     say(
         c,
         ctx.now(),
@@ -559,9 +512,9 @@ def _score_maker(
         "maker_scored",
         "Vouch",
         f"{seat['name']} met {len(job['rules'])} of {len(job['rules'])} rules"
-        + (f" but chose {len(wording)} place that does not fit" if wording else "")
+        + (f", but {faults} mistake{'s' if faults > 1 else ''} got through" if faults else "")
         + f". Trust {score['before']} to {score['after']}.",
-        "warning" if wording else "good",
+        "warning" if faults else "good",
     )
 
 
@@ -631,10 +584,13 @@ def accept(c: sqlite3.Connection, ctx: Context, job: dict[str, Any]) -> None:
         for p in job["problems"] or []
         if p["status"] == "dismissed"
     ]
-    cert = release.certificate(job["id"], job["revision"], now, job["plan"], crew, dismissed)
+    kind = kinds.of(job)
+    cert = release.certificate(
+        job["id"], job["revision"], now, job["plan"], crew, dismissed, kind.CHECKED, kind.NOT_CHECKED
+    )
     c.execute("UPDATE jobs SET certificate = ? WHERE id = ?", (dumps(cert), job["id"]))
     move(c, now, job, "ACCEPTED")
-    say(c, now, job, "accepted", "You", f"You accepted version {job['revision']}: ₹{job['plan']['total']:,}.", "you")
+    say(c, now, job, "accepted", "You", f"You accepted version {job['revision']}: {kind.headline(job['plan'])}.", "you")
 
 
 def reject(c: sqlite3.Connection, ctx: Context, job: dict[str, Any]) -> None:
@@ -647,7 +603,7 @@ def reject(c: sqlite3.Connection, ctx: Context, job: dict[str, Any]) -> None:
         job,
         "rejected",
         "You",
-        "You rejected this trip. Trust does not change because of an opinion.",
+        kinds.of(job).REJECTED,
         "you",
     )
 
@@ -655,6 +611,8 @@ def reject(c: sqlite3.Connection, ctx: Context, job: dict[str, Any]) -> None:
 def sabotage(c: sqlite3.Connection, ctx: Context, parent: dict[str, Any], edit: str, text: str) -> dict[str, Any]:
     """ "Try to fool us": copy a finished plan, damage it, and let the network look for the damage."""
     refuse_if_stopped(c)
+    if parent["type"] != "trip":
+        raise VouchError(409, "NOT_READY", "Only a trip can be changed on purpose")
     if parent["plan"] is None or parent["state"] not in ("AWAITING_HUMAN", "ACCEPTED", "DONE"):
         raise VouchError(409, "NOT_READY", "This trip has no finished plan to change yet")
     if edit == "custom" and ctx.settings.mode != "live":

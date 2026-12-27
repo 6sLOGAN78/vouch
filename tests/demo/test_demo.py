@@ -79,20 +79,26 @@ def test_the_first_run_earns_every_trust_number(tmp_path: Path, monkeypatch: pyt
     trust = {name: demo.trust_of(ctx, name, skill) for name, skill in everyone.items()}
     assert all(level == 1 for _, level in trust.values())
     assert 91 <= trust[demo.NITPICK][0] <= 93
+    # General work is done, checked and closed too, and its agents earned their trust the same way.
+    general = {name: demo.trust_of(ctx, name, skill) for name, skill in demo.WORKERS.items()}
+    assert all(level == 1 for _, level in general.values()) and max(t for t, _ in general.values()) > 74
+    with ctx.db.tx() as c:
+        assert one(c, "SELECT COUNT(*) AS n FROM jobs WHERE type = 'task' AND state = 'ACCEPTED'") == {"n": 7}
     for rival, first in zip(demo.RIVALS, demo.FIRST, strict=True):
         assert trust[rival][0] < trust[first][0], said
 
     with ctx.db.tx() as c:
         # Every number is the end of an unbroken chain of scored work that starts at a new agent's 25.
         for name, (now, _) in trust.items():
+            skill = everyone[name]
             agent = one(c, "SELECT id FROM agents WHERE name = ?", name)
             assert agent
             events = [json.loads(e["data"]) for e in rows(c, "SELECT data FROM events WHERE type = 'trust_changed'")]
-            chain = [(e["before"], e["after"]) for e in events if e["agent_id"] == agent["id"]]
+            chain = [(e["before"], e["after"]) for e in events if (e["agent_id"], e["skill"]) == (agent["id"], skill)]
             assert [before for before, _ in chain] == [25, *(after for _, after in chain[:-1])]
             assert chain[-1][1] == now
         owners = rows(c, "SELECT o.name, o.user_id, u.verified FROM owners o JOIN users u ON u.id = o.user_id")
-        assert len({o["user_id"] for o in owners}) == len(owners) == 6 and all(o["verified"] for o in owners)
+        assert len({o["user_id"] for o in owners}) == len(owners) == 10 and all(o["verified"] for o in owners)
         assert {o["name"]: o["user_id"] for o in owners}["vouch"] == "u_vouch"
         jobs_before = one(c, "SELECT COUNT(*) AS n FROM jobs")
 
@@ -106,7 +112,7 @@ def test_the_first_run_earns_every_trust_number(tmp_path: Path, monkeypatch: pyt
     demo.fill(again, pause, 5, said.append)
     with again.db.tx() as c:
         assert one(c, "SELECT COUNT(*) AS n FROM jobs") == jobs_before
-        assert one(c, "SELECT COUNT(*) AS n FROM agents") == {"n": 6}
+        assert one(c, "SELECT COUNT(*) AS n FROM agents") == {"n": 10}
 
 
 def test_missing_recordings_end_the_wait_with_one_sentence(tmp_path: Path):

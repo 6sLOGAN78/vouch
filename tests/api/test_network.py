@@ -226,3 +226,18 @@ def test_an_admin_can_lock_an_agent_its_owner_already_stopped(web: TestClient, s
     assert owner.post(f"/v1/agents/{crew[2].id}/stop").json()["status"] == "stopped"
     assert sign_in("boss", admin=True).post(f"/v1/agents/{crew[2].id}/stop").json()["status"] == "suspended"
     assert owner.post(f"/v1/agents/{crew[2].id}/resume").status_code == 403
+
+
+def test_any_work_runs_from_the_examples_without_live_ai(web: TestClient, sign_in: SignIn):
+    asha = sign_in("asha")
+    [first, *rest] = asha.get("/v1/meta").json()["examples"]
+    assert first["field"] == "legal" and len(rest) == 6
+    brief = {k: first[k] for k in ("ask", "needs", "material")}
+    job = asha.post("/v1/work", json={"brief": brief}).json()
+    assert (job["type"], job["title"], job["plan"], job["work"]) == ("task", first["ask"], None, None)
+    assert asha.get("/v1/jobs").json()["jobs"][0]["type"] == "task"
+
+    own = asha.post("/v1/work", json={"brief": {**brief, "ask": "Write a poem about my cat"}})
+    assert (own.status_code, own.json()["code"]) == (409, "NEEDS_LIVE_AI")
+    empty = asha.post("/v1/work", json={"brief": {**brief, "needs": []}})
+    assert empty.status_code == 422

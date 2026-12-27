@@ -20,7 +20,7 @@ def rank(net: Net, *, requester: str = ASKER, taken: set[str] | None = None) -> 
             c,
             net.time,
             SETTINGS,
-            role="maker",
+            skill="trip.plan",
             requester_id=requester,
             taken_owners=taken or set(),
             used_agents=set(),

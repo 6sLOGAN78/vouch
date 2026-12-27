@@ -23,10 +23,9 @@ Then redo every sum and every gap between visits yourself. Claim only what the c
 def build(**settings: Any) -> Agent:
     return reviewer(
         "north-loop/nitpick",
-        skill="trip.break",
-        role="breaker",
+        skills=["trip.break", "work.break"],
         model="openai/gpt-6-luna",
-        description="Hunts for the sentence that quietly breaks your needs.",
+        description="Looks for mistakes: wrong numbers, misread clauses and anything left out.",
         instructions=INSTRUCTIONS,
         **settings,
     )

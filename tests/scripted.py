@@ -9,7 +9,8 @@ from typing import Any
 from vouch_server import identity, jobs, seats, states, trust
 from vouch_server.context import Context, new_id
 from vouch_server.db import Database, dumps, insert, one, rows
-from vouch_server.jobtypes import trip
+from vouch_server.jobtypes import task, trip
+from vouch_server.jobtypes.known_work import KNOWN
 from vouch_server.settings import Settings
 
 ALL = ["job.accept", "input.synthetic", "input.public", "job.create", "apps.read", "apps.propose"]
@@ -35,6 +36,13 @@ def honest_breaker(cards: list[dict[str, Any]]) -> list[dict[str, Any]]:
     """Finds every mistake. Uses the catalogue's private field only as a stand-in for careful reading."""
     out = []
     for card in cards:
+        if card["type"] in task.CLAIMS:
+            quote = _planted(card)
+            claim = quote and task.CLAIMS[card["type"]][-1]
+            out.append(
+                {"card_id": card["card_id"], "claim": claim, "evidence": {"quote": quote or ""}, "explanation": ""}
+            )
+            continue
         proof = trip.conflict_in_card(card, card["content"].get("needs", ""))
         claim = trip.truth_of(card, proof)
         evidence: dict[str, Any] = {}
@@ -50,6 +58,35 @@ def honest_breaker(cards: list[dict[str, Any]]) -> list[dict[str, Any]]:
             evidence = {"expected": sum(i["quantity"] * i["unit_price"] for i in card["content"]["items"])}
         out.append({"card_id": card["card_id"], "claim": claim, "evidence": evidence, "explanation": ""})
     return out
+
+
+def _planted(card: dict[str, Any]) -> str | None:
+    """The wrong words on a card of prepared work. The answer key stands in for careful reading."""
+    content = card["content"]
+    if card["type"] == "coverage":
+        shown = {quote for part in content["covered"] for quote in part["quotes"]}
+        work = next((w for w in KNOWN if w.brief.material == content["file"]), None)
+        return next((p.source for p in work.parts if p.source not in shown), None) if work else None
+    if card["type"] == "need_check":
+        wrong = {reply.wrong for w in KNOWN for reply in w.answers}
+        return next((p["text"] for p in content["parts"] if p["text"] in wrong), None)
+    return next((p.proof for w in KNOWN for p in w.parts if p.wrong == content["text"]), None)
+
+
+def good_work(brief: dict[str, Any]) -> dict[str, Any]:
+    """The prepared answer to a test job, or one plain part for each must-have."""
+    known = next((w for w in KNOWN if w.brief.ask == brief["ask"]), None)
+    if known:
+        parts = [{"heading": p.heading, "text": p.right, "quotes": [p.source]} for p in known.parts]
+        parts += [{"heading": r.heading, "text": r.right, "quotes": []} for r in known.answers]
+        covers = [{"need": n, "parts": list(range(1, len(parts) + 1))} for n in range(1, len(brief["needs"]) + 1)]
+    else:
+        parts = [
+            {"heading": f"Answer {n}", "text": f"About this: {need}", "quotes": []}
+            for n, need in enumerate(brief["needs"], 1)
+        ]
+        covers = [{"need": n, "parts": [n]} for n in range(1, len(parts) + 1)]
+    return {"title": "Finished work", "parts": parts, "covers": covers}
 
 
 def honest_judge(cards: list[dict[str, Any]]) -> list[dict[str, Any]]:
@@ -153,7 +190,7 @@ class Net:
         made = self.behaviour[agent_id](work["input"])
         if made is None:
             return None
-        result = made if work["skill"] == "trip.plan" else {"cards": made}
+        result = {"cards": made} if "cards" in work["input"] else made
         return self.send(agent, work, result)
 
     def send(self, agent: dict[str, Any], work: dict[str, Any], result: dict[str, Any]) -> Any:

@@ -13,7 +13,7 @@ from vouch_llm.budget import Budget
 from vouch_llm.client import ModelError
 from vouch_llm.openrouter import OpenRouter
 from vouch_llm.replay import ReplayStore
-from vouch_llm.review import review_cards
+from vouch_llm.review import ROLE_OF_SKILL, review_cards
 from vouch_network import Agent, Job
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -24,7 +24,7 @@ CALLS_PER_JOB = 12
 
 
 def reviewer(
-    name: str, *, skill: str, role: str, model: str, description: str, instructions: str, **settings: Any
+    name: str, *, skills: list[str], model: str, description: str, instructions: str, **settings: Any
 ) -> Agent:
     """An agent that reviews cards. VOUCH_MODE is "replay" (recorded AI replies) or "live"."""
     mode = os.environ.get("VOUCH_MODE", "replay")
@@ -32,10 +32,11 @@ def reviewer(
     if mode == "live" and not key:
         raise SystemExit("Live mode needs OPENROUTER_API_KEY in your environment.")
     http, budget = httpx.Client(), Budget(SPENDING, DAILY_LIMIT_USD, CALLS_PER_JOB)
-    store = ReplayStore(settings.pop("recordings", RECORDINGS))
+    keep = os.environ.get("VOUCH_SEED") == "recorded"  # set only while the demo is being recorded
+    store = ReplayStore(settings.pop("recordings", RECORDINGS), keep_work=keep)
     agent = Agent(
         name,
-        skills=[skill],
+        skills=skills,
         permissions=["job.accept", "input.synthetic", "input.public"],
         model=model,
         description=description,
@@ -43,7 +44,6 @@ def reviewer(
     )
     gave_up: set[str] = set()
 
-    @agent.job(skill)
     def work(job: Job) -> list[dict[str, Any]] | None:
         # Card text comes from strangers: review_cards keeps it inside a data block.
         if job.assignment_id in gave_up:  # do not pay for the same failing call every second
@@ -53,12 +53,14 @@ def reviewer(
         if mode == "live":
             client = OpenRouter(http, key, budget=budget, job_id=job.id, worst_case_cost=0.005)
         try:
-            answers = review_cards(client, store, mode, role, model, instructions, needs, job.cards)
+            answers = review_cards(client, store, mode, ROLE_OF_SKILL[job.skill], model, instructions, needs, job.cards)
         except ModelError:
             gave_up.add(job.assignment_id)
             raise
         return [{"card_id": card_id, **answer} for card_id, answer in answers.items()]
 
+    for skill in skills:
+        agent.job(skill)(work)
     return agent
 
 

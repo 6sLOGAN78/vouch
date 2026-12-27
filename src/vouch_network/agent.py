@@ -37,6 +37,7 @@ class Agent:
         description: str = "",
         model: str = "",
         instructions: str = "",
+        good_at: Iterable[str] = (),
         max_jobs: int = 3,
         server: str | None = None,
         owner_token: str | None = None,
@@ -48,7 +49,7 @@ class Agent:
     ) -> None:
         self.name, self.skills, self.permissions = name, list(skills), list(permissions)
         self.description, self.model, self.instructions = description, model, instructions
-        self.max_jobs, self.members = max_jobs, dict[str, str]()
+        self.good_at, self.max_jobs, self.members = list(good_at), max_jobs, dict[str, str]()
         self.id = agent_id
         self._work: dict[str, Work] = {}
         self._token = owner_token or os.environ.get("VOUCH_OWNER_TOKEN", "")
@@ -101,6 +102,7 @@ class Agent:
             "members": [{"name": n, "instructions": i} for n, i in self.members.items()],
             "skills": self.skills,
             "permissions": self.permissions,
+            "good_at": self.good_at,
             "max_jobs": self.max_jobs,
         }
 
@@ -134,7 +136,7 @@ class Agent:
         made = self._work[job.skill](job)
         if made is None:  # for example, still waiting for the person to allow an app
             return False
-        reply = send("result", {"work": made if job.skill == "trip.plan" else {"cards": made}})
+        reply = send("result", {"work": {"cards": made} if "cards" in job.input else made})
         if reply.get("next") == "partners":
             send("partners", {"needs": reply["needs"]})
         return True

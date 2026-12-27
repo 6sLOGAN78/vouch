@@ -12,8 +12,7 @@ from vouch_server import events, matcher, permissions, trust
 from vouch_server.apps import gateway
 from vouch_server.context import Context, new_id
 from vouch_server.db import dumps, insert, one, rows
-from vouch_server.jobtypes import trip
-from vouch_server.jobtypes.catalogue import public_catalogue
+from vouch_server.jobtypes import kinds, task
 from vouch_server.platform import logs
 from vouch_server.platform.notifications import notify
 from vouch_server.states import UNFINISHED, get, move, network_stopped, say
@@ -22,8 +21,8 @@ SYSTEM_USER = "u_vouch"
 ROLE_NAME = {"maker": "Maker", "breaker": "Breaker", "judge": "Judge"}
 
 
-def brief_of(job: dict[str, Any]) -> trip.Brief:
-    return trip.Brief(**job["input"]["brief"])
+def brief_of(job: dict[str, Any]) -> Any:
+    return kinds.of(job).Brief(**job["input"]["brief"])
 
 
 # ---------------------------------------------------------------- choosing
@@ -41,7 +40,14 @@ def fill(c: sqlite3.Connection, ctx: Context, job: dict[str, Any], role: str, pr
     gone = {x["agent_id"] for x in seats if x["status"] in ("replaced", "timed_out", "stopped")}
     taken = {x["owner_id"] for x in seats if x["role"] != role and x["agent_id"] not in gone}
     ranked = matcher.candidates(
-        c, now, s, role=role, requester_id=job["requester_id"], taken_owners=taken, used_agents=gone
+        c,
+        now,
+        s,
+        skill=kinds.of(job).SKILLS[role],
+        requester_id=job["requester_id"],
+        taken_owners=taken,
+        used_agents=gone,
+        field=task.field_of(job["input"]["brief"]["ask"]) if job["type"] == "task" and role == "maker" else "",
     )
     keep = next((r for r in ranked if r["agent_id"] == prefer and r["excluded"] is None), None)
     if keep:
@@ -93,7 +99,7 @@ def _insert_seat(
         revision=job["revision"],
         agent_id=agent["id"],
         role=role,
-        skill=permissions.SKILL_OF[role],
+        skill=kinds.of(job).SKILLS[role],
         permissions=dumps(sorted(granted)),
         payload=dumps(payload),
         status="waiting",
@@ -107,7 +113,6 @@ def _insert_seat(
 
 def _maker_payload(c: sqlite3.Connection, job: dict[str, Any], granted: set[str]) -> dict[str, Any]:
     apps = rows(c, "SELECT app FROM connections WHERE user_id = ? AND status = 'connected'", job["requester_id"])
-    brief = brief_of(job)
     # Facts only. Another agent's free text never reaches the Maker, because it could carry instructions.
     problems = [
         {k: p[k] for k in ("code", "title", "subject", "item_id", "quote")}
@@ -116,12 +121,14 @@ def _maker_payload(c: sqlite3.Connection, job: dict[str, Any], granted: set[str]
     ]
     return {
         "task": "fix" if job["revision"] > 1 else "plan",
-        "brief": {**job["input"]["brief"], "dates": brief.dates()},
-        "catalogue": public_catalogue(),
+        **kinds.of(job).for_maker(brief_of(job)),
         "problems": problems,
         "previous_plan": job["plan"] if job["revision"] > 1 else None,
         "refused_because": [r["detail"] for r in job["rules"] or [] if not r["ok"]],
-        "apps": sorted(a["app"] for a in apps) if "apps.read" in granted and not job["is_test"] else [],
+        # shortcut: only trips can use connected apps, until general work has a use for one
+        "apps": sorted(a["app"] for a in apps)
+        if job["type"] == "trip" and "apps.read" in granted and not job["is_test"]
+        else [],
     }
 
 
@@ -129,20 +136,11 @@ def _deal(
     c: sqlite3.Connection, ctx: Context, job: dict[str, Any], agent: dict[str, Any], role: str, seat_id: str
 ) -> list[dict[str, Any]]:
     """Mix hidden test cards into the real ones. The answers go to `checks`, never into the payload."""
-    rng = _dice(c, ctx, job, agent, role)
+    rng, work = _dice(c, ctx, job, agent, role), kinds.of(job)
     brief, rules = brief_of(job), ctx.settings.job
-    real = [] if job["is_test"] else trip.plan_cards(job["plan"], brief)
-    listed = {card["content"]["listing"]["name"] for card in real if card["type"] == "venue_fit"}
-    pool = trip.test_pool(brief)
+    real = [] if job["is_test"] else work.cards(job["plan"], brief)
     dealt: list[tuple[dict[str, Any], str, Any]] = [(card, "real", {"index": i}) for i, card in enumerate(real)]
-    for kind, how_many in (("plant", rules.plants), ("control", rules.controls)):
-        shapes = [s for s in pool[kind] if pool[kind][s]]
-        rng.shuffle(shapes)
-        for n in range(how_many):
-            options = pool[kind][shapes[n % len(shapes)]]
-            fresh = [x for x in options if x["type"] != "venue_fit" or x["content"]["listing"]["name"] not in listed]
-            card = rng.choice(fresh or options)
-            dealt.append((card, kind, trip.truth_of(card, trip.conflict_in_card(card, brief.needs))))
+    dealt += work.tests(rng, brief, real, rules.plants, rules.controls)
     rng.shuffle(dealt)
     cards = []
     for card, kind, truth in dealt:
@@ -157,8 +155,18 @@ def _dice(c: sqlite3.Connection, ctx: Context, job: dict[str, Any], agent: dict[
     seed = ctx.settings.seed or ("recorded" if ctx.settings.mode == "replay" else None)
     if seed is None:
         return random.SystemRandom()
-    seen = one(c, "SELECT COUNT(*) AS n FROM assignments WHERE agent_id = ? AND role = ?", agent["id"], role)
-    return random.Random(f"{seed}|{agent['name']}|{role}|{seen['n'] if seen else 0}")  # noqa: S311 - not a secret
+    # Test jobs differ from each other. Real jobs do not count what came before, so a recorded example always
+    # meets the hidden cards it was recorded with, however many other jobs ran first.
+    seen = one(
+        c,
+        """SELECT COUNT(*) AS n FROM assignments x JOIN jobs j ON j.id = x.job_id
+           WHERE x.agent_id = ? AND x.role = ? AND j.type = ? AND j.is_test = 1""",
+        agent["id"],
+        role,
+        job["type"],
+    )
+    turn = seen["n"] if seen and job["is_test"] else "real"
+    return random.Random(f"{seed}|{agent['name']}|{role}|{job['type']}|{turn}")  # noqa: S311 - not a secret
 
 
 # ---------------------------------------------------------------- handing out work
@@ -213,15 +221,17 @@ def _start_test(c: sqlite3.Connection, ctx: Context, agent: dict[str, Any]) -> d
     )
     if sum(trust.day_of(x["created_at"]) == today for x in tests) >= t.test_jobs_per_owner_per_day:
         return None
-    role = permissions.ROLE_OF[skill["skill"]]
+    role, type_ = permissions.ROLE_OF[skill["skill"]], kinds.of_skill(skill["skill"])
     job_id = new_id("job")
+    rng = _dice(c, ctx, {"type": type_, "is_test": 1}, agent, role)
+    brief = kinds.KINDS[type_].test_brief(rng)
     insert(
         c,
         "jobs",
         id=job_id,
-        type="trip",
+        type=type_,
         requester_id=SYSTEM_USER,
-        input=dumps({"brief": trip.EXAMPLE.model_dump(mode="json")}),
+        input=dumps({"brief": brief.model_dump(mode="json")}),
         revision=1,
         is_test=1,
         state="CREATED",
@@ -358,7 +368,7 @@ def end(c: sqlite3.Connection, ctx: Context, job: dict[str, Any], state: str, no
             now,
             job["requester_id"],
             "job_failed",
-            "Your trip could not be finished.",
+            kinds.of(job).FAILED,
             f"/job/?id={job['id']}",
             f"failed:{job['id']}",
             needs_you=False,

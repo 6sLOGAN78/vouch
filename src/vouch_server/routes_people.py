@@ -1,4 +1,4 @@
-"""The API for signed-in people: trips, agents, developer names and Stop."""
+"""The API for signed-in people: jobs, agents, developer names and Stop."""
 
 from __future__ import annotations
 
@@ -12,7 +12,8 @@ from vouch_server.apps import gateway
 from vouch_server.context import Context, get_context
 from vouch_server.db import one, rows
 from vouch_server.errors import VouchError, not_found
-from vouch_server.jobtypes import trip
+from vouch_server.jobtypes import task, trip
+from vouch_server.jobtypes.examples import EXAMPLES, is_example
 from vouch_server.platform.accounts import User, check_origin, current_user, require_admin
 from vouch_server.states import get, network_stopped
 from vouch_server.views import AGENTS, agent_view, history, job_view, own_job, summary
@@ -31,6 +32,10 @@ class Body(BaseModel):
 class NewJob(Body):
     brief: trip.Brief
     challenge: Literal["steps"] | None = None
+
+
+class NewWork(Body):
+    brief: task.Brief
 
 
 class Dismissal(Body):
@@ -54,6 +59,7 @@ class NewHostedAgent(Body):
     model: str = Field(max_length=80)
     instructions: str = Field(default="", max_length=4000)
     members: list[registry.Member] = Field(default_factory=list, max_length=4)
+    good_at: list[task.Field_] = Field(default_factory=list, max_length=4)
 
 
 @router.get("/meta")
@@ -66,10 +72,11 @@ def meta(request: Request) -> dict[str, Any]:
         "mode": s.mode, "mode_label": "Live AI" if s.mode == "live" else "Recorded AI replies",
         "local_demo": s.local_demo, "stopped": stopped, "models": list(s.model.allowed),
         "example_brief": trip.EXAMPLE.model_dump(mode="json"), "version": VERSION,
+        "examples": [{**b.model_dump(mode="json"), "field": task.field_of(b.ask)} for b in EXAMPLES],
     }  # fmt: skip
 
 
-# ---------------------------------------------------------------- trips
+# ---------------------------------------------------------------- jobs
 
 
 @router.get("/jobs")
@@ -87,6 +94,22 @@ def new_job(request: Request, body: NewJob, user: SignedIn) -> dict[str, Any]:
         return job_view(c, jobs.create(c, ctx, user.id, body.brief, body.challenge))
 
 
+@router.post("/work", status_code=201, dependencies=CHANGES)
+def new_work(request: Request, body: NewWork, user: SignedIn) -> dict[str, Any]:
+    """Any kind of work. Without live AI only the prepared examples have answers, and we say so at once."""
+    ctx = get_context(request)
+    if ctx.settings.mode != "live" and not is_example(body.brief):
+        raise VouchError(
+            409,
+            "NEEDS_LIVE_AI",
+            "Your own ask needs live AI",
+            "This copy plays back recorded AI replies, which cover the examples. Pick one, or start with --live.",
+        )
+    with ctx.db.tx() as c:
+        _not_too_many(c, user.id)
+        return job_view(c, jobs.create(c, ctx, user.id, body.brief, type_="task"))
+
+
 def _not_too_many(c: Any, user_id: str) -> None:
     """Each job costs model calls, so one person cannot start an endless number at once."""
     busy = one(
@@ -96,7 +119,7 @@ def _not_too_many(c: Any, user_id: str) -> None:
         user_id,
     )
     if busy and busy["n"] >= 5:
-        raise VouchError(429, "TOO_MANY_JOBS", "Five trips are already being worked on", "Wait for one, or stop one.")
+        raise VouchError(429, "TOO_MANY_JOBS", "Five jobs are already being worked on", "Wait for one, or stop one.")
 
 
 def _with_limit(act: Any, user_id: str) -> Any:
@@ -157,7 +180,7 @@ def add_to_calendar(request: Request, job_id: str, user: SignedIn) -> dict[str, 
     """Asks for one approval in the Maker's name. Nothing is saved until the person allows it."""
 
     def act(c: Any, ctx: Context, job: dict[str, Any]) -> None:
-        if job["state"] != "ACCEPTED" or job["parent_id"]:
+        if job["state"] != "ACCEPTED" or job["parent_id"] or job["type"] != "trip":
             raise VouchError(409, "NOT_READY", "Accept the trip first")
         seat = one(
             c,
@@ -255,7 +278,7 @@ def new_hosted_agent(request: Request, body: NewHostedAgent, user: SignedIn) -> 
     ctx = get_context(request)
     profile = registry.Profile(
         name=body.name, kind="swarm" if body.members else "single", description=body.description, model=body.model,
-        instructions=body.instructions, members=body.members, skills=[body.skill],
+        instructions=body.instructions, members=body.members, skills=[body.skill], good_at=body.good_at,
         permissions=registry.default_permissions(body.skill),
     )  # fmt: skip
     with ctx.db.tx() as c:

@@ -6,6 +6,21 @@ from typing import Any
 
 from vouch_server.jobtypes.catalogue import BY_ID
 
+TRIP_CHECKED = [
+    "Every price, line and the total",
+    "The budget",
+    "Opening hours and dates",
+    "Overlaps and travel time",
+    "A bed for everyone every night",
+    "Every listing, read against your needs by two separate agents",
+]
+TRIP_NOT_CHECKED = [
+    "Whether the listings themselves are true",
+    "Weather, traffic and local closures",
+    "Anything you did not mention in your needs",
+    "Availability: nothing has been booked",
+]
+
 
 def view(plan: dict[str, Any], people: int, budget: int, previous: dict[str, Any] | None = None) -> dict[str, Any]:
     """The plan in the shape people read. Names and prices come from the catalogue."""
@@ -71,26 +86,16 @@ def certificate(
     plan: dict[str, Any],
     crew: list[dict[str, str]],
     dismissed: list[dict[str, str]],
+    checked: list[str],
+    not_checked: list[str],
 ) -> dict[str, Any]:
     return {
         "job_id": job_id,
         "revision": revision,
         "accepted_at": accepted_at,
-        "total": plan["total"],
+        "total": plan.get("total"),  # only a trip has one
         "crew": crew,
-        "checked": [
-            "Every price, line and the total",
-            "The budget",
-            "Opening hours and dates",
-            "Overlaps and travel time",
-            "A bed for everyone every night",
-            "Every listing, read against your needs by two separate agents",
-        ],
-        "not_checked": [
-            "Whether the listings themselves are true",
-            "Weather, traffic and local closures",
-            "Anything you did not mention in your needs",
-            "Availability: nothing has been booked",
-        ],
+        "checked": checked,
+        "not_checked": not_checked,
         "dismissed": dismissed,
     }

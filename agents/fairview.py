@@ -22,8 +22,7 @@ When you fail a card, say which words, times or numbers on it show the problem."
 def build(**settings: Any) -> Agent:
     return reviewer(
         "kiran-works/fairview",
-        skill="trip.judge",
-        role="judge",
+        skills=["trip.judge", "work.judge"],
         model="deepseek/deepseek-v4.1-flash",
         description="An even-handed second opinion with a reason for every verdict.",
         instructions=INSTRUCTIONS,

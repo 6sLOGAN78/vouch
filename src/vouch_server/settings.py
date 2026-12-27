@@ -31,6 +31,7 @@ class TrustRules:
 class MatchRules:
     trust_weight: float = 0.8
     capacity_weight: float = 0.2
+    field_weight: float = 0.2  # added when an agent says it is good at this kind of work
     online_seconds: float = 10.0
 
 

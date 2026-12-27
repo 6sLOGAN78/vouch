@@ -26,7 +26,7 @@ def recording_key(key_parts: Object) -> str:
 
 
 _PRIVATE = re.compile(
-    r"@|-----BEGIN|\b(?:sk-|req[_-]|request[_ -]?id|bearer\s|password\b|api[_ -]?key\b|access[_ -]?token\b)"
+    r"@|-----BEGIN|\b(?:sk-|req[_-]|request[_ -]?id|bearer\s|(?:password|api[_ -]?key|access[_ -]?token)\s*[:=])"
     r"|\b[\w-]{32,}\b|\+\d[\d ().-]{8,}\d|\b\d{10}\b",
     re.IGNORECASE,
 )
@@ -48,11 +48,12 @@ def _check_public(value: object) -> None:
 
 
 class ReplayStore:
-    def __init__(self, directory: str | Path) -> None:
-        self._directory = Path(directory)
+    def __init__(self, directory: str | Path, keep_work: bool = True) -> None:
+        """`keep_work=False`: answers about a person's own work are never written down."""
+        self._directory, self._keep_work = Path(directory), keep_work
 
     def _path(self, role: str) -> Path:
-        if role not in ("maker", "breaker", "judge"):
+        if role not in ("maker", "breaker", "judge", "writer", "work_breaker", "work_judge"):
             raise ModelError("invalid_request")
         return self._directory / f"{role}.json"
 
@@ -75,8 +76,10 @@ class ReplayStore:
     def put_many(self, entries: Iterable[tuple[Object, Object]]) -> None:
         changes: dict[Path, Object] = {}
         for parts, reply in entries:
-            _check_public(reply)
             path = self._path(parts["role"])
+            if parts["role"] not in ("maker", "breaker", "judge") and not self._keep_work:
+                continue
+            _check_public(reply)
             updates = changes.setdefault(path, {})
             key = recording_key(parts)
             if key in updates and updates[key] != reply:

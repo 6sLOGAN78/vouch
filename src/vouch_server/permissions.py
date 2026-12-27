@@ -10,8 +10,14 @@ LOWEST_LEVEL = {
     "apps.read": 1,
     "apps.propose": 1,
 }
-ROLE_OF = {"trip.plan": "maker", "trip.break": "breaker", "trip.judge": "judge"}
-SKILL_OF = {role: skill for skill, role in ROLE_OF.items()}
+ROLE_OF = {
+    "trip.plan": "maker",
+    "trip.break": "breaker",
+    "trip.judge": "judge",
+    "work.do": "maker",
+    "work.break": "breaker",
+    "work.judge": "judge",
+}
 
 _REQUIRED = {
     "maker": {"job.accept", "input.public", "job.create"},

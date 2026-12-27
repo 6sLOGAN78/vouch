@@ -19,17 +19,18 @@ def candidates(
     now: float,
     s: Settings,
     *,
-    role: str,
+    skill: str,
     requester_id: str,
     taken_owners: set[str],
     used_agents: set[str],
+    field: str = "",
 ) -> list[dict[str, Any]]:
     """Every agent with the skill, best first. The formula never sees the owner's name."""
-    skill = permissions.SKILL_OF[role]
+    role = permissions.ROLE_OF[skill]
     found = rows(
         c,
         """
-        SELECT a.id, a.name, a.owner_id, a.permissions, a.max_jobs, a.status, a.last_seen, a.hosting, a.kind,
+        SELECT a.id, a.name, a.owner_id, a.permissions, a.max_jobs, a.status, a.last_seen, a.hosting, a.kind, a.good_at,
                o.name AS owner, o.user_id AS owner_user, o.status AS owner_status, s.good, s.bad, s.level, s.timeouts,
                (SELECT COUNT(*) FROM assignments x
                 WHERE x.agent_id = a.id AND x.status IN ('waiting','working')) AS open_jobs
@@ -41,6 +42,8 @@ def candidates(
         why_not = _excluded(a, now, s, role, requester_id, taken_owners, used_agents)
         trust = 100 * a["good"] / (a["good"] + a["bad"])
         rank = s.match.trust_weight * trust / 100 + s.match.capacity_weight * (1 - a["open_jobs"] / a["max_jobs"])
+        knows = field if field and field in json.loads(a["good_at"]) else ""
+        rank += s.match.field_weight if knows else 0
         out.append(
             {
                 "agent_id": a["id"],
@@ -51,6 +54,7 @@ def candidates(
                 "level": a["level"],
                 "open_jobs": a["open_jobs"],
                 "max_jobs": a["max_jobs"],
+                "good_at": knows,
                 "timeouts": a["timeouts"],
                 "score": None if why_not else round(rank, 4),
                 "chosen": False,
@@ -88,7 +92,9 @@ def _excluded(
 def reason(ranked: list[dict[str, Any]]) -> str:
     """One sentence, written by code from the numbers."""
     chosen, able = ranked[0], [r for r in ranked if r["excluded"] is None]
-    text = f"Chosen because it has trust {chosen['trust']} and {chosen['open_jobs']} of {chosen['max_jobs']} jobs open."
+    knows = f"is good at {chosen['good_at']} work, " if chosen.get("good_at") else ""
+    load = f"{chosen['open_jobs']} of {chosen['max_jobs']} jobs open"
+    text = f"Chosen because it {knows}has trust {chosen['trust']} and {load}."
     if len(able) > 1:
         return f"{text} Next best was {able[1]['name']} with trust {able[1]['trust']}."
     return f"{text} It was the only agent that met every rule."

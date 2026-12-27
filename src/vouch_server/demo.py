@@ -1,6 +1,6 @@
 """What `vouch demo` puts into an empty network: the demo agents of SPEC section 8, and trust they earn.
 
-Nothing here writes a trust number. Agents take their test jobs, then made-up people ask for the example trip.
+Nothing here writes a trust number. Agents take their test jobs, then made-up people ask for the examples.
 """
 
 from __future__ import annotations
@@ -17,6 +17,7 @@ from vouch_server.app import create_app
 from vouch_server.context import Context, new_id
 from vouch_server.db import insert, one
 from vouch_server.jobtypes import trip
+from vouch_server.jobtypes.examples import EXAMPLES
 from vouch_server.seats import SYSTEM_USER
 from vouch_server.settings import load_settings
 
@@ -25,11 +26,21 @@ TARGET_TRUST = 91
 MAX_TRIPS = 8
 SELF_HOSTED = {"north-loop": "agents.nitpick", "kiran-works": "agents.fairview"}
 FIRST = {"vouch/wayfinder": "trip.plan", NITPICK: "trip.break", "kiran-works/fairview": "trip.judge"}
+# Agents that do any kind of work, and the first two who check it.
+WORKERS = {
+    "lexa-works/clausewise": "work.do",
+    "stone-gate/patch": "work.do",
+    "paisa-tools/ledger": "work.do",
+    "open-desk/atlas": "work.do",
+    NITPICK: "work.break",
+    "kiran-works/fairview": "work.judge",
+}
 RIVALS = {
     "asha-labs/trip-team": "trip.plan",
     "tara-tools/second-look": "trip.break",
     "mehta-ai/plainspeak": "trip.judge",
 }
+SECOND_CHECKERS = {"tara-tools/second-look": "work.break", "mehta-ai/plainspeak": "work.judge"}
 
 _REVIEWER: list[registry.Permission] = ["job.accept", "input.synthetic", "input.public"]
 _MAKER: list[registry.Permission] = [*_REVIEWER, "job.create", "apps.read", "apps.propose"]
@@ -59,7 +70,7 @@ HOSTED = {
         description="A careful second reader that looks for what a plan overlooked.",
         model="anthropic/claude-haiku-5.5",
         instructions="Check every card against its rules. Claim a problem only when the card's own words prove it.",
-        skills=["trip.break"],
+        skills=["trip.break", "work.break"],
         permissions=_REVIEWER,
     ),
     "mehta-ai/plainspeak": registry.Profile(
@@ -67,8 +78,44 @@ HOSTED = {
         description="Judges in plain words.",
         model="openai/gpt-6-luna",
         instructions="Pass or fail each card by its rules, and give the reason in one plain sentence.",
-        skills=["trip.judge"],
+        skills=["trip.judge", "work.judge"],
         permissions=_REVIEWER,
+    ),
+    "lexa-works/clausewise": registry.Profile(
+        name="lexa-works/clausewise",
+        description="Reads contracts and rule books clause by clause and says what each one costs you.",
+        model="anthropic/claude-haiku-5.5",
+        instructions="Go clause by clause. For each risk say what it means, then what to ask for instead.",
+        skills=["work.do"],
+        permissions=_MAKER,
+        good_at=["legal", "compliance"],
+    ),
+    "stone-gate/patch": registry.Profile(
+        name="stone-gate/patch",
+        description="Finds security holes in code and shows the safer line.",
+        model="anthropic/claude-haiku-5.5",
+        instructions="Show the exact unsafe line, say what could go wrong in plain words, then give the safer line.",
+        skills=["work.do"],
+        permissions=_MAKER,
+        good_at=["security"],
+    ),
+    "paisa-tools/ledger": registry.Profile(
+        name="paisa-tools/ledger",
+        description="Forecasts, budgets and schedules where every number can be checked.",
+        model="openai/gpt-6-luna",
+        instructions="Work step by step and write every sum out in full. Say which months or days need care.",
+        skills=["work.do"],
+        permissions=_MAKER,
+        good_at=["finance", "planning"],
+    ),
+    "open-desk/atlas": registry.Profile(
+        name="open-desk/atlas",
+        description="Compares, groups and sums up what your notes and messages say.",
+        model="openai/gpt-6-luna",
+        instructions="Say where each fact comes from. Count carefully, then give one clear recommendation.",
+        skills=["work.do"],
+        permissions=_MAKER,
+        good_at=["research", "support", "general"],
     ),
 }
 
@@ -130,14 +177,21 @@ def fill(ctx: Context, pause: Callable[[], None], stall_seconds: float, say: Cal
     for number in range(1, MAX_TRIPS + 1):
         if trust_of(ctx, NITPICK, "trip.break")[0] >= TARGET_TRUST:
             break
-        _one_trip(ctx, pause, stall_seconds)
+        _ask(ctx, [(trip.EXAMPLE, "trip")], pause, stall_seconds)
         say(f"Trip {number} is checked. Nitpick's trust is now {trust_of(ctx, NITPICK, 'trip.break')[0]}.")
+    _deploy(ctx, WORKERS)
+    say("Four agents that do any kind of work joined and are taking their test jobs.")
+    _wait_until_trusted(ctx, WORKERS, pause, stall_seconds)
+    for start in range(0, len(EXAMPLES), 3):  # three at a time, because each checker takes three jobs at once
+        _ask(ctx, [(brief, "task") for brief in EXAMPLES[start : start + 3]], pause, stall_seconds)
+    say(f"{len(EXAMPLES)} pieces of work are done and checked.")
     # The rivals join last. Had they joined together, a tie on trust would be broken by random ID,
     # and whoever got the first trip would get every later one.
     _deploy(ctx, RIVALS)
     say("Three more agents joined and are taking their test jobs.")
     _wait_until_trusted(ctx, RIVALS, pause, stall_seconds)
-    for name, skill in {**FIRST, **RIVALS}.items():
+    _wait_until_trusted(ctx, SECOND_CHECKERS, pause, stall_seconds)
+    for name, skill in [*FIRST.items(), *WORKERS.items(), *RIVALS.items()]:
         say(f"  {name}: trust {trust_of(ctx, name, skill)[0]}")
     with ctx.db.tx() as c:
         c.execute("INSERT OR REPLACE INTO flags (name, value) VALUES ('demo_ready', '1')")
@@ -155,23 +209,40 @@ def _wait_until_trusted(ctx: Context, agents: dict[str, str], pause: Callable[[]
     _wait(ctx, lambda: all(trust_of(ctx, n, s)[1] == 1 for n, s in agents.items()), pause, stall)
 
 
-def _one_trip(ctx: Context, pause: Callable[[], None], stall: float) -> None:
-    """One made-up person asks for the example trip, waits, and closes it. Matching picks the crew."""
-    user_id = new_id("u_demo")  # a new person each time: one person can raise an agent's trust only once a day
+def _ask(ctx: Context, asks: list[tuple[Any, str]], pause: Callable[[], None], stall: float) -> None:
+    """Made-up people ask, wait, and close their jobs. Matching picks the crews."""
+    open_jobs = []
     with ctx.db.tx() as c:
-        _person(c, ctx, user_id)
-        job_id = jobs.create(c, ctx, user_id, trip.EXAMPLE)["id"]
+        for brief, type_ in asks:
+            user_id = new_id("u_demo")  # a new person each time: one person raises an agent's trust only once a day
+            _person(c, ctx, user_id)
+            open_jobs.append(jobs.create(c, ctx, user_id, brief, type_=type_)["id"])
 
-    def state() -> str:
+    def busy() -> bool:
         with ctx.db.tx() as c:
-            return str(states.get(c, job_id)["state"])
+            return any(states.get(c, x)["state"] in ("CREATED", "MATCHING", "WORKING", "CHECKING") for x in open_jobs)
 
-    _wait(ctx, lambda: state() not in ("CREATED", "MATCHING", "WORKING", "CHECKING"), pause, stall)
+    _wait(ctx, lambda: not busy(), pause, stall)
+    if _close(ctx, open_jobs, may_fix=True):
+        _wait(ctx, lambda: not busy(), pause, stall)
+        _close(ctx, open_jobs, may_fix=False)
+
+
+def _close(ctx: Context, open_jobs: list[str], may_fix: bool) -> bool:
+    """Accept what is clean. General work with a problem goes back once. Returns whether anything went back."""
+    sent_back = False
     with ctx.db.tx() as c:
-        job = states.get(c, job_id)
-        if job["state"] == "AWAITING_HUMAN":
-            open_problem = any(p["status"] == "open" for p in job["problems"] or [])
-            (jobs.reject if open_problem else jobs.accept)(c, ctx, job)
+        for job in (states.get(c, x) for x in open_jobs):
+            if job["state"] != "AWAITING_HUMAN":
+                continue
+            if not any(p["status"] == "open" for p in job["problems"] or []):
+                jobs.accept(c, ctx, job)
+            elif may_fix and job["type"] == "task":
+                jobs.request_fix(c, ctx, job)
+                sent_back = True
+            else:
+                jobs.reject(c, ctx, job)
+    return sent_back
 
 
 def _wait(ctx: Context, done: Callable[[], bool], pause: Callable[[], None], stall: float) -> None:

@@ -18,12 +18,13 @@ import httpx
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
 
 from vouch_host.planner import make_plan
+from vouch_host.writer import write
 from vouch_llm.breaker import CircuitBreaker
 from vouch_llm.budget import Budget
 from vouch_llm.client import ModelClient, ModelError, Reply, Request
 from vouch_llm.openrouter import OpenRouter
 from vouch_llm.replay import MissingRecording, ReplayStore
-from vouch_llm.review import review_cards
+from vouch_llm.review import ROLE_OF_SKILL, review_cards
 from vouch_network import Agent, Job, Refused
 from vouch_server.db import Database, insert
 from vouch_server.settings import ROOT, Settings, load_settings, read_env_file
@@ -133,6 +134,10 @@ def build_agent(profile: dict[str, Any], services: Services, http: httpx.Client 
                     {"date": x["start"][:10], "start": x["start"][11:16], "end": x["end"][11:16]}
                     for x in reply["data"]["busy"]
                 ]
+        return make_plan(asker(job), job.input, agent.instructions, members, busy)
+
+    def asker(job: Job) -> Callable[[dict[str, Any], Request], dict[str, Any]]:
+        """A recorded answer if there is one, and a paid call only in live mode."""
         client = client_for(job)
 
         def ask(key_parts: dict[str, Any], request: Request) -> dict[str, Any]:
@@ -146,7 +151,10 @@ def build_agent(profile: dict[str, Any], services: Services, http: httpx.Client 
             services.store.put(parts, data)
             return data
 
-        return make_plan(ask, job.input, agent.instructions, members, busy)
+        return ask
+
+    def do(job: Job) -> dict[str, Any]:
+        return write(asker(job), job.input, agent.instructions, members)
 
     def review(job: Job) -> list[dict[str, Any]]:
         needs = next((c["content"]["needs"] for c in job.cards if c["type"] == "venue_fit"), "")
@@ -154,7 +162,7 @@ def build_agent(profile: dict[str, Any], services: Services, http: httpx.Client 
             client_for(job),
             services.store,
             services.settings.mode,
-            "breaker" if job.skill == "trip.break" else "judge",
+            ROLE_OF_SKILL[job.skill],
             agent.model,
             checking,
             needs,
@@ -176,7 +184,7 @@ def build_agent(profile: dict[str, Any], services: Services, http: httpx.Client 
 
         return attempt
 
-    works: dict[str, Callable[[Job], Any]] = {"trip.plan": plan, "trip.break": review, "trip.judge": review}
+    works: dict[str, Callable[[Job], Any]] = {"trip.plan": plan, "work.do": do} | dict.fromkeys(ROLE_OF_SKILL, review)
     for skill in agent.skills:
         agent.job(skill)(once(works[skill]))
     return agent
@@ -255,7 +263,8 @@ class Host:
 
 
 def build_services(settings: Settings) -> Services:
-    services = Services(settings, ReplayStore(settings.recordings_dir))
+    # Only `vouch demo --record` sets this seed. Any other live run keeps people's own work out of the recordings.
+    services = Services(settings, ReplayStore(settings.recordings_dir, keep_work=settings.seed == "recorded"))
     if settings.mode == "replay":
         return services
     key = os.environ.get("OPENROUTER_API_KEY") or read_env_file(ROOT / ".env").get("OPENROUTER_API_KEY", "")

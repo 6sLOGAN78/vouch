@@ -121,7 +121,7 @@ def _use_app(kind: str) -> Any:
         if kind == "propose":
             return gateway.propose(ctx, call, app, action, params, str(message.get("why", ""))[:300])
         reply = gateway.read(ctx, call, app, action, params)
-        if (app, action, reply["status"]) == ("calendar", "busy_times", "ok"):
+        if (app, action, reply["status"], job["type"]) == ("calendar", "busy_times", "ok", "trip"):
             # Our own question covers the whole trip, so an agent cannot hide a busy time by asking for less.
             dates = seats.brief_of(job).dates()
             whole = gateway.read(ctx, call, app, action, {"start": dates[0], "end": dates[-1]})

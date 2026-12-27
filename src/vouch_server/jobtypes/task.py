@@ -1,0 +1,347 @@
+"""Any written work: what was asked, what must be true of the answer, five rules, and review cards.
+
+Nobody can look up the right answer to "review this contract". So the work has to point at exact words in the
+person's file, code checks what code can check, and two strangers read the rest.
+"""
+
+from __future__ import annotations
+
+import math
+import random
+import re
+from typing import Any, Literal
+
+from pydantic import Field, field_validator
+
+from vouch_server.jobtypes.trip import Strict, _words, listing_words
+
+SKILLS = {"maker": "work.do", "breaker": "work.break", "judge": "work.judge"}
+FAILED = "Your work could not be finished."
+PROBLEM_FOUND = "A problem was found in your work. Choose what to do."
+READY = "Your work is checked and ready for you."
+REJECTED = "You rejected this work. Trust does not change because of an opinion."
+CLAIMS = {
+    "work_part": ("BREAKS_NEED", "MISREADS_SOURCE", "WRONG_SUM"),
+    "need_check": ("NOT_MET",),
+    "coverage": ("MISSED",),
+}
+TITLES = {
+    "BREAKS_NEED": "Goes against what you asked",
+    "MISREADS_SOURCE": "Does not match your file",
+    "WRONG_SUM": "A sum is wrong",
+    "NOT_MET": "Does not do what you asked",
+    "MISSED": "Something was left out",
+    "DOUBTED": "One checker is not convinced",
+}
+
+Field_ = Literal["legal", "security", "finance", "research", "compliance", "support", "planning", "general"]
+_FIELD_WORDS: tuple[tuple[Field_, str], ...] = (
+    ("compliance", r"tender|complian|regulat|certificat|checklist|against the rules"),
+    ("security", r"secur|vulnerab|login|code|bug|script|api\b|python|server"),
+    ("legal", r"contract|legal|law|clause|agreement|nda|lease|notice|policy|terms"),
+    ("support", r"customer|complain|support|refund|feedback|tickets?|reviews"),
+    ("finance", r"cash|budget|forecast|tax|invoice|expense|salary|salaries|money|loan|profit|accounts"),
+    ("planning", r"\bplan|schedule|roadmap|timeline|launch|event|office move"),
+    ("research", r"research|compare|supplier|market|sources?|study|find out|summar"),
+)
+
+
+def field_of(text: str) -> Field_:
+    """Which kind of agent suits these words. It only adds to the ranking: trust still decides who may work."""
+    return next((name for name, words in _FIELD_WORDS if re.search(words, text, re.IGNORECASE)), "general")
+
+
+class Brief(Strict):
+    ask: str = Field(min_length=8, max_length=1000)
+    needs: list[str] = Field(min_length=1, max_length=6)
+    material: str = Field(default="", max_length=6000)
+
+    @field_validator("needs")
+    @classmethod
+    def short_and_different(cls, needs: list[str]) -> list[str]:
+        clean = [" ".join(n.split()) for n in needs]
+        if any(not 3 <= len(n) <= 160 for n in clean) or len({n.lower() for n in clean}) != len(clean):
+            raise ValueError("each must-have is 3 to 160 characters, and no two are the same")
+        return clean
+
+
+class Part(Strict):
+    heading: str = Field(min_length=1, max_length=90)
+    text: str = Field(min_length=1, max_length=1800)
+    quotes: list[str] = Field(default_factory=list, max_length=4)
+
+    @field_validator("quotes")
+    @classmethod
+    def not_too_long(cls, quotes: list[str]) -> list[str]:
+        if any(len(q) > 400 for q in quotes):
+            raise ValueError("a quote has at most 400 characters")
+        return quotes
+
+
+class Answer(Strict):
+    """Which parts meet one must-have. Both count from 1, as people do."""
+
+    need: int = Field(ge=1, le=6)
+    parts: list[int] = Field(min_length=1, max_length=8)
+
+
+class Submission(Strict):
+    title: str = Field(min_length=1, max_length=120)
+    parts: list[Part] = Field(min_length=1, max_length=8)
+    covers: list[Answer] = Field(max_length=6)
+
+
+# ---------------------------------------------------------------- the five hard rules
+
+
+def _needs(s: Submission, brief: Brief) -> str:
+    met = {a.need for a in s.covers if all(1 <= p <= len(s.parts) for p in a.parts)}
+    lacking = [n for i, n in enumerate(brief.needs, 1) if i not in met]
+    return f"No part answers: {lacking[0]}" if lacking else ""
+
+
+def _source(s: Submission, brief: Brief) -> str:
+    file = _words(brief.material)
+    for part in s.parts:
+        for quote in part.quotes:
+            if not _words(quote) or _words(quote) not in file:
+                return f"“{_short(quote)}” is not in your file" if file else "It quotes a file, but you gave none"
+    return ""
+
+
+_NUMBER = r"[₹$€£]?\s?\d[\d,]*(?:\.\d+)?"
+_SUM = re.compile(rf"{_NUMBER}(?:\s*[+\-−–×x*÷/]\s*{_NUMBER})+\s*=\s*[-−]?{_NUMBER}")
+_MINUS, _TIMES = "-−–", "×x*"
+
+
+def _value(text: str) -> float:
+    return float(re.sub(r"[^\d.]", "", text))
+
+
+def wrong_sum(text: str) -> str:
+    """The first sum written as `a + b = c` that is not true, or an empty string."""
+    for found in _SUM.finditer(text):
+        left, right = found.group().rsplit("=", 1)
+        numbers = [_value(n) for n in re.findall(_NUMBER, left)]
+        signs = re.findall(r"[+\-−–×x*÷/]", left)
+        total, term = 0.0, numbers[0]
+        for sign, number in zip(signs, numbers[1:], strict=True):
+            if sign in _TIMES:
+                term *= number
+            elif sign in "÷/":
+                term = term / number if number else math.inf
+            else:
+                total, term = total + term, -number if sign in _MINUS else number
+        total += term
+        stated = _value(right) * (-1 if right.strip()[0] in "-−" else 1)
+        rounded = "÷" in left or "/" in left or "." in left
+        if abs(total - stated) > (abs(total) * 0.005 + 0.01 if rounded else 0.01):
+            return f"{found.group().strip()} should be {total:,.10g}"
+    return ""
+
+
+def _sums(s: Submission, _: Brief) -> str:
+    return next((w for p in s.parts if (w := wrong_sum(p.text))), "")
+
+
+_CONTACT = re.compile(r"https?://\S+|www\.\S+|[\w.+-]+@[\w-]+\.\w+|\+\d{1,3}[\s-]?\d{6,12}|(?<![\d,.])[6-9]\d{9}(?!\d)")
+
+
+def _safe(s: Submission, brief: Brief) -> str:
+    given = brief.material + brief.ask
+    found = (m.group() for p in s.parts for m in _CONTACT.finditer(f"{p.heading} {p.text}"))
+    return "It adds a link or contact that you did not give" if any(x.rstrip(".,)") not in given for x in found) else ""
+
+
+_UNFINISHED = re.compile(r"\bTODO\b|\bTBD\b|lorem ipsum|\[(?:insert|your|add)\b|as an ai\b", re.IGNORECASE)
+
+
+def _finished(s: Submission, _: Brief) -> str:
+    left = next((m.group() for p in s.parts if (m := _UNFINISHED.search(f"{p.heading} {p.text}"))), None)
+    return f"It still says “{left}”" if left else ""
+
+
+def check(s: Submission, brief: Brief, _: dict[str, Any] | None = None) -> list[dict[str, Any]]:
+    found = (
+        ("needs", "Every must-have is answered", _needs(s, brief)),
+        ("source", "Quotes are word for word from your file", _source(s, brief)),
+        ("sums", "Every written-out sum is right", _sums(s, brief)),
+        ("safe", "No links or contacts you did not give", _safe(s, brief)),
+        ("finished", "Nothing is left unfinished", _finished(s, brief)),
+    )
+    return [{"id": i, "label": label, "ok": not detail, "detail": detail} for i, label, detail in found]
+
+
+def _short(text: str) -> str:
+    return text if len(text) <= 60 else text[:57].rstrip() + "..."
+
+
+# ---------------------------------------------------------------- review cards
+
+
+def _part_card(needs: list[str], part: dict[str, Any]) -> dict[str, Any]:
+    return {"type": "work_part", "content": {"must_haves": needs, **part}}
+
+
+def _need_card(need: str, parts: list[dict[str, Any]]) -> dict[str, Any]:
+    return {"type": "need_check", "content": {"must_have": need, "parts": parts}}
+
+
+def _coverage_card(needs: list[str], file: str, parts: list[dict[str, Any]]) -> dict[str, Any]:
+    """Headings and quotes only. With the full text, a wrong part could be spotted by comparing cards."""
+    covered = [{"heading": p["heading"], "quotes": p["quotes"]} for p in parts]
+    return {"type": "coverage", "content": {"must_haves": needs, "file": file, "covered": covered}}
+
+
+def cards(plan: dict[str, Any], brief: Brief) -> list[dict[str, Any]]:
+    """Split the work into cards that make sense alone. `subject` and `item_id` stay on the server."""
+    parts = plan["parts"]
+    out = [
+        {**_part_card(brief.needs, p), "subject": p["heading"], "item_id": f"part-{i}"} for i, p in enumerate(parts, 1)
+    ]
+    for answer in sorted(plan["covers"], key=lambda a: a["need"]):
+        need = brief.needs[answer["need"] - 1]
+        shown = [parts[i - 1] for i in answer["parts"]]
+        out.append({**_need_card(need, shown), "subject": need, "item_id": f"part-{answer['parts'][0]}"})
+    if brief.material:
+        out.append({**_coverage_card(brief.needs, brief.material, parts), "subject": "Your file", "item_id": None})
+    return out
+
+
+def text_of(card: dict[str, Any]) -> str:
+    """The words a checker may quote from this card."""
+    c = card["content"]
+    if card["type"] == "coverage":
+        return str(c["file"])
+    shown = c["parts"] if card["type"] == "need_check" else [c]
+    return "\n".join(f"{p['heading']}\n{p['text']}" for p in shown)
+
+
+def holds(card: dict[str, Any], claim: str | None, evidence: dict[str, Any]) -> bool:
+    """A claim needs the right kind of card and at least two exact words from it."""
+    quote = _words(str(evidence.get("quote", "")))
+    return claim in CLAIMS[card["type"]] and len(quote.split()) >= 2 and quote in _words(text_of(card))
+
+
+def _covers(quote: str, proof: str) -> bool:
+    q, p = set(_words(quote).split()), set(_words(proof).split())
+    return len(q & p) >= min(2, len(p)) and len(q & p) >= min(len(q), len(p)) * 2 / 3
+
+
+def found_plant(card: dict[str, Any], truth: Any, claim: str | None, evidence: dict[str, Any]) -> bool:
+    """Finding the wrong words is what counts. Two honest readers may name the same mistake differently."""
+    return holds(card, claim, evidence) and (not truth or _covers(str(evidence["quote"]), truth))
+
+
+# ---------------------------------------------------------------- hidden checks and test jobs
+
+
+def tests(
+    rng: random.Random, brief: Brief, _: list[dict[str, Any]], plants: int, controls: int
+) -> list[tuple[dict[str, Any], str, Any]]:
+    """Cards from one prepared work. Each piece exists right and wrong, so knowing its heading helps nobody."""
+    from vouch_server.jobtypes.known_work import KNOWN, Piece  # it is built from the classes above
+
+    work = rng.choice([w for w in KNOWN if w.brief.ask != brief.ask])
+    pieces = rng.sample([*work.parts, *work.answers, None], plants + controls)
+    out: list[tuple[dict[str, Any], str, Any]] = []
+    for n, piece in enumerate(pieces):
+        wrong = n < plants
+        kind = "plant" if wrong else "control"
+        if piece is None:
+            left_out = rng.choice(work.parts) if wrong else None
+            shown = [{"heading": p.heading, "quotes": [p.source]} for p in work.parts if p is not left_out]
+            card = _coverage_card(work.brief.needs, work.brief.material, shown)
+            out.append((card, kind, left_out.source if left_out else None))
+        elif isinstance(piece, Piece):
+            text = piece.wrong if wrong else piece.right
+            card = _part_card(work.brief.needs, {"heading": piece.heading, "text": text, "quotes": [piece.source]})
+            out.append((card, kind, piece.proof if wrong else None))
+        else:
+            text = piece.wrong if wrong else piece.right
+            card = _need_card(piece.need, [{"heading": piece.heading, "text": text, "quotes": []}])
+            out.append((card, kind, "" if wrong else None))
+    return out
+
+
+def test_brief(rng: random.Random) -> Brief:
+    from vouch_server.jobtypes.known_work import KNOWN
+
+    return rng.choice(KNOWN).brief
+
+
+def test_faults(plan: dict[str, Any], brief: Brief) -> int:
+    """A test job has facts that a careful answer cannot leave out."""
+    from vouch_server.jobtypes.known_work import KNOWN
+
+    work = next(w for w in KNOWN if w.brief.ask == brief.ask)
+    said = f" {_words(' '.join(p['heading'] + ' ' + p['text'] for p in plan['parts']))} "
+    return sum(not any(f" {_words(way)} " in said for way in fact) for fact in work.facts)
+
+
+# ---------------------------------------------------------------- what the two checkers found
+
+
+def problem(
+    card: dict[str, Any], claim: dict[str, Any] | None, verdict: dict[str, Any] | None, _: Brief
+) -> dict[str, Any] | None:
+    fails = bool(verdict and verdict["verdict"] == "fail")
+    if claim and claim["claim"] and holds(card, claim["claim"], claim["evidence"]):
+        quote = listing_words(text_of(card), claim["evidence"]["quote"])
+        return {"code": claim["claim"], "quote": quote, "explanation": claim["explanation"], "by_breaker": True}
+    if fails:
+        return {"code": "DOUBTED", "quote": "", "explanation": (verdict or {})["reason"], "by_breaker": False}
+    return None
+
+
+def confirmed(_: dict[str, Any], __: Brief) -> bool:
+    return False  # readers found it, not code, and the page says so
+
+
+def code_findings(_: dict[str, Any], __: Brief) -> list[dict[str, Any]]:
+    return []
+
+
+def maker_faults(_: dict[str, Any], __: Brief, found: list[dict[str, Any]], ___: str | None) -> int:
+    """One mark at most: two readers agreeing is strong evidence, but it is not proof."""
+    return int(any(p["judge_agrees"] and len(p["found_by"]) == 2 for p in found))
+
+
+# ---------------------------------------------------------------- how it is shown
+
+
+def title(brief: dict[str, Any]) -> str:
+    return _short(" ".join(brief["ask"].split()).rstrip("."))
+
+
+def headline(plan: dict[str, Any]) -> str:
+    return f"{len(plan['parts'])} part{'s' if len(plan['parts']) > 1 else ''}"
+
+
+def for_maker(brief: Brief) -> dict[str, Any]:
+    return {"brief": {**brief.model_dump(mode="json"), "field": field_of(brief.ask)}}
+
+
+def view(plan: dict[str, Any], _: dict[str, Any], previous: dict[str, Any] | None) -> dict[str, Any]:
+    before = {(p["heading"], p["text"]) for p in previous["parts"]} if previous else None
+    return {
+        "title": plan["title"],
+        "parts": [
+            {**p, "changed": before is not None and (p["heading"], p["text"]) not in before} for p in plan["parts"]
+        ],
+        "covers": plan["covers"],
+    }
+
+
+CHECKED = [
+    "Every must-have, read by two separate agents",
+    "Quotes from your file, word for word",
+    "Every written-out sum",
+    "Links and contacts that you did not give",
+    "What your file says that the work could have left out",
+]
+NOT_CHECKED = [
+    "Facts that are not in your file",
+    "Anything you did not list as a must-have",
+    "Whether you should act on it: for law, tax or health, ask a professional too",
+]

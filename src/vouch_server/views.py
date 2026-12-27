@@ -6,22 +6,22 @@ import json
 import sqlite3
 from typing import Any
 
-from vouch_server import events, release
+from vouch_server import events
 from vouch_server.context import Context
 from vouch_server.db import one, rows
 from vouch_server.errors import not_found
+from vouch_server.jobtypes import kinds
 from vouch_server.seats import SYSTEM_USER
 from vouch_server.states import UNFINISHED, get
 from vouch_server.trust import shown
 
 
 def summary(job: dict[str, Any]) -> dict[str, Any]:
-    brief = job["input"]["brief"]
     return {
         "id": job["id"],
-        "type": "trip",
+        "type": job["type"],
         "state": job["state"],
-        "title": f"{brief['days']} days in {brief['city']} for {brief['people']}",
+        "title": kinds.of(job).title(job["input"]["brief"]),
         "created_at": job["created_at"],
         "updated_at": job["updated_at"],
         "needs_you": job["state"] == "AWAITING_HUMAN",
@@ -33,17 +33,19 @@ def job_view(c: sqlite3.Connection, job: dict[str, Any]) -> dict[str, Any]:
     brief = job["input"]["brief"]
     ch = job["challenge"]
 
-    def plan(which: str, before: str | None = None) -> dict[str, Any] | None:
+    def made(type_: str, which: str, before: str | None = None) -> dict[str, Any] | None:
         old = job[before] if before else None
-        return release.view(job[which], brief["people"], brief["budget"], old) if job[which] else None
+        return kinds.of(job).view(job[which], brief, old) if job[which] and job["type"] == type_ else None
 
     return {
         **summary(job),
         "brief": brief,
         "revision": job["revision"],
         "note": job["note"],
-        "plan": plan("plan", "previous_plan"),
-        "previous_plan": plan("previous_plan"),
+        "plan": made("trip", "plan", "previous_plan"),
+        "previous_plan": made("trip", "previous_plan"),
+        "work": made("task", "plan", "previous_plan"),
+        "previous_work": made("task", "previous_plan"),
         "rules": job["rules"] or [],
         "crew": [_seat(c, x) for x in rows(c, "SELECT * FROM assignments WHERE job_id = ? ORDER BY rowid", job["id"])],
         "problems": job["problems"] or [],
@@ -62,13 +64,13 @@ def job_view(c: sqlite3.Connection, job: dict[str, Any]) -> dict[str, Any]:
 
 
 def _actions(job: dict[str, Any]) -> list[str]:
-    main = job["parent_id"] is None
+    main, trip = job["parent_id"] is None, ["sabotage"] if job["type"] == "trip" else []
     if job["state"] == "AWAITING_HUMAN":
         is_open = any(p["status"] == "open" for p in job["problems"] or [])
-        return [*(["fix", "dismiss"] if is_open else ["accept"]), "reject", "stop", "sabotage"]
+        return [*(["fix", "dismiss"] if is_open else ["accept"]), "reject", "stop", *trip]
     if job["state"] in UNFINISHED:
         return ["stop"]
-    return ["add_to_calendar", "sabotage"] if job["state"] == "ACCEPTED" and main else []
+    return ["add_to_calendar", "sabotage"] if job["state"] == "ACCEPTED" and main and trip else []
 
 
 def _seat(c: sqlite3.Connection, x: dict[str, Any]) -> dict[str, Any]:
@@ -127,6 +129,7 @@ def agent_view(c: sqlite3.Connection, ctx: Context, a: dict[str, Any], viewer_id
         # How a member works stays private to the developer. Its name is public.
         "members": [{"name": m["name"], "role": m["name"].replace("-", " ")} for m in json.loads(a["members"] or "[]")],
         "permissions": json.loads(a["permissions"]),
+        "good_at": json.loads(a["good_at"]),
         "skills": [
             {
                 "skill": s["skill"], "trust": shown(s["good"], s["bad"]), "level": s["level"],

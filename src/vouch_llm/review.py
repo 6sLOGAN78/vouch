@@ -12,8 +12,16 @@ from .schema import matches
 _ROLES = {
     "breaker": (prompts.BREAKER_VERSION, prompts.BREAKER_SYSTEM, prompts.BREAKER_SCHEMA),
     "judge": (prompts.JUDGE_VERSION, prompts.JUDGE_SYSTEM, prompts.JUDGE_SCHEMA),
+    "work_breaker": (prompts.WORK_BREAKER_VERSION, prompts.WORK_BREAKER_SYSTEM, prompts.WORK_BREAKER_SCHEMA),
+    "work_judge": (prompts.WORK_JUDGE_VERSION, prompts.WORK_JUDGE_SYSTEM, prompts.JUDGE_SCHEMA),
 }
-_CARD_TYPES = ("venue_fit", "day_schedule", "cost_block")
+_CARD_TYPES = ("venue_fit", "day_schedule", "cost_block", "work_part", "need_check", "coverage")
+ROLE_OF_SKILL = {
+    "trip.break": "breaker",
+    "trip.judge": "judge",
+    "work.break": "work_breaker",
+    "work.judge": "work_judge",
+}
 
 
 def _check_answer(answer: Object, schema: Object) -> None:
@@ -44,7 +52,7 @@ def _batch(
         system,
         f"<review_data>\n{text}\n</review_data>",
         schema,
-        max_tokens=4096,
+        max_tokens=6000 if parts["role"].startswith("work") else 4096,
     )
     result = client.ask(request).data
     if not matches(result, schema):
