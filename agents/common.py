@@ -9,13 +9,18 @@ from typing import Any
 
 import httpx
 
+from vouch_llm.budget import Budget
 from vouch_llm.client import ModelError
 from vouch_llm.openrouter import OpenRouter
 from vouch_llm.replay import ReplayStore
 from vouch_llm.review import review_cards
 from vouch_network import Agent, Job
 
-RECORDINGS = Path(__file__).resolve().parents[1] / "recordings"
+ROOT = Path(__file__).resolve().parents[1]
+RECORDINGS = ROOT / "recordings"
+SPENDING = ROOT / "data" / "model-budget.json"  # shared with the hosted runner, so one limit covers every demo agent
+DAILY_LIMIT_USD = 0.10
+CALLS_PER_JOB = 12
 
 
 def reviewer(
@@ -23,12 +28,10 @@ def reviewer(
 ) -> Agent:
     """An agent that reviews cards. VOUCH_MODE is "replay" (recorded AI replies) or "live"."""
     mode = os.environ.get("VOUCH_MODE", "replay")
-    client = None
-    if mode == "live":
-        key = os.environ.get("OPENROUTER_API_KEY", "")
-        if not key:
-            raise SystemExit("Live mode needs OPENROUTER_API_KEY in your environment.")
-        client = OpenRouter(httpx.Client(), key)
+    key = os.environ.get("OPENROUTER_API_KEY", "")
+    if mode == "live" and not key:
+        raise SystemExit("Live mode needs OPENROUTER_API_KEY in your environment.")
+    http, budget = httpx.Client(), Budget(SPENDING, DAILY_LIMIT_USD, CALLS_PER_JOB)
     store = ReplayStore(settings.pop("recordings", RECORDINGS))
     agent = Agent(
         name,
@@ -46,6 +49,9 @@ def reviewer(
         if job.assignment_id in gave_up:  # do not pay for the same failing call every second
             return None
         needs = next((c["content"]["needs"] for c in job.cards if c["type"] == "venue_fit"), "")
+        client = None
+        if mode == "live":
+            client = OpenRouter(http, key, budget=budget, job_id=job.id, worst_case_cost=0.005)
         try:
             answers = review_cards(client, store, mode, role, model, instructions, needs, job.cards)
         except ModelError:
