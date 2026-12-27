@@ -2,7 +2,8 @@
 
 import * as React from "react";
 import Link from "next/link";
-import { Activity, LogIn, LogOut, ShieldCheck, User as UserIcon } from "lucide-react";
+import { Activity, LogIn, LogOut, ShieldCheck } from "lucide-react";
+import { Face } from "@/components/agents/Face";
 import { Popover } from "@/components/ui/Popover";
 import { Button } from "@/components/ui/Button";
 import { showToast } from "@/components/ui/Toast";
@@ -50,7 +51,7 @@ export function AccountMenu({ user, meta }: { user: User | null | undefined; met
         ) : (
           <Link
             href="/signin/"
-            className="vouch-pressable inline-flex min-h-11 sm:min-h-9 items-center gap-1.5 rounded-[10px] border border-metal bg-metal px-3.5 text-sm font-medium text-on-fill hover:bg-metal-hover"
+            className="vouch-pressable inline-flex min-h-11 sm:min-h-9 items-center gap-1.5 rounded-lg border border-accent bg-accent px-3.5 text-sm font-medium text-on-accent hover:bg-accent-hover"
           >
             <LogIn className="h-4 w-4" aria-hidden="true" />
             Sign in
@@ -64,16 +65,13 @@ export function AccountMenu({ user, meta }: { user: User | null | undefined; met
     <Popover
       open={open}
       onOpenChange={setOpen}
-      align="end"
+      align="start"
       className="w-72 p-2"
+      side="top"
       trigger={
-        <button
-          type="button"
-          aria-label={`Account menu for ${user.email}`}
-          title={user.email}
-          className="vouch-pressable inline-flex h-11 w-11 items-center justify-center rounded-[10px] border border-edge bg-surface text-metal hover:bg-surface-subtle cursor-pointer"
-        >
-          <UserIcon className="h-5 w-5" aria-hidden="true" />
+        <button type="button" aria-label={`Account menu for ${user.email}`} className="side-link min-w-0 flex-1 cursor-pointer">
+          <Face name={user.email} size={28} />
+          <span className="truncate">{user.email.split("@")[0]}</span>
         </button>
       }
     >
@@ -81,7 +79,7 @@ export function AccountMenu({ user, meta }: { user: User | null | undefined; met
         <p className="type-small font-medium text-ink truncate">{user.email}</p>
         <div className="mt-1 flex flex-wrap items-center gap-2 type-caption text-ink-soft">
           {user.role === "admin" ? (
-            <span className="inline-flex items-center gap-1 text-metal font-medium">
+            <span className="inline-flex items-center gap-1 text-accent-text font-medium">
               <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
               Admin
             </span>

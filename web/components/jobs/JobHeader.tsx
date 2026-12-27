@@ -66,8 +66,8 @@ export function verdict(job: Job): { tone: Tone; title: string; detail: string }
 
 const ICON = { busy: Loader2, problem: TriangleAlert, good: CircleCheck, stopped: OctagonX };
 const ICON_STYLE: Record<Tone, string> = {
-  busy: "text-metal motion-safe:animate-spin",
-  problem: "text-organic",
+  busy: "text-accent-text animate-spin",
+  problem: "text-warn",
   good: "text-green",
   stopped: "text-red",
 };

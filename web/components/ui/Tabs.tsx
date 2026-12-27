@@ -40,7 +40,7 @@ export function Tabs<V extends string = string>({
       <div className="overflow-x-auto -mx-1 px-1">
         <BaseTabs.List
           aria-label={ariaLabel}
-          className="relative inline-flex min-w-max items-center rounded-[10px] border border-edge bg-surface-subtle p-1"
+          className="relative inline-flex min-w-max items-center rounded-lg border border-edge bg-surface-subtle p-1"
         >
           <BaseTabs.Indicator className="vouch-tab-indicator" />
           {items.map((item) => (

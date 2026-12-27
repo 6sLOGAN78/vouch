@@ -19,12 +19,12 @@ export function takeAsk(): string {
 }
 
 const KINDS: [Tool, RegExp][] = [
-  ["food", /tiffin|lunch|dinner|menu|recipe|cook|food|meal|diet|grocer/i],
-  ["study", /test|exam|class|lesson|homework|teach|student|school|quiz|syllabus|study|learn/i],
-  ["code", /code|bug|app|website|script|api|python|java|excel|formula|login/i],
-  ["money", /budget|money|tax|rent|bill|price|cost|loan|salary|invoice|expense|emi/i],
-  ["plan", /trip|travel|plan|event|wedding|party|schedule|move|weekend/i],
-  ["check", /check|review|contract|agreement|legal|proof|clause|mistake/i],
+  ["legal", /contract|legal|law|clause|agreement|nda|notice|court|lease|policy|privacy|gdpr|dpdp/i],
+  ["code", /code|bug|api|script|python|java|security|login|server|sql|deploy/i],
+  ["money", /budget|money|tax|cash|invoice|forecast|price|cost|loan|salary|expense|audit|account/i],
+  ["check", /check|review|tender|compliance|verify|proof|rules|test/i],
+  ["research", /research|compare|find|market|rival|study|source|data|report|summar/i],
+  ["plan", /plan|schedule|roadmap|trip|travel|event|launch/i],
 ];
 
 /** Which kind of agent suits these words. Only for the drawing: the server chooses real agents by rules. */

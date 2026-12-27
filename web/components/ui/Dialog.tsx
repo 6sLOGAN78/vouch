@@ -37,7 +37,7 @@ export function Dialog({
         <BaseDialog.Viewport className="fixed inset-0 z-50 flex items-center justify-center p-4 overflow-y-auto">
           <BaseDialog.Popup
             className={cn(
-              "vouch-modal w-full rounded-[18px] border border-edge bg-surface p-6 text-ink my-auto",
+              "vouch-modal w-full rounded-xl border border-edge bg-surface p-6 text-ink my-auto",
               WIDTH_CLASSES[size]
             )}
             style={{ boxShadow: "var(--shadow-modal)" }}
@@ -55,7 +55,7 @@ export function Dialog({
               </div>
               <BaseDialog.Close
                 aria-label="Close dialog"
-                className="vouch-pressable -mt-1.5 -mr-1.5 inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-[10px] text-ink-soft hover:bg-surface-subtle hover:text-ink cursor-pointer"
+                className="vouch-pressable -mt-1.5 -mr-1.5 inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-ink-soft hover:bg-surface-subtle hover:text-ink cursor-pointer"
               >
                 <X className="h-5 w-5" aria-hidden="true" />
               </BaseDialog.Close>

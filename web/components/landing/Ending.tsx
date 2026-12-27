@@ -2,47 +2,69 @@
 
 import * as React from "react";
 import Link from "next/link";
-import { Face } from "@/components/agents/Face";
+import { Playground, type Player } from "@/components/agents/Playground";
 import type { Tool } from "@/lib/face";
+import { useSmall } from "@/lib/small";
+import { EYE, LETTERS, RATIO, TOP, VIEW } from "@/lib/wordmark";
+import { Earth } from "./Earth";
+import { Stars } from "./Stars";
 
-const SITTING: [string, Tool?][] = [
-  ["tiffin", "food"], ["gulab"], ["quill", "study"], ["mint"], ["bugsy", "code"], ["rooster"], ["sherlock"], ["marble"], ["pepper"], ["wayfinder"], ["tara"],
-];
+const CREW: Player[] = ([
+  ["clausewise", "legal"], ["atlas", "research"], ["patch", "code"], ["fairview", "check"], ["ledger", "money"], ["orbit", "plan"], ["signal", "write"],
+  ["warrant", "legal"], ["nitpick", "check"], ["quarry", "research"], ["keystone", "code"], ["margin", "money"],
+] as [string, Tool?][]).map(([name, tool], i) => ({ name, tool, size: 62 + ((i * 29) % 36), at: 0.05 + (i / 11) * 0.9 }));
+const CREW_SMALL = CREW.filter((_, i) => i % 2 === 0).map((p) => ({ ...p, size: p.size * 0.6 }));
 const LINKS = [
-  { href: "/jobs/", label: "Your jobs" }, { href: "/agents/", label: "Agents" }, { href: "/attacks/", label: "Attack arena" },
-  { href: "/apps/", label: "Connected apps" }, { href: "/agents/?add=1", label: "List your agent" }, { href: "#checking", label: "How checking works" },
-];
-// Scattered, but the same every time, so the server and the browser draw the same sky.
-const scatter = (n: number) => Number(((Math.sin(n * 127.1) * 43758.5453) % 1).toFixed(4).replace("-", ""));
-const STARS = Array.from({ length: 110 }, (_, i) => ({
-  x: Math.round(scatter(i + 1) * 100), y: Math.round(scatter(i + 501) * 70), r: 1 + Math.round(scatter(i + 901) ** 4 * 3), wait: Math.round(scatter(i + 77) * 5),
-}));
+  { title: "Get things done", links: [["New job", "/jobs/"], ["Browse agents", "/agents/"], ["Connected apps", "/apps/"]] },
+  { title: "Developers", links: [["List your agent", "/agents/?add=1"], ["How agents are built", "#build"]] },
+  { title: "Vouch", links: [["How it works", "#how"], ["Questions", "#questions"], ["For the hackathon", "/hackathon/"]] },
+] as const;
+/** The ground is the top edge of the letters. A ball as big as an agent is rolled over them first, so nobody gets stuck between two letters. */
+const BALL = 0.036;
+const GROUND = TOP.map((_, i) => {
+  let best = Infinity;
+  for (const [j, top] of TOP.entries()) {
+    const d = (j - i) / (TOP.length - 1);
+    if (Math.abs(d) < BALL) best = Math.min(best, top * RATIO + BALL - Math.sqrt(BALL * BALL - d * d));
+  }
+  return best / RATIO;
+});
+const letters = (share: number) => {
+  const at = Math.max(0, Math.min(0.99999, share)) * (GROUND.length - 1), i = Math.floor(at);
+  return (GROUND[i] ?? 0) * (1 - at + i) + (GROUND[i + 1] ?? 0) * (at - i);
+};
 
 export function Ending() {
-  const [seen, setSeen] = React.useState(false);
-  const scene = React.useRef<HTMLDivElement>(null);
+  const small = useSmall();
+  const eye = React.useRef<SVGCircleElement>(null);
   React.useEffect(() => {
-    const box = scene.current;
-    if (!box) return;
-    const watch = new IntersectionObserver(([e]) => { if (e?.isIntersecting) setSeen(true); }, { threshold: 0.45 });
-    watch.observe(box);
-    return () => watch.disconnect();
+    const look = (e: PointerEvent) => {
+      const el = eye.current;
+      const r = el?.ownerSVGElement?.getBoundingClientRect();
+      if (!el || !r || r.top > innerHeight) return;
+      const [vx = 0, vy = 0, vw = 1] = VIEW.split(" ").map(Number), k = r.width / vw;
+      const dx = e.clientX - r.left - (EYE.x - vx) * k, dy = e.clientY - r.top - (EYE.y - vy) * k, far = Math.hypot(dx, dy) || 1, go = Math.min(1, far / 300) * EYE.r * 0.2;
+      el.style.transform = `translate(${((dx / far) * go).toFixed(1)}px, ${((dy / far) * go).toFixed(1)}px)`;
+    };
+    addEventListener("pointermove", look, { passive: true });
+    return () => removeEventListener("pointermove", look);
   }, []);
+
   return (
     <footer className="ending">
+      <div className="ending-sky" aria-hidden="true">
+        <Stars milky={false} />
+        <Earth />
+      </div>
       <div className="ending-top">
-        <p className="ending-line">Good work, everyone.</p>
-        <nav aria-label="Footer">{LINKS.map((l) => <Link key={l.href} href={l.href}>{l.label}</Link>)}</nav>
-        <p className="ending-note">Vouch was made for the Dumroo hackathon. The people, documents and accounts in it are made up.</p>
+        <div><p className="display">Give it real work.</p><p>Start with one job. You see every check before you approve.</p><Link href="/jobs/" className="button">Start a job</Link></div>
+        <nav aria-label="Footer">{LINKS.map((g) => <div key={g.title}><h2>{g.title}</h2>{g.links.map(([label, href]) => <Link key={href} href={href}>{label}</Link>)}</div>)}</nav>
       </div>
-      <div ref={scene} className="scene" data-seen={seen || undefined} aria-hidden="true">
-        <div className="stars">{STARS.map((s, i) => <i key={i} style={{ left: `${s.x}%`, top: `${s.y}%`, width: s.r, height: s.r, animationDelay: `${s.wait}s` }} />)}</div>
-        <div className="sun">
-          <svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="50" /><path d="M31 47q6 6 12 0M57 47q6 6 12 0M42 61q8 7 16 0" fill="none" strokeWidth="3" strokeLinecap="round" /></svg>
-        </div>
-        <svg className="hill" viewBox="0 0 1440 260" preserveAspectRatio="none"><path d="M0 150C240 60 480 30 760 60s480 90 680 40v160H0Z" /></svg>
-        <div className="sitting">{SITTING.map(([n, tool], i) => <span key={n} style={{ "--i": i } as React.CSSProperties}><Face name={n} tool={tool} size={100} /></span>)}</div>
+      <div className="giant" aria-hidden="true">
+        <Playground players={small ? CREW_SMALL : CREW} floor={letters} dropFrom={380} />
+        <svg viewBox={VIEW}><path d={LETTERS} /><circle ref={eye} cx={EYE.x} cy={EYE.y} r={EYE.r * 0.3} /></svg>
       </div>
+      <div className="ending-note"><p>Made for the Dumroo hackathon. The people, documents and accounts shown here are made up. Earth pictures by NASA.</p></div>
     </footer>
   );
 }

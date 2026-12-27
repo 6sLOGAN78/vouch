@@ -1,135 +1,86 @@
 import * as React from "react";
 import { cn } from "@/lib/cn";
-import { faceOf, type Tool } from "@/lib/face";
+import { faceOf, type Eyes, type Tool } from "@/lib/face";
+import { useCalm } from "@/lib/motion";
 
-const LINE = "var(--face-line)";
-
-const TOOLS: Record<Tool, React.ReactNode> = {
-  write: (
-    <g transform="translate(82 6) rotate(38)" stroke={LINE} strokeWidth="2.4" strokeLinejoin="round">
-      <rect x="-5" y="-6" width="10" height="38" rx="2" fill="#FFC21A" />
-      <path d="M-5 32 0 42 5 32Z" fill="#F4E3C8" />
-      <rect x="-5" y="-10" width="10" height="7" rx="2" fill="#FF8CC6" />
-    </g>
-  ),
-  check: (
-    <g transform="translate(80 72)" fill="none" strokeLinecap="round">
-      <path d="m13 13 13 14" stroke={LINE} strokeWidth="8" />
-      <circle r="16" fill="#fff" fillOpacity=".45" stroke={LINE} strokeWidth="5" />
-      <path d="M-8-4a9 9 0 0 1 6-5" stroke="#fff" strokeWidth="3.4" />
-    </g>
-  ),
-  study: (
-    <g transform="translate(50 6)">
-      <path d="M-19 4v13q19 9 38 0V4Z" fill="#24358F" />
-      <path d="M-36 0 0-14 36 0 0 14Z" fill="#3A4FC4" />
-      <path d="M28 2v18" stroke="#FFC21A" strokeWidth="3" />
-      <circle cx="28" cy="22" r="4" fill="#FFC21A" />
-    </g>
-  ),
-  food: (
-    <g transform="translate(50 6)" stroke="#15151A" strokeWidth="2.6" strokeLinejoin="round">
-      <path d="M-22 10v-12a14 14 0 0 1 6-26 18 18 0 0 1 32 0 14 14 0 0 1 6 26v12Z" fill="#fff" />
-      <path d="M-21 2h42" />
-    </g>
-  ),
-  code: (
-    <g transform="translate(50 6)" stroke={LINE}>
-      <path d="M0 6V-12" strokeWidth="4" />
-      <circle cy="-17" r="7" fill="#C9F23B" strokeWidth="3" />
-    </g>
-  ),
-  money: (
-    <g transform="translate(84 78)" fill="none" strokeLinecap="round" strokeLinejoin="round">
-      <circle r="16" fill="#FFC21A" stroke="#15151A" strokeWidth="3.4" />
-      <path d="M-6-7H7M-6-1.5H7M-5-7c9 0 9 8 0 8l8 8" stroke="#15151A" strokeWidth="2.8" />
-    </g>
-  ),
-  plan: (
-    <g transform="translate(84 22)" stroke="#15151A">
-      <path d="M0 24C-15 8-16 0-16-5a16 16 0 0 1 32 0c0 5-1 13-16 29Z" fill="#FF5B35" strokeWidth="3.2" />
-      <circle cy="-5" r="5.5" fill="#fff" strokeWidth="2.6" />
-    </g>
-  ),
+// Line icons on the small badge, drawn in a 24 by 24 box.
+const TOOLS: Record<Tool, string> = {
+  write: "M4 20l1-4L16 5l3 3L8 19zM14 7l3 3",
+  check: "M5 12.5l4.5 4.5L19 7.5",
+  research: "M10.5 4a6.5 6.5 0 1 1 0 13a6.5 6.5 0 1 1 0-13zM15.5 15.5L20 20",
+  code: "M8 7l-5 5 5 5M16 7l5 5-5 5",
+  money: "M5 19V11M12 19V5M19 19v-6",
+  plan: "M4 6h16M4 12h10M4 18h13",
+  legal: "M12 4v16M7 20h10M5 7h14M5 7l-3 7h6zM19 7l-3 7h6z",
 };
 
-function Mouth({ kind, y, ink }: { kind: number; y: number; ink: string }) {
-  const line = { stroke: ink, strokeWidth: 4, fill: "none", strokeLinecap: "round" } as const;
-  if (kind === 0) return <path d={`M41 ${y}q9 9 18 0`} {...line} />;
-  if (kind === 1) {
-    return (
-      <>
-        <path d={`M39 ${y - 1}h22a11 11 0 0 1-22 0Z`} fill={ink} />
-        <path d={`M45 ${y + 7}a6.5 5 0 0 1 10 0a10 10 0 0 1-10 0Z`} fill="#FF6B6B" />
-      </>
-    );
-  }
-  if (kind === 2) return <path d={`M43 ${y + 1}h14`} {...line} />;
-  if (kind === 3) return <ellipse cx="50" cy={y + 2} rx="5" ry="6" fill={ink} />;
-  return <path d={`M42 ${y + 2}q8 6 17-4`} {...line} />;
+function Eye({ kind, x, side, glow }: { kind: Eyes; x: number; side: -1 | 1; glow: string }) {
+  if (kind === "dots") return <circle cx={x} cy="49" r="5.6" fill={glow} />;
+  if (kind === "wide") return <rect x={x - 7} y="45" width="14" height="8" rx="4" fill={glow} />;
+  if (kind === "scan") return <circle cx={x} cy="49" r="5.2" fill="none" stroke={glow} strokeWidth="3.4" />;
+  if (kind === "slant") return <path d={`M${x - 6 * side} 45.5L${x + 6 * side} 52`} stroke={glow} strokeWidth="6" strokeLinecap="round" transform={`rotate(${side * -52} ${x} 49)`} />;
+  return <rect x={x - 3.8} y="41.5" width="7.6" height="15" rx="3.8" fill={glow} />;
 }
 
 /** Decorative: the agent's name must be written next to it. */
-export function Face({ name, tool, mask, size = 40, className }: {
-  name: string; tool?: Tool; mask?: boolean; size?: number; className?: string;
-}) {
+export function Face({ name, tool, size = 40, className }: { name: string; tool?: Tool; size?: number; className?: string }) {
   const f = faceOf(name);
-  // Small faces drop the space that hats need, so they sit neatly beside text.
-  const tall = Boolean(tool);
-  const clip = React.useId();
+  const id = React.useId();
+  const url = (part: string) => `url(#${id}${part})`;
   return (
-    <svg
-      aria-hidden="true"
-      className={cn("face", className)}
-      viewBox={tall ? "-4 -34 116 134" : "0 0 100 100"}
-      width={size}
-      height={tall ? (size * 134) / 116 : size}
-    >
-      <path d={f.shape} fill={f.skin} />
-      {mask && (
-        <>
-          <clipPath id={clip}><path d={f.shape} /></clipPath>
-          <path clipPath={`url(#${clip})`} d={`M0 ${f.mouthY - 36}q50 12 100 0v25q-50 13-100 0Z`} fill="#15151A" />
-        </>
-      )}
-      {f.eyes.map((e) => (
-        <g key={e.x} className="face-eye">
-          <ellipse cx={e.x} cy={e.y} rx={e.rx} ry={e.ry} fill="#fff" />
-          <g className="face-pupil">
-            <circle cx={e.x} cy={e.y} r={e.rx * 0.56} fill={f.ink} />
-            <circle cx={e.x + 1.8} cy={e.y - 2} r={e.rx * 0.17} fill="#fff" />
-          </g>
+    <svg aria-hidden="true" className={cn("face", className)} viewBox="0 0 100 100" width={size} height={size} style={{ "--wait": `${f.wait}s` } as React.CSSProperties}>
+      <defs>
+        <radialGradient id={`${id}b`} cx=".34" cy=".2" r=".95"><stop offset="0" stopColor={f.light} /><stop offset=".48" stopColor={f.body} /><stop offset="1" stopColor={f.dark} /></radialGradient>
+        <radialGradient id={`${id}r`} cx=".5" cy=".42" r=".6"><stop offset=".8" stopColor="#fff" stopOpacity="0" /><stop offset="1" stopColor="#fff" stopOpacity=".34" /></radialGradient>
+        <radialGradient id={`${id}g`}><stop offset="0" stopColor="#fff" stopOpacity=".8" /><stop offset="1" stopColor="#fff" stopOpacity="0" /></radialGradient>
+        <linearGradient id={`${id}v`} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#2A2E3D" /><stop offset=".45" stopColor="#0B0C12" /><stop offset="1" stopColor="#05060A" /></linearGradient>
+      </defs>
+      <g className="face-body">
+        <path d={f.shape} fill={url("b")} />
+        <path d={f.shape} fill={url("r")} />
+        <ellipse cx="33" cy="18" rx="21" ry="10" fill={url("g")} transform="rotate(-24 33 18)" />
+        <rect x="15" y="31.5" width="70" height="36" rx="18" fill={f.dark} opacity=".55" />
+        <rect x="16.5" y="32" width="67" height="33.5" rx="16.75" fill={url("v")} />
+        <path d="M31 35.2h38a13 13 0 0 1 11 6.5Q50 37 20 41.700a13 13 0 0 1 11-6.500Z" fill="#fff" opacity=".17" />
+      </g>
+      <g className="face-gaze">
+        {([-1, 1] as const).map((side) => {
+          const x = 50 + side * f.gap;
+          return <g key={side} className="face-eye"><circle cx={x} cy="49" r="13" fill={f.glow} opacity=".13" /><Eye kind={f.eyes} x={x} side={side} glow={f.glow} /></g>;
+        })}
+      </g>
+      {tool && (
+        <g className="face-badge">
+          <circle cx="80" cy="80" r="17" fill="#0B0C12" /><circle cx="80" cy="80" r="16.300" fill="none" stroke="#fff" strokeOpacity=".26" strokeWidth="1.4" />
+          <path d={TOOLS[tool]} transform="translate(69.5 69.500) scale(.875)" fill="none" stroke="#fff" strokeWidth="2.3" strokeLinecap="round" strokeLinejoin="round" />
         </g>
-      ))}
-      <Mouth kind={f.mouth} y={f.mouthY} ink={f.ink} />
-      {tool && TOOLS[tool]}
+      )}
     </svg>
   );
 }
 
-/** Makes every face inside look at the pointer. Only for mice, and never with reduced motion. */
+/** Makes every agent inside look at the pointer. Only for mice, and never while movement is off. */
 export function useGaze(ref: React.RefObject<HTMLElement | null>) {
+  const [calm] = useCalm();
   React.useEffect(() => {
-    const box = ref.current;
-    if (!box || !matchMedia("(hover: hover) and (prefers-reduced-motion: no-preference)").matches) return;
+    if (calm || !matchMedia("(hover: hover)").matches) return;
     let frame = 0;
     const look = (event: PointerEvent) => {
       if (frame) return;
       frame = requestAnimationFrame(() => {
         frame = 0;
-        for (const face of box.querySelectorAll<SVGElement>(".face")) {
-          const r = face.getBoundingClientRect();
-          if (r.bottom < 0 || r.top > innerHeight) continue;
-          const angle = Math.atan2(event.clientY - r.top - r.height / 2, event.clientX - r.left - r.width / 2);
-          const move = `translate(${(4 * Math.cos(angle)).toFixed(2)}px, ${(4 * Math.sin(angle)).toFixed(2)}px)`;
-          for (const pupil of face.querySelectorAll<SVGElement>(".face-pupil")) pupil.style.transform = move;
+        const box = ref.current?.getBoundingClientRect();
+        if (!box || box.bottom < 0 || box.top > innerHeight) return;
+        // Read every place first, then write, so the browser lays the page out once.
+        const faces = [...(ref.current?.querySelectorAll<SVGElement>(".face") ?? [])].map((face) => ({ gaze: face.querySelector<SVGElement>(".face-gaze"), r: face.getBoundingClientRect() }));
+        for (const { gaze, r } of faces) {
+          const dx = event.clientX - r.left - r.width / 2, dy = event.clientY - r.top - r.height / 2;
+          const far = Math.hypot(dx, dy) || 1, pull = Math.min(1, far / 160);
+          if (gaze) gaze.style.transform = `translate(${((dx / far) * 8 * pull).toFixed(1)}px, ${((dy / far) * 5 * pull).toFixed(1)}px)`;
         }
       });
     };
     addEventListener("pointermove", look, { passive: true });
-    return () => {
-      removeEventListener("pointermove", look);
-      cancelAnimationFrame(frame);
-    };
-  }, [ref]);
+    return () => { removeEventListener("pointermove", look); cancelAnimationFrame(frame); };
+  }, [ref, calm]);
 }

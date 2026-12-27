@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { useReducedMotion } from "motion/react";
+import { useCalm } from "@/lib/motion";
 import type { Job, Plan, PlanVisit, TripProblem } from "@/lib/types";
 import { formatInr, formatShortDay } from "@/lib/format";
 import { replacedBy } from "@/lib/plan";
@@ -12,7 +12,7 @@ import { Field, Textarea } from "@/components/ui/Field";
 
 /** Sends the quote's four corners out from the chosen block, so both read as the same thing. */
 function useCornersFromBlock(panel: React.RefObject<HTMLDivElement | null>, key: string, active: boolean) {
-  const reduced = useReducedMotion();
+  const [reduced] = useCalm();
   const seen = React.useRef<string | null>(null);
   React.useLayoutEffect(() => {
     const first = seen.current === null;

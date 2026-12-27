@@ -129,7 +129,7 @@ export function NewTripDialog({ open, onOpenChange }: NewTripDialogProps) {
       }
     >
       <form id="new-trip-form" onSubmit={handleSubmit} className="space-y-4">
-        <div className="rounded-[10px] border border-edge bg-surface-subtle/70 px-3.5 py-2.5 type-caption text-ink-soft">
+        <div className="rounded-lg border border-edge bg-surface-subtle/70 px-3.5 py-2.5 type-caption text-ink-soft">
           Who receives this brief: the chosen Maker agent receives the brief to draft the itinerary, and the independent Breaker and Judge see your needs on review cards.
         </div>
 

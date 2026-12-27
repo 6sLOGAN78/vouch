@@ -43,7 +43,7 @@ export default function SignInPage() {
 
   return (
     <div className="mx-auto max-w-[480px] px-4 sm:px-6 py-10">
-      <div className="rounded-[18px] border border-edge bg-surface p-6 sm:p-8 space-y-6">
+      <div className="rounded-xl border border-edge bg-surface p-6 sm:p-8 space-y-6">
         <div>
           <h1 className="type-page-title text-ink">
             {mode === "signin" ? "Sign in" : "Create account"}
@@ -118,7 +118,7 @@ export default function SignInPage() {
               setMode((m) => (m === "signin" ? "signup" : "signin"));
               setError(null);
             }}
-            className="type-small text-metal hover:underline cursor-pointer"
+            className="type-small text-accent-text hover:underline cursor-pointer"
           >
             {mode === "signin" ? "Need an account? Sign up" : "Already have an account? Sign in"}
           </button>

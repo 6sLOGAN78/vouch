@@ -38,11 +38,11 @@ export function NotificationsPopover({ enabled }: { enabled: boolean }) {
         <button
           type="button"
           aria-label={unread > 0 ? `Notifications, ${unread} unread` : "Notifications"}
-          className="vouch-pressable relative inline-flex h-11 w-11 items-center justify-center rounded-[10px] text-ink-soft hover:bg-surface-subtle hover:text-ink cursor-pointer"
+          className="vouch-pressable relative inline-flex h-11 w-11 items-center justify-center rounded-lg text-ink-soft hover:bg-surface-subtle hover:text-ink cursor-pointer"
         >
           <Bell className="h-5 w-5" aria-hidden="true" />
           {unread > 0 ? (
-            <span className="tabular-nums absolute top-1.5 right-1.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-organic px-1 text-[0.6875rem] font-semibold leading-none text-on-fill">
+            <span className="tabular-nums absolute top-1.5 right-1.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-warn px-1 text-[0.6875rem] font-semibold leading-none text-on-fill">
               {unread > 9 ? "9+" : unread}
             </span>
           ) : null}
@@ -77,7 +77,7 @@ export function NotificationsPopover({ enabled }: { enabled: boolean }) {
         <div className="max-h-[70vh] overflow-y-auto divide-y divide-edge">
           {needsYou.length > 0 ? (
             <div className="p-2">
-              <p className="px-2.5 py-1.5 type-caption font-medium text-organic-deep">
+              <p className="px-2.5 py-1.5 type-caption font-medium text-warn-deep">
                 Needs you
               </p>
               <ul className="flex flex-col gap-1">
@@ -90,11 +90,11 @@ export function NotificationsPopover({ enabled }: { enabled: boolean }) {
                         setOpen(false);
                       }}
                       className={cn(
-                        "flex items-start gap-2.5 rounded-[10px] px-2.5 py-2.5 transition-colors duration-150 hover:bg-surface-subtle",
-                        !item.read && "bg-organic-tint/70"
+                        "flex items-start gap-2.5 rounded-lg px-2.5 py-2.5 transition-colors duration-150 hover:bg-surface-subtle",
+                        !item.read && "bg-warn-tint/70"
                       )}
                     >
-                      <CircleAlert className="h-4 w-4 shrink-0 text-organic mt-0.5" aria-hidden="true" />
+                      <CircleAlert className="h-4 w-4 shrink-0 text-warn mt-0.5" aria-hidden="true" />
                       <div className="min-w-0 flex-1">
                         <p className="type-small text-ink">{item.message}</p>
                         <p className="type-caption text-ink-soft mt-1 tabular-nums">
@@ -123,11 +123,11 @@ export function NotificationsPopover({ enabled }: { enabled: boolean }) {
                         setOpen(false);
                       }}
                       className={cn(
-                        "flex items-start gap-2.5 rounded-[10px] px-2.5 py-2.5 transition-colors duration-150 hover:bg-surface-subtle",
-                        !item.read && "bg-metal-tint/50"
+                        "flex items-start gap-2.5 rounded-lg px-2.5 py-2.5 transition-colors duration-150 hover:bg-surface-subtle",
+                        !item.read && "bg-accent-tint/50"
                       )}
                     >
-                      <Info className="h-4 w-4 shrink-0 text-metal mt-0.5" aria-hidden="true" />
+                      <Info className="h-4 w-4 shrink-0 text-accent-text mt-0.5" aria-hidden="true" />
                       <div className="min-w-0 flex-1">
                         <p className="type-small text-ink">{item.message}</p>
                         <p className="type-caption text-ink-soft mt-1 tabular-nums">

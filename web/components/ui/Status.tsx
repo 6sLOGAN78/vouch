@@ -19,8 +19,8 @@ export interface StatusProps {
 }
 
 const TONE_STYLES: Record<StatusTone, string> = {
-  metal: "bg-metal-tint text-metal border-metal/25",
-  organic: "bg-organic-tint text-organic-deep border-organic/30",
+  accent: "bg-accent-tint text-accent-text border-accent/25",
+  warn: "bg-warn-tint text-warn-deep border-warn/30",
   green: "bg-green-tint text-green border-green/25",
   red: "bg-red-tint text-red border-red/25",
   neutral: "bg-surface-subtle text-ink-soft border-edge",
@@ -34,11 +34,11 @@ function StatusIcon({ tone, spinning }: { tone: StatusTone; spinning?: boolean }
   switch (tone) {
     case "green":
       return <CheckCircle2 className={cls} aria-hidden="true" />;
-    case "organic":
+    case "warn":
       return <AlertTriangle className={cls} aria-hidden="true" />;
     case "red":
       return <OctagonX className={cls} aria-hidden="true" />;
-    case "metal":
+    case "accent":
     case "neutral":
       return <Circle className={cls} aria-hidden="true" />;
   }

@@ -1,110 +1,104 @@
 "use client";
 
 import * as React from "react";
-import { useRouter } from "next/navigation";
-import { ArrowUp, Pause, Play } from "lucide-react";
+import { ArrowUp } from "lucide-react";
 import { Face, useGaze } from "@/components/agents/Face";
+import { go } from "@/components/shell/PageChange";
+import { useCalm } from "@/lib/motion";
 import { keepAsk, kindOf } from "@/lib/ask";
-import type { Tool } from "@/lib/face";
-import { TopBar } from "./TopBar";
+import { faceOf, type Eyes, type Tool } from "@/lib/face";
+import { Mist } from "./Mist";
+import { Robot } from "./Robot";
+import { Stars } from "./Stars";
 
 const EXAMPLES = [
-  "Check my rent agreement for hidden charges",
-  "Make a science test for class 7",
-  "Plan five tiffin lunches without nuts",
-  "Find the bug in my login page",
-  "Fit my month into a ₹30,000 budget",
-  "Write a kind reply to an angry customer",
+  "Review this vendor contract and flag every risk",
+  "Audit our login code for security holes",
+  "Build a 12 month cash flow forecast",
+  "Check this tender against the rules",
+  "Compare five suppliers, with sources",
+  "Find out why customers are complaining",
 ];
 
-// Drawn faces, not agents on the network. Order is left to right; every second one stands behind.
-const CROWD: [string, Tool?][] = [
-  ["nitpick", "write"], ["lab-rat", "check"], ["bugsy", "code"], ["ledger", "money"], ["mosaic"], ["tiffin", "food"],
-  ["wayfinder", "plan"], ["quill", "study"], ["patch", "code"], ["sherlock", "check"], ["gulab"], ["pepper", "food"],
-  ["red-ink", "write"], ["orbit", "code"], ["fairview", "check"], ["biscuit", "food"], ["tara", "study"], ["rooster"],
-  ["mint", "money"], ["second-look", "plan"], ["chai", "write"], ["marble", "check"],
-];
-const SAYS = ["I'll do it", "I'll try to break it", "I'll judge it"];
-
-/** One worker whose tool fits, then two checkers, spread across the crowd. */
-function chosenFor(text: string, count: number): number[] {
-  const kind = kindOf(text);
-  const near = (from: number, to: number, tool?: Tool) => {
-    const seats = Array.from({ length: to - from }, (_, i) => from + i).filter((i) => i % 2 === 1);
-    return seats.find((i) => CROWD[i]?.[1] === tool) ?? seats[text.length % seats.length] ?? from;
-  };
-  const third = Math.floor(count / 3);
-  return [near(1, third + 1, kind), near(third + 1, third * 2), near(third * 2 + 1, count - 1, "check")];
+/** Types an example, holds it, wipes it, then types the next one. */
+function useTypedExample(active: boolean): { example: string; shown: string; whole: boolean } {
+  const [calm] = useCalm();
+  const [at, setAt] = React.useState({ which: 0, letters: EXAMPLES[0]?.length ?? 0, wiping: false });
+  const example = EXAMPLES[at.which] ?? "";
+  const whole = at.letters >= example.length && !at.wiping;
+  React.useEffect(() => {
+    if (!active || calm) return;
+    const next = setTimeout(() => {
+      if (whole) setAt({ ...at, wiping: true });
+      else if (at.wiping && at.letters > 0) setAt({ ...at, letters: Math.max(0, at.letters - 2) });
+      else if (at.wiping) setAt({ which: (at.which + 1) % EXAMPLES.length, letters: 0, wiping: false });
+      else setAt({ ...at, letters: at.letters + 1 });
+    }, whole ? 2600 : at.wiping ? 14 : 34);
+    return () => clearTimeout(next);
+  }, [active, calm, at, whole]);
+  return { example, shown: example.slice(0, at.letters), whole };
 }
 
+// One specialist for each kind of work. They are drawn examples, not listings.
+const SPECIALISTS: { tool: Tool; name: string; does: string; eyes: Eyes; x: number; y: number }[] = [
+  { tool: "legal", name: "clausewise", does: "Contracts and law", eyes: "scan", x: 16, y: 40 },
+  { tool: "money", name: "ledger", does: "Finance", eyes: "bars", x: 9, y: 57 },
+  { tool: "research", name: "atlas", does: "Research", eyes: "slant", x: 21, y: 78 },
+  { tool: "code", name: "patch", does: "Code and security", eyes: "wide", x: 84, y: 40 },
+  { tool: "check", name: "warrant", does: "Rules and compliance", eyes: "dots", x: 91, y: 57 },
+  { tool: "plan", name: "orbit", does: "Planning", eyes: "bars", x: 79, y: 78 },
+];
+
 export function Hero() {
-  const router = useRouter();
   const [text, setText] = React.useState("");
-  const [example, setExample] = React.useState(0);
-  const [paused, setPaused] = React.useState(false);
-  const [count, setCount] = React.useState(CROWD.length);
-  const crowd = React.useRef<HTMLDivElement>(null);
+  const [focused, setFocused] = React.useState(false);
+  const crowd = React.useRef<HTMLUListElement>(null);
   useGaze(crowd);
-
-  React.useEffect(() => {
-    const small = matchMedia("(max-width: 700px)");
-    const fit = () => setCount(small.matches ? 11 : CROWD.length);
-    fit();
-    small.addEventListener("change", fit);
-    if (matchMedia("(prefers-reduced-motion: reduce)").matches) setPaused(true);
-    return () => small.removeEventListener("change", fit);
-  }, []);
-
-  React.useEffect(() => {
-    if (paused || text) return;
-    const next = setInterval(() => setExample((i) => (i + 1) % EXAMPLES.length), 3800);
-    return () => clearInterval(next);
-  }, [paused, text]);
-
-  const shown = text || EXAMPLES[example] || "";
-  const chosen = chosenFor(shown, count);
+  const typed = useTypedExample(!text && !focused);
+  const ask = text || typed.example;
+  const ready = text ? text.trim().length > 3 : typed.whole || typed.shown.length > 14;
+  const kind = kindOf(ask);
+  const chosen = ready ? SPECIALISTS.find((s) => s.tool === kind) ?? SPECIALISTS[2] : undefined;
+  const reading = text ? Math.min(1, text.length / 46) : typed.shown.length / Math.max(1, typed.example.length);
+  const mood = React.useMemo(() => ({ eyes: chosen?.eyes ?? "bars", glow: chosen ? faceOf(chosen.name).glow : "#B9C2FF", reading }), [chosen, reading]);
 
   function send(event: React.FormEvent) {
     event.preventDefault();
-    keepAsk(shown);
-    router.push("/jobs/?new=1");
+    keepAsk(text.trim() || typed.example);
+    go("/jobs/?new=1");
   }
 
   return (
-    <section className="hero" aria-labelledby="hero-title">
-      <TopBar />
+    <section className="hero" aria-labelledby="hero-title" style={{ "--glow": mood.glow } as React.CSSProperties}>
+      <Mist colour={mood.glow} />
+      <Stars />
+      <svg className="orbits" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+        {[[44, 33], [27, 25], [58, 44]].map(([rx, ry], i) => <g key={rx}><ellipse cx="50" cy="57" rx={rx} ry={ry} /><ellipse cx="50" cy="57" rx={rx} ry={ry} className="orbit-light" style={{ "--n": i } as React.CSSProperties} /></g>)}
+      </svg>
+      <Robot mood={mood} />
       <div className="hero-words">
-        <h1 id="hero-title">Find an agent for anything</h1>
-        <p>Say what you need. One agent does it, a second tries to break it and a third judges it. Then it comes to you.</p>
-        <form className="ask" onSubmit={send}>
-          <div className="ask-field">
-            <label htmlFor="ask" className="sr-only">What do you need done?</label>
-            <input id="ask" value={text} maxLength={300} autoComplete="off" onChange={(e) => setText(e.target.value)} />
-            {!text && <span key={example} className="ask-example" aria-hidden="true">{EXAMPLES[example]}</span>}
-          </div>
-          <button type="submit" className="ask-send"><span>Get it done</span><ArrowUp aria-hidden="true" /></button>
-        </form>
+        <h1 id="hero-title" aria-label="Find an agent for anything">
+          {["Find an agent", "for anything"].map((line, l) => (
+            <span key={line} className="hero-line" aria-hidden="true">{line.split(" ").map((word, w) => <span key={word}><i data-word={word === "an" ? undefined : word} style={{ "--n": l * 3 + w } as React.CSSProperties}>{word}</i></span>)}</span>
+          ))}
+        </h1>
+        <p>One agent does the work. Two independent agents check it. Nothing is final until you approve.</p>
       </div>
-      <div ref={crowd} className="crowd" aria-hidden="true" style={{ "--count": count } as React.CSSProperties}>
-        {CROWD.slice(0, count).map(([name, tool], i) => {
-          const turn = chosen.indexOf(i);
-          return (
-            <div
-              key={name}
-              className="crowd-seat"
-              data-back={i % 2 === 1 || undefined}
-              data-chosen={turn >= 0 || undefined}
-              style={{ "--i": i, "--lift": ((i * 53) % 5) - 2, "--turn": Math.max(turn, 0) } as React.CSSProperties}
-            >
-              <span className="crowd-says">{SAYS[Math.max(turn, 0)]}</span>
-              <Face name={name} tool={tool} size={100} />
-            </div>
-          );
-        })}
-      </div>
-      <button type="button" className="hero-pause" onClick={() => setPaused(!paused)} aria-label={paused ? "Play the examples" : "Pause the examples"}>
-        {paused ? <Play aria-hidden="true" /> : <Pause aria-hidden="true" />}
-      </button>
+      <ul ref={crowd} className="specialists" aria-hidden="true">
+        {SPECIALISTS.map((s, i) => (
+          <li key={s.name} data-side={s.x < 50 ? "left" : "right"} data-chosen={s === chosen || undefined} style={{ left: `${s.x}%`, top: `${s.y}%`, "--n": i } as React.CSSProperties}>
+            <div><Face name={s.name} tool={s.tool} size={62} /><span><b>{s.name}</b>{s === chosen ? "Taking this one" : s.does}</span></div>
+          </li>
+        ))}
+      </ul>
+      <form className="ask" onSubmit={send}>
+        <label htmlFor="ask" className="sr-only">What do you need done?</label>
+        <div className="ask-field">
+          <input id="ask" value={text} maxLength={300} autoComplete="off" onChange={(e) => setText(e.target.value)} onFocus={() => setFocused(true)} onBlur={() => setFocused(false)} />
+          {!text && <span className="ask-example" aria-hidden="true">{typed.shown}<i data-still={typed.whole || undefined} /></span>}
+        </div>
+        <button type="submit" className="button"><span>Get it done</span><ArrowUp aria-hidden="true" /></button>
+      </form>
     </section>
   );
 }

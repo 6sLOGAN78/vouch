@@ -52,7 +52,7 @@ export function Select<V extends string = string>({
       <BaseSelect.Trigger
         aria-label={ariaLabel}
         className={cn(
-          "vouch-pressable flex w-full min-h-11 items-center justify-between gap-2 rounded-[10px] border border-edge-strong bg-surface px-3.5 py-2 text-left text-base sm:text-[0.9375rem] text-ink hover:bg-surface-subtle disabled:opacity-50 cursor-pointer",
+          "vouch-pressable flex w-full min-h-11 items-center justify-between gap-2 rounded-lg border border-edge-strong bg-surface px-3.5 py-2 text-left text-base sm:text-[0.9375rem] text-ink hover:bg-surface-subtle disabled:opacity-50 cursor-pointer",
           className
         )}
       >
@@ -80,7 +80,7 @@ export function Select<V extends string = string>({
                       <span className="block type-caption text-ink-soft mt-0.5">{opt.description}</span>
                     ) : null}
                   </div>
-                  <BaseSelect.ItemIndicator className="shrink-0 text-metal mt-0.5">
+                  <BaseSelect.ItemIndicator className="shrink-0 text-accent-text mt-0.5">
                     <Check className="h-4 w-4" aria-hidden="true" />
                   </BaseSelect.ItemIndicator>
                 </BaseSelect.Item>

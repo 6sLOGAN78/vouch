@@ -22,7 +22,7 @@ export function Disclosure({
 }: DisclosureProps) {
   return (
     <BaseCollapsible.Root defaultOpen={defaultOpen} className={cn("w-full", className)}>
-      <BaseCollapsible.Trigger className="group flex w-full min-h-11 items-center justify-between gap-3 rounded-[10px] border border-edge bg-surface-subtle/60 px-3.5 py-2 text-left text-sm font-medium text-ink transition-colors duration-150 hover:bg-surface-subtle cursor-pointer">
+      <BaseCollapsible.Trigger className="group flex w-full min-h-11 items-center justify-between gap-3 rounded-lg border border-edge bg-surface-subtle/60 px-3.5 py-2 text-left text-sm font-medium text-ink transition-colors duration-150 hover:bg-surface-subtle cursor-pointer">
         <span className="truncate">{label}</span>
         <span className="flex items-center gap-2 shrink-0 text-ink-soft">
           {meta ? <span className="type-caption tabular-nums">{meta}</span> : null}

@@ -44,7 +44,7 @@ export function Switch({
           onCheckedChange={(next) => onCheckedChange(next)}
           className={cn(
             "relative inline-flex h-6 w-11 shrink-0 items-center rounded-full border transition-colors duration-150 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed",
-            checked ? "bg-metal border-metal" : "bg-surface-subtle border-edge-strong"
+            checked ? "bg-accent border-accent" : "bg-surface-subtle border-edge-strong"
           )}
         >
           <BaseSwitch.Thumb

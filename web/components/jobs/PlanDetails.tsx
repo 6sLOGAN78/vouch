@@ -51,7 +51,7 @@ export function Rules({ rules }: { rules: Job["rules"] }) {
 }
 
 const DOT: Record<Job["timeline"][number]["tone"], string> = {
-  neutral: "bg-edge-strong", good: "bg-green", warning: "bg-organic", bad: "bg-red", you: "bg-metal",
+  neutral: "bg-edge-strong", good: "bg-green", warning: "bg-warn", bad: "bg-red", you: "bg-accent",
 };
 
 export function Story({ timeline }: { timeline: Job["timeline"] }) {

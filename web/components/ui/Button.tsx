@@ -17,7 +17,7 @@ export interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElemen
 
 const VARIANT_CLASSES: Record<ButtonVariant, string> = {
   primary:
-    "bg-metal text-on-fill border border-metal hover:bg-metal-hover disabled:opacity-50",
+    "bg-accent text-on-accent border border-accent hover:bg-accent-hover disabled:opacity-50",
   secondary:
     "bg-surface text-ink border border-edge-strong hover:bg-surface-subtle disabled:opacity-50",
   ghost:
@@ -56,7 +56,7 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(function 
       data-state={loading ? "busy" : done ? "done" : "idle"}
       aria-busy={loading || undefined}
       className={cn(
-        "vouch-pressable vouch-button relative inline-flex items-center justify-center rounded-[10px] font-medium whitespace-nowrap cursor-pointer disabled:cursor-not-allowed",
+        "vouch-pressable vouch-button relative inline-flex items-center justify-center rounded-lg font-medium whitespace-nowrap cursor-pointer disabled:cursor-not-allowed",
         VARIANT_CLASSES[variant],
         SIZE_CLASSES[size],
         className

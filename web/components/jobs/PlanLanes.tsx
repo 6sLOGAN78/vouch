@@ -81,7 +81,7 @@ export function PlanLanes({ job, plan, selected, onSelect }: PlanLanesProps) {
                       transition={{ duration: 0.25, ease: EASE_OUT }}
                     >
                       {selected === key ? <Brackets /> : null}
-                      {problem ? <TriangleAlert className="mt-0.5 h-3.5 w-3.5 shrink-0 text-organic-deep" aria-hidden="true" /> : null}
+                      {problem ? <TriangleAlert className="mt-0.5 h-3.5 w-3.5 shrink-0 text-warn-deep" aria-hidden="true" /> : null}
                       {tone === "new" ? <Check className="mt-0.5 h-3.5 w-3.5 shrink-0 text-green" aria-hidden="true" /> : null}
                       <span className="min-w-0">
                         <span className="block tabular-nums type-caption text-ink-soft min-[900px]:sr-only">

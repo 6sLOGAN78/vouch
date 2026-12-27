@@ -32,9 +32,9 @@ function ToastIcon({ tone }: { tone: ToastTone }) {
     case "bad":
       return <AlertCircle className="h-4 w-4 shrink-0 text-red mt-0.5" aria-hidden="true" />;
     case "warning":
-      return <AlertCircle className="h-4 w-4 shrink-0 text-organic mt-0.5" aria-hidden="true" />;
+      return <AlertCircle className="h-4 w-4 shrink-0 text-warn mt-0.5" aria-hidden="true" />;
     default:
-      return <Info className="h-4 w-4 shrink-0 text-metal mt-0.5" aria-hidden="true" />;
+      return <Info className="h-4 w-4 shrink-0 text-accent-text mt-0.5" aria-hidden="true" />;
   }
 }
 

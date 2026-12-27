@@ -7,11 +7,11 @@ export function CertificatePanel({ certificate }: { certificate: Certificate }) 
   return (
     <section
       aria-labelledby="certificate-heading"
-      className="rounded-[18px] border border-green/35 bg-surface p-5 sm:p-6 space-y-5"
+      className="rounded-xl border border-green/35 bg-surface p-5 sm:p-6 space-y-5"
     >
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="flex items-start gap-3">
-          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[10px] bg-green-tint text-green">
+          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-green-tint text-green">
             <Award className="h-5 w-5" aria-hidden="true" />
           </div>
           <div>
@@ -37,9 +37,9 @@ export function CertificatePanel({ certificate }: { certificate: Certificate }) 
           {certificate.crew.map((member) => (
             <li
               key={`${member.role}-${member.name}`}
-              className="rounded-[10px] border border-edge bg-canvas/70 px-3.5 py-2.5"
+              className="rounded-lg border border-edge bg-canvas/70 px-3.5 py-2.5"
             >
-              <p className="type-caption text-metal font-medium">{ROLE_LABELS[member.role]}</p>
+              <p className="type-caption text-accent-text font-medium">{ROLE_LABELS[member.role]}</p>
               <p className="type-small font-semibold text-ink break-words">{member.name}</p>
               <p className="type-caption text-ink-soft">Owner: {member.owner}</p>
             </li>
@@ -80,7 +80,7 @@ export function CertificatePanel({ certificate }: { certificate: Certificate }) 
             {certificate.dismissed.map((item) => (
               <li
                 key={item.title}
-                className="rounded-[10px] border border-edge bg-surface-subtle/60 px-3.5 py-2.5 type-small"
+                className="rounded-lg border border-edge bg-surface-subtle/60 px-3.5 py-2.5 type-small"
               >
                 <p className="font-medium text-ink">{item.title}</p>
                 <p className="type-caption text-ink-soft mt-0.5">Reason: {item.reason}</p>

@@ -97,7 +97,7 @@ export const ROLE_DESCRIPTIONS: Record<Role, string> = {
   judge: "Independent verdict in plain English",
 };
 
-export type StatusTone = "metal" | "organic" | "green" | "red" | "neutral";
+export type StatusTone = "accent" | "warn" | "green" | "red" | "neutral";
 
 export function describeJobState(state: JobState): {
   label: string;
@@ -106,15 +106,15 @@ export function describeJobState(state: JobState): {
 } {
   switch (state) {
     case "CREATED":
-      return { label: "Brief confirmed", tone: "metal", stepIndex: 0 };
+      return { label: "Brief confirmed", tone: "accent", stepIndex: 0 };
     case "MATCHING":
-      return { label: "Finding crew", tone: "metal", stepIndex: 1 };
+      return { label: "Finding crew", tone: "accent", stepIndex: 1 };
     case "WORKING":
-      return { label: "Drafting plan", tone: "metal", stepIndex: 1 };
+      return { label: "Drafting plan", tone: "accent", stepIndex: 1 };
     case "CHECKING":
-      return { label: "Checking plan", tone: "metal", stepIndex: 2 };
+      return { label: "Checking plan", tone: "accent", stepIndex: 2 };
     case "AWAITING_HUMAN":
-      return { label: "Waiting for you", tone: "organic", stepIndex: 3 };
+      return { label: "Waiting for you", tone: "warn", stepIndex: 3 };
     case "ACCEPTED":
       return { label: "Accepted", tone: "green", stepIndex: 4 };
     case "DONE":
@@ -138,4 +138,17 @@ export const UNFINISHED_JOB_STATES = new Set<JobState>([
 
 export function isJobUnfinished(state: JobState): boolean {
   return UNFINISHED_JOB_STATES.has(state);
+}
+
+/** Newest first, in the groups a person thinks in. */
+export function groupByDay<T extends { updated_at: number }>(list: T[], now = new Date()): [string, T[]][] {
+  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+  const day = 86_400_000;
+  const groups: [string, T[]][] = [["Today", []], ["Yesterday", []], ["Last 7 days", []], ["Older", []]];
+  for (const item of [...list].sort((a, b) => b.updated_at - a.updated_at)) {
+    const at = toDate(item.updated_at).getTime();
+    const place = at >= today ? 0 : at >= today - day ? 1 : at >= today - 7 * day ? 2 : 3;
+    groups[place]?.[1].push(item);
+  }
+  return groups.filter(([, items]) => items.length > 0);
 }

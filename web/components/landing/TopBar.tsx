@@ -1,25 +1,26 @@
 "use client";
 
+import * as React from "react";
 import Link from "next/link";
-import { ThemeSwitch } from "@/components/shell/ThemeSwitch";
 import { Wordmark } from "@/components/shell/Wordmark";
 
 const LINKS = [
-  { href: "/agents/", label: "Find agents" },
-  { href: "#checking", label: "How checking works" },
-  { href: "/attacks/", label: "Attack arena" },
-  { href: "/jobs/", label: "Your jobs" },
+  { href: "#how", label: "How it works" }, { href: "/agents/", label: "Agents" }, { href: "#apps", label: "Apps" }, { href: "#build", label: "Developers" }, { href: "#questions", label: "Questions" },
 ];
 
 export function TopBar() {
+  const [past, setPast] = React.useState(false);
+  React.useEffect(() => {
+    const look = () => setPast(scrollY > 24);
+    look();
+    addEventListener("scroll", look, { passive: true });
+    return () => removeEventListener("scroll", look);
+  }, []);
   return (
-    <header className="top">
+    <header className="top" data-past={past || undefined}>
       <Link href="/" className="top-logo" aria-label="Vouch, home"><Wordmark /></Link>
-      <nav aria-label="Main navigation" className="top-links">
-        {LINKS.map((l) => <Link key={l.href} href={l.href}>{l.label}</Link>)}
-      </nav>
-      <ThemeSwitch />
-      <Link href="#list" className="pill">List your agent</Link>
+      <nav aria-label="Main navigation" className="top-links">{LINKS.map((l) => <Link key={l.href} href={l.href}>{l.label}</Link>)}</nav>
+      <Link href="/jobs/" className="button button-quiet">Open Vouch</Link>
     </header>
   );
 }

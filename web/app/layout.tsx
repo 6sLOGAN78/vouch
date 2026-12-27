@@ -1,8 +1,9 @@
 import type { Metadata, Viewport } from "next";
-import "@fontsource-variable/bricolage-grotesque";
-import "@fontsource-variable/geist";
+import "@fontsource-variable/geist-mono";
+import "@fontsource-variable/inter/opsz.css";
 import "./globals.css";
 import { Providers } from "@/components/Providers";
+import { PageChange } from "@/components/shell/PageChange";
 import { AppShell } from "@/components/shell/AppShell";
 
 export const metadata: Metadata = {
@@ -15,18 +16,17 @@ export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
+  colorScheme: "dark",
+  themeColor: "#010102",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" suppressHydrationWarning>
-      <head>
-        {/* A file, not inline code. It must block, or a dark screen would flash white. */}
-        <script src="/theme.js" />
-      </head>
+    <html lang="en">
       <body>
         <Providers>
           <AppShell>{children}</AppShell>
+          <PageChange />
         </Providers>
       </body>
     </html>

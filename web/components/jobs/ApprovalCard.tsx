@@ -25,14 +25,14 @@ export function ApprovalCard({ approval, pending, onDecision }: ApprovalCardProp
   return (
     <section
       aria-label={`Permission request: ${approval.title}`}
-      className="rounded-[18px] border border-organic/40 bg-surface p-5 sm:p-6"
+      className="rounded-xl border border-warn/40 bg-surface p-5 sm:p-6"
     >
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex flex-wrap items-center gap-2">
           <Status
             tone={
               approval.status === "pending"
-                ? "organic"
+                ? "warn"
                 : approval.status === "used" || approval.status === "allowed"
                   ? "green"
                   : "neutral"
@@ -61,7 +61,7 @@ export function ApprovalCard({ approval, pending, onDecision }: ApprovalCardProp
       </div>
 
       <div className="mt-3 flex items-start gap-3">
-        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[10px] bg-metal-tint text-metal">
+        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-accent-tint text-accent-text">
           <Calendar className="h-5 w-5" aria-hidden="true" />
         </div>
         <div className="min-w-0">
@@ -88,8 +88,8 @@ export function ApprovalCard({ approval, pending, onDecision }: ApprovalCardProp
       </dl>
 
       {isSelfHosted ? (
-        <div className="mt-3 flex items-start gap-2 rounded-[10px] border border-organic/30 bg-organic-tint/70 px-3.5 py-2.5 type-small text-ink">
-          <ShieldAlert className="h-4 w-4 shrink-0 text-organic mt-0.5" aria-hidden="true" />
+        <div className="mt-3 flex items-start gap-2 rounded-lg border border-warn/30 bg-warn-tint/70 px-3.5 py-2.5 type-small text-ink">
+          <ShieldAlert className="h-4 w-4 shrink-0 text-warn mt-0.5" aria-hidden="true" />
           <span>This developer&apos;s server will receive this data.</span>
         </div>
       ) : null}

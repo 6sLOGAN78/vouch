@@ -45,12 +45,12 @@ export function ErrorPanel({ error, onRetry, secondaryAction, className }: Error
     <div
       role="alert"
       className={cn(
-        "rounded-[18px] border border-red/30 bg-surface p-6 text-ink",
+        "rounded-xl border border-red/30 bg-surface p-6 text-ink",
         className
       )}
     >
       <div className="flex items-start gap-3">
-        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[10px] bg-red-tint text-red">
+        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-red-tint text-red">
           <AlertCircle className="h-5 w-5" aria-hidden="true" />
         </div>
         <div className="min-w-0 flex-1 max-w-[62ch]">

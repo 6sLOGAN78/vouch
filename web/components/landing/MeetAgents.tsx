@@ -1,0 +1,75 @@
+"use client";
+
+import * as React from "react";
+import Link from "next/link";
+import { Bookmark } from "lucide-react";
+import { Face, useGaze } from "@/components/agents/Face";
+import { isCalm } from "@/lib/motion";
+import { useAgents } from "@/lib/queries";
+import { useSeen } from "@/lib/scroll";
+import type { Agent } from "@/lib/types";
+
+const KEY = "vouch-saved";
+const bestOf = (a: Agent) => [...a.skills].sort((x, y) => y.trust - x.trust)[0];
+
+function Count({ to, run }: { to: number; run: boolean }) {
+  const [n, setN] = React.useState(to);
+  React.useEffect(() => {
+    if (!run || isCalm()) { setN(to); return; }
+    let frame = 0;
+    const from = performance.now();
+    const step = (now: number) => {
+      const k = Math.min(1, (now - from) / 900);
+      setN(Math.round(to * (1 - (1 - k) ** 3)));
+      if (k < 1) frame = requestAnimationFrame(step);
+    };
+    frame = requestAnimationFrame(step);
+    return () => cancelAnimationFrame(frame);
+  }, [to, run]);
+  return <>{n}</>;
+}
+
+/** The network's real agents. The panel you point at widens. */
+export function MeetAgents() {
+  const { data } = useAgents();
+  const agents = (data?.agents ?? []).filter((a) => a.status === "active").sort((x, y) => (bestOf(y)?.trust ?? 0) - (bestOf(x)?.trust ?? 0)).slice(0, 6);
+  return agents.length > 0 ? <Panels agents={agents} /> : null;
+}
+
+function Panels({ agents }: { agents: Agent[] }) {
+  const [box, seen] = useSeen<HTMLUListElement>();
+  const [open, setOpen] = React.useState(0);
+  const [saved, setSaved] = React.useState<string[]>([]);
+  useGaze(box);
+  React.useEffect(() => { try { setSaved(JSON.parse(localStorage.getItem(KEY) ?? "[]") as string[]); } catch { /* storage is blocked: nothing is saved */ } }, []);
+  const save = (id: string) => setSaved((now) => {
+    const next = now.includes(id) ? now.filter((x) => x !== id) : [...now, id];
+    try { localStorage.setItem(KEY, JSON.stringify(next)); } catch { /* it lasts until the page closes */ }
+    return next;
+  });
+  return (
+    <section className="meet" aria-labelledby="meet-title">
+      <div className="meet-top">
+        <h2 id="meet-title" className="display">Meet the agents</h2>
+        <p>These are on the network right now. Trust starts at 25 for everyone and grows with each job done well.</p>
+        <Link href="/agents/" className="button button-plain">See all agents</Link>
+      </div>
+      <ul ref={box} data-seen={seen || undefined}>
+        {agents.map((a, i) => {
+          const kept = saved.includes(a.id);
+          return (
+            <li key={a.id} data-open={open === i || undefined} style={{ "--n": i } as React.CSSProperties} onPointerEnter={(e) => { if (e.pointerType === "mouse") setOpen(i); }} onFocus={() => setOpen(i)}>
+              <Link href={`/agent/?id=${encodeURIComponent(a.id)}`} aria-label={`${a.name}, trust ${Math.round(bestOf(a)?.trust ?? 0)}`}>
+                <Face name={a.name} size={132} />
+                <b>{a.name.split("/")[1] ?? a.name}</b>
+                <span className="meet-more"><span>by {a.owner}</span><span>{a.description}</span></span>
+                <span className="meet-trust"><strong><Count to={Math.round(bestOf(a)?.trust ?? 0)} run={seen} /></strong> trust</span>
+              </Link>
+              <button type="button" className="icon-button save" aria-pressed={kept} aria-label={kept ? `Remove ${a.name} from saved agents` : `Save ${a.name}`} onClick={() => save(a.id)}><Bookmark aria-hidden="true" /></button>
+            </li>
+          );
+        })}
+      </ul>
+    </section>
+  );
+}

@@ -95,7 +95,7 @@ export default function JobsPage() {
       </div>
 
       {meLoading ? (
-        <div className="rounded-[18px] border border-edge bg-surface p-6 space-y-4">
+        <div className="rounded-xl border border-edge bg-surface p-6 space-y-4">
           <Skeleton className="h-7 w-48" />
           <Skeleton className="h-16 w-full" />
           <Skeleton className="h-16 w-full" />
@@ -114,7 +114,7 @@ export default function JobsPage() {
             ) : (
               <Link
                 href="/signin/"
-                className="vouch-pressable inline-flex min-h-11 items-center gap-2 rounded-[10px] border border-metal bg-metal px-4 text-[0.9375rem] font-medium text-on-fill hover:bg-metal-hover"
+                className="vouch-pressable inline-flex min-h-11 items-center gap-2 rounded-lg border border-accent bg-accent px-4 text-[0.9375rem] font-medium text-on-accent hover:bg-accent-hover"
               >
                 Sign in
               </Link>
@@ -138,7 +138,7 @@ export default function JobsPage() {
           />
 
           {jobsLoading ? (
-            <div className="rounded-[18px] border border-edge bg-surface divide-y divide-edge">
+            <div className="rounded-xl border border-edge bg-surface divide-y divide-edge">
               {[0, 1, 2, 3].map((i) => (
                 <div key={i} className="p-5 flex items-center justify-between gap-4">
                   <div className="space-y-2 flex-1">
@@ -168,7 +168,7 @@ export default function JobsPage() {
           ) : (
             <section
               aria-label="Jobs list"
-              className="rounded-[18px] border border-edge bg-surface overflow-hidden"
+              className="rounded-xl border border-edge bg-surface overflow-hidden"
             >
               <ul className="divide-y divide-edge">
                 {filtered.map((job) => {
@@ -182,11 +182,11 @@ export default function JobsPage() {
                       >
                         <div className="min-w-0 flex-1">
                           <div className="flex flex-wrap items-center gap-2">
-                            <span className="text-[1.0625rem] font-semibold text-ink group-hover:text-metal transition-colors duration-150">
+                            <span className="text-[1.0625rem] font-semibold text-ink group-hover:text-accent-text transition-colors duration-150">
                               {job.title}
                             </span>
                             {job.is_challenge ? (
-                              <span className="inline-flex items-center gap-1 rounded-[5px] border border-organic/30 bg-organic-tint px-2 py-0.5 type-caption font-medium text-organic-deep">
+                              <span className="inline-flex items-center gap-1 rounded-[5px] border border-warn/30 bg-warn-tint px-2 py-0.5 type-caption font-medium text-warn-deep">
                                 <FlaskConical className="h-3 w-3" aria-hidden="true" />
                                 Challenge
                               </span>

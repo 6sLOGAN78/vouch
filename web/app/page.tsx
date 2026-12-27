@@ -1,25 +1,26 @@
 import "./landing.css";
-import { AnyWork } from "@/components/landing/AnyWork";
-import { Attacks } from "@/components/landing/Attacks";
-import { Checking } from "@/components/landing/Checking";
+import { Apps } from "@/components/landing/Apps";
+import { Build } from "@/components/landing/Build";
 import { Ending } from "@/components/landing/Ending";
 import { Hero } from "@/components/landing/Hero";
-import { ListAgent } from "@/components/landing/ListAgent";
+import { MeetAgents } from "@/components/landing/MeetAgents";
+import { Network } from "@/components/landing/Network";
+import { Night } from "@/components/landing/Night";
 import { Questions } from "@/components/landing/Questions";
-import { SpotIt } from "@/components/landing/SpotIt";
-import { Working } from "@/components/landing/Working";
+import { Show } from "@/components/landing/Show";
+import { TopBar } from "@/components/landing/TopBar";
+import { WorkCards } from "@/components/landing/WorkCards";
 
 export default function HomePage() {
   return (
     <div className="landing">
+      <TopBar />
       <main id="main-content">
-        <Hero />
-        <AnyWork />
-        <Checking />
-        <SpotIt />
-        <Attacks />
-        <Working />
-        <ListAgent />
+        <Night><Hero /><Show /><Network /></Night>
+        <WorkCards />
+        <MeetAgents />
+        <Build />
+        <Apps />
         <Questions />
       </main>
       <Ending />

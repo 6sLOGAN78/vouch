@@ -7,15 +7,15 @@ export interface SkeletonProps extends React.HTMLAttributes<HTMLDivElement> {
 
 const RADIUS = {
   sm: "rounded-[4px]",
-  md: "rounded-[10px]",
-  lg: "rounded-[18px]",
+  md: "rounded-lg",
+  lg: "rounded-xl",
 };
 
 export function Skeleton({ className, rounded = "md", ...props }: SkeletonProps) {
   return (
     <div
       aria-hidden="true"
-      className={cn("animate-pulse bg-edge/70", RADIUS[rounded], className)}
+      className={cn("skeleton", RADIUS[rounded], className)}
       {...props}
     />
   );

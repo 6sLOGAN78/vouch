@@ -55,10 +55,10 @@ export function TryToFoolUsPanel({ mode, submitting, onSabotage }: TryToFoolUsPa
   return (
     <section
       aria-labelledby="sabotage-heading"
-      className="rounded-[18px] border border-edge bg-surface p-5 sm:p-6"
+      className="rounded-xl border border-edge bg-surface p-5 sm:p-6"
     >
       <div className="flex items-start gap-3">
-        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[10px] bg-organic-tint text-organic">
+        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-warn-tint text-warn">
           <FlaskConical className="h-5 w-5" aria-hidden="true" />
         </div>
         <div>
@@ -80,9 +80,9 @@ export function TryToFoolUsPanel({ mode, submitting, onSabotage }: TryToFoolUsPa
               <label
                 key={opt.id}
                 className={cn(
-                  "flex items-start gap-3 rounded-[10px] border p-3.5 cursor-pointer transition-colors duration-150",
+                  "flex items-start gap-3 rounded-lg border p-3.5 cursor-pointer transition-colors duration-150",
                   checked
-                    ? "border-metal bg-metal-tint/50"
+                    ? "border-accent bg-accent-tint/50"
                     : "border-edge bg-surface hover:bg-surface-subtle/60"
                 )}
               >
@@ -95,7 +95,7 @@ export function TryToFoolUsPanel({ mode, submitting, onSabotage }: TryToFoolUsPa
                     setSelected(opt.id);
                     setError(null);
                   }}
-                  className="mt-1 h-4 w-4 accent-metal"
+                  className="mt-1 h-4 w-4 accent-accent"
                 />
                 <div className="min-w-0">
                   <span className="block type-small font-medium text-ink">{opt.label}</span>
@@ -107,9 +107,9 @@ export function TryToFoolUsPanel({ mode, submitting, onSabotage }: TryToFoolUsPa
 
           <label
             className={cn(
-              "flex items-start gap-3 rounded-[10px] border p-3.5 cursor-pointer transition-colors duration-150",
+              "flex items-start gap-3 rounded-lg border p-3.5 cursor-pointer transition-colors duration-150",
               selected === "custom"
-                ? "border-metal bg-metal-tint/50"
+                ? "border-accent bg-accent-tint/50"
                 : "border-edge bg-surface hover:bg-surface-subtle/60"
             )}
           >
@@ -119,7 +119,7 @@ export function TryToFoolUsPanel({ mode, submitting, onSabotage }: TryToFoolUsPa
               value="custom"
               checked={selected === "custom"}
               onChange={() => setSelected("custom")}
-              className="mt-1 h-4 w-4 accent-metal"
+              className="mt-1 h-4 w-4 accent-accent"
             />
             <div className="min-w-0">
               <span className="block type-small font-medium text-ink">

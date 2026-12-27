@@ -32,7 +32,7 @@ export function Popover({
         <BasePopover.Positioner side={side} align={align} sideOffset={sideOffset} className="z-50">
           <BasePopover.Popup
             className={cn(
-              "vouch-popup max-w-[calc(100vw-24px)] rounded-[14px] border border-edge bg-surface p-3 text-ink",
+              "vouch-popup max-w-[calc(100vw-24px)] rounded-xl border border-edge bg-surface p-3 text-ink",
               className
             )}
             style={{ boxShadow: "var(--shadow-floating)" }}

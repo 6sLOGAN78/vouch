@@ -13,11 +13,11 @@ export function Empty({ icon, title, description, action, className }: EmptyProp
   return (
     <div
       className={cn(
-        "flex flex-col items-start gap-3 rounded-[18px] border border-edge bg-surface p-8",
+        "flex flex-col items-start gap-3 rounded-xl border border-edge bg-surface p-8",
         className
       )}
     >
-      {icon ? <div className="flex h-11 w-11 items-center justify-center rounded-[10px] bg-surface-subtle text-ink-soft">
+      {icon ? <div className="flex h-11 w-11 items-center justify-center rounded-lg bg-surface-subtle text-ink-soft">
         {icon}
       </div> : null}
       <div className="max-w-[52ch]">
