@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { MotionConfig } from "motion/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { VouchToastProvider } from "@/components/ui/Toast";
 
@@ -20,7 +21,9 @@ export function Providers({ children }: { children: React.ReactNode }) {
 
   return (
     <QueryClientProvider client={queryClient}>
-      <VouchToastProvider>{children}</VouchToastProvider>
+      <MotionConfig reducedMotion="user">
+        <VouchToastProvider>{children}</VouchToastProvider>
+      </MotionConfig>
     </QueryClientProvider>
   );
 }

@@ -34,7 +34,7 @@
   /* Radii by importance */
   --radius-mark: 4px;
   --radius-control: 10px;
-  --radius-surface: 18px;
+  --radius-surface: 16px;
 
   /* Floating shadows only, tinted with ink */
   --shadow-floating: 0 4px 16px rgba(15, 29, 54, 0.08), 0 1px 3px rgba(15, 29, 54, 0.06);
@@ -42,7 +42,9 @@
 }
 
 :root {
-  --ease-scanner: cubic-bezier(0.2, 0, 0, 1);
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --ease-scanner: var(--ease-out);
   --duration-fast: 120ms;
   --duration-panel: 200ms;
   --duration-exit: 150ms;
@@ -275,6 +277,164 @@ body {
   animation: scan-bracket-close 220ms var(--ease-scanner) both;
 }
 
+/* Buttons keep their width while busy; the spinner waits 300 ms so quick answers never flash. */
+.vouch-button-label,
+.vouch-button-icon {
+  transition: opacity 160ms var(--ease-out), transform 160ms var(--ease-out);
+}
+.vouch-button-icon {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  opacity: 0;
+  transform: scale(0.8);
+  pointer-events: none;
+}
+.vouch-button[data-state="busy"] .vouch-button-label,
+.vouch-button[data-state="busy"] .vouch-button-busy {
+  transition-delay: 300ms;
+}
+.vouch-button:not([data-state="idle"]) .vouch-button-label { opacity: 0; }
+.vouch-button[data-state="busy"] .vouch-button-busy,
+.vouch-button[data-state="done"] .vouch-button-done { opacity: 1; transform: none; }
+
+/* Hold to stop: fills while held, drains quickly when released. */
+.hold-button {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  min-height: 44px;
+  overflow: hidden;
+  border: 1px solid rgba(174, 42, 34, 0.35);
+  border-radius: var(--radius-control);
+  background: var(--color-surface);
+  color: var(--color-red);
+  font-size: 0.875rem;
+  font-weight: 560;
+  white-space: nowrap;
+  cursor: pointer;
+  user-select: none;
+  touch-action: manipulation;
+  transition: transform 160ms var(--ease-out);
+}
+.hold-button:active { transform: scale(0.97); }
+.hold-button:disabled { opacity: 0.55; cursor: progress; }
+.hold-button-label { display: inline-flex; align-items: center; gap: 6px; padding-inline: 14px; }
+.hold-button-fill {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: var(--color-red);
+  color: #fff;
+  clip-path: inset(0 100% 0 0);
+  transition: clip-path 200ms var(--ease-out);
+}
+.hold-button.is-holding .hold-button-fill {
+  clip-path: inset(0);
+  transition: clip-path 1200ms linear;
+}
+@media (min-width: 640px) { .hold-button { min-height: 36px; } }
+
+/* Logo: the brackets close around the V. */
+.logo-mark path { transition: transform 200ms var(--ease-out); }
+@media (hover: hover) and (pointer: fine) {
+  .logo-link:hover .logo-tl { transform: translate(3px, 3px); }
+  .logo-link:hover .logo-tr { transform: translate(-3px, 3px); }
+  .logo-link:hover .logo-br { transform: translate(-3px, -3px); }
+  .logo-link:hover .logo-bl { transform: translate(3px, -3px); }
+}
+
+/* Trust: digits and the mark on the scale. */
+@keyframes digit-changed {
+  from { opacity: 0; transform: translateY(calc(var(--rise) * 0.3em)); }
+}
+.digit-changed { animation: digit-changed 250ms var(--ease-out); }
+.trust-scale { position: relative; display: block; height: 14px; container-type: inline-size; }
+.trust-scale > * { position: absolute; left: 0; }
+.trust-scale-line { top: 6px; width: 100%; height: 2px; border-radius: 1px; background: var(--color-edge); }
+.trust-scale-gate { top: 2px; left: 70% !important; width: 1px; height: 10px; background: var(--color-ink-soft); }
+.trust-scale-mark, .trust-scale-before {
+  top: 1px;
+  width: 6px;
+  height: 12px;
+  margin-left: -3px;
+  border-radius: 2px;
+  background: var(--color-metal);
+  mix-blend-mode: multiply;
+  transition: transform 250ms var(--ease-in-out);
+}
+.trust-scale-mark-low { background: var(--color-red); }
+.trust-scale-before { background: rgba(31, 85, 165, 0.25); }
+
+/* The plan as an X-ray: a lane for each day, a see-through block for each visit. */
+.lane-track { display: grid; gap: 6px; }
+.visit {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  min-height: 48px;
+  width: 100%;
+  padding: 8px 10px;
+  border-radius: var(--radius-mark);
+  background: rgba(31, 85, 165, 0.14);
+  color: var(--color-ink);
+  font-size: 0.875rem;
+  line-height: 1.25;
+  font-weight: 520;
+  text-align: left;
+  mix-blend-mode: multiply;
+  cursor: pointer;
+  transition: background-color 120ms var(--ease-out);
+}
+.visit[data-kind="meal"] { background: rgba(31, 85, 165, 0.08); }
+.visit[data-tone="new"] { background: rgba(35, 116, 74, 0.17); }
+.visit[data-tone="problem"] { background: rgba(240, 138, 44, 0.34); }
+@media (hover: hover) and (pointer: fine) {
+  .visit:hover { background: rgba(31, 85, 165, 0.22); }
+  .visit[data-tone="new"]:hover { background: rgba(35, 116, 74, 0.25); }
+  .visit[data-tone="problem"]:hover { background: rgba(240, 138, 44, 0.44); }
+}
+.bracket { position: absolute; width: 9px; height: 9px; border: 0 solid var(--color-ink); pointer-events: none; }
+[data-tone="problem"] > .bracket { border-color: var(--color-organic); }
+.bracket-tl { top: -4px; left: -4px; border-width: 2px 0 0 2px; }
+.bracket-tr { top: -4px; right: -4px; border-width: 2px 2px 0 0; }
+.bracket-bl { bottom: -4px; left: -4px; border-width: 0 0 2px 2px; }
+.bracket-br { bottom: -4px; right: -4px; border-width: 0 2px 2px 0; }
+
+@media (min-width: 900px) {
+  .lane-track { display: block; position: relative; height: 92px; }
+  .visit {
+    position: absolute;
+    top: 8px;
+    bottom: 8px;
+    left: calc(var(--from) * 100%);
+    width: calc(var(--span) * 100%);
+    padding: 8px;
+    font-size: 0.8125rem;
+    overflow-wrap: anywhere;
+  }
+  .hour-lines {
+    background-image: linear-gradient(to right, var(--color-edge) 1px, transparent 1px);
+    background-size: calc(100% / var(--hours)) 100%;
+  }
+}
+
+/* Only while agents are really checking: a scan line crosses the plan. */
+@keyframes scan-sweep { from { transform: translateX(0); } to { transform: translateX(100cqw); } }
+.scan-sweep { position: absolute; inset: 0; container-type: inline-size; overflow: hidden; pointer-events: none; }
+.scan-sweep::before {
+  content: "";
+  position: absolute;
+  inset-block: 0;
+  left: 0;
+  width: 2px;
+  background: var(--color-metal);
+  animation: scan-sweep 2.8s var(--ease-in-out) infinite alternate;
+}
+
 ::selection {
   background-color: rgba(31, 85, 165, 0.16);
   color: var(--color-ink);
@@ -301,4 +461,22 @@ body {
   .scan-mark-animate {
     animation: none;
   }
+
+  .digit-changed, .scan-sweep::before { animation: none; }
+  .scan-sweep::before { display: none; }
+  .trust-scale-mark, .logo-mark path, .vouch-button-icon, .hold-button { transition-duration: 1ms; }
+  .logo-link:hover path { transform: none !important; }
+}
+
+.text-link {
+  color: var(--color-metal);
+  font-weight: 520;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+  text-decoration-color: rgba(31, 85, 165, 0.4);
+  cursor: pointer;
+}
+@media (hover: hover) and (pointer: fine) {
+  .text-link:hover { text-decoration-color: currentColor; }
 }

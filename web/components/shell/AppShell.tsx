@@ -8,7 +8,6 @@ import {
   Menu,
   OctagonX,
   Radio,
-  ScanLine,
   X,
 } from "lucide-react";
 import { IS_SAMPLE_MODE } from "@/lib/api";
@@ -16,6 +15,7 @@ import { useMe, useMeta, useResumeAll } from "@/lib/queries";
 import { cn } from "@/lib/cn";
 import { Button } from "@/components/ui/Button";
 import { NotificationsPopover } from "./NotificationsPopover";
+import { Logo } from "./Logo";
 import { AccountMenu } from "./AccountMenu";
 import { StopAllControl } from "./StopAllControl";
 
@@ -62,14 +62,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           <div className="flex items-center gap-4 min-w-0">
             <Link
               href="/"
-              className="inline-flex min-h-11 items-center gap-2 text-ink font-semibold text-[1.0625rem] tracking-[-0.02em] shrink-0"
+              className="logo-link inline-flex min-h-11 items-center gap-2 text-ink font-semibold text-[1.0625rem] tracking-[-0.02em] shrink-0"
             >
-              <span
-                className="relative flex h-8 w-8 items-center justify-center rounded-[7px] bg-metal-tint text-metal"
-                aria-hidden="true"
-              >
-                <ScanLine className="h-4 w-4" />
-              </span>
+              <Logo />
               <span>Vouch</span>
             </Link>
 

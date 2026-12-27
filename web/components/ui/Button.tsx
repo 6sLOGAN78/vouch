@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { Loader2 } from "lucide-react";
+import { Check, Loader2 } from "lucide-react";
 import { cn } from "@/lib/cn";
 
 export type ButtonVariant = "primary" | "secondary" | "ghost" | "danger" | "danger-subtle";
@@ -11,6 +11,8 @@ export interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElemen
   variant?: ButtonVariant;
   size?: ButtonSize;
   loading?: boolean;
+  /** Shows a tick in place of the label. */
+  done?: boolean;
 }
 
 const VARIANT_CLASSES: Record<ButtonVariant, string> = {
@@ -38,6 +40,7 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(function 
     variant = "secondary",
     size = "md",
     loading = false,
+    done = false,
     disabled,
     type = "button",
     children,
@@ -50,17 +53,19 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(function 
       ref={ref}
       type={type}
       disabled={disabled || loading}
+      data-state={loading ? "busy" : done ? "done" : "idle"}
       aria-busy={loading || undefined}
       className={cn(
-        "vouch-pressable inline-flex items-center justify-center rounded-[10px] font-medium whitespace-nowrap cursor-pointer disabled:cursor-not-allowed",
+        "vouch-pressable vouch-button relative inline-flex items-center justify-center rounded-[10px] font-medium whitespace-nowrap cursor-pointer disabled:cursor-not-allowed",
         VARIANT_CLASSES[variant],
         SIZE_CLASSES[size],
         className
       )}
       {...props}
     >
-      {loading ? <Loader2 className="h-4 w-4 animate-spin shrink-0" aria-hidden="true" /> : null}
-      {children}
+      <span className="vouch-button-label inline-flex items-center gap-[inherit]">{children}</span>
+      <span className="vouch-button-icon vouch-button-busy" aria-hidden="true"><Loader2 className="h-4 w-4 animate-spin" /></span>
+      <span className="vouch-button-icon vouch-button-done" aria-hidden="true"><Check className="h-4 w-4" /></span>
     </button>
   );
 });

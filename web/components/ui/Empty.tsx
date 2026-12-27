@@ -2,7 +2,7 @@ import * as React from "react";
 import { cn } from "@/lib/cn";
 
 export interface EmptyProps {
-  icon: React.ReactNode;
+  icon?: React.ReactNode;
   title: string;
   description: string;
   action?: React.ReactNode;
@@ -17,9 +17,9 @@ export function Empty({ icon, title, description, action, className }: EmptyProp
         className
       )}
     >
-      <div className="flex h-11 w-11 items-center justify-center rounded-[10px] bg-surface-subtle text-ink-soft">
+      {icon ? <div className="flex h-11 w-11 items-center justify-center rounded-[10px] bg-surface-subtle text-ink-soft">
         {icon}
-      </div>
+      </div> : null}
       <div className="max-w-[52ch]">
         <h2 className="type-section-title text-ink">{title}</h2>
         <p className="type-body text-ink-soft mt-1">{description}</p>
