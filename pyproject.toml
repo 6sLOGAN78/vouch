@@ -13,6 +13,9 @@ dependencies = [
   "pydantic",
 ]
 
+[project.scripts]
+vouch = "vouch_server.cli:main"
+
 [dependency-groups]
 dev = ["pytest", "ruff", "mypy"]
 
