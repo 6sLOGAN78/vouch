@@ -246,5 +246,9 @@
   "f485056857da91a87ff4c615cac6f992767c131e811c5ff67a9905cfec4281b8": {
     "reason": "Visit 12:30-14:00 is inside 09:00-16:30. Paved court; no stair conflict.",
     "verdict": "pass"
+  },
+  "fb961a6b86ffec841a25892a704ad412341bcf6f0f4edff6f4771975c374502d": {
+    "reason": "Visit 12:00–13:30 is inside 10:30–20:00 hours, and the listing says a flat lane with rickshaws, so no stair need is contradicted.",
+    "verdict": "pass"
   }
 }

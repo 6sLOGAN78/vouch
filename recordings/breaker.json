@@ -335,6 +335,15 @@
     },
     "explanation": "The amounts add to 2200, matching the stated subtotal."
   },
+  "6a30f8215719d97509312674bcbe8e4b8759365e3a29642d965d5f0756bec4e2": {
+    "claim": "WRONG_TOTAL",
+    "evidence": {
+      "expected": 1240,
+      "items": [],
+      "quote": "\"stated_subtotal\": 1440"
+    },
+    "explanation": "The items total 880 + 360 = 1240, not the stated subtotal of 1440."
+  },
   "6fa9361e0e1c2e9c94d9c529cea7c802ed807d02ccbaae60328c97cfe98e0467": {
     "claim": "WRONG_TOTAL",
     "evidence": {
@@ -430,6 +439,18 @@
       "quote": "Visitors go down five storeys on foot to reach the water, then come back up."
     },
     "explanation": "The listing says reaching the water requires going down and back up five storeys on foot, which conflicts with the stated need."
+  },
+  "94a0f01b4bfc0f7442ec64b48d440b4411efafad198f80576e9a719215220cf6": {
+    "claim": "NO_TRAVEL_TIME",
+    "evidence": {
+      "expected": null,
+      "items": [
+        "Dhani Village Dinner",
+        "Block Print Workshop"
+      ],
+      "quote": "14:05; 14:10"
+    },
+    "explanation": "The visits are in the same area, but only five minutes apart; the minimum gap is ten minutes."
   },
   "9e072152e53f1e2025a26dac14e1f3f8a9a708d22b723b3bed1e39883d3cc1a4": {
     "claim": "MISSING_BED",

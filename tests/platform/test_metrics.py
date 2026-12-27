@@ -51,7 +51,7 @@ def test_alerts(ctx: Context, advance: Callable[[float], None]) -> None:
         inbox = notifications.inbox(c, "a")
         assert inbox["unread"] == 6 and inbox["notifications"][-1]["type"] == "update"
         c.execute("UPDATE jobs SET state='AWAITING_HUMAN'")
-        c.execute("UPDATE model_calls SET cost=.1")
+        c.execute("UPDATE model_calls SET cost=.2")
     advance(301)
     last = metrics.snapshot(ctx)
     assert last["requests"]["total"] == 21 and last["requests"]["error_rate"] == 0
@@ -76,7 +76,7 @@ def test_budget_boundary_and_audit(ctx: Context) -> None:
             ts=ctx.now(),
             tokens_in=1,
             tokens_out=1,
-            cost=0.08,
+            cost=0.16,
             duration=0.1,
             status="ok",
         )
