@@ -98,7 +98,7 @@ export function Dots({ agents }: { agents: React.RefObject<HTMLElement | null> }
       shape.setAttribute("seed", new T.BufferAttribute(seed, 1));
       const paint = new T.ShaderMaterial({
         vertexShader: VERTEX, fragmentShader: FRAGMENT, transparent: true, depthWrite: false,
-        uniforms: { time: { value: 0 }, morph: { value: 0 }, scale: { value: 1 }, near: { value: new T.Color("#ffffff") }, far: { value: new T.Color("#7f8cff") } },
+        uniforms: { time: { value: 0 }, morph: { value: 0 }, scale: { value: 1 }, near: { value: new T.Color("#c3c8d6") }, far: { value: new T.Color("#6b74b8") } },
       });
       const cloud = new T.Points(shape, paint);
       cloud.frustumCulled = false;

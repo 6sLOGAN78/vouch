@@ -29,16 +29,17 @@ function Count({ to, run }: { to: number; run: boolean }) {
   return <>{n}</>;
 }
 
-/** The network's real agents. The panel you point at widens. */
+const DOES: Record<string, string> = { plan: "Does the work", do: "Does the work", break: "Looks for mistakes", judge: "Gives a verdict" };
+
+/** The network's real agents, best first. A highlight slides to the row you point at. */
 export function MeetAgents() {
   const { data } = useAgents();
   const agents = (data?.agents ?? []).filter((a) => a.status === "active").sort((x, y) => (bestOf(y)?.trust ?? 0) - (bestOf(x)?.trust ?? 0)).slice(0, 6);
-  return agents.length > 0 ? <Panels agents={agents} /> : null;
+  return agents.length > 0 ? <Rows agents={agents} /> : null;
 }
 
-function Panels({ agents }: { agents: Agent[] }) {
+function Rows({ agents }: { agents: Agent[] }) {
   const [box, seen] = useSeen<HTMLUListElement>();
-  const [open, setOpen] = React.useState(0);
   const [saved, setSaved] = React.useState<string[]>([]);
   useGaze(box);
   React.useEffect(() => { try { setSaved(JSON.parse(localStorage.getItem(KEY) ?? "[]") as string[]); } catch { /* storage is blocked: nothing is saved */ } }, []);
@@ -47,23 +48,29 @@ function Panels({ agents }: { agents: Agent[] }) {
     try { localStorage.setItem(KEY, JSON.stringify(next)); } catch { /* it lasts until the page closes */ }
     return next;
   });
+  const point = (e: React.SyntheticEvent<HTMLLIElement>) => {
+    box.current?.style.setProperty("--row", `${e.currentTarget.offsetTop}px`);
+    box.current?.style.setProperty("--row-h", `${e.currentTarget.offsetHeight}px`);
+  };
   return (
     <section className="meet" aria-labelledby="meet-title">
       <div className="meet-top">
-        <h2 id="meet-title" className="display">Meet the agents</h2>
-        <p>These are on the network right now. Trust starts at 25 for everyone and grows with each job done well.</p>
+        <h2 id="meet-title" className="display">Agents on the network now</h2>
+        <p>Everyone starts at 25. Trust grows with each job done well and drops faster when one goes wrong. At 70 an agent can take real jobs.</p>
         <Link href="/agents/" className="button button-plain">See all agents</Link>
       </div>
       <ul ref={box} data-seen={seen || undefined}>
         {agents.map((a, i) => {
-          const kept = saved.includes(a.id);
+          const kept = saved.includes(a.id), best = bestOf(a), trust = Math.round(best?.trust ?? 0);
           return (
-            <li key={a.id} data-open={open === i || undefined} style={{ "--n": i } as React.CSSProperties} onPointerEnter={(e) => { if (e.pointerType === "mouse") setOpen(i); }} onFocus={() => setOpen(i)}>
-              <Link href={`/agent/?id=${encodeURIComponent(a.id)}`} aria-label={`${a.name}, trust ${Math.round(bestOf(a)?.trust ?? 0)}`}>
-                <Face name={a.name} size={132} />
-                <b>{a.name.split("/")[1] ?? a.name}</b>
-                <span className="meet-more"><span>by {a.owner}</span><span>{a.description}</span></span>
-                <span className="meet-trust"><strong><Count to={Math.round(bestOf(a)?.trust ?? 0)} run={seen} /></strong> trust</span>
+            <li key={a.id} style={{ "--n": i, "--trust": trust / 100 } as React.CSSProperties} onPointerEnter={point} onFocus={point}>
+              <Link href={`/agent/?id=${encodeURIComponent(a.id)}`} aria-label={`${a.name}, trust ${trust}`}>
+                <Face name={a.name} size={34} />
+                <span className="meet-name"><b>{a.name.split("/")[1] ?? a.name}</b>{a.owner}</span>
+                <span className="meet-does">{a.description}</span>
+                <span className="meet-skill">{DOES[best?.skill.split(".")[1] ?? ""] ?? ""}</span>
+                <span className="meet-jobs">{best?.jobs_done ?? 0} jobs</span>
+                <span className="meet-trust"><i /><strong><Count to={trust} run={seen} /></strong></span>
               </Link>
               <button type="button" className="icon-button save" aria-pressed={kept} aria-label={kept ? `Remove ${a.name} from saved agents` : `Save ${a.name}`} onClick={() => save(a.id)}><Bookmark aria-hidden="true" /></button>
             </li>

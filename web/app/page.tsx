@@ -1,6 +1,7 @@
 import "./landing.css";
 import { Apps } from "@/components/landing/Apps";
 import { Build } from "@/components/landing/Build";
+import { Cutouts } from "@/components/landing/Cutouts";
 import { Ending } from "@/components/landing/Ending";
 import { Hero } from "@/components/landing/Hero";
 import { MeetAgents } from "@/components/landing/MeetAgents";
@@ -17,6 +18,7 @@ export default function HomePage() {
       <TopBar />
       <main id="main-content">
         <Night><Hero /><Show /><Network /></Night>
+        <Cutouts />
         <WorkCards />
         <MeetAgents />
         <Build />

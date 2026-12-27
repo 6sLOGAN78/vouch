@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import "@fontsource-variable/geist-mono";
 import "@fontsource-variable/inter/opsz.css";
+import "@fontsource/instrument-serif/latin-400.css";
 import "./globals.css";
 import { Providers } from "@/components/Providers";
 import { PageChange } from "@/components/shell/PageChange";

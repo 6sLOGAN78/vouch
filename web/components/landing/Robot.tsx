@@ -77,7 +77,7 @@ export function Robot({ mood }: { mood: Mood }) {
       const pen = page.getContext("2d");
       const eyes = new T.CanvasTexture(page);
       eyes.colorSpace = T.SRGBColorSpace;
-      const glass = new T.MeshPhysicalMaterial({ color: "#020305", roughness: 0.09, metalness: 0.1, clearcoat: 1, clearcoatRoughness: 0.04, emissive: "#ffffff", emissiveMap: eyes, emissiveIntensity: 2.1 });
+      const glass = new T.MeshPhysicalMaterial({ color: "#020305", roughness: 0.09, metalness: 0.1, clearcoat: 1, clearcoatRoughness: 0.04, emissive: "#ffffff", emissiveMap: eyes, emissiveIntensity: 1.45 });
       const ring = new T.MeshBasicMaterial({ color: "#8F9AFF" });
 
       const head = new T.Group(), all = new T.Group();

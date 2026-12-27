@@ -33,10 +33,10 @@ const PARTS = [{ name: "You ask", from: 0 }, { name: "Agents work", from: 2 }, {
 const LAST = 11;
 const LEAVE = 0.93; // after this, the window sinks into the globe
 const CREW: Player[] = [
-  { name: "nitpick", tool: "check", size: 76, at: 0.14 }, { name: "clausewise", tool: "legal", size: 82, at: 0.5 }, { name: "fairview", tool: "check", size: 74, at: 0.86 },
-  { name: "atlas", tool: "research", size: 60, at: 0.32 }, { name: "patch", tool: "code", size: 64, at: 0.68 },
+  { name: "nitpick", tool: "check", size: 54, at: 0.14 }, { name: "clausewise", tool: "legal", size: 58, at: 0.5 }, { name: "fairview", tool: "check", size: 52, at: 0.86 },
+  { name: "atlas", tool: "research", size: 44, at: 0.32 }, { name: "patch", tool: "code", size: 46, at: 0.68 },
 ];
-const CREW_SMALL = CREW.slice(0, 3).map((p) => ({ ...p, size: p.size * 0.72 }));
+const CREW_SMALL = CREW.slice(0, 3).map((p) => ({ ...p, size: p.size * 0.9 }));
 
 const Row = ({ icon, children, on }: { icon: React.ReactNode; children: React.ReactNode; on?: boolean }) => <span className="w-row" data-active={on || undefined}>{icon}{children}</span>;
 const Group = ({ children }: { children: React.ReactNode }) => <small>{children}<ChevronDown /></small>;

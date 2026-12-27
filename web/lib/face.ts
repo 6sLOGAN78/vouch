@@ -5,12 +5,12 @@ export type Tool = "write" | "check" | "research" | "code" | "money" | "plan" | 
 // Satin metals and ceramics: [light side, body, dark side, eyes]
 const FINISHES = [
   ["#6B7080", "#343844", "#14161D", "#B9C2FF"], // graphite
-  ["#FFFFFF", "#D9DCE6", "#8E94A8", "#A9B8FF"], // pearl
-  ["#A5AEFF", "#5E6AD2", "#2B327E", "#E3E6FF"], // iris
-  ["#8FA9C9", "#46607F", "#1C2C40", "#A6E0FF"], // steel
-  ["#8BB5B0", "#3F726D", "#173532", "#A8F5E6"], // jade
-  ["#A996CC", "#63508C", "#2A1F43", "#E2CCFF"], // plum
-  ["#D3B48F", "#94704A", "#45311B", "#FFDFAE"], // bronze
+  ["#D8DBE4", "#A6ABB9", "#5C6172", "#B9C2FF"], // pearl
+  ["#8A93D8", "#4F59AE", "#262C66", "#D5D9FA"], // iris
+  ["#8496AD", "#43566D", "#1C2836", "#BBD6EA"], // steel
+  ["#7F9C99", "#3E5C59", "#182B29", "#BDE0D9"], // jade
+  ["#9188AB", "#574D70", "#261F37", "#D5CBEB"], // plum
+  ["#A99880", "#705F4A", "#36291B", "#E8D9BD"], // bronze
 ] as const;
 
 const SHAPES = [

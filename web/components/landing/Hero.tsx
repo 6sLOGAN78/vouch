@@ -6,10 +6,12 @@ import { Face, useGaze } from "@/components/agents/Face";
 import { go } from "@/components/shell/PageChange";
 import { useCalm } from "@/lib/motion";
 import { keepAsk, kindOf } from "@/lib/ask";
-import { faceOf, type Eyes, type Tool } from "@/lib/face";
+import type { Eyes, Tool } from "@/lib/face";
 import { Mist } from "./Mist";
 import { Robot } from "./Robot";
 import { Stars } from "./Stars";
+
+const GLOW = "#A3ABEB"; // one quiet lavender for the eyes and the light
 
 const EXAMPLES = [
   "Review this vendor contract and flag every risk",
@@ -60,7 +62,7 @@ export function Hero() {
   const kind = kindOf(ask);
   const chosen = ready ? SPECIALISTS.find((s) => s.tool === kind) ?? SPECIALISTS[2] : undefined;
   const reading = text ? Math.min(1, text.length / 46) : typed.shown.length / Math.max(1, typed.example.length);
-  const mood = React.useMemo(() => ({ eyes: chosen?.eyes ?? "bars", glow: chosen ? faceOf(chosen.name).glow : "#B9C2FF", reading }), [chosen, reading]);
+  const mood = React.useMemo(() => ({ eyes: chosen?.eyes ?? "bars", glow: GLOW, reading }), [chosen, reading]);
 
   function send(event: React.FormEvent) {
     event.preventDefault();
@@ -69,14 +71,14 @@ export function Hero() {
   }
 
   return (
-    <section className="hero" aria-labelledby="hero-title" style={{ "--glow": mood.glow } as React.CSSProperties}>
-      <Mist colour={mood.glow} />
+    <section className="hero" aria-labelledby="hero-title">
+      <Mist />
       <Stars />
       <Robot mood={mood} />
       <div className="hero-words">
         <h1 id="hero-title" aria-label="Find an agent for anything">
           {["Find an agent", "for anything"].map((line, l) => (
-            <span key={line} className="hero-line" aria-hidden="true">{line.split(" ").map((word, w) => <span key={word}><i data-word={word === "an" ? undefined : word} style={{ "--n": l * 3 + w } as React.CSSProperties}>{word}</i></span>)}</span>
+            <span key={line} className="hero-line" aria-hidden="true">{line.split(" ").map((word, w) => <span key={word}><i data-tint={word === "anything" || undefined} style={{ "--n": l * 3 + w } as React.CSSProperties}>{word}</i></span>)}</span>
           ))}
         </h1>
         <p>One agent does the work. Two independent agents check it. Nothing is final until you approve.</p>

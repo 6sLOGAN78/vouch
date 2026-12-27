@@ -3,7 +3,7 @@
 import * as React from "react";
 import { useCalm } from "@/lib/motion";
 
-const COLOURS = ["#ffffff", "#ffffff", "#dfe6ff", "#b9c8ff", "#9fb4ff", "#ffe9cf", "#ffd0a6"];
+const COLOURS = ["#ffffff", "#ffffff", "#dfe6ff", "#b9c8ff", "#9fb4ff", "#c9cede", "#aeb6cc"];
 /** The same numbers every time, so the sky never jumps when the window changes size. */
 function dice(seed: number) {
   let s = seed;
@@ -13,7 +13,7 @@ function dice(seed: number) {
 const bell = (roll: () => number) => (roll() + roll() + roll() + roll() - 2) / 2;
 
 /** A night sky: faint stars gather in a band, bright ones glint, and now and then one falls. */
-export function Stars({ milky = true }: { milky?: boolean }) {
+export function Stars({ milky = true, falling = 1 }: { milky?: boolean; falling?: number }) {
   const canvas = React.useRef<HTMLCanvasElement>(null);
   const [calm] = useCalm();
   React.useEffect(() => {
@@ -32,7 +32,7 @@ export function Stars({ milky = true }: { milky?: boolean }) {
       if (milky) {
         for (let i = 0; i < 46; i++) { // the dust the band glows with
           const [x, y] = inBand(0.34), r = (90 + roll() * 190) * k, g = ink.createRadialGradient(x * k, y * k, 0, x * k, y * k, r);
-          g.addColorStop(0, ["rgba(96,118,220,.085)", "rgba(150,130,210,.07)", "rgba(230,180,140,.05)"][i % 3] ?? "#0000"); g.addColorStop(1, "rgba(0,0,0,0)");
+          g.addColorStop(0, ["rgba(96,118,220,.085)", "rgba(150,130,210,.07)", "rgba(140,150,190,.05)"][i % 3] ?? "#0000"); g.addColorStop(1, "rgba(0,0,0,0)");
           ink.globalAlpha = 1; ink.fillStyle = g; ink.fillRect(x * k - r, y * k - r, r * 2, r * 2);
         }
         for (let i = 0; i < (w * h) / 460; i++) { const [x, y] = inBand(0.4); spot(x, y, 0.25 + roll() * 0.5, pick(), 0.15 + roll() * 0.6); }
@@ -40,11 +40,14 @@ export function Stars({ milky = true }: { milky?: boolean }) {
       for (let i = 0; i < (w * h) / 1500; i++) spot(roll() * w, roll() * h, 0.3 + roll() ** 4 * 0.9, pick(), 0.2 + roll() * 0.65);
       bright = Array.from({ length: Math.round(Math.min(64, w / 20)) }, () => ({ x: roll() * w, y: roll() * h, r: 0.8 + roll() ** 3 * 1.5, c: pick(), speed: 0.4 + roll() * 1.3, at: roll() * 7 }));
     };
-    let frame = 0, onScreen = true, last = 0, falling = { from: 3, x: 0.7, y: 0.1 };
+    let frame = 0, onScreen = true, last = 0;
+    // Each one waits, falls, then starts again somewhere else.
+    const drop = (after: number) => ({ from: after, x: 0.2 + Math.random() * 0.9, y: Math.random() * (falling > 1 ? 0.5 : 0.28), far: 0.6 + Math.random() * 0.9, takes: 0.8 + Math.random() * 0.7, thick: 0.9 + Math.random() * 1.1 });
+    const drops = Array.from({ length: falling }, (_, i) => drop(performance.now() / 1000 + 0.6 + i * 0.7));
     const draw = (ms: number) => {
       frame = onScreen && !document.hidden && !calm ? requestAnimationFrame(draw) : 0;
       const t = ms / 1000;
-      if (ms - last < 30 && !calm && t - falling.from > 1) return; // twinkling needs only 30 frames a second
+      if (ms - last < 30 && !calm && !drops.some((d) => t >= d.from && t < d.from + d.takes)) return; // twinkling needs only 30 frames a second
       last = ms;
       pen.globalAlpha = 1; pen.clearRect(0, 0, el.width, el.height); pen.drawImage(still, 0, 0);
       for (const s of bright) {
@@ -53,13 +56,15 @@ export function Stars({ milky = true }: { milky?: boolean }) {
         pen.globalAlpha = o; pen.beginPath(); pen.arc(x, y, r, 0, 7); pen.fill();
         if (s.r > 1.35) { const ray = r * (5 + 4 * o); pen.globalAlpha = o * 0.55; pen.fillRect(x - ray, y - k * 0.3, ray * 2, k * 0.6); pen.fillRect(x - k * 0.3, y - ray, k * 0.6, ray * 2); }
       }
-      const age = t - falling.from;
-      if (age > 6.5) falling = { from: t, x: 0.35 + Math.random() * 0.6, y: Math.random() * 0.28 };
-      else if (age >= 0 && age < 0.9) {
-        const go = 1 - (1 - age / 0.9) ** 2, x = (falling.x * w - go * 420) * k, y = (falling.y * h + go * 190) * k, tail = 170 * k * Math.sin(Math.PI * (age / 0.9));
-        const g = pen.createLinearGradient(x, y, x + tail * 0.91, y - tail * 0.41);
-        g.addColorStop(0, "#fff"); g.addColorStop(1, "rgba(160,185,255,0)");
-        pen.globalAlpha = Math.sin(Math.PI * (age / 0.9)); pen.strokeStyle = g; pen.lineWidth = 1.6 * k; pen.lineCap = "round"; pen.beginPath(); pen.moveTo(x, y); pen.lineTo(x + tail * 0.91, y - tail * 0.41); pen.stroke();
+      for (const [i, d] of drops.entries()) {
+        const age = (t - d.from) / d.takes;
+        if (age > 1) drops[i] = drop(t + (falling > 1 ? 0.4 + Math.random() * 3.4 : 5.6));
+        else if (age >= 0) {
+          const go = 1 - (1 - age) ** 2, light = Math.sin(Math.PI * age), x = (d.x * w - go * 460 * d.far) * k, y = (d.y * h + go * 208 * d.far) * k, tail = 190 * d.far * k * light;
+          const g = pen.createLinearGradient(x, y, x + tail * 0.91, y - tail * 0.41);
+          g.addColorStop(0, "#fff"); g.addColorStop(1, "rgba(160,185,255,0)");
+          pen.globalAlpha = light; pen.strokeStyle = g; pen.lineWidth = d.thick * k; pen.lineCap = "round"; pen.beginPath(); pen.moveTo(x, y); pen.lineTo(x + tail * 0.91, y - tail * 0.41); pen.stroke();
+        }
       }
     };
     const wake = () => { if (!frame) frame = requestAnimationFrame(draw); };
@@ -69,6 +74,6 @@ export function Stars({ milky = true }: { milky?: boolean }) {
     watch.observe(el);
     document.addEventListener("visibilitychange", wake);
     return () => { cancelAnimationFrame(frame); frame = 1; resized.disconnect(); watch.disconnect(); document.removeEventListener("visibilitychange", wake); };
-  }, [calm, milky]);
+  }, [calm, milky, falling]);
   return <canvas ref={canvas} className="stars" aria-hidden="true" />;
 }

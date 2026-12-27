@@ -2,9 +2,9 @@ import type * as Three from "three";
 
 const TINT = `
 uniform vec3 tint; uniform float time;
-// Light runs around the ring in long arcs, and the side near the sun is warmer.
+// Light runs around the ring in long arcs, brighter on the side near the sun.
 float arcs(float a) { return .28 + pow(.5 + .5 * cos(a - time * .55), 5.) * 1.5 + pow(.5 + .5 * cos(a * 2. + time * .32 + 1.7), 8.) * .8; }
-vec3 hue(float a, float r) { vec3 c = mix(tint, vec3(.42, .58, 1.), smoothstep(2.3, 5.2, r)); return mix(c, vec3(1., .72, .5), .75 * pow(.5 + .5 * cos(a - .75), 4.)); }`;
+vec3 hue(float a, float r) { vec3 c = mix(tint, vec3(.42, .58, 1.), smoothstep(2.3, 5.2, r)); return mix(c, vec3(.8, .84, 1.), .6 * pow(.5 + .5 * cos(a - .75), 4.)); }`;
 
 /** A ring like Saturn's around the robot: fine lines of light, with thousands of grains that move faster near the middle. */
 export function makeHalo(T: typeof Three, grains: number) {
@@ -20,7 +20,7 @@ export function makeHalo(T: typeof Three, grains: number) {
         float r = length(at), a = atan(-at.y, at.x);
         float fine = lines(r * 46.) * .55 + lines(r * 15. + 9.) * .6;
         float body = smoothstep(1.98, 2.3, r) * smoothstep(5.55, 3.7, r) * (1. - .92 * smoothstep(.13, .03, abs(r - 3.32))) * (1. - .7 * smoothstep(.07, .01, abs(r - 4.2)));
-        float light = pow(fine, 2.2) * body * arcs(a);
+        float light = pow(fine, 2.2) * body * arcs(a) * .42;
         gl_FragColor = vec4(hue(a, r) * light, light * .5);
       }`,
   }));
@@ -44,7 +44,7 @@ export function makeHalo(T: typeof Three, grains: number) {
         gl_Position = projectionMatrix * p;
         gl_PointSize = dot * (1.5 + own.x * 6.) * 11. / -p.z;
         float twinkle = .6 + .4 * sin(time * (1. + own.y * 3.) + own.y * 40.);
-        paint = vec4(mix(hue(a, r), vec3(1.), .25 + own.x * .5), (.25 + own.x) * twinkle * min(1.6, .35 + arcs(a) * .7) * smoothstep(6., 4.4, r));
+        paint = vec4(mix(hue(a, r), vec3(1.), .25 + own.x * .5), (.25 + own.x) * twinkle * min(1.6, .35 + arcs(a) * .7) * smoothstep(6., 4.4, r) * .6);
       }`,
     fragmentShader: "varying vec4 paint; void main() { float d = length(gl_PointCoord - .5) * 2.; float l = smoothstep(1., .1, d); gl_FragColor = vec4(paint.rgb, paint.a * l * l); }",
   }));

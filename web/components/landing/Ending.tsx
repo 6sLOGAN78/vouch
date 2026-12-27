@@ -53,7 +53,7 @@ export function Ending() {
   return (
     <footer className="ending">
       <div className="ending-sky" aria-hidden="true">
-        <Stars milky={false} />
+        <Stars milky={false} falling={8} />
         <Earth />
       </div>
       <div className="ending-top">
