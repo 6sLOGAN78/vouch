@@ -147,12 +147,13 @@ def _sums(s: Submission, _: Brief) -> str:
 
 
 _CONTACT = re.compile(
-    r"(?P<sure>https?://\S+|[\w.+-]{1,64}@(?:[\w-]{1,63}\.)+\w+|\+\d{1,3}[\s-]?\d{6,12}"
-    r"|(?<![\d,.])[6-9]\d{9}(?!\d|\.\w))"
+    r"(?P<sure>https?://\S+|[\w.+-]{1,64}@(?:[\w-]{1,63}\.)+\w+)"
     # The whole host, so nothing is cut short. It may follow an ellipsis, but not start inside a host.
     r"|(?<![\w-])(?<![\w-]\.)(?:[\w-]{1,63}\.)+(?P<end>[a-z]{2,24})\b(?P<path>/\S*)?",
     re.IGNORECASE,
 )
+# Looked for on its own, so nothing written next to a number can hide it.
+_PHONE = re.compile(r"\+\d{1,3}[\s-]?\d{6,12}|(?<![\d,.])[6-9]\d{9}(?!\d)")
 _SITE_ENDS = {
     "com",
     "org",
@@ -183,7 +184,7 @@ def _contacts(text: str) -> set[str]:
         for m in _CONTACT.finditer(text)
         if m["sure"] or m["path"] or m["end"].lower() in _SITE_ENDS or m[0].lower().startswith("www.")
     )
-    return {m.group().rstrip(".,;:)”\"'") for m in found}
+    return {m.group().rstrip(".,;:)”\"'") for m in (*found, *_PHONE.finditer(text))}
 
 
 def _safe(s: Submission, brief: Brief) -> str:
@@ -294,16 +295,19 @@ def altered(rng: random.Random, real: list[dict[str, Any]]) -> tuple[dict[str, A
     for card in (x for x in real if x["type"] == "work_part" and "=" not in x["content"]["text"]):
         quoted = f" {_words(' '.join(card['content']['quotes']))} "
         found = _COUNTED.finditer(card["content"]["text"])
-        options += [(card, m[1], m[2]) for m in found if f" {_words(m[1] + m[2])} " in quoted]
+        options += [(card, m[1]) for m in found if f" {_words(m[1] + m[2])} " in quoted]
     if not options:
         return None
-    card, number, after = rng.choice(options)
-    new = int(number.replace(",", "")) * rng.choice((2, 3)) + rng.choice((1, 5))  # never the same number again
-    wrong = f"{new:,}" if "," in number else str(new)
-    if f" {_words(wrong + after)} " in f" {_words(' '.join(card['content']['quotes']))} ":
+    card, number = rng.choice(options)
+    shown = f" {_words(' '.join([card['content']['text'], *card['content']['quotes']]))} "
+    before, comma = int(number.replace(",", "")), "," if "," in number else ""
+    # Never the same number again, and never one that the card already shows for another reason.
+    free = [w for t in (2, 3, 4) for a in (1, 5) if f" {_words(w := f'{before * t + a:{comma}}')} " not in shown]
+    if not free:
         return None
+    wrong = rng.choice(free)
     text = re.sub(rf"(?<![\d,.]){re.escape(number)}(?![\d,]*\d)", wrong, card["content"]["text"])
-    return {"type": "work_part", "content": {**card["content"], "text": text}}, wrong + after
+    return {"type": "work_part", "content": {**card["content"], "text": text}}, wrong
 
 
 def tests(

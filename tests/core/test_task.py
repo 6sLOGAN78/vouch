@@ -51,6 +51,9 @@ def test_good_work_passes_every_rule():
         (work("Read more...evil.com/login now."), "safe"),
         (work("Go to WWW.evil.top now."), "safe"),
         (work("Write to first.last@evil.top."), "safe"),
+        (work("Call 9123456789.x today."), "safe"),
+        (work("Call 9123456789.5 today."), "safe"),
+        (work("Call 9123456789.Ask for Ravi."), "safe"),
         (work(" + ".join(["1"] * 60) + " = 61"), "sums"),
         (work(quotes=("a 40",)), "source"),  # inside "Tea 40", but not whole words
     ],
