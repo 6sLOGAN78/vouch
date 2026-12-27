@@ -1,0 +1,140 @@
+// The contract between the browser and the server. Both sides are tested against it.
+// Change it only together with src/vouch_server/api.py.
+
+export type Mode = "replay" | "live";
+export type Skill = "trip.plan" | "trip.break" | "trip.judge";
+export type Role = "maker" | "breaker" | "judge";
+
+export type JobState =
+  | "CREATED" | "MATCHING" | "WORKING" | "CHECKING" | "AWAITING_HUMAN"
+  | "ACCEPTED" | "REJECTED" | "STOPPED" | "FAILED" | "DONE";
+
+/** Every failed request returns this (RFC 9457). Show `title` and `detail`, never invent your own. */
+export interface Problem {
+  type: string; code: string; title: string; status: number; detail: string; request_id: string;
+}
+
+export interface Meta {
+  mode: Mode; mode_label: string; local_demo: boolean; stopped: boolean;
+  models: string[]; example_brief: Brief; version: string;
+}
+
+export interface User {
+  id: string; email: string; role: "user" | "admin"; verified: boolean;
+  owner: { id: string; name: string; verified: boolean } | null;
+}
+
+export interface Brief {
+  city: "Jaipur"; start_date: string; days: number; people: number; budget: number;
+  needs: string; // free text, at most 300 characters
+}
+
+export interface PlanLine { item_id: string; label: string; qty: number; unit_price: number; amount: number }
+export interface PlanVisit {
+  item_id: string; name: string; kind: "place" | "meal"; area: string;
+  start: string; end: string; description: string; changed: boolean;
+}
+export interface PlanDay { date: string; visits: PlanVisit[] }
+export interface PlanStay { item_id: string; name: string; area: string; nights: number; rooms: number; beds: number; description: string }
+export interface Plan {
+  summary: string; stays: PlanStay[]; days: PlanDay[]; lines: PlanLine[]; total: number; budget: number; beds: number; people: number;
+}
+
+export interface TripProblem {
+  id: string; code: "CLOSED" | "CONFLICTS_WITH_NEED" | "OVERLAP" | "NO_TRAVEL_TIME" | "MISSING_BED" | "WRONG_TOTAL";
+  title: string; subject: string; item_id: string | null;
+  quote: string;        // exact words from the listing, or the sum or times that prove it
+  explanation: string;  // written by an agent: always render as plain text
+  found_by: string[];   // agent names, or "Code"
+  judge_agrees: boolean | null;
+  confirmed: boolean;   // proved by code
+  status: "open" | "fixed" | "dismissed"; dismissed_reason: string | null; revision: number;
+}
+
+export interface Candidate {
+  agent_id: string; name: string; owner: string; trust: number; level: number;
+  open_jobs: number; max_jobs: number; score: number | null;
+  chosen: boolean; excluded: string | null; // plain-English reason when not eligible
+}
+
+export interface CrewSeat {
+  assignment_id: string; role: Role; revision: number;
+  agent: { id: string; name: string; owner: string; kind: "single" | "swarm"; hosting: "self" | "vouch"; by_vouch: boolean; trust: number };
+  status: "waiting" | "working" | "done" | "replaced" | "timed_out" | "stopped";
+  reason: string;           // "Chosen because ..."
+  candidates: Candidate[];
+  hidden_checks: { passed: number; total: number; outcome: "clean" | "one_slip" | "discarded" } | null;
+  trust_before: number | null; trust_after: number | null;
+}
+
+export interface TimelineEntry { seq: number; ts: number; type: string; actor: string; text: string; tone: "neutral" | "good" | "warning" | "bad" | "you" }
+
+export interface Certificate {
+  job_id: string; revision: number; accepted_at: number; total: number;
+  crew: { role: Role; name: string; owner: string }[];
+  checked: string[]; not_checked: string[]; dismissed: { title: string; reason: string }[];
+}
+
+export type JobAction = "fix" | "accept" | "reject" | "dismiss" | "stop" | "sabotage" | "add_to_calendar";
+
+export interface JobSummary { id: string; type: "trip"; state: JobState; title: string; created_at: number; updated_at: number; needs_you: boolean; is_challenge: boolean }
+
+export interface Job extends JobSummary {
+  brief: Brief; revision: number; note: string;
+  plan: Plan | null; previous_plan: Plan | null;
+  rules: { id: string; label: string; ok: boolean; detail: string }[];
+  crew: CrewSeat[]; problems: TripProblem[]; timeline: TimelineEntry[];
+  challenge: { edit: "steps" | "price" | "closed" | "custom"; label: string; introduced_by: string; result: "running" | "caught" | "missed"; caught_by: string[] } | null;
+  certificate: Certificate | null; actions: JobAction[];
+}
+
+export interface AgentSkill { skill: Skill; trust: number; level: 0 | 1; clean_tests: number; jobs_done: number; timeouts: number }
+export interface Agent {
+  id: string; name: string; owner: string; owner_verified: boolean; by_vouch: boolean; mine: boolean;
+  kind: "single" | "swarm"; hosting: "self" | "vouch"; description: string; model: string;
+  members: { name: string; role: string }[]; permissions: string[]; skills: AgentSkill[];
+  status: "active" | "stopped" | "suspended"; stop_reason: string; online: boolean; open_jobs: number; max_jobs: number;
+}
+export interface AgentDetail extends Agent { history: { ts: number; text: string; trust: number | null }[] }
+
+export interface NewHostedAgent {
+  name: string; description: string; skill: Skill; model: string; instructions: string;
+  members: { name: string; instructions: string }[]; // empty for a single agent
+}
+
+export interface AttackStep { attempt: string; response: string; code: string; blocked: boolean; expected: boolean }
+export interface AttackReport {
+  id: "impersonation" | "fake_reviews" | "bad_work"; title: string; goal: string; ran_at: number; passed: boolean;
+  steps: AttackStep[];
+  trust: { agent: string; before: number; after: number; level_before: number; level_after: number; note: string }[];
+  hiring: { label: string; before: string; after: string; reason: string } | null;
+  still_gets_through: string[];
+  bars: { label: string; caught_percent: number; sample: number }[]; // bad_work only: 1, 3 and 5 jobs
+  extra: { label: string; value: string }[];
+}
+
+export interface ConnectedApp {
+  app: "calendar" | "gmail" | "swiggy" | "zomato" | "makemytrip"; name: string; sandbox: boolean;
+  description: string; connected: boolean; connected_at: number | null;
+  scopes: { id: string; label: string; kind: "read" | "change"; granted: boolean }[];
+  never: string[]; used_by: { agent: string; action: string; ts: number }[];
+}
+
+export interface Approval {
+  id: string; job_id: string; app: string; app_name: string; sandbox: boolean; kind: "read" | "change"; action: string; title: string;
+  agent: { id: string; name: string; owner: string; hosting: "self" | "vouch" };
+  parameters: { label: string; value: string }[]; why: string; data_goes_to: string;
+  status: "pending" | "allowed" | "denied" | "used" | "expired" | "revoked"; created_at: number; expires_at: number;
+}
+
+export interface Notification { id: string; type: string; needs_you: boolean; message: string; link: string; created_at: number; read: boolean }
+
+export interface Monitoring {
+  requests: { total: number; errors: number; error_rate: number; p50_ms: number; p95_ms: number; per_minute: { ts: number; total: number; errors: number }[] };
+  jobs: Record<"finished" | "failed" | "stopped" | "waiting" | "running" | "stuck", number>;
+  models: { calls: number; failures: number; tokens_in: number; tokens_out: number; cost_usd: number; limit_usd: number; by_model: { model: string; calls: number; cost_usd: number; p95_ms: number }[] };
+  security: { bad_signatures: number; replays: number; app_requests_refused: number; sign_in_failures: number };
+  agents: { online: number; trusted: number; total: number; checks_passed: number; checks_failed: number; false_alarms: number };
+  alerts: { level: "warning" | "critical"; title: string; detail: string; since: number }[];
+  audit_chain_ok: boolean;
+}

@@ -1,0 +1,121 @@
+# AGENTS.md: Vouch
+
+Instructions for every AI agent working in this folder (Claude Code, Codex, Antigravity).
+
+- **Product and rules:** [SPEC.md](SPEC.md)
+- **For UI packages and effects, this file wins.**
+
+## Skills to use
+
+| Skill | Use it for | When |
+|---|---|---|
+| `frontend-design` | The look of the whole site, starting with the home page | Before writing any UI code |
+| `reticle` | Checking pages and main journeys on desktop and phone | Before calling any UI work done |
+| `brag` | The demo video only, never the site | After the feature freeze |
+
+### Design skills, in this order
+Do not load them all at once, because their advice overlaps and can conflict.
+
+| Step | Skill | Use it for |
+|---|---|---|
+| 1. Direction | `frontend-design`, then `ui-ux-pro-max` for reference | One clear visual idea, colours, type and spacing, written down before coding |
+| 2. Build | `vercel-react-best-practices` | Fast, clean React and Next.js |
+| 3. Refine | `better-layout`, `better-typography`, `better-colors`, `better-writing` | One at a time, on the working screens |
+| 4. Polish | `impeccable`, `better-ui` | Final details and small movements |
+| 5. Check | `better-accessibility`, `web-design-guidelines`, then `reticle` | Accessibility, rules and real use on desktop and phone |
+
+If two skills disagree, follow this order: SPEC.md, this file, accessibility, then the direction chosen in step 1.
+
+- `gsd-*` skills (plan, execute, review) are for running the overall project.
+- If a skill is not installed in your tool, say so and follow the rules in this file. Do not pretend you used it. `frontend-design` was not found in Codex's skills folder.
+- The demo video must show the real product and all three attacks. `brag` can polish it, but not replace real footage.
+
+## UI packages
+
+All of these versions were confirmed on npm on 27 Dec 2026. They have not yet been installed together. Use these exact versions and do not upgrade during the hackathon.
+
+| Package | Version | Use in Vouch |
+|---|---|---|
+| `next` | 16.4.6 | Runs the web app, as a static export |
+| `react`, `react-dom` | 19.3.1 | Builds the interface |
+| `tailwindcss` | 4.3.3 | Styling |
+| `shadcn` | 4.24.1 | Starting point for buttons, forms, cards and dialogs |
+| `@base-ui/react` | 1.9.0 | Accessible selects, popovers and switches |
+| `lucide-react` | 1.77.0 | Icons |
+| `motion` | 12.43.0 | Small interface animations |
+| `gsap` with ScrollTrigger | 3.15.1 | Scroll animations, home page only |
+| `three` | 0.188.0 | The 3D globe of agents, home page only |
+| `vanta` | 0.5.24 | Waves behind the top of the home page |
+| `lenis` | 1.3.32 | Smooth scrolling, home page only |
+
+- **Small helpers:** `tw-animate-css`, `class-variance-authority`, `clsx`, `tailwind-merge`
+- **Font:** Inter
+- **Data:** TanStack Query and Zod. The browser refreshes every second, so `eventsource-parser` is not needed
+- **UI testing:** Playwright, axe, Vitest, Testing Library
+
+### Next.js setup
+- Use `output: "export"`. FastAPI serves the built files, so judges do not need Node.
+- Do not use features that need a Node server, such as API routes, server actions or middleware. The backend is Python.
+- Static export cannot create pages for new job IDs, so use `/job?id=...`, not `/job/[id]`.
+
+### Test early
+`vanta` has not been tested with this version of `three`. Try the two together before designing around them. If they clash, replace the waves with a still background.
+
+## Component collections
+
+Code may be adapted from these:
+
+| Collection | Component | Use in Vouch |
+|---|---|---|
+| React Bits | Pile of notices | Example jobs on the home page |
+| Motion Primitives | Sliding highlight | Tabs and navigation |
+| coss ui | Questions section | "How does trust work?" |
+| Dice UI | Test numbers | Trust before and after an attack |
+| Kokonut UI | Save bookmark | Saving an agent, only if time allows |
+| ThreeUI (Meng To) | Globe of dots | The network of agents |
+
+**Layout ideas only, copy no code:** Skiper UI for widening panels, and Tailark for the questions section and footer.
+
+**Licences:**
+- Record every borrowed part in `THIRD_PARTY.md`: name, link, licence and what was changed.
+- React Bits uses MIT plus the Commons Clause, which restricts selling the component itself.
+- GSAP uses its own "no charge" licence, not MIT.
+- Never credit a collection that was not used.
+
+## Where effects belong
+
+| Screen | Style |
+|---|---|
+| Home | Globe, waves and scroll effects are allowed |
+| Every other screen | Calm and fast. Small `motion` animations only |
+
+- An animation on a working screen must explain something, such as an agent being chosen or trust falling.
+- Load `three`, `vanta`, `gsap` and `lenis` only on the home page.
+- Turn off movement when the user prefers reduced motion.
+- The globe must show real agents from the network, or be clearly decorative. Never show invented numbers.
+- Build the working screens first. If time runs out, cut in this order: Lenis, Vanta, GSAP, globe.
+
+## UI is done when
+
+- [ ] The full story works: request, crew chosen, stairs problem found, fix, acceptance
+- [ ] All three attacks and Stop work from the screen
+- [ ] It works at 375 px wide and on desktop
+- [ ] It works by keyboard, and axe reports no serious problems
+- [ ] Status is never shown by colour alone
+- [ ] Loading, empty, error, success and "waiting for you" states exist
+- [ ] Permission screens show who, what, why and where the data goes
+- [ ] Sandbox apps are labelled as sandboxes
+- [ ] Agent text is shown as plain text, never as HTML
+- [ ] Replay mode shows "Recorded AI replies"
+- [ ] `reticle` has checked the main journeys
+
+## Rules for every agent
+
+- Use made-up data and test accounts only.
+- Nothing in the product may contact real people, spend money or post publicly.
+- Never write API keys, passwords or private signing keys into files, logs or commits.
+- Work only on the files you were given. Do not edit `SPEC.md` or `IDEA-LOG.md` unless asked.
+- Follow SPEC.md sections 22 to 28 for errors, logs and security. Never log private data, prompts or tokens.
+- Never add a way for an agent to pay, order, book, send messages or delete.
+- Report honestly what was tested and what was not.
+- Keep code simple enough for the developer to explain and change in a live call.
