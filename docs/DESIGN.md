@@ -30,14 +30,25 @@ Inter variable, one family. Personality comes from size and weight, not from a s
 
 ## Layout
 - 8 px rhythm. Left aligned. Content is at most 1200 px wide, reading text at most 68 characters.
-- **Not a grid of identical cards.** Use one main surface per screen, with plain sections divided by space and thin edges. A box means "this is one object you can act on".
-- Corner radius shows importance: 4 px marks, 10 px controls, 18 px main surfaces. Shadows only on things that float (menus, dialogs).
-- The job page on desktop: itinerary in the middle (widest), crew and reasons on the right, a compact progress line on top, the activity log below. On a phone: what needs you first, then itinerary, crew, log.
+- **The sheet, not a stack of cards.** A screen is one open page. Sections are separated by space and one thin edge, never each wrapped in its own white rounded box. A box means one thing you can act on or open: a permission question, a dialog, the thing being inspected. At most one large surface per screen, never a box inside a box.
+- **The first screen answers "what needs me?"** The most important fact and its button are visible at 1440x900 and at 375x812 without scrolling. Detail comes after, folded or in tabs.
+- **Density differs on purpose.** Lead with one large thing (a timeline, a comparison, a table), then quieter rows. Do not give every fact the same size.
+- Status is a small icon and words in the text line. Boxed pills are only for the one status that needs the person.
+- Corner radius shows importance: 4 px marks, 10 px controls, 16 px the main surface. Shadows only on things that float.
+
+## The X-ray material
+See-through colour is our material, and it always carries meaning:
+- Flat fills at 14 to 30% opacity with `mix-blend-mode: multiply`, so two things in the same place look darker. No blur, no glass, no gradients as decoration.
+- Blue is an ordinary thing. Orange is the thing being questioned. Green is proved. Never use them as decoration.
+- **Job page:** each day is a lane on a real time axis and each visit is a see-through block, so an overlap is visibly darker. The scan mark closes around the block in question.
+- **Attack arena:** the same trust scale (0 to 100) is drawn for before and after.
+- **Home:** a true 3D X-ray of a suitcase that carries the trip.
 
 ## Movement
 - Buttons react in 120 ms, panels open in 200 ms, `cubic-bezier(0.2, 0, 0, 1)`. Leaving is faster than arriving.
 - Working screens move only to explain: a seat changes hands, a trust number falls, a scan mark closes around the words, one place replaces another.
-- Home gets one orchestrated moment: the example trip slides through the scanner and the mark closes on "300 steps". It plays once.
+- Curves: `--ease-out: cubic-bezier(0.23, 1, 0.32, 1)` to arrive or leave, `--ease-in-out: cubic-bezier(0.77, 0, 0.175, 1)` to move on screen, 100 to 250 ms, exits faster. Only `transform`, `opacity` and `clip-path` move. Changed numbers cross-fade in place. Nothing animates on a keyboard shortcut, and no section fades in on scroll.
+- Home gets one orchestrated moment: the case slides through the scanner and the mark closes on the staircase. Scrolling then opens the case.
 - With reduced motion, show the end state at once.
 
 ## Words
