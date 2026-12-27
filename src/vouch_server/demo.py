@@ -128,7 +128,9 @@ class DemoFailed(Exception):
 def web_app() -> FastAPI:
     """The web server's process builds its app here (`uvicorn --factory`)."""
     port = os.environ["VOUCH_DEMO_PORT"]
-    origins = (f"http://127.0.0.1:{port}", f"http://localhost:{port}")
+    origins: tuple[str, ...] = (f"http://127.0.0.1:{port}", f"http://localhost:{port}")
+    if dev := os.environ.get("VOUCH_DEV_ORIGIN"):  # `next dev` on another port. Settings refuse any other computer
+        origins = (*origins, dev)
     return create_app(load_settings(local_demo=True, allowed_origins=origins))
 
 

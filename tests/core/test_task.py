@@ -54,6 +54,11 @@ def test_good_work_passes_every_rule():
         (work("Call 9123456789.x today."), "safe"),
         (work("Call 9123456789.5 today."), "safe"),
         (work("Call 9123456789.Ask for Ravi."), "safe"),
+        (work("Ask Ravi,9123456789 or write."), "safe"),
+        (work("For refunds.9123456789 is the number."), "safe"),
+        (work("Call 91234 56789 today."), "safe"),
+        (work("Call 912-345-6789 today."), "safe"),
+        (work("Call +91 91234 56789 today."), "safe"),
         (work(" + ".join(["1"] * 60) + " = 61"), "sums"),
         (work(quotes=("a 40",)), "source"),  # inside "Tea 40", but not whole words
     ],
@@ -127,6 +132,12 @@ def test_a_changed_copy_of_the_persons_own_work_is_hidden_too():
         assert proof in copy["content"]["text"] and copy not in real
         answer = honest_breaker([{**copy, "card_id": "c"}])[0]
         assert task.found_plant(copy, proof, answer["claim"], answer["evidence"]), (copy, proof, answer)
+
+
+def test_a_number_the_person_gave_may_be_written_in_another_way():
+    given = task._contacts("Call Ravi on 9123456789.")
+    assert task._contacts("Ravi: +91 91234-56789") == given
+    assert task._contacts("Jan 700 620 420 110 790, then 1,20,000 and 98,76,543") == set()
 
 
 def test_a_long_line_of_numbers_does_not_slow_the_sum_rule():
