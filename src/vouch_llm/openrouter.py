@@ -27,7 +27,6 @@ def _payload(request: Request) -> Object:
             {"role": "user", "content": request.user},
         ],
         "max_tokens": request.max_tokens,
-        "temperature": request.temperature,
         "response_format": {
             "type": "json_schema",
             "json_schema": {"name": "answer", "strict": True, "schema": request.json_schema},

@@ -20,7 +20,7 @@ SCHEMA = {
     "required": ["ok"],
     "additionalProperties": False,
 }
-REQUEST = Request("maker", "example/model", "v1", "hidden-system", "hidden-user", SCHEMA, 400, 0.2)
+REQUEST = Request("maker", "example/model", "v1", "hidden-system", "hidden-user", SCHEMA, 400)
 
 
 def completion(content: str = '{"ok":true}') -> httpx.Response:
@@ -66,7 +66,7 @@ def test_live_protocol_and_usage(provider: Provider) -> None:
     assert set(call.extensions["timeout"].values()) == {7}
     body = json.loads(call.content)
     assert body["model"] == REQUEST.model
-    assert body["max_tokens"] == 400 and body["temperature"] == 0.2
+    assert body["max_tokens"] == 400 and "temperature" not in body  # newer models refuse it
     assert body["messages"] == [
         {"role": "system", "content": REQUEST.system},
         {"role": "user", "content": REQUEST.user},

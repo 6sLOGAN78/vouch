@@ -45,7 +45,6 @@ def _batch(
         f"<review_data>\n{text}\n</review_data>",
         schema,
         max_tokens=4096,
-        temperature=0,
     )
     result = client.ask(request).data
     if not matches(result, schema):

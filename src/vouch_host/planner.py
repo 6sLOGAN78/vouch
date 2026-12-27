@@ -96,7 +96,6 @@ def _draft(
         f"<trip_data>\n{text}\n</trip_data>",
         SCHEMA,
         max_tokens=4096,
-        temperature=0,
     )
     key_parts = {
         "role": "maker",

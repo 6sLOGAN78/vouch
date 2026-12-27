@@ -15,7 +15,6 @@ class Request:
     user: str
     json_schema: Object
     max_tokens: int
-    temperature: float
 
 
 @dataclass(frozen=True, slots=True)
