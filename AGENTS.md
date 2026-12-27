@@ -95,6 +95,26 @@ Code may be adapted from these:
 - GSAP uses its own "no charge" licence, not MIT.
 - Never credit a collection that was not used.
 
+## Micro-interactions
+
+Look at [Design Spells](https://designspells.com/) for ideas before polishing a screen. Take the idea, never the code, artwork or a brand's exact effect. One small detail that explains Vouch is worth more than ten that decorate it.
+
+| Idea seen on Design Spells | How Vouch uses it | Where |
+|---|---|---|
+| "Day highlight morphs into the search bar" (One Year) | The scan mark travels from the listing words to the block it is about, so you see they are the same thing | Job page |
+| "Super Like animation when holding down the like button" (Instagram) | Hold to stop: Stop fills while held for 1.2 s and drains in 200 ms if released. Enter or Space opens a normal confirmation instead | Stop everything |
+| "Bookmark sheet transitions" (X) | The replaced place leaves and the new one arrives in the same slot, so a fix reads as a swap | Job page |
+| "Effort picker animations" (Gentler Streak) | The trust mark slides along its 0 to 100 scale, and only the digits that changed cross-fade | Job page, Network, Attack arena |
+| "Easter egg when hovering on the logo" (Vercel, Dub, Mobbin) | The logo's four brackets close around the V on hover | Header |
+| "Fully functional iPod on the 404 page" (Apple Music) | The 404 page is an empty scanned suitcase: "Nothing in this one" | 404 |
+
+Rules:
+- Say in one word what a movement is for: feedback, place, state, explanation or delight. If you cannot, remove it.
+- Delight is only for rare moments: the first finished trip, the logo, the 404 page. Never on warnings, permissions, Stop or errors.
+- Every control has rest, hover, focus, pressed, busy, done and disabled states. A busy button keeps its width, shows a spinner only after 300 ms, then a tick.
+- 100 to 250 ms, only `transform`, `opacity` and `clip-path`, using the curves in `docs/DESIGN.md`. It must be interruptible, and hover effects only run on devices that can hover.
+- With reduced motion, show the end state. Nothing may be understood only through movement, hover, sound or holding a button.
+
 ## Where effects belong
 
 | Screen | Style |
@@ -120,6 +140,7 @@ Code may be adapted from these:
 - [ ] Sandbox apps are labelled as sandboxes
 - [ ] Agent text is shown as plain text, never as HTML
 - [ ] Replay mode shows "Recorded AI replies"
+- [ ] Every movement has a one-word purpose and works with reduced motion
 - [ ] `reticle` has checked the main journeys
 
 ## Rules for every agent
