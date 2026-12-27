@@ -42,7 +42,7 @@ export function NotificationsPopover({ enabled }: { enabled: boolean }) {
         >
           <Bell className="h-5 w-5" aria-hidden="true" />
           {unread > 0 ? (
-            <span className="tabular-nums absolute top-1.5 right-1.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-organic px-1 text-[0.6875rem] font-semibold leading-none text-white">
+            <span className="tabular-nums absolute top-1.5 right-1.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-organic px-1 text-[0.6875rem] font-semibold leading-none text-on-fill">
               {unread > 9 ? "9+" : unread}
             </span>
           ) : null}

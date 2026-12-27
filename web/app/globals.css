@@ -1,35 +1,84 @@
 @import "tailwindcss";
 @import "tw-animate-css";
 
-/* Design direction: the scanner (docs/DESIGN.md). Light theme only. */
+/* Colours for both themes. docs/DESIGN.md explains them. */
+:root {
+  --canvas: #FFFFFF;
+  --surface: #FFFFFF;
+  --surface-subtle: #F4F4F6;
+  --ink: #15151A;
+  --ink-soft: #5A5A64;
+  --edge: #E4E4E9;
+  --edge-strong: #C9C9D1;
+  --metal: #2F4BFF;
+  --metal-hover: #2139DB;
+  --metal-tint: #ECEFFF;
+  --organic: #D98E00;
+  --organic-deep: #7A4B00;
+  --organic-tint: #FFF4CF;
+  --organic-mark: rgba(255, 203, 31, 0.55);
+  --green: #0B7A49;
+  --green-tint: #E3F7EC;
+  --red: #C8203C;
+  --red-hover: #A3152D;
+  --red-tint: #FFECEE;
+  --face-line: #15151A;
+  --on-fill: #FFFFFF; /* text on a filled blue or red button */
+  --blend: multiply; /* see-through layers darken paper and brighten a screen */
+  --shade: 21, 21, 26;
+  color-scheme: light;
+}
+
+:root[data-theme="dark"] {
+  --canvas: #131318;
+  --surface: #1B1B22;
+  --surface-subtle: #26262F;
+  --ink: #F6F6F8;
+  --ink-soft: #B0B0BC;
+  --edge: #2F2F39;
+  --edge-strong: #4A4A58;
+  --metal: #9AA8FF;
+  --metal-hover: #B8C2FF;
+  --metal-tint: #262A4A;
+  --organic: #FFCB1F;
+  --organic-deep: #FFD95E;
+  --organic-tint: #37301A;
+  --organic-mark: rgba(255, 203, 31, 0.30);
+  --green: #5FDCA0;
+  --green-tint: #17362A;
+  --red: #FF8A98;
+  --red-hover: #FFA9B3;
+  --red-tint: #3D2028;
+  --face-line: #F6F6F8;
+  --on-fill: #131318;
+  --blend: screen;
+  --shade: 0, 0, 0;
+  color-scheme: dark;
+}
+
 @theme inline {
-  --font-sans: "Inter Variable", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-sans: "Geist Variable", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
 
-  /* Surface and ink palette */
-  --color-canvas: #F6F9FC;
-  --color-surface: #FFFFFF;
-  --color-surface-subtle: #EEF3F9;
-  --color-ink: #0F1D36;
-  --color-ink-soft: #4A5A75;
-  --color-edge: #D3DDEA;
-  --color-edge-strong: #B6C7DC;
-
-  /* Scanner semantic palette */
-  --color-metal: #1F55A5;
-  --color-metal-hover: #184487;
-  --color-metal-tint: #EBF2FC;
-
-  --color-organic: #C2590C;
-  --color-organic-deep: #9E4708;
-  --color-organic-tint: #FDF2E8;
-  --color-organic-mark: rgba(240, 138, 44, 0.22);
-
-  --color-green: #23744A;
-  --color-green-tint: #EAF5EE;
-
-  --color-red: #AE2A22;
-  --color-red-hover: #8F211B;
-  --color-red-tint: #FCECEB;
+  --color-canvas: var(--canvas);
+  --color-surface: var(--surface);
+  --color-surface-subtle: var(--surface-subtle);
+  --color-ink: var(--ink);
+  --color-ink-soft: var(--ink-soft);
+  --color-edge: var(--edge);
+  --color-edge-strong: var(--edge-strong);
+  --color-metal: var(--metal);
+  --color-metal-hover: var(--metal-hover);
+  --color-metal-tint: var(--metal-tint);
+  --color-organic: var(--organic);
+  --color-organic-deep: var(--organic-deep);
+  --color-organic-tint: var(--organic-tint);
+  --color-organic-mark: var(--organic-mark);
+  --color-green: var(--green);
+  --color-green-tint: var(--green-tint);
+  --color-red: var(--red);
+  --color-red-hover: var(--red-hover);
+  --color-red-tint: var(--red-tint);
+  --color-on-fill: var(--on-fill);
 
   /* Radii by importance */
   --radius-mark: 4px;
@@ -37,8 +86,8 @@
   --radius-surface: 16px;
 
   /* Floating shadows only, tinted with ink */
-  --shadow-floating: 0 4px 16px rgba(15, 29, 54, 0.08), 0 1px 3px rgba(15, 29, 54, 0.06);
-  --shadow-modal: 0 16px 40px rgba(15, 29, 54, 0.14), 0 2px 6px rgba(15, 29, 54, 0.08);
+  --shadow-floating: 0 4px 16px rgba(var(--shade), 0.08), 0 1px 3px rgba(var(--shade), 0.06);
+  --shadow-modal: 0 16px 40px rgba(var(--shade), 0.14), 0 2px 6px rgba(var(--shade), 0.08);
 }
 
 :root {
@@ -48,7 +97,6 @@
   --duration-fast: 120ms;
   --duration-panel: 200ms;
   --duration-exit: 150ms;
-  color-scheme: light;
 }
 
 html {
@@ -189,7 +237,7 @@ body {
   width: var(--active-tab-width);
   border-radius: 7px;
   background-color: var(--color-surface);
-  box-shadow: 0 1px 2px rgba(15, 29, 54, 0.08);
+  box-shadow: 0 1px 2px rgba(var(--shade), 0.08);
   transition:
     left var(--duration-panel) var(--ease-scanner),
     width var(--duration-panel) var(--ease-scanner);
@@ -306,7 +354,7 @@ body {
   place-items: center;
   min-height: 44px;
   overflow: hidden;
-  border: 1px solid rgba(174, 42, 34, 0.35);
+  border: 1px solid color-mix(in srgb, var(--color-red) 35%, transparent);
   border-radius: var(--radius-control);
   background: var(--color-surface);
   color: var(--color-red);
@@ -327,7 +375,7 @@ body {
   display: grid;
   place-items: center;
   background: var(--color-red);
-  color: #fff;
+  color: var(--color-on-fill);
   clip-path: inset(0 100% 0 0);
   transition: clip-path 200ms var(--ease-out);
 }
@@ -362,11 +410,11 @@ body {
   margin-left: -3px;
   border-radius: 2px;
   background: var(--color-metal);
-  mix-blend-mode: multiply;
+  mix-blend-mode: var(--blend);
   transition: transform 250ms var(--ease-in-out);
 }
 .trust-scale-mark-low { background: var(--color-red); }
-.trust-scale-before { background: rgba(31, 85, 165, 0.25); }
+.trust-scale-before { background: color-mix(in srgb, var(--color-metal) 25%, transparent); }
 
 /* The plan as an X-ray: a lane for each day, a see-through block for each visit. */
 .lane-track { display: grid; gap: 6px; }
@@ -379,23 +427,23 @@ body {
   width: 100%;
   padding: 8px 10px;
   border-radius: var(--radius-mark);
-  background: rgba(31, 85, 165, 0.14);
+  background: color-mix(in srgb, var(--color-metal) 14%, transparent);
   color: var(--color-ink);
   font-size: 0.875rem;
   line-height: 1.25;
   font-weight: 520;
   text-align: left;
-  mix-blend-mode: multiply;
+  mix-blend-mode: var(--blend);
   cursor: pointer;
   transition: background-color 120ms var(--ease-out);
 }
-.visit[data-kind="meal"] { background: rgba(31, 85, 165, 0.08); }
-.visit[data-tone="new"] { background: rgba(35, 116, 74, 0.17); }
-.visit[data-tone="problem"] { background: rgba(240, 138, 44, 0.34); }
+.visit[data-kind="meal"] { background: color-mix(in srgb, var(--color-metal) 8%, transparent); }
+.visit[data-tone="new"] { background: color-mix(in srgb, var(--color-green) 17%, transparent); }
+.visit[data-tone="problem"] { background: color-mix(in srgb, var(--color-organic) 34%, transparent); }
 @media (hover: hover) and (pointer: fine) {
-  .visit:hover { background: rgba(31, 85, 165, 0.22); }
-  .visit[data-tone="new"]:hover { background: rgba(35, 116, 74, 0.25); }
-  .visit[data-tone="problem"]:hover { background: rgba(240, 138, 44, 0.44); }
+  .visit:hover { background: color-mix(in srgb, var(--color-metal) 22%, transparent); }
+  .visit[data-tone="new"]:hover { background: color-mix(in srgb, var(--color-green) 25%, transparent); }
+  .visit[data-tone="problem"]:hover { background: color-mix(in srgb, var(--color-organic) 44%, transparent); }
 }
 .bracket { position: absolute; width: 9px; height: 9px; border: 0 solid var(--color-ink); pointer-events: none; }
 [data-tone="problem"] > .bracket { border-color: var(--color-organic); }
@@ -436,7 +484,7 @@ body {
 }
 
 ::selection {
-  background-color: rgba(31, 85, 165, 0.16);
+  background-color: color-mix(in srgb, var(--color-metal) 16%, transparent);
   color: var(--color-ink);
 }
 
@@ -474,7 +522,7 @@ body {
   text-decoration: underline;
   text-decoration-thickness: 1px;
   text-underline-offset: 3px;
-  text-decoration-color: rgba(31, 85, 165, 0.4);
+  text-decoration-color: color-mix(in srgb, var(--color-metal) 40%, transparent);
   cursor: pointer;
 }
 @media (hover: hover) and (pointer: fine) {

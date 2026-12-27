@@ -48,11 +48,14 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     setMobileMenuOpen(false);
   }, [pathname]);
 
+  // The home page brings its own header and footer.
+  if (isHome) return children;
+
   return (
     <div className="min-h-dvh flex flex-col bg-canvas text-ink">
       <a
         href="#main-content"
-        className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[70] focus:rounded-[10px] focus:bg-metal focus:px-4 focus:py-2.5 focus:text-sm focus:font-medium focus:text-white"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[70] focus:rounded-[10px] focus:bg-metal focus:px-4 focus:py-2.5 focus:text-sm focus:font-medium focus:text-on-fill"
       >
         Skip to main content
       </a>

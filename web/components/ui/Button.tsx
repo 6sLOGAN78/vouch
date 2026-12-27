@@ -17,13 +17,13 @@ export interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElemen
 
 const VARIANT_CLASSES: Record<ButtonVariant, string> = {
   primary:
-    "bg-metal text-white border border-metal hover:bg-metal-hover disabled:opacity-50",
+    "bg-metal text-on-fill border border-metal hover:bg-metal-hover disabled:opacity-50",
   secondary:
     "bg-surface text-ink border border-edge-strong hover:bg-surface-subtle disabled:opacity-50",
   ghost:
     "bg-transparent text-ink-soft border border-transparent hover:bg-surface-subtle hover:text-ink disabled:opacity-50",
   danger:
-    "bg-red text-white border border-red hover:bg-red-hover disabled:opacity-50",
+    "bg-red text-on-fill border border-red hover:bg-red-hover disabled:opacity-50",
   "danger-subtle":
     "bg-red-tint text-red border border-red/25 hover:bg-red/15 disabled:opacity-50",
 };

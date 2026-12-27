@@ -50,7 +50,7 @@ export function AccountMenu({ user, meta }: { user: User | null | undefined; met
         ) : (
           <Link
             href="/signin/"
-            className="vouch-pressable inline-flex min-h-11 sm:min-h-9 items-center gap-1.5 rounded-[10px] border border-metal bg-metal px-3.5 text-sm font-medium text-white hover:bg-metal-hover"
+            className="vouch-pressable inline-flex min-h-11 sm:min-h-9 items-center gap-1.5 rounded-[10px] border border-metal bg-metal px-3.5 text-sm font-medium text-on-fill hover:bg-metal-hover"
           >
             <LogIn className="h-4 w-4" aria-hidden="true" />
             Sign in

@@ -12,7 +12,7 @@ export default function AttacksPlaceholderPage() {
         action={
           <Link
             href="/jobs/"
-            className="vouch-pressable inline-flex min-h-11 items-center rounded-[10px] border border-metal bg-metal px-4 text-[0.9375rem] font-medium text-white hover:bg-metal-hover"
+            className="vouch-pressable inline-flex min-h-11 items-center rounded-[10px] border border-metal bg-metal px-4 text-[0.9375rem] font-medium text-on-fill hover:bg-metal-hover"
           >
             Open your jobs
           </Link>

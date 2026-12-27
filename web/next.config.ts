@@ -9,6 +9,7 @@ const nextConfig: NextConfig = {
     unoptimized: true,
   },
   reactStrictMode: true,
+  devIndicators: false,
   env: {
     NEXT_PUBLIC_SAMPLE: sampleEnabled ? "1" : "0",
   },
