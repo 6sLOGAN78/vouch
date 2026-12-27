@@ -1,6 +1,10 @@
-"""Placeholder with the final interface; the platform track replaces the inside."""
+"""Private in-app notifications. Reprocessing an event preserves its read state."""
 
 import sqlite3
+from typing import Any
+
+from vouch_server.context import new_id
+from vouch_server.db import rows
 
 
 def notify(
@@ -12,4 +16,33 @@ def notify(
     link: str,
     dedupe_key: str,
     needs_you: bool = False,
-) -> None: ...
+) -> None:
+    c.execute(
+        """INSERT INTO notifications(id,user_id,type,message,link,dedupe_key,created_at,needs_you)
+                 VALUES(?,?,?,?,?,?,?,?) ON CONFLICT(user_id,dedupe_key) DO NOTHING""",
+        (new_id("note"), user_id, type, message, link, dedupe_key, now, needs_you),
+    )
+
+
+def inbox(c: sqlite3.Connection, user_id: str) -> dict[str, Any]:
+    items = rows(
+        c,
+        """SELECT id,type,message,link,created_at,needs_you,read_at IS NOT NULL AS read
+                    FROM notifications WHERE user_id=? ORDER BY needs_you DESC,created_at DESC,rowid DESC""",
+        user_id,
+    )
+    for item in items:
+        item["needs_you"] = bool(item["needs_you"])
+        item["read"] = bool(item["read"])
+    return {"unread": sum(not item["read"] for item in items), "notifications": items}
+
+
+def mark_read(c: sqlite3.Connection, now: float, user_id: str, ids: list[str]) -> int:
+    c.executemany(
+        "UPDATE notifications SET read_at=? WHERE user_id=? AND id=? AND read_at IS NULL",
+        [(now, user_id, i) for i in ids],
+    )
+    total: int = c.execute(
+        "SELECT COUNT(*) FROM notifications WHERE user_id=? AND read_at IS NULL", (user_id,)
+    ).fetchone()[0]
+    return total

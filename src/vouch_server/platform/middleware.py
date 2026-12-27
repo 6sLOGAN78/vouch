@@ -1,0 +1,115 @@
+"""One bounded buffer before routing, even if the endpoint never reads its body."""
+
+from time import perf_counter
+
+from fastapi import FastAPI, Request
+from starlette.datastructures import MutableHeaders
+from starlette.types import ASGIApp, Message, Receive, Scope, Send
+
+from vouch_server import errors
+from vouch_server.context import get_context, new_id
+from vouch_server.platform import logs, metrics
+
+# Static Next exports embed hydration data and bootstrap scripts, and use inline styles.
+# The files are immutable at request time, so there is no per-response nonce.
+_CSP = (
+    "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; "
+    "img-src 'self' data: blob:; font-src 'self' data:; object-src 'none'; base-uri 'none'; "
+    "form-action 'self'; frame-ancestors 'none'"
+)
+
+
+class Middleware:
+    def __init__(self, app: ASGIApp):
+        self.app = app
+
+    async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
+        if scope["type"] != "http":
+            await self.app(scope, receive, send)
+            return
+        request = Request(scope)
+        ctx = get_context(request)
+        request_id = new_id("req")
+        request.state.request_id = request_id
+        token = logs.start_request(request_id)
+        clock = metrics.clock.set(ctx.now)
+        start = perf_counter()
+        status = 0
+
+        async def respond(message: Message) -> None:
+            nonlocal status
+            if message["type"] == "http.response.start":
+                status = message["status"]
+                headers = MutableHeaders(scope=message)
+                headers["X-Request-ID"] = request_id
+                headers["Content-Security-Policy"] = _CSP
+                headers["X-Content-Type-Options"] = "nosniff"
+                headers["X-Frame-Options"] = "DENY"
+                headers["Referrer-Policy"] = "no-referrer"
+                headers["Permissions-Policy"] = "camera=(), microphone=(), geolocation=()"
+                if scope["path"].startswith("/v1"):
+                    headers["Cache-Control"] = "no-store"
+            await send(message)
+
+        try:
+            await self.dispatch(request, receive, respond, ctx.settings.job.max_body_bytes)
+        except Exception as exc:
+            # Starlette's outer server error handler would bypass the response headers
+            # and re-raise the original exception to the server's unfiltered logger.
+            if not status:
+                response = await request.app.exception_handlers[Exception](request, exc)
+                await response(scope, receive, respond)
+            else:
+                logs.log("response_interrupted", "error", where=logs.where(exc))
+                raise
+        finally:
+            elapsed = (perf_counter() - start) * 1000
+            metrics.observe("request_ms", elapsed, error=status >= 400)
+            logs.log("http_request", "debug", status=status, duration_ms=round(elapsed, 2))
+            metrics.clock.reset(clock)
+            logs.reset(token)
+
+    async def dispatch(self, request: Request, receive: Receive, send: Send, limit: int) -> None:
+        length = request.headers.get("content-length", "0")
+        if not length.isdecimal() or len(length) > 20:
+            await errors.problem(request, 400, "INVALID_LENGTH", "Invalid request length")(request.scope, receive, send)
+            return
+        body = bytearray()
+        too_large = int(length) > limit
+        if not too_large:
+            while True:
+                part = await receive()
+                if part["type"] == "http.disconnect":
+                    return
+                chunk = part.get("body", b"")
+                if len(body) + len(chunk) > limit:
+                    too_large = True
+                    break
+                body.extend(chunk)
+                if not part.get("more_body", False):
+                    break
+        if too_large:
+            response = errors.problem(
+                request,
+                413,
+                "BODY_TOO_LARGE",
+                "The request is too large",
+                "Reduce the request size and try again.",
+            )
+            await response(request.scope, receive, send)
+            return
+
+        delivered = False
+
+        async def buffered() -> Message:
+            nonlocal delivered
+            if delivered:
+                return await receive()
+            delivered = True
+            return {"type": "http.request", "body": bytes(body), "more_body": False}
+
+        await self.app(request.scope, buffered, send)
+
+
+def install(app: FastAPI) -> None:
+    app.add_middleware(Middleware)

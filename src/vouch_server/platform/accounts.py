@@ -1,0 +1,217 @@
+"""Password accounts and revocable, server-side sessions."""
+
+import hashlib
+import re
+import secrets
+import threading
+from dataclasses import dataclass
+from ipaddress import ip_address
+from sqlite3 import Connection
+from weakref import WeakKeyDictionary
+
+from argon2 import PasswordHasher, Type
+from argon2.exceptions import VerificationError
+from fastapi import Request, Response
+
+from vouch_server import events
+from vouch_server.context import get_context, new_id
+from vouch_server.db import Database, insert, one
+from vouch_server.errors import VouchError
+from vouch_server.platform import logs, metrics
+from vouch_server.platform.notifications import notify
+from vouch_server.settings import is_loopback
+
+_COOKIE = "vouch_session"
+_DEMO = "demo@example.com"
+_IDLE = 1800
+_ABSOLUTE = 86400
+_HASHER = PasswordHasher(type=Type.ID, memory_cost=19456, time_cost=2, parallelism=1)
+_DUMMY = _HASHER.hash(secrets.token_bytes())
+_lock = threading.Lock()
+_attempts: WeakKeyDictionary[Database, dict[str, list[float]]] = WeakKeyDictionary()
+
+
+@dataclass(frozen=True)
+class User:
+    id: str
+    email: str
+    role: str
+    verified: bool
+    owner: dict[str, object] | None = None
+
+
+def check_origin(request: Request) -> None:
+    origins = request.headers.getlist("origin")
+    if len(origins) != 1 or origins[0] not in get_context(request).settings.allowed_origins:
+        raise VouchError(403, "BAD_ORIGIN", "Request refused", "Use the Vouch website and try again.")
+
+
+def _local(request: Request) -> bool:
+    if not get_context(request).settings.local_demo or not request.client:
+        return False
+    try:
+        return ip_address(request.client.host).is_loopback
+    except ValueError:
+        return False
+
+
+def _secure_cookie(request: Request) -> bool:
+    # Only the single-machine HTTP demo lacks TLS. Require both a local peer and local host.
+    return not (_local(request) and request.url.scheme == "http" and is_loopback(str(request.url)))
+
+
+def _digest(value: str) -> str:
+    return hashlib.sha256(value.encode()).hexdigest()
+
+
+def _user(c: Connection, user_id: str) -> User:
+    user = one(c, "SELECT email,role,verified FROM users WHERE id=?", user_id)
+    if not user:
+        raise _unauthenticated()
+    owner = one(c, "SELECT id,name,verified FROM owners WHERE user_id=?", user_id)
+    if owner:
+        owner["verified"] = bool(owner["verified"])
+    return User(user_id, user["email"], user["role"], bool(user["verified"]), owner)
+
+
+def _unauthenticated() -> VouchError:
+    return VouchError(401, "NOT_SIGNED_IN", "Please sign in", "Sign in to continue.")
+
+
+def current_user(request: Request) -> User:
+    ctx = get_context(request)
+    token = request.cookies.get(_COOKIE)
+    if not token:
+        raise _unauthenticated()
+    hashed = _digest(token)
+    with ctx.db.tx() as c:
+        now = ctx.now()
+        session = one(c, "SELECT * FROM sessions WHERE token_hash=?", hashed)
+        if session and session["expires_at"] > now and session["last_seen"] > now - _IDLE:
+            user = _user(c, session["user_id"])
+            if user.email == _DEMO and not _local(request):
+                raise _unauthenticated()
+            c.execute("UPDATE sessions SET last_seen=? WHERE token_hash=?", (now, hashed))
+            return user
+        c.execute("DELETE FROM sessions WHERE token_hash=?", (hashed,))
+    raise _unauthenticated()
+
+
+def require_admin(request: Request) -> User:
+    user = current_user(request)
+    if user.role != "admin":
+        raise VouchError(403, "ADMIN_ONLY", "Only administrators can do that")
+    return user
+
+
+def _issue(c: Connection, request: Request, response: Response, user_id: str) -> User:
+    now = float(get_context(request).now())
+    user = _user(c, user_id)
+    token = secrets.token_urlsafe(32)
+    c.execute(
+        "DELETE FROM sessions WHERE token_hash=? OR expires_at<=? OR last_seen<=?",
+        (_digest(request.cookies.get(_COOKIE, "")), now, now - _IDLE),
+    )
+    insert(
+        c,
+        "sessions",
+        token_hash=_digest(token),
+        user_id=user.id,
+        created_at=now,
+        expires_at=now + _ABSOLUTE,
+        last_seen=now,
+    )
+    response.set_cookie(
+        _COOKIE, token, httponly=True, secure=_secure_cookie(request), samesite="lax", max_age=_ABSOLUTE
+    )
+    notify(c, now, user.id, "sign_in", "You signed in to Vouch.", "/", new_id("signin"))
+    events.record(c, now, "SIGNED_IN", user.id)
+    logs.log("signed_in", user_id=user.id)
+    return user
+
+
+def signup(request: Request, response: Response, email: str, password: str) -> User:
+    check_origin(request)
+    email = email.strip().lower()
+    if (
+        not re.fullmatch(r"[^\s@]+@[^\s@.]+(?:\.[^\s@.]+)+", email)
+        or len(email) > 254
+        or not email.isprintable()
+        or not 8 <= len(password) <= 256
+        or not password.strip()
+    ):
+        raise VouchError(422, "INVALID_ACCOUNT", "Check your email and use a password of 8 to 256 characters")
+    hashed = _HASHER.hash(password)
+    ctx = get_context(request)
+    with ctx.db.tx() as c:
+        if email == _DEMO or one(c, "SELECT id FROM users WHERE email=?", email):
+            raise VouchError(409, "ACCOUNT_EXISTS", "Try signing in or use another email")
+        user_id = new_id("usr")
+        insert(c, "users", id=user_id, email=email, password_hash=hashed, created_at=ctx.now())
+        return _issue(c, request, response, user_id)
+
+
+def demo(request: Request, response: Response) -> User:
+    check_origin(request)
+    if not _local(request):
+        raise VouchError(403, "DEMO_DISABLED", "Demo sign-in is only available locally")
+    ctx = get_context(request)
+    with ctx.db.tx() as c:
+        row = one(c, "SELECT id,role,password_hash FROM users WHERE email=?", _DEMO)
+        if row and (row["role"] != "admin" or row["password_hash"]):
+            raise VouchError(409, "DEMO_UNAVAILABLE", "Demo account unavailable")
+        user_id = row["id"] if row else new_id("usr")
+        if not row:
+            insert(c, "users", id=user_id, email=_DEMO, role="admin", verified=1, created_at=ctx.now())
+        return _issue(c, request, response, user_id)
+
+
+def _throttle(request: Request, email: str) -> None:
+    ctx = get_context(request)
+    now = ctx.now()
+    address = request.client.host if request.client else "unknown"
+    keys = (_digest(email), "ip:" + address)
+    with _lock:
+        attempts = _attempts.setdefault(ctx.db, {})
+        for key, times in list(attempts.items()):
+            if times[-1] <= now - 60:
+                del attempts[key]
+        for key in keys:
+            attempts[key] = [t for t in attempts.get(key, []) if t > now - 60]
+        if any(len(attempts[k]) >= 5 for k in keys):
+            for key in keys:
+                if not attempts[key]:
+                    del attempts[key]
+            raise VouchError(429, "TOO_MANY_ATTEMPTS", "Too many attempts", "Try again in a minute.")
+        for key in keys:
+            attempts[key].append(now)
+
+
+def signin(request: Request, response: Response, email: str, password: str) -> User:
+    check_origin(request)
+    email = email.strip().lower()
+    _throttle(request, email)
+    ctx = get_context(request)
+    with ctx.db.tx() as c:
+        row = one(c, "SELECT id,password_hash FROM users WHERE email=?", email)
+    hashed = row["password_hash"] if row else ""
+    try:
+        valid: bool = _HASHER.verify(hashed or _DUMMY, password)
+    except VerificationError:
+        valid = False
+    if not row or not hashed or not valid:
+        metrics.count("sign_in_failures")
+        logs.log("sign_in_failed", "warning")
+        raise VouchError(401, "INVALID_CREDENTIALS", "Invalid email or password")
+    with ctx.db.tx() as c:
+        return _issue(c, request, response, row["id"])
+
+
+def signout(request: Request, response: Response) -> None:
+    check_origin(request)
+    ctx = get_context(request)
+    with ctx.db.tx() as c:
+        hashed = _digest(request.cookies.get(_COOKIE, ""))
+        c.execute("DELETE FROM sessions WHERE token_hash=?", (hashed,))
+    response.delete_cookie(_COOKIE, httponly=True, samesite="lax", secure=_secure_cookie(request))
+    logs.log("signed_out")
