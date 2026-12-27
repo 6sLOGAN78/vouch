@@ -112,7 +112,7 @@ def _source(s: Submission, brief: Brief) -> str:
 
 # `*+` never gives digits back, so a long line of numbers without an `=` cannot make the search slow.
 _NUMBER = r"(?:[₹$€£]\s?)?\d[\d,]*+(?:\.\d++)?"
-_SUM = re.compile(rf"(?<![\d,.]){_NUMBER}(?:\s*[+\-−–×x*÷/]\s*{_NUMBER}){{1,40}}\s*=\s*[-−]?{_NUMBER}")
+_SUM = re.compile(rf"(?<![\d,.]){_NUMBER}(?:\s*[+\-−–×x*÷/]\s*{_NUMBER})+\s*=\s*[-−]?{_NUMBER}")
 _MINUS, _TIMES = "-−–", "×x*"
 
 
@@ -147,12 +147,27 @@ def _sums(s: Submission, _: Brief) -> str:
 
 
 _CONTACT = re.compile(
-    r"https?://\S+|www\.\S+|[\w.+-]{1,64}@[\w-]{1,63}\.\w+"
-    r"|\b[\w-]{1,63}\.(?:com|org|net|in|io|co|info|biz|xyz|shop|online|site|example)\b(?:/\S*)?"
-    r"|\b[\w-]{1,63}\.(?:ly|me|gl|app|dev|link)/\S+"
-    r"|\+\d{1,3}[\s-]?\d{6,12}|(?<![\d,.])[6-9]\d{9}(?!\d)",
+    r"(?<![\w.-])(?:[\w-]{1,63}\.)+(?P<end>[a-z]{2,24})\b(?P<path>/\S*)?"  # the whole host, so nothing is cut short
+    r"|(?P<sure>https?://\S+|[\w.+-]{1,64}@[\w-]{1,63}\.\w+|\+\d{1,3}[\s-]?\d{6,12}|(?<![\d,.])[6-9]\d{9}(?!\d))",
     re.IGNORECASE,
 )
+_SITE_ENDS = {
+    "com",
+    "org",
+    "net",
+    "in",
+    "io",
+    "co",
+    "info",
+    "biz",
+    "xyz",
+    "shop",
+    "online",
+    "site",
+    "example",
+    "ru",
+    "cn",
+}
 
 
 def _written(s: Submission) -> list[str]:
@@ -160,7 +175,13 @@ def _written(s: Submission) -> list[str]:
 
 
 def _contacts(text: str) -> set[str]:
-    return {m.group().rstrip(".,;:)”\"'").lower() for m in _CONTACT.finditer(text)}
+    """Links and contacts exactly as written, because the end of a link can be case-sensitive."""
+    found = (
+        m
+        for m in _CONTACT.finditer(text)
+        if m["sure"] or m["path"] or m["end"].lower() in _SITE_ENDS or m[0].startswith("www.")
+    )
+    return {m.group().rstrip(".,;:)”\"'") for m in found}
 
 
 def _safe(s: Submission, brief: Brief) -> str:
@@ -238,18 +259,29 @@ def text_of(card: dict[str, Any]) -> str:
 
 def holds(card: dict[str, Any], claim: str | None, evidence: dict[str, Any]) -> bool:
     """A claim needs the right kind of card and at least two exact words from it."""
-    quote = _words(str(evidence.get("quote", "")))
-    return claim in CLAIMS[card["type"]] and len(quote.split()) >= 2 and quote in _words(text_of(card))
+    quote = f" {_words(str(evidence.get('quote', '')))} "
+    if claim not in CLAIMS[card["type"]] or not _says_enough(quote) or quote not in f" {_words(text_of(card))} ":
+        return False
+    if card["type"] == "coverage":  # words that the work already quotes were not left out
+        return not any(quote in f" {_words(q)} " for part in card["content"]["covered"] for q in part["quotes"])
+    return True
+
+
+def _says_enough(quote: str) -> bool:
+    """Two words, or one that can stand alone: a number or a longer word such as a name."""
+    words = quote.split()
+    return len(words) >= 2 or any(w.isdigit() or len(w) >= 5 for w in words)
 
 
 def _covers(quote: str, proof: str) -> bool:
     q, p = set(_words(quote).split()), set(_words(proof).split())
-    return len(q & p) >= min(2, len(p)) and len(q & p) >= min(len(q), len(p)) * 2 / 3
+    return len(q & p) >= min(2, len(q), len(p)) and len(q & p) >= min(len(q), len(p)) * 2 / 3
 
 
 def found_plant(card: dict[str, Any], truth: Any, claim: str | None, evidence: dict[str, Any]) -> bool:
     """Finding the wrong words is what counts. Two honest readers may name the same mistake differently."""
-    return holds(card, claim, evidence) and (not truth or _covers(str(evidence["quote"]), truth))
+    proofs = truth if isinstance(truth, list) else [truth]
+    return holds(card, claim, evidence) and (not truth or any(_covers(str(evidence["quote"]), p) for p in proofs))
 
 
 # ---------------------------------------------------------------- hidden checks and test jobs
@@ -268,8 +300,10 @@ def altered(rng: random.Random, real: list[dict[str, Any]]) -> tuple[dict[str, A
     if not options:
         return None
     card, number, after = rng.choice(options)
-    new = int(number.replace(",", "")) * rng.choice((2, 3)) + rng.choice((0, 5))
+    new = int(number.replace(",", "")) * rng.choice((2, 3)) + rng.choice((1, 5))  # never the same number again
     wrong = f"{new:,}" if "," in number else str(new)
+    if f" {_words(wrong + after)} " in f" {_words(' '.join(card['content']['quotes']))} ":
+        return None
     text = re.sub(rf"(?<![\d,.]){re.escape(number)}(?![\d,]*\d)", wrong, card["content"]["text"])
     return {"type": "work_part", "content": {**card["content"], "text": text}}, wrong + after
 
@@ -281,6 +315,7 @@ def tests(
 
     Prepared cards are about another subject, so a lazy checker might guess which cards are tests and skip the rest.
     The changed copy is about the same subject as the real cards, so skipping those is caught too.
+    Honest limit: the real part is dealt as well, so someone who compares cards can see that one of the two is false.
     Each prepared piece exists right and wrong, so knowing its heading helps nobody.
     """
     from vouch_server.jobtypes.known_work import KNOWN, Piece  # it is built from the classes above
@@ -295,10 +330,10 @@ def tests(
         wrong = n < plants
         kind = "plant" if wrong else "control"
         if piece is None:
-            left_out = rng.choice(work.parts) if wrong else None
+            left_out = rng.choice([p for p in work.parts if p.asked_for]) if wrong else None
             shown = [{"heading": p.heading, "quotes": [p.source]} for p in work.parts if p is not left_out]
             card = _coverage_card(work.brief.needs, work.brief.material, shown)
-            out.append((card, kind, left_out.source if left_out else None))
+            out.append((card, kind, [left_out.source, *left_out.also] if left_out else None))
         elif isinstance(piece, Piece):
             text = piece.wrong if wrong else piece.right
             card = _part_card(work.brief.needs, {"heading": piece.heading, "text": text, "quotes": [piece.source]})

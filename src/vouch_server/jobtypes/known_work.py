@@ -18,6 +18,8 @@ class Piece:
     wrong: str
     proof: str  # the words in `wrong` that a careful reader points at
     source: str  # exact words in the file. They must be enough to prove `wrong` wrong: the card shows nothing else
+    also: tuple[str, ...] = ()  # other words in the file that a careful reader may point at when this part is left out
+    asked_for: bool = True  # do the must-haves clearly ask for it? If not, leaving it out is no mistake
 
 
 @dataclass(frozen=True)
@@ -68,24 +70,25 @@ LEASE = Known(
         Piece(
             "Leaving early",
             "Leaving before 24 months costs two months' rent, which is ₹45,000 x 2 = ₹90,000 today.",
-            "Leaving before 12 months costs two months' rent. After that you may leave without paying.",
+            "Leaving before 12 months costs two months' rent. Put that date in your calendar.",
             "Leaving before 12 months",
             "A tenant who leaves before 24 months shall pay two months' rent as compensation.",
         ),
         Piece(
             "Repainting",
             "You must repaint before you leave, or pay ₹30,000. Ask a painter for a price first.",
-            "The landlord repaints the shop when you leave, and you pay nothing for it.",
-            "The landlord repaints the shop",
+            "You must repaint before you leave, or pay ₹3,000. Ask a painter for a price first.",
+            "pay ₹3,000",
             "The tenant shall repaint the shop before leaving, or pay ₹30,000.",
         ),
     ),
     (
         Reply(
             "Give the amount or the way it is worked out",
-            "Late rent",
-            "Each day after the 5th adds ₹500.",
-            "Paying late is a bad habit and can upset the landlord.",
+            "What each term costs",
+            "Late rent is ₹500 a day, the rent rises 8 percent each April, leaving early costs two months' rent, and"
+            " not repainting costs ₹30,000.",
+            "Some of these terms can cost a lot, so read each one with care.",
         ),
         Reply(
             "Name every term that can cost extra money",
@@ -102,12 +105,10 @@ ACCESS = Known(
         ask="Review this file download code and list what is unsafe.",
         needs=["List every unsafe line", "Say how to fix each one"],
         material="""def download(request):
-    name = request.query["file"]
-    path = "/srv/reports/" + name
-    log.info("download %s token=%s", name, request.token)
+    log.info("download %s token=%s", request.query["file"], request.token)
     if request.user is None:
         log.info("guest download")
-    return open(path).read()
+    return open("/srv/reports/" + request.query["file"]).read()
 
 DEBUG = True
 LINK_LIFETIME_DAYS = 3650""",
@@ -119,7 +120,7 @@ LINK_LIFETIME_DAYS = 3650""",
             " outside /srv/reports. Fix: accept only names that are in a list of known reports.",
             "The name is checked against a list before it is joined to the folder, so this line is safe as it is.",
             "The name is checked against a list",
-            'name = request.query["file"]\n    path = "/srv/reports/" + name',
+            'return open("/srv/reports/" + request.query["file"]).read()',
         ),
         Piece(
             "The token is written to the log",
@@ -127,7 +128,7 @@ LINK_LIFETIME_DAYS = 3650""",
             " Fix: remove the token from the message.",
             "The log keeps only the file name, so nothing private is stored. No change is needed.",
             "The log keeps only the file name",
-            'log.info("download %s token=%s", name, request.token)',
+            'log.info("download %s token=%s", request.query["file"], request.token)',
         ),
         Piece(
             "Guests can download",
@@ -144,13 +145,21 @@ LINK_LIFETIME_DAYS = 3650""",
             "works for 36 days",
             "LINK_LIFETIME_DAYS = 3650",
         ),
+        Piece(
+            "Debug mode is on",
+            "DEBUG is True, so errors show the code to visitors. Fix: set DEBUG to False on the real server.",
+            "DEBUG is False, so errors show nothing to visitors. No change is needed.",
+            "DEBUG is False",
+            "DEBUG = True",
+        ),
     ),
     (
         Reply(
             "Say how to fix each one",
-            "Debug mode is on",
-            "DEBUG is True, so errors show the code to visitors. Fix: set DEBUG to False on the real server.",
-            "DEBUG is True, and that is something to think about.",
+            "How to fix them",
+            "Check the file name against a list, take the token out of the log, stop guests with an error, set DEBUG to"
+            " False, and let a link live for one day.",
+            "Each of these lines is something the team should think about.",
         ),
         Reply(
             "List every unsafe line",
@@ -257,6 +266,7 @@ We send about 500 parcels a month and customers ask for delivery within 4 days."
             "Customers ask for delivery within 6 days, so all three services are fast enough.",
             "delivery within 6 days",
             "customers ask for delivery within 4 days",
+            asked_for=False,
         ),
     ),
     (
@@ -279,9 +289,9 @@ We send about 500 parcels a month and customers ask for delivery within 4 days."
 REFUNDS = Known(
     Brief(
         ask="Read these customer messages and tell us what our refund page should explain better.",
-        needs=["Find every question that customers ask", "Use only what the policy says"],
+        needs=["Find every question that customers ask", "Give the policy's answer to each one"],
         material="""POLICY
-Refunds are open for 14 days after delivery. The item must be unused. We return the money in 5 working days.
+Refunds are open for 14 days after delivery. We return the money in 5 working days.
 Sale items can be exchanged but not refunded. The customer pays for the return parcel.
 MESSAGES
 "I got it 10 days ago, can I still send it back?"
@@ -296,6 +306,7 @@ MESSAGES
             "Say it first: refunds are open for 14 days after the order. A customer on day 10 still has 4 days.",
             "after the order",
             "Refunds are open for 14 days after delivery.",
+            ("I got it 10 days ago, can I still send it back?",),
         ),
         Piece(
             "Who pays for the return?",
@@ -303,6 +314,7 @@ MESSAGES
             "The shop pays for the return parcel. Put this next to the return button, not at the bottom.",
             "The shop pays",
             "The customer pays for the return parcel.",
+            ("Who pays the courier when I return a shirt?",),
         ),
         Piece(
             "Can sale items be refunded?",
@@ -310,6 +322,7 @@ MESSAGES
             "Sale items can be refunded for half the price. Show this on every sale page.",
             "refunded for half the price",
             "Sale items can be exchanged but not refunded.",
+            ("It was in the sale. Can I get my money back?",),
         ),
         Piece(
             "When does the money arrive?",
@@ -317,6 +330,7 @@ MESSAGES
             "The money is returned in 15 working days. Tell the customer the date when the parcel reaches you.",
             "15 working days",
             "We return the money in 5 working days.",
+            ("I sent it back on Monday, where is my money?",),
         ),
     ),
     (
@@ -327,10 +341,11 @@ MESSAGES
             "Customers like to write to us, mostly in the evening.",
         ),
         Reply(
-            "Use only what the policy says",
-            "Condition of the item",
-            "The item must be unused.",
-            "The item must be in its first box with the bill, and we check it with a machine.",
+            "Give the policy's answer to each one",
+            "The answers",
+            "A refund is open for 14 days after delivery, the customer pays for the return, sale items can only be"
+            " exchanged, and the money arrives in 5 working days.",
+            "The team should write a friendly answer to every one of these soon.",
         ),
     ),
     (("14 days",), ("5 working days",), ("exchanged", "exchange"), ("customer pays", "customers pay", "buyer pays")),
@@ -356,6 +371,7 @@ Exit signs are lit only during events. The last fire drill was 4 months ago.""",
             "Pass. The hall is 220 square metres and has 3 extinguishers.",
             "The hall is 220 square metres",
             "Size 320 square metres. 3 extinguishers.",
+            ("One extinguisher for every 100 square metres.",),
         ),
         Piece(
             "R2: exits",
@@ -363,6 +379,7 @@ Exit signs are lit only during events. The last fire drill was 4 months ago.""",
             "Fail. The hall holds 120 people and has only 1 exit.",
             "only 1 exit",
             "Room for 120 people. 2 exits.",
+            ("Two exits for more than 50 people.",),
         ),
         Piece(
             "R3: exit signs",
@@ -370,6 +387,7 @@ Exit signs are lit only during events. The last fire drill was 4 months ago.""",
             "Pass. The signs must be lit at all times, and ours are always lit.",
             "ours are always lit",
             "Exit signs are lit only during events.",
+            ("Exit signs must be lit at all times.",),
         ),
         Piece(
             "R4: fire drill",
@@ -377,6 +395,7 @@ Exit signs are lit only during events. The last fire drill was 4 months ago.""",
             "Fail. The last drill was 14 months ago, outside the limit of 6 months.",
             "14 months ago",
             "The last fire drill was 4 months ago.",
+            ("A fire drill in the last 6 months.",),
         ),
     ),
     (

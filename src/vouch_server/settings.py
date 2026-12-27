@@ -56,7 +56,7 @@ class ModelRules:
         "z-ai/glm-5.3:free",
     )
     calls_per_job: int = 12
-    daily_cost_limit_usd: float = 0.10
+    daily_cost_limit_usd: float = 0.20
     timeout_seconds: float = 45.0
     max_retries: int = 2
 

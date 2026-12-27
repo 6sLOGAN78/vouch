@@ -47,6 +47,8 @@ def test_good_work_passes_every_rule():
         (work("Total: TBD"), "finished"),
         (work("Read more on pay-now.example/bill today."), "safe"),
         (work(title="Ask bit.ly/abc"), "safe"),
+        (work("See 9876543210.example.ru/x now."), "safe"),
+        (work(" + ".join(["1"] * 60) + " = 61"), "sums"),
         (work(quotes=("a 40",)), "source"),  # inside "Tea 40", but not whole words
     ],
 )
@@ -87,7 +89,7 @@ def test_the_prepared_works_are_really_right_and_really_wrong(known: Any):
     assert broken(task.Submission(**made), brief) == []
     assert task.test_faults(made, brief) == 0
     for piece in known.parts:
-        assert task._words(piece.source) in task._words(brief.material)
+        assert all(task._words(x) in task._words(brief.material) for x in (piece.source, *piece.also))
         assert piece.proof in piece.wrong and piece.proof not in piece.right
     assert all(r.need in brief.needs for r in known.answers)
     assert task.test_faults({"parts": [{"heading": "x", "text": "nothing"}]}, brief) == len(known.facts)

@@ -64,7 +64,8 @@ need_check: one must-have, the person's whole file, and the parts said to meet t
 NOT_MET means those parts plainly do not do what the must-have asks. Use the file to judge that.
 coverage: the must-haves, the whole file, and the headings and quotes of everything the work covers.
 MISSED means the file holds something the must-haves clearly ask for, and no heading or quote deals with it.
-Go through the file line by line."""
+Go through the file line by line. The work's own text is not shown here, so never complain about words that a
+quote already covers, or that something is not explained."""
 
 WORK_BREAKER_SYSTEM: Final = (
     _WORK_RULES

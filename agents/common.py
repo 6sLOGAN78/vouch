@@ -19,7 +19,7 @@ from vouch_network import Agent, Job
 ROOT = Path(__file__).resolve().parents[1]
 RECORDINGS = ROOT / "recordings"
 SPENDING = ROOT / "data" / "model-budget.json"  # shared with the hosted runner, so one limit covers every demo agent
-DAILY_LIMIT_USD = 0.10
+DAILY_LIMIT_USD = 0.20
 CALLS_PER_JOB = 12
 
 
