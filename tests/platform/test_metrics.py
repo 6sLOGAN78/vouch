@@ -29,7 +29,7 @@ def test_alerts(ctx: Context, advance: Callable[[float], None]) -> None:
                 ts=ctx.now() - i * 86400,
                 tokens_in=55,
                 tokens_out=33,
-                cost=0.09,
+                cost=0.19,
                 duration=0.2,
                 status="failed",
             )
@@ -39,7 +39,7 @@ def test_alerts(ctx: Context, advance: Callable[[float], None]) -> None:
         metrics.observe("request_ms", i + 1, error=i == 0)
     first = metrics.snapshot(ctx)
     assert first["requests"]["p95_ms"] == 19 and first["requests"]["p50_ms"] == 10
-    assert first["models"]["failures"] == 1 and first["models"]["cost_usd"] == 0.09
+    assert first["models"]["failures"] == 1 and first["models"]["cost_usd"] == 0.19
     assert first["models"]["by_model"][0]["p95_ms"] == 200
     assert first["jobs"]["stuck"] == 1 and len(first["alerts"]) == 2
     metrics.observe("request_ms", 100, error=True)
