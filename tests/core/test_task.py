@@ -48,6 +48,9 @@ def test_good_work_passes_every_rule():
         (work("Read more on pay-now.example/bill today."), "safe"),
         (work(title="Ask bit.ly/abc"), "safe"),
         (work("See 9876543210.example.ru/x now."), "safe"),
+        (work("Read more...evil.com/login now."), "safe"),
+        (work("Go to WWW.evil.top now."), "safe"),
+        (work("Write to first.last@evil.top."), "safe"),
         (work(" + ".join(["1"] * 60) + " = 61"), "sums"),
         (work(quotes=("a 40",)), "source"),  # inside "Tea 40", but not whole words
     ],

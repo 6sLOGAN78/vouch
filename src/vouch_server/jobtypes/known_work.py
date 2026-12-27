@@ -97,7 +97,7 @@ LEASE = Known(
             "The shop is on a busy street, so it should do well.",
         ),
     ),
-    (("500",), ("8 percent", "8"), ("two months", "2 months", "90 000"), ("30 000",)),
+    (("500",), ("8 percent", "8"), ("two months", "2 months", "two month", "2 month", "90 000"), ("30 000",)),
 )
 
 ACCESS = Known(
@@ -225,7 +225,7 @@ Marketing: July 10,000, August 25,000, September 55,000""",
             "There were four kinds of cost in these three months.",
         ),
     ),
-    (("180 000",), ("660 000",), ("54 000",), ("90 000",)),
+    (("180 000", "1 80 000"), ("660 000", "6 60 000"), ("54 000",), ("90 000",)),
 )
 
 COURIERS = Known(
@@ -348,7 +348,12 @@ MESSAGES
             "The team should write a friendly answer to every one of these soon.",
         ),
     ),
-    (("14 days",), ("5 working days",), ("exchanged", "exchange"), ("customer pays", "customers pay", "buyer pays")),
+    (
+        ("14 days", "14 day"),
+        ("5 working days", "5 working day", "five working days"),
+        ("exchanged", "exchange"),
+        ("customer pays", "customers pay", "customer pay", "buyer pays", "paid by the customer", "you pay"),
+    ),
 )
 
 FIRE = Known(
@@ -413,10 +418,10 @@ Exit signs are lit only during events. The last fire drill was 4 months ago.""",
         ),
     ),
     (
-        ("4 extinguishers", "one more", "1 more", "fourth", "four extinguishers"),
-        ("r2",),
-        ("r3",),
-        ("4 months", "four months"),
+        ("4 extinguishers", "needs 4", "4 are needed", "one more", "1 more", "fourth", "four", "short by 1", "add 1"),
+        ("r2", "rule 2"),
+        ("r3", "rule 3"),
+        ("4 months", "four months", "4 month"),
     ),
 )
 

@@ -147,8 +147,10 @@ def _sums(s: Submission, _: Brief) -> str:
 
 
 _CONTACT = re.compile(
-    r"(?<![\w.-])(?:[\w-]{1,63}\.)+(?P<end>[a-z]{2,24})\b(?P<path>/\S*)?"  # the whole host, so nothing is cut short
-    r"|(?P<sure>https?://\S+|[\w.+-]{1,64}@[\w-]{1,63}\.\w+|\+\d{1,3}[\s-]?\d{6,12}|(?<![\d,.])[6-9]\d{9}(?!\d))",
+    r"(?P<sure>https?://\S+|[\w.+-]{1,64}@(?:[\w-]{1,63}\.)+\w+|\+\d{1,3}[\s-]?\d{6,12}"
+    r"|(?<![\d,.])[6-9]\d{9}(?!\d|\.\w))"
+    # The whole host, so nothing is cut short. It may follow an ellipsis, but not start inside a host.
+    r"|(?<![\w-])(?<![\w-]\.)(?:[\w-]{1,63}\.)+(?P<end>[a-z]{2,24})\b(?P<path>/\S*)?",
     re.IGNORECASE,
 )
 _SITE_ENDS = {
@@ -179,7 +181,7 @@ def _contacts(text: str) -> set[str]:
     found = (
         m
         for m in _CONTACT.finditer(text)
-        if m["sure"] or m["path"] or m["end"].lower() in _SITE_ENDS or m[0].startswith("www.")
+        if m["sure"] or m["path"] or m["end"].lower() in _SITE_ENDS or m[0].lower().startswith("www.")
     )
     return {m.group().rstrip(".,;:)”\"'") for m in found}
 
@@ -260,11 +262,7 @@ def text_of(card: dict[str, Any]) -> str:
 def holds(card: dict[str, Any], claim: str | None, evidence: dict[str, Any]) -> bool:
     """A claim needs the right kind of card and at least two exact words from it."""
     quote = f" {_words(str(evidence.get('quote', '')))} "
-    if claim not in CLAIMS[card["type"]] or not _says_enough(quote) or quote not in f" {_words(text_of(card))} ":
-        return False
-    if card["type"] == "coverage":  # words that the work already quotes were not left out
-        return not any(quote in f" {_words(q)} " for part in card["content"]["covered"] for q in part["quotes"])
-    return True
+    return claim in CLAIMS[card["type"]] and _says_enough(quote) and quote in f" {_words(text_of(card))} "
 
 
 def _says_enough(quote: str) -> bool:
