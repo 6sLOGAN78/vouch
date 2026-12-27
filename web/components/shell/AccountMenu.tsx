@@ -1,0 +1,118 @@
+"use client";
+
+import * as React from "react";
+import Link from "next/link";
+import { Activity, LogIn, LogOut, ShieldCheck, User as UserIcon } from "lucide-react";
+import { Popover } from "@/components/ui/Popover";
+import { Button } from "@/components/ui/Button";
+import { showToast } from "@/components/ui/Toast";
+import { useSignInDemo, useSignOut } from "@/lib/queries";
+import { isApiError } from "@/lib/api";
+import type { Meta, User } from "@/lib/types";
+
+export function AccountMenu({ user, meta }: { user: User | null | undefined; meta: Meta | undefined }) {
+  const [open, setOpen] = React.useState(false);
+  const signInDemo = useSignInDemo();
+  const signOut = useSignOut();
+
+  const handleDemo = () => {
+    signInDemo.mutate(undefined, {
+      onSuccess: (u) => {
+        showToast({ title: "Signed in as demo user", description: u.email, tone: "good" });
+        setOpen(false);
+      },
+      onError: (err) => {
+        showToast({
+          title: isApiError(err) ? err.problem.title : "Could not sign in",
+          description: isApiError(err) ? err.problem.detail : "Try again.",
+          tone: "bad",
+        });
+      },
+    });
+  };
+
+  const handleSignOut = () => {
+    signOut.mutate(undefined, {
+      onSuccess: () => {
+        showToast({ title: "Signed out", tone: "neutral" });
+        setOpen(false);
+      },
+    });
+  };
+
+  if (!user) {
+    return (
+      <div className="flex items-center gap-2">
+        {meta?.local_demo ? (
+          <Button variant="primary" size="sm" loading={signInDemo.isPending} onClick={handleDemo}>
+            Continue as demo user
+          </Button>
+        ) : (
+          <Link
+            href="/signin/"
+            className="vouch-pressable inline-flex min-h-11 sm:min-h-9 items-center gap-1.5 rounded-[10px] border border-metal bg-metal px-3.5 text-sm font-medium text-white hover:bg-metal-hover"
+          >
+            <LogIn className="h-4 w-4" aria-hidden="true" />
+            Sign in
+          </Link>
+        )}
+      </div>
+    );
+  }
+
+  return (
+    <Popover
+      open={open}
+      onOpenChange={setOpen}
+      align="end"
+      className="w-72 p-2"
+      trigger={
+        <button
+          type="button"
+          aria-label={`Account menu for ${user.email}`}
+          title={user.email}
+          className="vouch-pressable inline-flex h-11 w-11 items-center justify-center rounded-[10px] border border-edge bg-surface text-metal hover:bg-surface-subtle cursor-pointer"
+        >
+          <UserIcon className="h-5 w-5" aria-hidden="true" />
+        </button>
+      }
+    >
+      <div className="px-2.5 py-2 border-b border-edge">
+        <p className="type-small font-medium text-ink truncate">{user.email}</p>
+        <div className="mt-1 flex flex-wrap items-center gap-2 type-caption text-ink-soft">
+          {user.role === "admin" ? (
+            <span className="inline-flex items-center gap-1 text-metal font-medium">
+              <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
+              Admin
+            </span>
+          ) : (
+            <span>Member</span>
+          )}
+          {user.owner ? <span>Owner: {user.owner.name}</span> : null}
+        </div>
+      </div>
+
+      <div className="mt-1.5 flex flex-col gap-0.5">
+        {user.role === "admin" ? (
+          <Link
+            href="/monitoring/"
+            onClick={() => setOpen(false)}
+            className="flex min-h-10 items-center gap-2.5 rounded-[8px] px-2.5 py-2 text-sm text-ink hover:bg-surface-subtle"
+          >
+            <Activity className="h-4 w-4 text-ink-soft" aria-hidden="true" />
+            Monitoring
+          </Link>
+        ) : null}
+        <button
+          type="button"
+          onClick={handleSignOut}
+          disabled={signOut.isPending}
+          className="flex min-h-10 w-full items-center gap-2.5 rounded-[8px] px-2.5 py-2 text-left text-sm text-ink hover:bg-surface-subtle cursor-pointer disabled:opacity-50"
+        >
+          <LogOut className="h-4 w-4 text-ink-soft" aria-hidden="true" />
+          Sign out
+        </button>
+      </div>
+    </Popover>
+  );
+}

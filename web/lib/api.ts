@@ -1,0 +1,259 @@
+import type {
+  Agent,
+  AgentDetail,
+  Approval,
+  AttackReport,
+  Brief,
+  ConnectedApp,
+  Job,
+  JobSummary,
+  Meta,
+  Monitoring,
+  NewHostedAgent,
+  Notification,
+  Problem,
+  User,
+} from "@/lib/types";
+
+export const IS_SAMPLE_MODE = process.env.NEXT_PUBLIC_SAMPLE === "1";
+
+const DEFAULT_TIMEOUT_MS = 15_000;
+
+export class ApiError extends Error {
+  readonly problem: Problem;
+
+  constructor(problem: Problem) {
+    super(problem.title);
+    this.name = "ApiError";
+    this.problem = problem;
+  }
+
+  get status(): number {
+    return this.problem.status;
+  }
+
+  get code(): string {
+    return this.problem.code;
+  }
+}
+
+export function isApiError(error: unknown): error is ApiError {
+  return error instanceof ApiError;
+}
+
+function isProblemShape(value: unknown): value is Problem {
+  if (typeof value !== "object" || value === null) return false;
+  const record = value as Record<string, unknown>;
+  return (
+    typeof record.title === "string" &&
+    typeof record.detail === "string" &&
+    typeof record.status === "number"
+  );
+}
+
+function fallbackProblem(status: number, code: string, title: string, detail: string): Problem {
+  return {
+    type: `/errors/${code.toLowerCase().replace(/_/g, "-")}`,
+    code,
+    title,
+    status,
+    detail,
+    request_id: "client",
+  };
+}
+
+interface RequestOptions {
+  method?: "GET" | "POST" | "DELETE";
+  body?: unknown;
+  signal?: AbortSignal;
+  timeoutMs?: number;
+}
+
+async function request<T>(path: string, options: RequestOptions = {}): Promise<T> {
+  const method = options.method ?? "GET";
+
+  // Normal builds alias @/lib/sample-handler to a 3-line stub so lib/sample/ is excluded completely.
+  if (IS_SAMPLE_MODE) {
+    const { handleSampleRequest } = await import("@/lib/sample-handler");
+    return (await handleSampleRequest(method, path, options.body)) as T;
+  }
+
+  const controller = new AbortController();
+  const timeoutMs = options.timeoutMs ?? DEFAULT_TIMEOUT_MS;
+  let timedOut = false;
+
+  const timer = setTimeout(() => {
+    timedOut = true;
+    controller.abort();
+  }, timeoutMs);
+
+  const forwardAbort = () => controller.abort();
+  if (options.signal) {
+    if (options.signal.aborted) {
+      clearTimeout(timer);
+      throw new ApiError(
+        fallbackProblem(0, "REQUEST_CANCELLED", "Request cancelled", "The request was cancelled before it finished.")
+      );
+    }
+    options.signal.addEventListener("abort", forwardAbort, { once: true });
+  }
+
+  try {
+    const headers: Record<string, string> = {
+      Accept: "application/json, application/problem+json",
+    };
+    const init: RequestInit = {
+      method,
+      credentials: "same-origin",
+      headers,
+      signal: controller.signal,
+    };
+
+    if (options.body !== undefined) {
+      headers["Content-Type"] = "application/json";
+      init.body = JSON.stringify(options.body);
+    }
+
+    const response = await fetch(path, init);
+
+    if (response.status === 204) {
+      return undefined as T;
+    }
+
+    const contentType = response.headers.get("content-type") ?? "";
+    const hasJson = contentType.includes("json");
+    const parsed: unknown = hasJson ? await response.json().catch(() => null) : null;
+
+    if (!response.ok) {
+      if (isProblemShape(parsed)) {
+        throw new ApiError(parsed);
+      }
+      throw new ApiError(
+        fallbackProblem(
+          response.status,
+          `HTTP_${response.status}`,
+          "Request could not be completed",
+          "The server returned an unexpected response. Try again."
+        )
+      );
+    }
+
+    return parsed as T;
+  } catch (error) {
+    if (error instanceof ApiError) {
+      throw error;
+    }
+    if (timedOut) {
+      throw new ApiError(
+        fallbackProblem(
+          504,
+          "REQUEST_TIMEOUT",
+          "The server took too long to reply",
+          "Check that the Vouch server is running and try again."
+        )
+      );
+    }
+    throw new ApiError(
+      fallbackProblem(
+        0,
+        "NETWORK_ERROR",
+        "Could not reach the Vouch server",
+        "Check your connection or start the local server, then try again."
+      )
+    );
+  } finally {
+    clearTimeout(timer);
+    if (options.signal) {
+      options.signal.removeEventListener("abort", forwardAbort);
+    }
+  }
+}
+
+export interface HealthResponse {
+  ok: boolean;
+  checks: Record<string, unknown>;
+}
+
+export const api = {
+  // Meta and health
+  getMeta: (signal?: AbortSignal) => request<Meta>("/v1/meta", { signal }),
+  getHealth: (signal?: AbortSignal) => request<HealthResponse>("/healthz", { signal }),
+  getReady: (signal?: AbortSignal) => request<HealthResponse>("/readyz", { signal }),
+
+  // Auth and owners
+  getMe: (signal?: AbortSignal) => request<User>("/v1/auth/me", { signal }),
+  signUp: (body: { email: string; password: string }) =>
+    request<User>("/v1/auth/signup", { method: "POST", body }),
+  signIn: (body: { email: string; password: string }) =>
+    request<User>("/v1/auth/signin", { method: "POST", body }),
+  signInDemo: () => request<User>("/v1/auth/demo", { method: "POST" }),
+  signOut: () => request<void>("/v1/auth/signout", { method: "POST" }),
+  createOwner: (body: { name: string }) =>
+    request<{ owner: NonNullable<User["owner"]>; token: string }>("/v1/owners", {
+      method: "POST",
+      body,
+    }),
+  rotateOwnerToken: () => request<{ token: string }>("/v1/owners/token", { method: "POST" }),
+
+  // Jobs
+  listJobs: (signal?: AbortSignal) => request<{ jobs: JobSummary[] }>("/v1/jobs", { signal }),
+  createJob: (body: { brief: Brief; challenge?: "steps" }) =>
+    request<Job>("/v1/jobs", { method: "POST", body }),
+  getJob: (id: string, signal?: AbortSignal) =>
+    request<Job>(`/v1/jobs/${encodeURIComponent(id)}`, { signal }),
+  fixJob: (id: string) => request<Job>(`/v1/jobs/${encodeURIComponent(id)}/fix`, { method: "POST" }),
+  acceptJob: (id: string) =>
+    request<Job>(`/v1/jobs/${encodeURIComponent(id)}/accept`, { method: "POST" }),
+  rejectJob: (id: string) =>
+    request<Job>(`/v1/jobs/${encodeURIComponent(id)}/reject`, { method: "POST" }),
+  stopJob: (id: string) =>
+    request<Job>(`/v1/jobs/${encodeURIComponent(id)}/stop`, { method: "POST" }),
+  dismissProblem: (id: string, body: { problem_id: string; reason: string }) =>
+    request<Job>(`/v1/jobs/${encodeURIComponent(id)}/dismiss`, { method: "POST", body }),
+  sabotageJob: (
+    id: string,
+    body: { edit: "steps" | "price" | "closed" | "custom"; text?: string }
+  ) => request<Job>(`/v1/jobs/${encodeURIComponent(id)}/sabotage`, { method: "POST", body }),
+  proposeCalendar: (id: string) =>
+    request<Job>(`/v1/jobs/${encodeURIComponent(id)}/calendar`, { method: "POST" }),
+
+  // Agents and network stop
+  listAgents: (signal?: AbortSignal) => request<{ agents: Agent[] }>("/v1/agents", { signal }),
+  getAgent: (id: string, signal?: AbortSignal) =>
+    request<AgentDetail>(`/v1/agents/${encodeURIComponent(id)}`, { signal }),
+  stopAgent: (id: string) =>
+    request<Agent>(`/v1/agents/${encodeURIComponent(id)}/stop`, { method: "POST" }),
+  resumeAgent: (id: string) =>
+    request<Agent>(`/v1/agents/${encodeURIComponent(id)}/resume`, { method: "POST" }),
+  createHostedAgent: (body: NewHostedAgent) =>
+    request<Agent>("/v1/my/hosted-agents", { method: "POST", body }),
+  stopAll: () => request<{ stopped: boolean }>("/v1/stop-all", { method: "POST" }),
+  resumeAll: () => request<{ stopped: boolean }>("/v1/resume-all", { method: "POST" }),
+
+  // Attacks
+  runAttack: (id: AttackReport["id"]) =>
+    request<AttackReport>(`/v1/attacks/${encodeURIComponent(id)}`, { method: "POST" }),
+
+  // Connected apps and approvals
+  listConnections: (signal?: AbortSignal) =>
+    request<{ apps: ConnectedApp[] }>("/v1/connections", { signal }),
+  connectApp: (app: ConnectedApp["app"], body: { scopes: string[] }) =>
+    request<ConnectedApp>(`/v1/connections/${encodeURIComponent(app)}`, { method: "POST", body }),
+  disconnectApp: (app: ConnectedApp["app"]) =>
+    request<ConnectedApp>(`/v1/connections/${encodeURIComponent(app)}`, { method: "DELETE" }),
+  listApprovals: (jobId?: string, signal?: AbortSignal) => {
+    const query = jobId ? `?job_id=${encodeURIComponent(jobId)}` : "";
+    return request<{ approvals: Approval[] }>(`/v1/approvals${query}`, { signal });
+  },
+  allowApproval: (id: string) =>
+    request<Approval>(`/v1/approvals/${encodeURIComponent(id)}/allow`, { method: "POST" }),
+  denyApproval: (id: string) =>
+    request<Approval>(`/v1/approvals/${encodeURIComponent(id)}/deny`, { method: "POST" }),
+
+  // Notifications and monitoring
+  listNotifications: (signal?: AbortSignal) =>
+    request<{ unread: number; notifications: Notification[] }>("/v1/notifications", { signal }),
+  markNotificationsRead: (ids: string[]) =>
+    request<{ unread: number }>("/v1/notifications/read", { method: "POST", body: { ids } }),
+  getMonitoring: (signal?: AbortSignal) => request<Monitoring>("/v1/monitoring", { signal }),
+};
