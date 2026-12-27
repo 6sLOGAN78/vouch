@@ -61,13 +61,19 @@ export function Playground({ players, floor = flat, jumpers, dropFrom = 260, cla
     const wake = () => { if (!frame && onScreen) { last = 0; frame = requestAnimationFrame(loop); } };
     const watch = new IntersectionObserver(([e]) => {
       onScreen = Boolean(e?.isIntersecting);
-      if (onScreen && !dropped) {
+      if (!onScreen) { dropped = false; delete el.dataset.ready; } // gone from view: they fall again next time
+      else if (!dropped && e && (e.intersectionRatio >= 0.75 || e.intersectionRect.height > innerHeight * 0.55)) {
         dropped = true;
-        bodies.forEach((b, i) => { b.y -= dropFrom + ((i * 7) % players.length) * 62 + 40; b.vx = ((i * 53) % 90) - 45; b.turn = ((i * 31) % 10) / 10 - 0.5; });
+        bodies.forEach((b, i) => {
+          b.x = Math.max(b.r, Math.min(world.width - b.r, (players[i]?.at ?? 0.5) * world.width));
+          b.y = world.floor(b.x) - b.r - dropFrom * (1.1 + ((i * 7) % players.length) * 0.4);
+          b.vx = ((i * 53) % 90) - 45; b.vy = 0; b.turn = ((i * 31) % 10) / 10 - 0.5; b.grounded = false;
+        });
+        paint();
         el.dataset.ready = "";
       }
       wake();
-    }, { threshold: 0.2 });
+    }, { threshold: [0, 0.25, 0.5, 0.75, 1] });
     watch.observe(el);
     const resized = new ResizeObserver(() => { place(); wake(); });
     resized.observe(el);

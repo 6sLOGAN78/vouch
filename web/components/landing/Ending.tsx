@@ -61,7 +61,7 @@ export function Ending() {
         <nav aria-label="Footer">{LINKS.map((g) => <div key={g.title}><h2>{g.title}</h2>{g.links.map(([label, href]) => <Link key={href} href={href}>{label}</Link>)}</div>)}</nav>
       </div>
       <div className="giant" aria-hidden="true">
-        <Playground players={small ? CREW_SMALL : CREW} floor={letters} dropFrom={380} />
+        <Playground players={small ? CREW_SMALL : CREW} floor={letters} dropFrom={480} />
         <svg viewBox={VIEW}><path d={LETTERS} /><circle ref={eye} cx={EYE.x} cy={EYE.y} r={EYE.r * 0.3} /></svg>
       </div>
       <div className="ending-note"><p>Made for the Dumroo hackathon. The people, documents and accounts shown here are made up. Earth pictures by NASA.</p></div>

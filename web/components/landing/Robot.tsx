@@ -5,6 +5,7 @@ import type { BufferGeometry } from "three";
 import type { Eyes } from "@/lib/face";
 import { useCalm } from "@/lib/motion";
 import { steady } from "@/lib/steady";
+import { makeHalo } from "./halo";
 
 export interface Mood { eyes: Eyes; glow: string; reading: number }
 
@@ -95,11 +96,13 @@ export function Robot({ mood }: { mood: Mood }) {
       neck.position.y = -1.15;
       const chest = new T.Mesh(pebble(2.05, 0.95, 0.95, 2.7), satin);
       chest.position.y = -2.2;
-      all.add(head, neck, chest);
+      const { halo, uniforms, dispose } = makeHalo(T, innerWidth < 700 ? 2600 : 7500);
+      halo.position.y = -0.28;
+      all.add(head, neck, chest, halo);
       scene.add(all);
 
       const lamp = (colour: string, power: number, x: number, y: number, z: number) => { const l = new T.DirectionalLight(colour, power); l.position.set(x, y, z); scene.add(l); return l; };
-lamp("#5F7BFF", 8, -4.5, 1.2, -2.8); lamp("#FFF0DC", 13, 3.2, 3.4, -2.6); lamp("#A9BCFF", 4, 0, 5, -3); lamp("#FFFFFF", 0.7, 2.6, 3, 4);
+      lamp("#5F7BFF", 8, -4.5, 1.2, -2.8); lamp("#FFF0DC", 13, 3.2, 3.4, -2.6); lamp("#A9BCFF", 4, 0, 5, -3); lamp("#FFFFFF", 0.7, 2.6, 3, 4);
 
       let small = false, sharp = 1;
       const size = () => {
@@ -107,7 +110,7 @@ lamp("#5F7BFF", 8, -4.5, 1.2, -2.8); lamp("#FFF0DC", 13, 3.2, 3.4, -2.6); lamp("
         renderer.setPixelRatio(sharp);
         renderer.setSize(w, h, false);
         camera.aspect = w / h; small = w < 700;
-        camera.position.z = small ? 15.5 : 12.2;
+        camera.position.z = small ? 15.5 : 12.2; uniforms.dot.value = sharp; halo.scale.setScalar(small ? 0.72 : 1);
         camera.updateProjectionMatrix();
       };
       const check = steady((s) => { sharp = s; size(); });
@@ -118,7 +121,7 @@ lamp("#5F7BFF", 8, -4.5, 1.2, -2.8); lamp("#FFF0DC", 13, 3.2, 3.4, -2.6); lamp("
       const pointer = { x: 0, y: 0, when: -9999 };
       let frame = 0, onScreen = true, last = 0;
       const draw = (ms: number) => {
-        const seconds = Math.min(0.04, (ms - last) / 1000); last = ms; check(ms);
+        const seconds = Math.max(0, Math.min(0.04, (ms - last) / 1000)); last = ms; check(ms); // never backwards: a woken frame can carry an older time
         const t = ms / 1000, m = now.current;
         const watching = ms - pointer.when < 2600;
         const wantY = watching ? pointer.x * 0.62 : -0.3 + m.reading * 0.6, wantX = watching ? pointer.y * 0.34 : 0.2;
@@ -136,6 +139,8 @@ lamp("#5F7BFF", 8, -4.5, 1.2, -2.8); lamp("#FFF0DC", 13, 3.2, 3.4, -2.6); lamp("
         if (pen) drawEyes(pen, m, open, at.y * 0.9, -at.x * -0.7);
         eyes.needsUpdate = true;
         ring.color.lerp(tint.set(m.glow), 0.08);
+        uniforms.time.value = t; uniforms.tint.value.copy(ring.color);
+        halo.rotation.set(0.36 + at.x * 0.16 + Math.sin(t * 0.23) * 0.025, 0, -0.15 - at.y * 0.09 + Math.sin(t * 0.31) * 0.02);
         renderer.render(scene, camera);
         frame = onScreen && !document.hidden && !calm ? requestAnimationFrame(draw) : 0;
       };
@@ -155,6 +160,7 @@ lamp("#5F7BFF", 8, -4.5, 1.2, -2.8); lamp("#FFF0DC", 13, 3.2, 3.4, -2.6); lamp("
         cancelAnimationFrame(frame); watch.disconnect(); resized.disconnect();
         removeEventListener("pointermove", move); el.removeEventListener("pointerdown", push); document.removeEventListener("visibilitychange", wake);
         scene.traverse((o) => { if (o instanceof T.Mesh) (o.geometry as BufferGeometry).dispose(); });
+        dispose();
         for (const x of [satin, dark, glass, ring, eyes, light, studio, renderer]) x.dispose();
       };
     };

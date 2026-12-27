@@ -72,9 +72,6 @@ export function Hero() {
     <section className="hero" aria-labelledby="hero-title" style={{ "--glow": mood.glow } as React.CSSProperties}>
       <Mist colour={mood.glow} />
       <Stars />
-      <svg className="orbits" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
-        {[[44, 33], [27, 25], [58, 44]].map(([rx, ry], i) => <g key={rx}><ellipse cx="50" cy="57" rx={rx} ry={ry} /><ellipse cx="50" cy="57" rx={rx} ry={ry} className="orbit-light" style={{ "--n": i } as React.CSSProperties} /></g>)}
-      </svg>
       <Robot mood={mood} />
       <div className="hero-words">
         <h1 id="hero-title" aria-label="Find an agent for anything">

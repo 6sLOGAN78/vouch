@@ -137,20 +137,23 @@ export function Dots({ agents }: { agents: React.RefObject<HTMLElement | null> }
 
       const section = document.querySelector<HTMLElement>(".network");
       const spot = new T.Vector3(), facing = new T.Vector3();
-      let turned = 0, before = 0, morph = 0, shift = 0, frame = 0, onScreen = true;
+      let lastMs = 0, turned = 0, before = 0, morph = 0, shift = 0, frame = 0, onScreen = true;
       const draw = (ms: number) => {
         const t = calm ? 4 : ms / 1000;
         // Everything follows from where the network section is now, so it is right after a reload or a jump too.
         const top = section ? section.getBoundingClientRect().top / innerHeight : 9;
-        const wantMorph = Math.min(1, Math.max(0, (1.32 - top) / 0.32)), wantShift = Math.min(1, Math.max(0, 1 - top)), spin = Math.min(1, Math.max(0, -top / 1.3));
+        const wantMorph = Math.min(1, Math.max(0, (1.32 - top) / 0.32)), wantShift = Math.min(1, Math.max(0, (1 - top) / 0.6)), spin = Math.min(1, Math.max(0, -top / 1.3));
         if (morph > 0.5) turned += Math.min(0.1, t - before) * 0.1; // it starts with India and Africa in view
         before = t;
-        morph += (wantMorph - morph) * (calm ? 1 : 0.09);
-        shift += (wantShift - shift) * (calm ? 1 : 0.09);
+        const step = calm ? 1 : 1 - Math.exp(-Math.min(0.1, (ms - lastMs) / 1000) * 7); // the same pace on every screen
+        lastMs = ms;
+        morph += (wantMorph - morph) * step;
+        shift += (wantShift - shift) * step;
         lean.x += (pointer.x - lean.x) * 0.05; lean.y += (pointer.y - lean.y) * 0.05;
         paint.uniforms.time!.value = t; paint.uniforms.morph!.value = morph;
         const wide = camera.aspect > 1.1;
-        world.position.set(wide ? shift * 2.1 : 0, wide ? 0 : shift * 2.5, 0);
+        const half = Math.tan((camera.fov * Math.PI) / 360) * camera.position.z * camera.aspect; // half of the width we can see
+        world.position.set(wide ? shift * Math.min(half * 0.5, half - 2.6) : 0, wide ? 0 : shift * 2.5, 0);
         world.rotation.set(lean.y * 0.12 + morph * 0.18, lean.x * 0.16 + morph * (-2.7 + turned + spin * 1.6), 0);
         for (const { line, wait } of lines) {
           const part = ((t * 0.32 + wait) % 2.4);
