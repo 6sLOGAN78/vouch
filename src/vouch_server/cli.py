@@ -164,7 +164,10 @@ def run_demo(data: Path, port: int, fresh: bool, live: bool) -> None:
             "web server", server, {**env, "VOUCH_DEMO_PORT": str(port), "VOUCH_SECRET_KEY": secret_key(data)}
         )
         _wait_for_server(url, web)
-        ctx = Context(Settings(db_path=database, mode=mode, hosted_dir=str(data / "hosted")), Database(database))
+        ctx = Context(
+            Settings(db_path=database, mode=mode, hosted_dir=str(data / "hosted"), seed=os.environ.get("VOUCH_SEED")),
+            Database(database),
+        )
         logs.configure("error")  # this window shows plain words only; the server writes its own log file
         tokens = demo.owner_tokens(ctx)
         say("Starting the agents.")
@@ -197,6 +200,9 @@ def main(argv: list[str] | None = None, run: Callable[[Path, int, bool, bool], N
     options = commands.add_parser("demo", help="start a working network on this computer")
     options.add_argument("--fresh", action="store_true", help="delete the demo database and start over")
     options.add_argument("--live", action="store_true", help="use live AI instead of recorded replies")
+    options.add_argument(
+        "--record", action="store_true", help="start over with live AI and keep its replies for replay"
+    )
     options.add_argument("--port", type=int, default=8000)
     args = parser.parse_args(argv)
 
@@ -206,7 +212,9 @@ def main(argv: list[str] | None = None, run: Callable[[Path, int, bool, bool], N
     for number in (signal.SIGINT, signal.SIGTERM, signal.SIGHUP):
         signal.signal(number, interrupt)
     try:
-        run(DATA, args.port, args.fresh, args.live)
+        if args.record:
+            os.environ["VOUCH_SEED"] = "recorded"  # the same hidden checks that replay will ask for
+        run(DATA, args.port, args.fresh or args.record, args.live or args.record)
     except KeyboardInterrupt:
         say("\nStopped.")
     except (demo.DemoFailed, BadSetup) as e:

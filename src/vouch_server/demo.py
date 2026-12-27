@@ -46,7 +46,7 @@ HOSTED = {
         name="asha-labs/trip-team",
         kind="swarm",
         description="Two planners: one drafts the days, one checks them.",
-        model="deepseek/deepseek-v4.1-flash",
+        model="openai/gpt-6-luna",
         members=[
             registry.Member(name="drafter", instructions="Draft full but comfortable days that fit the needs."),
             registry.Member(name="checker", instructions="Check times, gaps and needs, then correct the draft."),
@@ -184,7 +184,7 @@ def _wait(ctx: Context, done: Callable[[], bool], pause: Callable[[], None], sta
             scored, since = row["n"], ctx.now()
         elif ctx.now() - since > stall:
             why = (
-                "recorded AI replies are missing (record them once with `uv run vouch demo --live --fresh`)"
+                "recorded AI replies are missing (record them once with `uv run vouch demo --record`)"
                 if ctx.settings.mode == "replay"
                 else "the live AI calls are failing"
             )

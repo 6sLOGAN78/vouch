@@ -119,7 +119,7 @@ def test_missing_recordings_end_the_wait_with_one_sentence(tmp_path: Path):
     def nothing_happens() -> None:
         now[0] += 1
 
-    with pytest.raises(demo.DemoFailed, match=r"recorded AI replies are missing .*--live --fresh"):
+    with pytest.raises(demo.DemoFailed, match=r"recorded AI replies are missing .*--record"):
         demo.fill(ctx, nothing_happens, 20, lambda _: None)
 
 

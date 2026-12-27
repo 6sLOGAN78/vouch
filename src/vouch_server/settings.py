@@ -108,5 +108,6 @@ def load_settings(**overrides: object) -> Settings:
         "local_demo": env.get("VOUCH_LOCAL_DEMO", "0") == "1",
         "secret_key": env.get("VOUCH_SECRET_KEY", ""),
         "log_level": env.get("VOUCH_LOG_LEVEL", "INFO"),
+        "seed": env.get("VOUCH_SEED"),  # only `vouch demo --record` sets it: it makes the hidden checks predictable
     }
     return Settings(**{**values, **overrides}).check()  # type: ignore[arg-type]
