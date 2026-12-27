@@ -9,6 +9,7 @@ from vouch_server import release
 from vouch_server.jobtypes import trip
 from vouch_server.jobtypes.catalogue import BY_ID, conflict_for, public_catalogue
 
+USES_APPS = True
 SKILLS = {"maker": "trip.plan", "breaker": "trip.break", "judge": "trip.judge"}
 FAILED = "Your trip could not be finished."
 PROBLEM_FOUND = "A problem was found in your trip. Choose what to do."

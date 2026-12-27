@@ -14,6 +14,7 @@ Card = dict[str, Any]
 
 
 class Kind(Protocol):
+    USES_APPS: bool  # may its maker read a connected app
     SKILLS: dict[str, str]  # seat -> the skill it needs
     TITLES: dict[str, str]  # what each problem is called
     FAILED: str

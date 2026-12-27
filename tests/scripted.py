@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import re
 from collections.abc import Callable
 from typing import Any
 
@@ -70,7 +71,19 @@ def _planted(card: dict[str, Any]) -> str | None:
     if card["type"] == "need_check":
         wrong = {reply.wrong for w in KNOWN for reply in w.answers}
         return next((p["text"] for p in content["parts"] if p["text"] in wrong), None)
-    return next((p.proof for w in KNOWN for p in w.parts if p.wrong == content["text"]), None)
+    if any(p.right == content["text"] for w in KNOWN for p in w.parts):
+        return None
+    known = next((p.proof for w in KNOWN for p in w.parts if p.wrong == content["text"]), None)
+    return known or _changed_number(content)
+
+
+def _changed_number(content: dict[str, Any]) -> str | None:
+    """`30 days` in the text while the quote says `15 days`."""
+    quoted = {after: number for number, after in re.findall(r"(\d[\d,]*)%?\s+([^\W\d_]+)", " ".join(content["quotes"]))}
+    for number, after in re.findall(r"(\d[\d,]*)%?\s+([^\W\d_]+)", content["text"]):
+        if after in quoted and quoted[after] != number:
+            return f"{number} {after}"
+    return None
 
 
 def good_work(brief: dict[str, Any]) -> dict[str, Any]:

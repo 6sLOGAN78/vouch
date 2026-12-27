@@ -62,6 +62,8 @@ def fill(c: sqlite3.Connection, ctx: Context, job: dict[str, Any], role: str, pr
     agent = one(c, "SELECT * FROM agents WHERE id = ?", keep["agent_id"])
     assert agent is not None  # noqa: S101 - it came from the same transaction
     granted = permissions.grant(set(json.loads(agent["permissions"])), keep["level"], role, False)
+    if not kinds.of(job).USES_APPS:
+        granted -= permissions.APPS
     seat_id = _insert_seat(c, ctx, job, agent, role, granted, why, ranked)
     say(
         c,
@@ -125,10 +127,7 @@ def _maker_payload(c: sqlite3.Connection, job: dict[str, Any], granted: set[str]
         "problems": problems,
         "previous_plan": job["plan"] if job["revision"] > 1 else None,
         "refused_because": [r["detail"] for r in job["rules"] or [] if not r["ok"]],
-        # shortcut: only trips can use connected apps, until general work has a use for one
-        "apps": sorted(a["app"] for a in apps)
-        if job["type"] == "trip" and "apps.read" in granted and not job["is_test"]
-        else [],
+        "apps": sorted(a["app"] for a in apps) if "apps.read" in granted and not job["is_test"] else [],
     }
 
 

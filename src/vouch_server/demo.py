@@ -5,6 +5,7 @@ Nothing here writes a trust number. Agents take their test jobs, then made-up pe
 
 from __future__ import annotations
 
+import json
 import os
 import sqlite3
 from collections.abc import Callable
@@ -15,7 +16,7 @@ from fastapi import FastAPI
 from vouch_server import jobs, registry, states, trust
 from vouch_server.app import create_app
 from vouch_server.context import Context, new_id
-from vouch_server.db import insert, one
+from vouch_server.db import insert, one, rows
 from vouch_server.jobtypes import trip
 from vouch_server.jobtypes.examples import EXAMPLES
 from vouch_server.seats import SYSTEM_USER
@@ -182,8 +183,11 @@ def fill(ctx: Context, pause: Callable[[], None], stall_seconds: float, say: Cal
     _deploy(ctx, WORKERS)
     say("Four agents that do any kind of work joined and are taking their test jobs.")
     _wait_until_trusted(ctx, WORKERS, pause, stall_seconds)
-    for start in range(0, len(EXAMPLES), 3):  # three at a time, because each checker takes three jobs at once
-        _ask(ctx, [(brief, "task") for brief in EXAMPLES[start : start + 3]], pause, stall_seconds)
+    with ctx.db.tx() as c:
+        done = {json.loads(x["input"])["brief"].get("ask") for x in rows(c, "SELECT input FROM jobs WHERE is_test = 0")}
+    waiting = [brief for brief in EXAMPLES if brief.ask not in done]
+    for start in range(0, len(waiting), 3):  # three at a time, because each checker takes three jobs at once
+        _ask(ctx, [(brief, "task") for brief in waiting[start : start + 3]], pause, stall_seconds)
     say(f"{len(EXAMPLES)} pieces of work are done and checked.")
     # The rivals join last. Had they joined together, a tie on trust would be broken by random ID,
     # and whoever got the first trip would get every later one.

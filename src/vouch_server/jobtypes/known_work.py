@@ -17,7 +17,7 @@ class Piece:
     right: str
     wrong: str
     proof: str  # the words in `wrong` that a careful reader points at
-    source: str  # exact words in the file
+    source: str  # exact words in the file. They must be enough to prove `wrong` wrong: the card shows nothing else
 
 
 @dataclass(frozen=True)
@@ -119,7 +119,7 @@ LINK_LIFETIME_DAYS = 3650""",
             " outside /srv/reports. Fix: accept only names that are in a list of known reports.",
             "The name is checked against a list before it is joined to the folder, so this line is safe as it is.",
             "The name is checked against a list",
-            'path = "/srv/reports/" + name',
+            'name = request.query["file"]\n    path = "/srv/reports/" + name',
         ),
         Piece(
             "The token is written to the log",
@@ -135,7 +135,7 @@ LINK_LIFETIME_DAYS = 3650""",
             " an error.",
             "When nobody is signed in, the code stops and returns an error, so guests cannot download.",
             "the code stops and returns an error",
-            "if request.user is None:",
+            'if request.user is None:\n        log.info("guest download")',
         ),
         Piece(
             "Links live too long",
@@ -254,8 +254,8 @@ We send about 500 parcels a month and customers ask for delivery within 4 days."
         Piece(
             "What our customers want",
             "Customers ask for delivery within 4 days. Swiftbox and Greenroad can do that. Paper Plane cannot.",
-            "Customers ask for delivery within 4 days, and all three services can do that.",
-            "all three services can do that",
+            "Customers ask for delivery within 6 days, so all three services are fast enough.",
+            "delivery within 6 days",
             "customers ask for delivery within 4 days",
         ),
     ),

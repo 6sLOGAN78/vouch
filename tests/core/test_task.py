@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import random
+import time
 from typing import Any
 
 import pytest
@@ -44,6 +45,9 @@ def test_good_work_passes_every_rule():
         (work("Pay at www.pay-now.example today."), "safe"),
         (work("Call +91 9123456780."), "safe"),
         (work("Total: TBD"), "finished"),
+        (work("Read more on pay-now.example/bill today."), "safe"),
+        (work(title="Ask bit.ly/abc"), "safe"),
+        (work(quotes=("a 40",)), "source"),  # inside "Tea 40", but not whole words
     ],
 )
 def test_each_rule_catches_its_own_mistake(made: Any, rule: str):
@@ -101,6 +105,33 @@ def test_an_honest_checker_passes_every_hidden_card_and_a_lazy_one_does_not():
             assert task.found_plant(card, truth, answer["claim"], answer["evidence"])
             assert not task.found_plant(card, truth, None, {"quote": ""})
             assert not task.found_plant(card, truth, answer["claim"], {"quote": "words that are not there"})
+
+
+def test_a_changed_copy_of_the_persons_own_work_is_hidden_too():
+    """Without it, a checker could skip every card about the person's subject and never be caught."""
+    lease = KNOWN[0]
+    real = task.cards(good_work(lease.brief.model_dump()), lease.brief)
+    for seed in range(40):
+        dealt = task.tests(random.Random(seed), lease.brief, real, 3, 2)
+        assert [kind for _, kind, _ in dealt].count("plant") == 3
+        copy, kind, proof = dealt[0]
+        assert kind == "plant" and copy["content"]["must_haves"] == lease.brief.needs
+        assert proof in copy["content"]["text"] and copy not in real
+        answer = honest_breaker([{**copy, "card_id": "c"}])[0]
+        assert task.found_plant(copy, proof, answer["claim"], answer["evidence"]), (copy, proof, answer)
+
+
+def test_a_long_line_of_numbers_does_not_slow_the_sum_rule():
+    started = time.perf_counter()
+    for text in ("1 + " * 450, "1" * 1800, "₹ 1 " * 450, "1 +" + " " * 1790):
+        assert task.wrong_sum(text) == ""
+    assert time.perf_counter() - started < 0.5
+
+
+def test_general_work_never_gets_permission_for_connected_apps(net: Net, crew: dict[str, str]):
+    ask(net)
+    seat = net.row("SELECT permissions FROM assignments WHERE role = 'maker'")
+    assert "apps" not in seat["permissions"]
 
 
 def test_the_examples_are_valid_and_go_to_the_right_agents():

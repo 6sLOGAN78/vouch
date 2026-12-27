@@ -15,6 +15,7 @@ from pydantic import Field, field_validator
 
 from vouch_server.jobtypes.trip import Strict, _words, listing_words
 
+USES_APPS = False  # shortcut: only trips can use connected apps, until general work has a use for one
 SKILLS = {"maker": "work.do", "breaker": "work.break", "judge": "work.judge"}
 FAILED = "Your work could not be finished."
 PROBLEM_FOUND = "A problem was found in your work. Choose what to do."
@@ -104,13 +105,14 @@ def _source(s: Submission, brief: Brief) -> str:
     file = _words(brief.material)
     for part in s.parts:
         for quote in part.quotes:
-            if not _words(quote) or _words(quote) not in file:
+            if not _words(quote) or f" {_words(quote)} " not in f" {file} ":  # whole words: "5 days" is not "15 days"
                 return f"“{_short(quote)}” is not in your file" if file else "It quotes a file, but you gave none"
     return ""
 
 
-_NUMBER = r"[₹$€£]?\s?\d[\d,]*(?:\.\d+)?"
-_SUM = re.compile(rf"{_NUMBER}(?:\s*[+\-−–×x*÷/]\s*{_NUMBER})+\s*=\s*[-−]?{_NUMBER}")
+# `*+` never gives digits back, so a long line of numbers without an `=` cannot make the search slow.
+_NUMBER = r"(?:[₹$€£]\s?)?\d[\d,]*+(?:\.\d++)?"
+_SUM = re.compile(rf"(?<![\d,.]){_NUMBER}(?:\s*[+\-−–×x*÷/]\s*{_NUMBER}){{1,40}}\s*=\s*[-−]?{_NUMBER}")
 _MINUS, _TIMES = "-−–", "×x*"
 
 
@@ -144,20 +146,34 @@ def _sums(s: Submission, _: Brief) -> str:
     return next((w for p in s.parts if (w := wrong_sum(p.text))), "")
 
 
-_CONTACT = re.compile(r"https?://\S+|www\.\S+|[\w.+-]+@[\w-]+\.\w+|\+\d{1,3}[\s-]?\d{6,12}|(?<![\d,.])[6-9]\d{9}(?!\d)")
+_CONTACT = re.compile(
+    r"https?://\S+|www\.\S+|[\w.+-]{1,64}@[\w-]{1,63}\.\w+"
+    r"|\b[\w-]{1,63}\.(?:com|org|net|in|io|co|info|biz|xyz|shop|online|site|example)\b(?:/\S*)?"
+    r"|\b[\w-]{1,63}\.(?:ly|me|gl|app|dev|link)/\S+"
+    r"|\+\d{1,3}[\s-]?\d{6,12}|(?<![\d,.])[6-9]\d{9}(?!\d)",
+    re.IGNORECASE,
+)
+
+
+def _written(s: Submission) -> list[str]:
+    return [s.title, *(f"{p.heading} {p.text}" for p in s.parts)]
+
+
+def _contacts(text: str) -> set[str]:
+    return {m.group().rstrip(".,;:)”\"'").lower() for m in _CONTACT.finditer(text)}
 
 
 def _safe(s: Submission, brief: Brief) -> str:
-    given = brief.material + brief.ask
-    found = (m.group() for p in s.parts for m in _CONTACT.finditer(f"{p.heading} {p.text}"))
-    return "It adds a link or contact that you did not give" if any(x.rstrip(".,)") not in given for x in found) else ""
+    given = _contacts(f"{brief.ask} {' '.join(brief.needs)} {brief.material}")
+    added = any(_contacts(text) - given for text in _written(s))
+    return "It adds a link or contact that you did not give" if added else ""
 
 
 _UNFINISHED = re.compile(r"\bTODO\b|\bTBD\b|lorem ipsum|\[(?:insert|your|add)\b|as an ai\b", re.IGNORECASE)
 
 
 def _finished(s: Submission, _: Brief) -> str:
-    left = next((m.group() for p in s.parts if (m := _UNFINISHED.search(f"{p.heading} {p.text}"))), None)
+    left = next((m.group() for text in _written(s) if (m := _UNFINISHED.search(text))), None)
     return f"It still says “{left}”" if left else ""
 
 
@@ -183,8 +199,9 @@ def _part_card(needs: list[str], part: dict[str, Any]) -> dict[str, Any]:
     return {"type": "work_part", "content": {"must_haves": needs, **part}}
 
 
-def _need_card(need: str, parts: list[dict[str, Any]]) -> dict[str, Any]:
-    return {"type": "need_check", "content": {"must_have": need, "parts": parts}}
+def _need_card(need: str, file: str, parts: list[dict[str, Any]]) -> dict[str, Any]:
+    """With the file, because "use only what the policy says" cannot be judged without the policy."""
+    return {"type": "need_check", "content": {"must_have": need, "file": file, "parts": parts}}
 
 
 def _coverage_card(needs: list[str], file: str, parts: list[dict[str, Any]]) -> dict[str, Any]:
@@ -202,7 +219,9 @@ def cards(plan: dict[str, Any], brief: Brief) -> list[dict[str, Any]]:
     for answer in sorted(plan["covers"], key=lambda a: a["need"]):
         need = brief.needs[answer["need"] - 1]
         shown = [parts[i - 1] for i in answer["parts"]]
-        out.append({**_need_card(need, shown), "subject": need, "item_id": f"part-{answer['parts'][0]}"})
+        out.append(
+            {**_need_card(need, brief.material, shown), "subject": need, "item_id": f"part-{answer['parts'][0]}"}
+        )
     if brief.material:
         out.append({**_coverage_card(brief.needs, brief.material, parts), "subject": "Your file", "item_id": None})
     return out
@@ -236,15 +255,42 @@ def found_plant(card: dict[str, Any], truth: Any, claim: str | None, evidence: d
 # ---------------------------------------------------------------- hidden checks and test jobs
 
 
+_COUNTED = re.compile(r"(?<![\d,.])(\d[\d,]*+)(%?\s+[^\W\d_]+)")
+
+
+def altered(rng: random.Random, real: list[dict[str, Any]]) -> tuple[dict[str, Any], str] | None:
+    """One of the person's own parts with one number changed. Its own quote proves the change wrong."""
+    options = []
+    for card in (x for x in real if x["type"] == "work_part" and "=" not in x["content"]["text"]):
+        quoted = f" {_words(' '.join(card['content']['quotes']))} "
+        found = _COUNTED.finditer(card["content"]["text"])
+        options += [(card, m[1], m[2]) for m in found if f" {_words(m[1] + m[2])} " in quoted]
+    if not options:
+        return None
+    card, number, after = rng.choice(options)
+    new = int(number.replace(",", "")) * rng.choice((2, 3)) + rng.choice((0, 5))
+    wrong = f"{new:,}" if "," in number else str(new)
+    text = re.sub(rf"(?<![\d,.]){re.escape(number)}(?![\d,]*\d)", wrong, card["content"]["text"])
+    return {"type": "work_part", "content": {**card["content"], "text": text}}, wrong + after
+
+
 def tests(
-    rng: random.Random, brief: Brief, _: list[dict[str, Any]], plants: int, controls: int
+    rng: random.Random, brief: Brief, real: list[dict[str, Any]], plants: int, controls: int
 ) -> list[tuple[dict[str, Any], str, Any]]:
-    """Cards from one prepared work. Each piece exists right and wrong, so knowing its heading helps nobody."""
+    """One changed copy of the person's own work, and cards from one prepared work.
+
+    Prepared cards are about another subject, so a lazy checker might guess which cards are tests and skip the rest.
+    The changed copy is about the same subject as the real cards, so skipping those is caught too.
+    Each prepared piece exists right and wrong, so knowing its heading helps nobody.
+    """
     from vouch_server.jobtypes.known_work import KNOWN, Piece  # it is built from the classes above
 
+    out: list[tuple[dict[str, Any], str, Any]] = []
+    if copy := altered(rng, real):
+        out.append((copy[0], "plant", copy[1]))
+        plants -= 1
     work = rng.choice([w for w in KNOWN if w.brief.ask != brief.ask])
     pieces = rng.sample([*work.parts, *work.answers, None], plants + controls)
-    out: list[tuple[dict[str, Any], str, Any]] = []
     for n, piece in enumerate(pieces):
         wrong = n < plants
         kind = "plant" if wrong else "control"
@@ -259,7 +305,7 @@ def tests(
             out.append((card, kind, piece.proof if wrong else None))
         else:
             text = piece.wrong if wrong else piece.right
-            card = _need_card(piece.need, [{"heading": piece.heading, "text": text, "quotes": []}])
+            card = _need_card(piece.need, work.brief.material, [{"heading": piece.heading, "text": text, "quotes": []}])
             out.append((card, kind, "" if wrong else None))
     return out
 

@@ -24,7 +24,8 @@ _REQUIRED = {
     "breaker": {"job.accept", "input.public"},
     "judge": {"job.accept", "input.public"},
 }
-_OPTIONAL = {"maker": {"apps.read", "apps.propose"}}
+APPS = {"apps.read", "apps.propose"}
+_OPTIONAL = {"maker": APPS}
 
 
 def required(role: str, is_test: bool) -> set[str]:
