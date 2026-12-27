@@ -133,6 +133,7 @@ def _issue(c: Connection, request: Request, response: Response, user_id: str) ->
 def signup(request: Request, response: Response, email: str, password: str) -> User:
     check_origin(request)
     email = email.strip().lower()
+    _throttle(request, email)
     if (
         not re.fullmatch(r"[^\s@]+@[^\s@.]+(?:\.[^\s@.]+)+", email)
         or len(email) > 254

@@ -12,6 +12,7 @@ from vouch_server.apps import gateway
 from vouch_server.context import get_context
 from vouch_server.db import dumps, one
 from vouch_server.errors import VouchError
+from vouch_server.jobtypes import trip
 from vouch_server.platform import logs
 from vouch_server.states import get
 
@@ -70,7 +71,14 @@ def _signed_job_call(request: Request, job_id: str, sent: Signed, act: Any) -> d
     logs.bind(job_id=job_id)
     with ctx.db.tx() as c:
         agent, message = identity.verify(c, ctx.now(), ctx.settings.job, "POST", sent.path, sent.body, sent.signature)
-        reply = act(c, ctx, agent, job_id, message)
+        # The message is spent even when the answer is no. Only what `act` changed is undone.
+        c.execute("SAVEPOINT act")
+        try:
+            reply = act(c, ctx, agent, job_id, message)
+        except VouchError as e:
+            c.execute("ROLLBACK TO act")
+            reply = e
+        c.execute("RELEASE act")
     if isinstance(reply, VouchError):
         raise reply
     answer: dict[str, Any] = reply
@@ -114,12 +122,12 @@ def _use_app(kind: str) -> Any:
             return gateway.propose(ctx, call, app, action, params, str(message.get("why", ""))[:300])
         reply = gateway.read(ctx, call, app, action, params)
         if (app, action, reply["status"]) == ("calendar", "busy_times", "ok"):
-            # Code checks the plan against the same busy times the agent saw.
-            busy = [
-                {"date": x["start"][:10], "start": x["start"][11:16], "end": x["end"][11:16]}
-                for x in reply["data"]["busy"]
-            ]
-            c.execute("UPDATE jobs SET input = ? WHERE id = ?", (dumps({**job["input"], "busy": busy}), job_id))
+            # Our own question covers the whole trip, so an agent cannot hide a busy time by asking for less.
+            dates = seats.brief_of(job).dates()
+            whole = gateway.read(ctx, call, app, action, {"start": dates[0], "end": dates[-1]})
+            if whole["status"] == "ok":
+                busy = trip.busy_by_day(whole["data"]["busy"], dates)
+                c.execute("UPDATE jobs SET input = ? WHERE id = ?", (dumps({**job["input"], "busy": busy}), job_id))
         return reply
 
     return act

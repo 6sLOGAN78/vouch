@@ -15,6 +15,9 @@ from vouch_server.db import dumps, insert, one, rows
 from vouch_server.errors import VouchError, not_found
 from vouch_server.platform import logs, metrics
 from vouch_server.platform.notifications import notify
+from vouch_server.states import refuse_if_stopped
+
+MAX_OPEN_QUESTIONS = 3  # for one action, one agent and one job
 
 
 @dataclass(frozen=True)
@@ -104,7 +107,7 @@ def _view(row: Data) -> Data:
         destination = "Vouch saves this change in the sandbox only."
     title = app.actions[row["action"]].label
     if row["kind"] == "read":
-        title += " for this job"
+        title += ": any search until this job ends"
     result = {k: row[k] for k in ("id", "job_id", "app", "action", "kind", "status", "created_at", "expires_at")}
     return {
         **result,
@@ -195,6 +198,7 @@ def decide(ctx: Context, user_id: str, approval_id: str, allow: bool) -> Data:
             raise VouchError(409, "APPROVAL_CLOSED", "This approval is no longer open")
         details = _details(row)
         if allow:
+            refuse_if_stopped(c)
             conn = _check(c, row)
             if row["kind"] == "change":
                 action = APPS[row["app"]].actions[row["action"]]
@@ -218,6 +222,7 @@ def _request(ctx: Context, call: AgentCall, app: str, action: str, params: Data,
     if not isinstance(why, str) or not 1 <= len(why.strip()) <= 300:
         raise VouchError(422, "INVALID_REASON", "Explain why the action is needed in 300 characters or fewer")
     with ctx.db.tx() as c:
+        refuse_if_stopped(c)
         now = float(ctx.now())
         row: Data = {
             "id": new_id("ap"),
@@ -271,6 +276,8 @@ def _request(ctx: Context, call: AgentCall, app: str, action: str, params: Data,
             if old["status"] == "allowed":
                 return {"status": "ok", "data": _run(ctx, c, now, old, conn, clean)}
             return {"status": "waiting", "approval_id": old["id"]}
+        if sum(old["status"] == "pending" for old in prior) >= MAX_OPEN_QUESTIONS:
+            raise VouchError(429, "TOO_MANY_QUESTIONS", "This agent already has questions waiting for an answer")
         insert(c, "approvals", **row)
         notify(
             c,

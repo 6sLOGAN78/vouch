@@ -99,6 +99,14 @@ def _not_too_many(c: Any, user_id: str) -> None:
         raise VouchError(429, "TOO_MANY_JOBS", "Five trips are already being worked on", "Wait for one, or stop one.")
 
 
+def _with_limit(act: Any, user_id: str) -> Any:
+    def limited(c: Any, ctx: Context, job: dict[str, Any]) -> Any:
+        _not_too_many(c, user_id)
+        return act(c, ctx, job)
+
+    return limited
+
+
 @router.get("/jobs/{job_id}")
 def one_job(request: Request, job_id: str, user: SignedIn) -> dict[str, Any]:
     with get_context(request).db.tx() as c:
@@ -115,7 +123,7 @@ def _change(request: Request, job_id: str, user: User, act: Any) -> dict[str, An
 
 @router.post("/jobs/{job_id}/fix", dependencies=CHANGES)
 def fix(request: Request, job_id: str, user: SignedIn) -> dict[str, Any]:
-    return _change(request, job_id, user, jobs.request_fix)
+    return _change(request, job_id, user, _with_limit(jobs.request_fix, user.id))
 
 
 @router.post("/jobs/{job_id}/accept", dependencies=CHANGES)
@@ -140,7 +148,8 @@ def dismiss(request: Request, job_id: str, body: Dismissal, user: SignedIn) -> d
 
 @router.post("/jobs/{job_id}/sabotage", dependencies=CHANGES)
 def sabotage(request: Request, job_id: str, body: Sabotage, user: SignedIn) -> dict[str, Any]:
-    return _change(request, job_id, user, lambda c, ctx, job: jobs.sabotage(c, ctx, job, body.edit, body.text))
+    act = _with_limit(lambda c, ctx, job: jobs.sabotage(c, ctx, job, body.edit, body.text), user.id)
+    return _change(request, job_id, user, act)
 
 
 @router.post("/jobs/{job_id}/calendar", dependencies=CHANGES)
@@ -196,9 +205,11 @@ def stop_agent(request: Request, agent_id: str, user: SignedIn) -> dict[str, Any
         a = _agent(c, agent_id)
         if a["owner_user"] != user.id and user.role != "admin":
             raise VouchError(403, "NOT_ALLOWED", "Only its owner or an admin can stop this agent")
-        if a["status"] == "active":
-            by = "its owner" if a["owner_user"] == user.id else "an admin"
-            seats.stop_agent(c, ctx, agent_id, "stopped", f"Stopped by {by}", by)
+        mine = a["owner_user"] == user.id
+        if a["status"] == "active" or (a["status"] == "stopped" and not mine):
+            # An admin's stop is a suspension, so the owner cannot simply undo it.
+            by, status = ("its owner", "stopped") if mine else ("an admin", "suspended")
+            seats.stop_agent(c, ctx, agent_id, status, f"Stopped by {by}", by)
         return agent_view(c, ctx, _agent(c, agent_id), user.id)
 
 

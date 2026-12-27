@@ -5,6 +5,7 @@ Prices, beds and hours always come from the catalogue by ID. Nothing the Maker w
 
 from __future__ import annotations
 
+import re
 from datetime import date, timedelta
 from itertools import pairwise
 from typing import Any, Literal
@@ -284,6 +285,31 @@ def plan_cards(plan: dict[str, Any], brief: Brief) -> list[dict[str, Any]]:
 
 def _words(text: str) -> str:
     return " ".join("".join(ch if ch.isalnum() else " " for ch in text.lower()).split())
+
+
+def listing_words(description: str, quote: str) -> str:
+    """The same words, cut out of the listing itself. What the agent typed is never passed on."""
+    wanted = _words(quote).split()
+    found = [(m.group().lower(), m.start(), m.end()) for m in re.finditer(r"[^\W_]+", description)]
+    for i in range(len(found) - len(wanted) + 1):
+        if wanted and [w for w, _, _ in found[i : i + len(wanted)]] == wanted:
+            return description[found[i][1] : found[i + len(wanted) - 1][2]]
+    return ""
+
+
+def busy_by_day(slots: list[dict[str, str]], dates: list[str]) -> list[dict[str, str]]:
+    """One entry per trip day, so an event over midnight or several days blocks every day it touches."""
+    out = []
+    for slot in slots:
+        first, last = slot["start"][:10], slot["end"][:10]
+        for day in dates:
+            if first <= day <= last:
+                # An all-day event has a date and no time.
+                start = (slot["start"][11:16] if day == first else "") or "00:00"
+                end = (slot["end"][11:16] if day == last else "") or "23:59"
+                if start < end:
+                    out.append({"date": day, "start": start, "end": end})
+    return out
 
 
 def truth_of(card: dict[str, Any], needs_conflict: str | None = None) -> str | None:

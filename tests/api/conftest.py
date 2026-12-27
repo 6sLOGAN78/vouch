@@ -1,0 +1,66 @@
+"""The whole server over HTTP, with real signatures and no AI."""
+
+from __future__ import annotations
+
+import itertools
+from collections.abc import Callable, Iterator
+from pathlib import Path
+
+import pytest
+from cryptography.fernet import Fernet
+from fastapi.testclient import TestClient
+
+from vouch_server.app import create_app
+from vouch_server.context import Context
+from vouch_server.settings import Settings
+
+ORIGIN = "http://127.0.0.1:8000"
+
+
+class Clock:
+    now = 1_798_700_000.0
+
+    def __call__(self) -> float:
+        return self.now
+
+
+@pytest.fixture
+def clock() -> Clock:
+    return Clock()
+
+
+@pytest.fixture
+def web(clock: Clock, tmp_path: Path) -> Iterator[TestClient]:
+    settings = Settings(
+        db_path=":memory:",
+        seed="test",
+        local_demo=True,
+        secret_key=Fernet.generate_key().decode(),
+        hosted_dir=tmp_path / "hosted",
+    )
+    with TestClient(create_app(settings, clock), base_url=ORIGIN, headers={"Origin": ORIGIN}) as client:
+        yield client
+
+
+@pytest.fixture
+def ctx(web: TestClient) -> Context:
+    found: Context = web.app.state.ctx  # type: ignore[attr-defined]
+    return found
+
+
+@pytest.fixture
+def sign_in(web: TestClient) -> Callable[..., TestClient]:
+    """Every person gets their own browser on their own local address, so sign-up limits do not mix them up."""
+    seen = itertools.count(2)
+
+    def make(name: str, *, admin: bool = False) -> TestClient:
+        address = (f"127.0.0.{next(seen)}", 1234)
+        person = TestClient(web.app, base_url=ORIGIN, headers={"Origin": ORIGIN}, client=address)
+        body = {"email": f"{name}@example.com", "password": "a long test password"}
+        person.post("/v1/auth/signup", json=body).raise_for_status()
+        role = "admin" if admin else "user"
+        with web.app.state.ctx.db.tx() as c:  # type: ignore[attr-defined]
+            c.execute("UPDATE users SET role = ?, verified = 1 WHERE email = ?", (role, body["email"]))
+        return person
+
+    return make

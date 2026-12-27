@@ -57,3 +57,10 @@ def say(
 
 def network_stopped(c: sqlite3.Connection) -> bool:
     return one(c, "SELECT 1 AS x FROM flags WHERE name = 'stopped' AND value = '1'") is not None
+
+
+def refuse_if_stopped(c: sqlite3.Connection) -> None:
+    if network_stopped(c):
+        raise VouchError(
+            503, "NETWORK_STOPPED", "The network is stopped", "An admin has to resume it before new work can start."
+        )

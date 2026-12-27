@@ -18,6 +18,7 @@ from vouch_server.context import Context, new_id
 from vouch_server.db import dumps, insert, one
 from vouch_server.errors import VouchError
 from vouch_server.platform import logs
+from vouch_server.seats import SYSTEM_USER, release_untrusted
 
 Skill = Literal["trip.plan", "trip.break", "trip.judge"]
 Permission = Literal["job.accept", "input.synthetic", "input.public", "job.create", "apps.read", "apps.propose"]
@@ -59,6 +60,8 @@ def create_owner(c: sqlite3.Connection, now: float, user_id: str, verified_user:
     if one(c, "SELECT 1 AS x FROM owners WHERE user_id = ?", user_id):
         raise VouchError(409, "ALREADY_AN_OWNER", "You already have a developer name")
     skeleton = identity.check_owner_name(c, name)
+    if user_id != SYSTEM_USER and identity.skeleton("vouch") in skeleton.replace("-", ""):
+        raise VouchError(409, "NAME_TOO_SIMILAR", "This name could be mistaken for Vouch", "Choose another name.")
     token, token_hash = identity.new_owner_token()
     owner_id = new_id("own")
     insert(
@@ -153,6 +156,7 @@ def _save(c: sqlite3.Connection, ctx: Context, owner: dict[str, Any], p: Profile
         )
         if any(old[k] != values[k] for k in ("kind", "model", "instructions", "members")):
             trust.back_to_tests(c, now, agent_id, "Its model, instructions or members changed")
+            release_untrusted(c, ctx)
     for skill in p.skills:
         if one(c, "SELECT 1 AS x FROM skills WHERE agent_id = ? AND skill = ?", agent_id, skill) is None:
             trust.add_skill(c, ctx.settings.trust, agent_id, owner["id"], skill)
@@ -160,7 +164,7 @@ def _save(c: sqlite3.Connection, ctx: Context, owner: dict[str, Any], p: Profile
     return agent_id
 
 
-def default_permissions(skill: str) -> list[str]:
+def default_permissions(skill: str) -> list[Any]:
     return sorted(permissions.required(permissions.ROLE_OF[skill], False) | {"input.synthetic"})
 
 

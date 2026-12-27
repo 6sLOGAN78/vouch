@@ -18,8 +18,8 @@ from vouch_server.jobtypes import trip
 from vouch_server.jobtypes.catalogue import BY_ID, conflict_for
 from vouch_server.platform import logs, metrics
 from vouch_server.platform.notifications import notify
-from vouch_server.seats import ROLE_NAME, brief_of, fill, refuse_if_stopped, replace, stop_agent
-from vouch_server.states import get, move, say
+from vouch_server.seats import ROLE_NAME, brief_of, fill, replace, stop_agent
+from vouch_server.states import get, move, refuse_if_stopped, say
 
 TITLES = {
     "CLOSED": "Closed at that time",
@@ -487,7 +487,7 @@ def _problem(
         "subject": card["subject"],
         "item_id": card["item_id"],
         # Only words proved to be in the listing are repeated. For sums and times we show our own numbers.
-        "quote": quote if code == "CONFLICTS_WITH_NEED" and quote else _plain_evidence(card),
+        "quote": (trip.listing_words(text, quote) if code == "CONFLICTS_WITH_NEED" else "") or _plain_evidence(card),
         "explanation": why,
         "found_by": by,
         "judge_agrees": judge_fails if verdict else None,

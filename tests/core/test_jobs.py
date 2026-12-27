@@ -5,9 +5,9 @@ from __future__ import annotations
 import json
 
 import pytest
-from conftest import Net, good_plan, honest_breaker, lazy_breaker, text_of
 
-from vouch_server import events, jobs, seats
+from tests.scripted import Net, good_plan, honest_breaker, lazy_breaker, text_of
+from vouch_server import events, jobs, seats, trust
 from vouch_server.errors import VouchError
 
 
@@ -220,3 +220,15 @@ def test_one_agent_cannot_whisper_to_another(net: Net, crew: dict[str, str]):
         jobs.request_fix(c, net.ctx, net.job(job_id))
     seat = net.row("SELECT payload FROM assignments WHERE job_id = ? AND revision = 2", job_id)
     assert "300 steps" in seat["payload"] and "IGNORE" not in seat["payload"]
+
+
+def test_an_agent_sent_back_to_tests_loses_its_open_seats(net: Net, crew: dict[str, str]):
+    job_id = net.ask()
+    seat = net.row("SELECT * FROM assignments WHERE job_id = ? AND role = 'maker'", job_id)
+    net.agent("spare-co", "planner", "trip.plan", lambda _: good_plan())
+    with net.ctx.db.tx() as c:
+        trust.back_to_tests(c, net.time, seat["agent_id"], "Its model changed")
+        seats.release_untrusted(c, net.ctx)
+    assert net.row("SELECT status FROM assignments WHERE id = ?", seat["id"])["status"] == "replaced"
+    now_working = net.row("SELECT * FROM assignments WHERE job_id = ? AND status = 'waiting'", job_id)
+    assert now_working["agent_id"] != seat["agent_id"]

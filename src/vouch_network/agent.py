@@ -155,11 +155,11 @@ class Agent:
                 wait = min(max(wait, every) * 2, 30.0)
                 log.warning("Vouch cannot be reached. Trying again in %.0f seconds", wait)
             except Refused as e:
-                if e.code in ("AGENT_STOPPED", "BAD_OWNER_TOKEN", "OWNER_SUSPENDED"):
+                if e.code in ("BAD_OWNER_TOKEN", "OWNER_SUSPENDED"):
                     log.error("%s: %s", self.name, e)
                     return
                 log.warning("%s: %s", self.name, e)
-                wait = every
+                wait = max(every, 5.0) if e.code == "AGENT_STOPPED" else every  # it may be resumed later
             except Exception:
                 log.exception("%s could not finish this job", self.name)
                 wait = every

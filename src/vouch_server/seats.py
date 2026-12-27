@@ -12,7 +12,6 @@ from vouch_server import events, matcher, permissions, trust
 from vouch_server.apps import gateway
 from vouch_server.context import Context, new_id
 from vouch_server.db import dumps, insert, one, rows
-from vouch_server.errors import VouchError
 from vouch_server.jobtypes import trip
 from vouch_server.jobtypes.catalogue import public_catalogue
 from vouch_server.platform import logs
@@ -266,14 +265,17 @@ def app_call(c: sqlite3.Connection, job: dict[str, Any], seat: dict[str, Any]) -
 def sweep(c: sqlite3.Connection, ctx: Context) -> None:
     """Move work away from agents that went quiet. Waiting for a person never counts against an agent."""
     now = ctx.now()
+    release_untrusted(c, ctx)
     late = rows(
         c,
-        """SELECT x.id, x.job_id, x.agent_id, x.role, x.skill, a.name FROM assignments x
+        """SELECT x.id, x.job_id, x.agent_id, x.role, x.skill, x.created_at, a.name FROM assignments x
            JOIN agents a ON a.id = x.agent_id WHERE x.status IN ('waiting','working') AND x.expires_at <= ?""",
         now,
     )
     for x in late:
-        if one(
+        # A question to the person stops the clock, but only for as long as one question may stay open.
+        may_wait = now < x["created_at"] + ctx.settings.job.approval_seconds
+        if may_wait and one(
             c,
             "SELECT 1 AS x FROM approvals WHERE job_id = ? AND agent_id = ? AND status = 'pending' AND expires_at > ?",
             x["job_id"],
@@ -303,6 +305,22 @@ def sweep(c: sqlite3.Connection, ctx: Context) -> None:
                 f"{x['name']} did not answer in time, so its seat goes to someone else.",
                 "warning",
             )
+            replace(c, ctx, job, x["role"])
+
+
+def release_untrusted(c: sqlite3.Connection, ctx: Context) -> None:
+    """Real work needs level 1 for as long as it is open, not only on the day the seat was given."""
+    for x in rows(
+        c,
+        """SELECT x.id, x.job_id, x.role, a.name FROM assignments x JOIN agents a ON a.id = x.agent_id
+           JOIN jobs j ON j.id = x.job_id JOIN skills s ON s.agent_id = x.agent_id AND s.skill = x.skill
+           WHERE x.status IN ('waiting','working') AND j.is_test = 0 AND s.level < 1""",
+    ):
+        c.execute("UPDATE assignments SET status = 'replaced' WHERE id = ?", (x["id"],))
+        job = get(c, x["job_id"])
+        if job["state"] in UNFINISHED:
+            text = f"{x['name']} has to pass test jobs again, so its seat goes to someone else."
+            say(c, ctx.now(), job, "agent_replaced", "Vouch", text, "warning")
             replace(c, ctx, job, x["role"])
 
 
@@ -405,10 +423,3 @@ def stop_everything(c: sqlite3.Connection, ctx: Context, by: str) -> int:
 def resume_everything(c: sqlite3.Connection, ctx: Context, by: str) -> None:
     c.execute("DELETE FROM flags WHERE name = 'stopped'")
     events.record(c, ctx.now(), "network_resumed", by)
-
-
-def refuse_if_stopped(c: sqlite3.Connection) -> None:
-    if network_stopped(c):
-        raise VouchError(
-            503, "NETWORK_STOPPED", "The network is stopped", "An admin has to resume it before new work can start."
-        )

@@ -10,10 +10,9 @@ from vouch_server import events, release
 from vouch_server.context import Context
 from vouch_server.db import one, rows
 from vouch_server.errors import not_found
+from vouch_server.seats import SYSTEM_USER
 from vouch_server.states import UNFINISHED, get
 from vouch_server.trust import shown
-
-VOUCH_TEAM = "vouch"
 
 
 def summary(job: dict[str, Any]) -> dict[str, Any]:
@@ -75,7 +74,8 @@ def _actions(job: dict[str, Any]) -> list[str]:
 def _seat(c: sqlite3.Connection, x: dict[str, Any]) -> dict[str, Any]:
     a = one(
         c,
-        """SELECT a.id, a.name, a.kind, a.hosting, o.name AS owner, s.good, s.bad FROM agents a
+        """SELECT a.id, a.name, a.kind, a.hosting, o.name AS owner, o.user_id AS owner_user, s.good, s.bad
+           FROM agents a
            JOIN owners o ON o.id = a.owner_id JOIN skills s ON s.agent_id = a.id AND s.skill = ? WHERE a.id = ?""",
         x["skill"], x["agent_id"],
     )  # fmt: skip
@@ -92,7 +92,7 @@ def _seat(c: sqlite3.Connection, x: dict[str, Any]) -> dict[str, Any]:
         "revision": x["revision"],
         "agent": {
             "id": a["id"], "name": a["name"], "owner": a["owner"], "kind": a["kind"], "hosting": _hosting(a),
-            "by_vouch": a["owner"] == VOUCH_TEAM, "trust": shown(a["good"], a["bad"]),
+            "by_vouch": a["owner_user"] == SYSTEM_USER, "trust": shown(a["good"], a["bad"]),
         },
         "status": x["status"],
         "reason": x["reason"],
@@ -118,7 +118,7 @@ def agent_view(c: sqlite3.Connection, ctx: Context, a: dict[str, Any], viewer_id
         "name": a["name"],
         "owner": a["owner"],
         "owner_verified": bool(a["owner_verified"]),
-        "by_vouch": a["owner"] == VOUCH_TEAM,
+        "by_vouch": a["owner_user"] == SYSTEM_USER,
         "mine": a["owner_user"] == viewer_id,
         "kind": a["kind"],
         "hosting": _hosting(a),
