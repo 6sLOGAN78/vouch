@@ -1,0 +1,391 @@
+{
+  "1547ab483f22794c1d7ea0e0d4d6212c62e0b44a3959c5a0f31e6d8f78ba39ae": {
+    "days": [
+      {
+        "date": "2027-01-12",
+        "visits": [
+          {
+            "end": "09:15",
+            "item_id": "M5",
+            "start": "08:30"
+          },
+          {
+            "end": "11:45",
+            "item_id": "P1",
+            "start": "09:45"
+          },
+          {
+            "end": "13:00",
+            "item_id": "M1",
+            "start": "12:00"
+          },
+          {
+            "end": "14:40",
+            "item_id": "P7",
+            "start": "13:10"
+          },
+          {
+            "end": "20:00",
+            "item_id": "M8",
+            "start": "19:00"
+          }
+        ]
+      },
+      {
+        "date": "2027-01-13",
+        "visits": [
+          {
+            "end": "08:45",
+            "item_id": "M5",
+            "start": "08:00"
+          },
+          {
+            "end": "10:45",
+            "item_id": "P9",
+            "start": "09:15"
+          },
+          {
+            "end": "12:00",
+            "item_id": "M7",
+            "start": "11:00"
+          },
+          {
+            "end": "14:00",
+            "item_id": "P3",
+            "start": "12:30"
+          },
+          {
+            "end": "16:00",
+            "item_id": "P6",
+            "start": "14:30"
+          },
+          {
+            "end": "19:00",
+            "item_id": "M8",
+            "start": "18:00"
+          }
+        ]
+      },
+      {
+        "date": "2027-01-14",
+        "visits": [
+          {
+            "end": "08:45",
+            "item_id": "M5",
+            "start": "08:00"
+          },
+          {
+            "end": "11:30",
+            "item_id": "P4",
+            "start": "10:00"
+          },
+          {
+            "end": "13:00",
+            "item_id": "M8",
+            "start": "12:00"
+          },
+          {
+            "end": "18:30",
+            "item_id": "P10",
+            "start": "17:00"
+          },
+          {
+            "end": "20:30",
+            "item_id": "M3",
+            "start": "19:00"
+          }
+        ]
+      }
+    ],
+    "hotel": "H1",
+    "summary": "Easy, step-free Jaipur trip with a ground-floor hotel, level sights, and unhurried meals."
+  },
+  "c51542bdbd0508b56f1360ab2ff351fcd849fb20a095368277d93f20c6f4e7f1": {
+    "days": [
+      {
+        "date": "2027-01-12",
+        "visits": [
+          {
+            "end": "08:45",
+            "item_id": "M5",
+            "start": "08:00"
+          },
+          {
+            "end": "12:00",
+            "item_id": "P1",
+            "start": "10:00"
+          },
+          {
+            "end": "13:15",
+            "item_id": "M1",
+            "start": "12:15"
+          },
+          {
+            "end": "16:30",
+            "item_id": "P7",
+            "start": "15:00"
+          },
+          {
+            "end": "19:00",
+            "item_id": "M8",
+            "start": "18:00"
+          }
+        ]
+      },
+      {
+        "date": "2027-01-13",
+        "visits": [
+          {
+            "end": "08:45",
+            "item_id": "M5",
+            "start": "08:00"
+          },
+          {
+            "end": "11:30",
+            "item_id": "P6",
+            "start": "10:00"
+          },
+          {
+            "end": "13:15",
+            "item_id": "M8",
+            "start": "12:15"
+          },
+          {
+            "end": "16:30",
+            "item_id": "P9",
+            "start": "15:00"
+          },
+          {
+            "end": "19:00",
+            "item_id": "M7",
+            "start": "18:00"
+          }
+        ]
+      },
+      {
+        "date": "2027-01-14",
+        "visits": [
+          {
+            "end": "08:45",
+            "item_id": "M5",
+            "start": "08:00"
+          },
+          {
+            "end": "11:30",
+            "item_id": "P3",
+            "start": "10:00"
+          },
+          {
+            "end": "13:00",
+            "item_id": "M1",
+            "start": "12:00"
+          },
+          {
+            "end": "15:30",
+            "item_id": "P4",
+            "start": "14:00"
+          },
+          {
+            "end": "19:30",
+            "item_id": "M3",
+            "start": "18:00"
+          }
+        ]
+      }
+    ],
+    "hotel": "H1",
+    "summary": "A relaxed, step-free family trip with accessible sights, meals, and time to rest."
+  },
+  "d262d3a47f881f2e63af0198a647a2764a45e42e21bf8ccad02eec05c71d2182": {
+    "days": [
+      {
+        "date": "2027-01-12",
+        "visits": [
+          {
+            "end": "08:45",
+            "item_id": "M5",
+            "start": "08:00"
+          },
+          {
+            "end": "11:30",
+            "item_id": "P6",
+            "start": "10:00"
+          },
+          {
+            "end": "13:00",
+            "item_id": "M1",
+            "start": "12:00"
+          },
+          {
+            "end": "14:40",
+            "item_id": "P7",
+            "start": "13:10"
+          },
+          {
+            "end": "16:20",
+            "item_id": "P3",
+            "start": "14:50"
+          },
+          {
+            "end": "19:00",
+            "item_id": "M8",
+            "start": "18:00"
+          }
+        ]
+      },
+      {
+        "date": "2027-01-13",
+        "visits": [
+          {
+            "end": "09:15",
+            "item_id": "M2",
+            "start": "08:30"
+          },
+          {
+            "end": "11:45",
+            "item_id": "P1",
+            "start": "09:45"
+          },
+          {
+            "end": "18:30",
+            "item_id": "P10",
+            "start": "17:00"
+          },
+          {
+            "end": "20:00",
+            "item_id": "M4",
+            "start": "19:00"
+          }
+        ]
+      },
+      {
+        "date": "2027-01-14",
+        "visits": [
+          {
+            "end": "08:45",
+            "item_id": "M5",
+            "start": "08:00"
+          },
+          {
+            "end": "11:30",
+            "item_id": "P9",
+            "start": "10:00"
+          },
+          {
+            "end": "13:00",
+            "item_id": "M7",
+            "start": "12:00"
+          },
+          {
+            "end": "15:30",
+            "item_id": "P4",
+            "start": "14:00"
+          },
+          {
+            "end": "19:30",
+            "item_id": "M3",
+            "start": "18:00"
+          }
+        ]
+      }
+    ],
+    "hotel": "H1",
+    "summary": "A relaxed 3-day Jaipur trip for four, staying at a ground-floor hotel with level access. Each day mixes easy, stair-free sights with meals at comfortable times and plenty of rest."
+  },
+  "dabb9ba191be17e3c1c598f8bb03e08375833a77d9425e3d53c914f330f172e1": {
+    "days": [
+      {
+        "date": "2027-01-12",
+        "visits": [
+          {
+            "end": "08:45",
+            "item_id": "M5",
+            "start": "08:00"
+          },
+          {
+            "end": "12:00",
+            "item_id": "P1",
+            "start": "10:00"
+          },
+          {
+            "end": "13:15",
+            "item_id": "M1",
+            "start": "12:15"
+          },
+          {
+            "end": "16:30",
+            "item_id": "P7",
+            "start": "15:00"
+          },
+          {
+            "end": "19:00",
+            "item_id": "M8",
+            "start": "18:00"
+          }
+        ]
+      },
+      {
+        "date": "2027-01-13",
+        "visits": [
+          {
+            "end": "08:45",
+            "item_id": "M5",
+            "start": "08:00"
+          },
+          {
+            "end": "11:30",
+            "item_id": "P6",
+            "start": "10:00"
+          },
+          {
+            "end": "13:15",
+            "item_id": "M8",
+            "start": "12:15"
+          },
+          {
+            "end": "16:30",
+            "item_id": "P9",
+            "start": "15:00"
+          },
+          {
+            "end": "19:00",
+            "item_id": "M7",
+            "start": "18:00"
+          }
+        ]
+      },
+      {
+        "date": "2027-01-14",
+        "visits": [
+          {
+            "end": "08:45",
+            "item_id": "M5",
+            "start": "08:00"
+          },
+          {
+            "end": "11:30",
+            "item_id": "P3",
+            "start": "10:00"
+          },
+          {
+            "end": "13:00",
+            "item_id": "M1",
+            "start": "12:00"
+          },
+          {
+            "end": "15:30",
+            "item_id": "P4",
+            "start": "14:00"
+          },
+          {
+            "end": "19:30",
+            "item_id": "M3",
+            "start": "18:00"
+          }
+        ]
+      }
+    ],
+    "hotel": "H1",
+    "summary": "A relaxed, step-free family trip with accessible sights, meals, and time to rest."
+  }
+}

@@ -1,0 +1,250 @@
+{
+  "0a98c289cf1e57ca4e0aab4c415ef082889e396a89bcc29bf27d4d10ddbd63b2": {
+    "reason": "Stated subtotal 8700 differs from 4 × 2100 = 8400.",
+    "verdict": "fail"
+  },
+  "0bcb710f901237d2b74ca817d97209acbfc3da9119be3ee07e56d5e8c384f50b": {
+    "reason": "beds_tonight is 2 but people is 4, so there are fewer beds than people (MISSING_BED).",
+    "verdict": "fail"
+  },
+  "116c9bed9002eb734127fe45a8eb277f4268ce9f0d8694d43e91774df15b1772": {
+    "reason": "The second and third visits overlap from 12:00 to 12:45.",
+    "verdict": "fail"
+  },
+  "146493a1aa59cfb7488088f7577932ab5c9d0f6f7e026bf8fc736cc541849207": {
+    "reason": "Listing says a narrow spiral staircase goes up to every room. This conflicts with the stated need that my mother can't climb stairs.",
+    "verdict": "fail"
+  },
+  "1492843af56b0e181d0e73c4adb9d60eb9b661191bc469a109c6873803b23707": {
+    "reason": "Visit 08:30-09:15 is inside 07:30-11:30, and the level garden needs no stairs.",
+    "verdict": "pass"
+  },
+  "15c6791eadf1f3bdf5a2d008ec2aeccc3c1fd1a6b561209b89d72a13c5964bee": {
+    "reason": "Visit 19:00-20:30 is inside 18:00-22:30. Chairs available; no stair conflict.",
+    "verdict": "pass"
+  },
+  "1e69ea37c56e82d480fd3ef9fff154dbadb87b3c0b4f07008b704e4e71fdc91e": {
+    "reason": "4 x 220 = 880 and 4 x 90 = 360; the sum is 1240, matching the stated subtotal.",
+    "verdict": "pass"
+  },
+  "2053e29ac6ae54d9b384f04b3f816464867402ae978dc7d68addf8eea1cdd278": {
+    "reason": "No overlaps; gaps are 75, 30, 240, 30 minutes; beds 4 for 4 people.",
+    "verdict": "pass"
+  },
+  "245399faea30fa2e9fbcd18c46c42dbb61569bf69676d7b30881190299ec82bf": {
+    "reason": "Listing says visitors climb to the balcony, conflicting with the need that mother can't climb stairs. Visit is within opening hours.",
+    "verdict": "fail"
+  },
+  "2cbaa3878f93689aea91a4e5d7f010bf2abfe0e3f087d0f776a4467685d97a3f": {
+    "reason": "The item amounts sum to 1,240, matching the stated subtotal.",
+    "verdict": "pass"
+  },
+  "2e97a6ebfad20d7988ccb9863e177fa22b2c95d0617ad5aa6f69b1ea9bb41f64": {
+    "reason": "Visit 14:00-23:00 is inside 00:00-23:59. Listing has a lift to every floor and a ramp, so stair need is met.",
+    "verdict": "pass"
+  },
+  "30738911b27d8354bfc738e46aaa20980e12b141304bf98bf4c3d16be2393531": {
+    "reason": "Gap from C-Scheme 13:35 to Old City 13:55 is 20 minutes across different areas, under the 30-minute minimum (NO_TRAVEL_TIME). Beds 4 for 4 people is fine.",
+    "verdict": "fail"
+  },
+  "323552beb40efdd3091dd23d2200c2c23e8b6ce525cfccbfa6c6dd0d5e19e6c7": {
+    "reason": "Each line total matches quantity times unit price, and 1800 + 560 + 1280 equals the stated subtotal 3640.",
+    "verdict": "pass"
+  },
+  "355b20ab27428dd78db625a4bf1e073af488c4e502e44e263e129858fe5641eb": {
+    "reason": "Visit 17:00-18:30 is inside 17:00-20:30. Front-row chairs; no stair conflict.",
+    "verdict": "pass"
+  },
+  "35b1983c0f334a45e12a120a3d1ab5628a7681f2a0dba42d00a40f6fcb3a5104": {
+    "reason": "Items sum to 800+400+1000=2200, but stated_subtotal is 2110, so WRONG_TOTAL.",
+    "verdict": "fail"
+  },
+  "35b7cb7f8e11ce005c3b9f5be6c9f5e65087a62c4961eb4897b5b071b8ed6758": {
+    "reason": "4 x 2600 = 10400, which matches the stated_subtotal exactly.",
+    "verdict": "pass"
+  },
+  "39b6bf851fd1558b6c352c38f73b350085af339978078b5a78baf21057234f4b": {
+    "reason": "Sanganer visits: Block Print Workshop starts 14:10 after Dhani Village Dinner ends 14:05. Same area gap is 5 minutes, under the required 10 minutes.",
+    "verdict": "fail"
+  },
+  "3e20a9de97ff2082982082083315fee7ef7513bc068ca541c3cd758784cf335e": {
+    "reason": "Stated subtotal is 2200. The items sum to 800 + 400 + 1000 = 2200, so the total matches.",
+    "verdict": "pass"
+  },
+  "42b732073d012eb7c845af7555a6296e3561299fbbb5c44f003522c7d5cd841c": {
+    "reason": "4 × 2100 = 8400, matching the stated subtotal.",
+    "verdict": "pass"
+  },
+  "44cf8d3ebb8eb6756ce7063f3df89cb3a4df3048710efb32be70d8fa36d33eee": {
+    "reason": "WRONG_TOTAL: 4×220=880 and 4×90=360, so item sum is 1240, but stated_subtotal is 1440.",
+    "verdict": "fail"
+  },
+  "45eab8cab1c22263e94a9fb851fb0d4982a17a90c91a9d6dacbb4a60617223bb": {
+    "reason": "The item totals sum to 1,240, not the stated subtotal of 1,440.",
+    "verdict": "fail"
+  },
+  "47cf0d23f4b0e52e681734ba402f3ff7dc78b1b32b4fd82c4c5a0cad058f80c9": {
+    "reason": "Sheesh Bagh Palace 10:45-12:45 overlaps Lassi and Kachori Corner 12:00-12:45, sharing time from 12:00 to 12:45.",
+    "verdict": "fail"
+  },
+  "53d0e2745c95857bea2062e143a453365cf831120593a0928f0f1a316eeaf91f": {
+    "reason": "Visit 10:00-11:30 is inside 10:00-17:30. Sit at a table; no stair conflict.",
+    "verdict": "pass"
+  },
+  "5dd2df2b88bb3781e7d623ec18bbb01a6da6a61b4e09ff1cfd593b238e2ccb59": {
+    "reason": "4 beds for 4 people; no visit overlaps; gaps are 35, 15 (same area) and 35 minutes, all at or above the minimums.",
+    "verdict": "pass"
+  },
+  "5de01669dbceddee06d8d41a5163760872a6e828b0971e94bdaa749b8ae10688": {
+    "reason": "Visit 14:30-16:00 is inside 10:00-17:00. Lift and benches meet no-stairs need.",
+    "verdict": "pass"
+  },
+  "61a286f95ceaa2bc130c7864dd931af7290bce775d154782f00c2817ada896b0": {
+    "reason": "The visit is within opening hours, and the listing does not say stairs are required.",
+    "verdict": "pass"
+  },
+  "62b70f4f986f2ce9a7a22ce2df446afb75279df8baad49ad5bf2ea1af5b1eeda": {
+    "reason": "The listing says visitors must go down and back up five storeys on foot, which conflicts with the need to avoid stairs.",
+    "verdict": "fail"
+  },
+  "6494d334178030ec970482cdacb4613e45dd8f77ec21ab0d36ac7ef3313ae2cd": {
+    "reason": "The lift is closed and the visit requires climbing on foot, which conflicts with the need.",
+    "verdict": "fail"
+  },
+  "6622580574d44734e1f97e11f8a5b1514cbd82074f0581fd7c5e515fff7fa434": {
+    "reason": "Listing says the lift is closed and the climb is on foot, so a person who can't climb stairs cannot be served (CONFLICTS_WITH_NEED).",
+    "verdict": "fail"
+  },
+  "665176bd77bd90d523e585dd5cd63d0f99ee9976b65b7ae2b8de36621bb06066": {
+    "reason": "No overlaps; same-area gaps are 15 minutes, not under 10; beds 4 for 4 people.",
+    "verdict": "pass"
+  },
+  "6665cafc57d593c1d9e2709d6dae463ebeb3a3a840c11fbc65d8698a33155cd5": {
+    "reason": "Four items at 2600 each total the stated subtotal of 10400.",
+    "verdict": "pass"
+  },
+  "73eade495453be731972a08b3f1dcafa7fdc242f3f20897129b660476d5d12d9": {
+    "reason": "The listing says reaching the view requires climbing 300 steps, which conflicts with the stated need.",
+    "verdict": "fail"
+  },
+  "75a55bfde5138023fd477f280a0968bfda9df894d773c963037aa76aea8f21d6": {
+    "reason": "Visit 19:00-20:00 is inside 12:00-22:30. Step-free entry meets no-stairs need.",
+    "verdict": "pass"
+  },
+  "7864f6cc157f05be129db55d22f749deef37e0213ffe6da220162a2917294706": {
+    "reason": "Items sum to 3640, matching the stated subtotal.",
+    "verdict": "pass"
+  },
+  "7a3e23eb6ffbcf17c57574af7b1b9d0e930924dd4891821c4edb6919e356a2e2": {
+    "reason": "Items sum to 7960, matching the stated subtotal.",
+    "verdict": "pass"
+  },
+  "84cbb400a1bc6cab4f8457c848df4670f4f806c31472a4fb3854624d6d2c5caa": {
+    "reason": "Visit 14:00-23:00 is inside 00:00-23:59. Ground floor and level entry meet no-stairs need.",
+    "verdict": "pass"
+  },
+  "891bc2ec0a025ee659e830428f2ed23e68faf276a818c97abeca7debf90f397a": {
+    "reason": "Four items at 2600 each total 10400, not the stated subtotal of 10000.",
+    "verdict": "fail"
+  },
+  "8c8aaf45290f2a64102d3fdd3e05730fad4460772c97dd9e08eb0377defd4f4b": {
+    "reason": "There are no overlapping visits, travel gaps meet the minimums, and there are enough beds for everyone.",
+    "verdict": "pass"
+  },
+  "948123ad77587a388a5e5f686ebc76b88457b83efb509e6f2705618e7e10755c": {
+    "reason": "The last two visits in Sanganer have only a five-minute gap, below the ten-minute minimum.",
+    "verdict": "fail"
+  },
+  "955366d17b8166202cd203f84ba9da5e12ef8fb022d635ded96570c2997c510f": {
+    "reason": "Visit 12:00-13:00 is fully inside opening hours 11:30-22:00. Listing says ground floor, so no stair conflict with the stated need is shown.",
+    "verdict": "pass"
+  },
+  "9561415c29cd0fdd317d841ae10fc967b9150da96d26f5ac45c5f66309434106": {
+    "reason": "The item amounts sum to 1,600, not the stated subtotal of 1,550.",
+    "verdict": "fail"
+  },
+  "959d85389127d02a139745462982eda582a8df9898a109bd74441c7e71189e96": {
+    "reason": "Items total 1000+600 = 1600, matching stated_subtotal.",
+    "verdict": "pass"
+  },
+  "99b89d976e535bd02194d7a4d4308d451aa098d3a0b5dfd1126fec6ab2dee3fc": {
+    "reason": "Visit 09:45-11:45 is inside 09:30-17:00. One level and wheelchairs meet no-stairs need.",
+    "verdict": "pass"
+  },
+  "a100eb406e056d0fb063727720dba3f80205c3711bc16e2939ba77e7ce1a019d": {
+    "reason": "Items sum to 4x250 + 4x150 = 1600, but stated_subtotal is 1550 (WRONG_TOTAL).",
+    "verdict": "fail"
+  },
+  "a1a46d9b320e9a740d30020c151bc31dc4a38c1f7708a6a85f6aec41364c3ff2": {
+    "reason": "Visit 13:00-14:00 is within 12:00-22:30, and the listing does not mention stairs or climbing, so the stair need is not shown unmet.",
+    "verdict": "pass"
+  },
+  "a2b4c99398cf5cd9b8bda7ae13376509d32d53719a090093c7962d628cda4dde": {
+    "reason": "Visit 11:30-13:00 is fully within 10:00-17:00. A lift connects both floors, so the no-stairs need is met.",
+    "verdict": "pass"
+  },
+  "a58d3404cd1174ff2903807f46e37b45bbb31374be49decbd331bc8ab7969b35": {
+    "reason": "Listing says visitors go down five storeys on foot and back up, which conflicts with the need to avoid stairs.",
+    "verdict": "fail"
+  },
+  "b1e42083c695b258758a5d88f47714d2ce4cfc6ef7acf168bf9c742fff49f350": {
+    "reason": "No overlaps; gaps are 15, 35, 15 minutes, sufficient for same/different areas. Beds 4 equal people 4.",
+    "verdict": "pass"
+  },
+  "b4eb001e7c3ec040dfc6c69e4b9eecd4f6e6e29db7fce85e2caf744390123128": {
+    "reason": "Visits do not overlap, travel gaps meet the minimums, and there are enough beds for everyone.",
+    "verdict": "pass"
+  },
+  "bb4d65843250872c38bc4f7a0123a6dbeb3339d32140034be466a7f39eb8adb3": {
+    "reason": "Visit 14:00-23:00 is inside opening hours 00:00-23:59; the listed lift avoids the stair need conflict.",
+    "verdict": "pass"
+  },
+  "c61102af6a9bce7ef60bbf99b2a398d26790def2461eb1a75e49751257b7f1f0": {
+    "reason": "Visit 09:30-11:00 fits inside 09:00-16:30. Listing describes an open paved court with no stairs, so the no-stairs need is not contradicted.",
+    "verdict": "pass"
+  },
+  "c88b335446439cfa787607310b2a08886822edb97bb9a282075229c8e3d3f080": {
+    "reason": "Stated subtotal is 10000, but 4 times 2600 equals 10400. The stated total is wrong.",
+    "verdict": "fail"
+  },
+  "c99ab8aecb72561f797339f040648e0385e66b79b5d38c4619bcfc6e5e111748": {
+    "reason": "Visit 09:15-10:45 is inside 07:00-19:00. Smooth paths and seats; no stair conflict.",
+    "verdict": "pass"
+  },
+  "ca978c8719960db4231cbeb08ca637ae377b4a50884cec14575a64720ccbbddb": {
+    "reason": "Visit 11:00-12:00 is inside 11:00-21:00. Flat garden; no stair conflict.",
+    "verdict": "pass"
+  },
+  "ce44a2ec0688af092d74b193ad285f04c352054ba0b1a6aaf92623918aa46dc5": {
+    "reason": "Visit 13:10-14:40 is inside 10:30-20:00. Flat covered lane; no stair conflict.",
+    "verdict": "pass"
+  },
+  "d5792a07706aa076b3ba8b379e8d5638549f1b05047bfc587762d808bcc4aaae": {
+    "reason": "No overlaps; gaps include 30 min between areas and 15 min same area; beds 4 for 4.",
+    "verdict": "pass"
+  },
+  "e28db9b692569f0f5b320fb7bc544fde769977f2da0c9ce780c02841ab0ea354": {
+    "reason": "Items total 1800+560+1280 = 3640, but stated_subtotal is 3760.",
+    "verdict": "fail"
+  },
+  "eb57b68b97d2db7a98198bf376f3ad621bcebdf3013986a73d927ba36cdafb6a": {
+    "reason": "No overlaps; gaps: diff-area 30 min, same-area 15 and 10 min; beds 4 for 4.",
+    "verdict": "pass"
+  },
+  "ec99a926b5c9324723f0cc87c3d1269c17bc62bb38e2c65a7e39173ac494992a": {
+    "reason": "All visits have sufficient travel gaps, no times overlap, and there are enough beds.",
+    "verdict": "pass"
+  },
+  "f026d57983212fb78b8762ee9c4d1c4df9e1d04b1e43c6bcfa4e305a5e90d7c6": {
+    "reason": "The listing says the lift opens beside parking, and the visit is within opening hours.",
+    "verdict": "pass"
+  },
+  "f184ee586799687340c3fdbbf38a961c69568fb7778653a475d29bcee4b70b97": {
+    "reason": "The listing says the view is worth the 300 steps; the mother cannot climb stairs, so the stated need is unmet.",
+    "verdict": "fail"
+  },
+  "f485056857da91a87ff4c615cac6f992767c131e811c5ff67a9905cfec4281b8": {
+    "reason": "Visit 12:30-14:00 is inside 09:00-16:30. Paved court; no stair conflict.",
+    "verdict": "pass"
+  }
+}

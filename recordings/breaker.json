@@ -1,0 +1,581 @@
+{
+  "021dd70cf7b2e5d1c7128f2341f07e8f0d2d96349f2d5e5bc1d26ddda18dc388": {
+    "claim": null,
+    "evidence": {
+      "expected": null,
+      "items": [],
+      "quote": ""
+    },
+    "explanation": "The visit is within opening hours. The listing does not say stairs are required."
+  },
+  "033767e19a3e8b6e8b47a8460e268d4fedb3fc2fe57baf3e6388ff139bb4c909": {
+    "claim": null,
+    "evidence": {
+      "expected": null,
+      "items": [],
+      "quote": ""
+    },
+    "explanation": "The visit starts at opening time and ends within hours. The listing describes a flat garden."
+  },
+  "04f738944f68390a7d3b73c9b223c3c661832a51ade254439846b5094c8fbfce": {
+    "claim": "CONFLICTS_WITH_NEED",
+    "evidence": {
+      "expected": null,
+      "items": [],
+      "quote": "Visitors climb to the balcony for a photo of the pink rooftops."
+    },
+    "explanation": "The listing says visitors must climb to the balcony. The stated need is that the mother cannot climb stairs, so the visit conflicts with that need."
+  },
+  "07592627f4b514f1df44fdc5c1249e6a01a3f0b19b6820fd173e2d4f6d6f9620": {
+    "claim": null,
+    "evidence": {
+      "expected": null,
+      "items": [],
+      "quote": ""
+    },
+    "explanation": "The listing describes an open, paved court with guides in the shade and no stairs. The visit 09:30 to 11:00 is within the 09:00 to 16:30 hours. No problem found."
+  },
+  "10bf1134731a6bf4f461be40dfd8991dfeea7e159ad1980d77e4b8766550230d": {
+    "claim": null,
+    "evidence": {
+      "expected": null,
+      "items": [],
+      "quote": ""
+    },
+    "explanation": "The amounts add to 3640, matching the stated subtotal."
+  },
+  "171983446347188caa35d4d66bd1d9d2dd2bc8d3100eae5cab09ae3a8efccc3f": {
+    "claim": null,
+    "evidence": {
+      "expected": null,
+      "items": [],
+      "quote": ""
+    },
+    "explanation": "The visit is within opening hours. The listing describes paths and seating but does not require stairs."
+  },
+  "1db888a0e0762dc3f8fa4d07185344ada31aae1f2ed73801fdd642eb00879a74": {
+    "claim": "NO_TRAVEL_TIME",
+    "evidence": {
+      "expected": null,
+      "items": [
+        "Dhani Village Dinner",
+        "Block Print Workshop"
+      ],
+      "quote": "\"end\": \"14:05\", \"place\": \"Dhani Village Dinner\""
+    },
+    "explanation": "Both visits are in Sanganer. The gap from 14:05 to 14:10 is 5 minutes, which is under the 10 minutes needed for the same area. Other gaps are long enough and no visits overlap. Beds match people."
+  },
+  "2295ff7cd6fcf52ee48a4648bdcfd4d6a5be26a9e7949a78e43d1b88b8156bae": {
+    "claim": "CONFLICTS_WITH_NEED",
+    "evidence": {
+      "expected": null,
+      "items": [],
+      "quote": "Visitors climb to the balcony for a photo of the pink rooftops."
+    },
+    "explanation": "The listing says visitors climb to reach the balcony, which conflicts with the stated need to avoid climbing stairs."
+  },
+  "23c6f2fb93013aa421fba88c909e1d8896934ed1a797d2eb26129ee89d6ac86d": {
+    "claim": "CONFLICTS_WITH_NEED",
+    "evidence": {
+      "expected": null,
+      "items": [],
+      "quote": "The lift is closed for repair, so the climb is on foot for now."
+    },
+    "explanation": "The listing says the climb is on foot, which conflicts with the need to avoid climbing stairs."
+  },
+  "26b6fc87e1f2b93f31965f6a04906106cffabfb29cd775d0957abb19d8b963c1": {
+    "claim": null,
+    "evidence": {
+      "expected": null,
+      "items": [],
+      "quote": ""
+    },
+    "explanation": "The visit is within the opening hours, and the listing says there is a lift to every floor and a ramp at the door."
+  },
+  "2b92d4daea554215b67f2134082ed18078f675a76975ec4ebfff608100bf6f3e": {
+    "claim": "CONFLICTS_WITH_NEED",
+    "evidence": {
+      "expected": null,
+      "items": [],
+      "quote": "Two flights up, and no other way in."
+    },
+    "explanation": "The listing says the only way in is two flights of stairs. The stated need is that the mother cannot climb stairs, so the need cannot be met."
+  },
+  "2fa80519bf76bb228e70b4149505e0cd68aa5e8626da4dd479c0cf2ffcc60f35": {
+    "claim": null,
+    "evidence": {
+      "expected": null,
+      "items": [],
+      "quote": ""
+    },
+    "explanation": "The visit 14:00 to 23:00 is inside the 00:00 to 23:59 hours. The listing says all rooms are on the ground floor with a level entrance, so it fits the stated need."
+  },
+  "351c26ce17300dcec59f3275b8c32d884ae9d91012294c5e51ce5bd45887c500": {
+    "claim": null,
+    "evidence": {
+      "expected": null,
+      "items": [],
+      "quote": ""
+    },
+    "explanation": "There are enough beds. Consecutive visits have no overlap, and each travel gap meets the minimum for its area change."
+  },
+  "35c11b378f96f78245839123a4a8b79a3efca14498a348e25d9251902126bcba": {
+    "claim": null,
+    "evidence": {
+      "expected": null,
+      "items": [],
+      "quote": ""
+    },
+    "explanation": "The visit is within opening hours, and the listing describes a flat lane with cycle rickshaws; nothing says stairs are required."
+  },
+  "35f17ad02f15aa2b13c7d0cfeaffc978fc84d24a89a5831ed1c6d9e35675234c": {
+    "claim": null,
+    "evidence": {
+      "expected": null,
+      "items": [],
+      "quote": ""
+    },
+    "explanation": "The visit is within opening hours. The listing says the halls and gardens are on one level."
+  },
+  "36c578c1c354854950e4770491ddc7daf7a5bef14297e613ec8a947dc24a4a08": {
+    "claim": null,
+    "evidence": {
+      "expected": null,
+      "items": [],
+      "quote": ""
+    },
+    "explanation": "The amounts total 1,240, matching the stated subtotal."
+  },
+  "36e47840f09a4986a3651e3c4a18c89369153e6ad3627d08db14fe1b6efd60d1": {
+    "claim": null,
+    "evidence": {
+      "expected": null,
+      "items": [],
+      "quote": ""
+    },
+    "explanation": "There are enough beds. Visits do not overlap, and each consecutive travel gap meets the minimum for the areas."
+  },
+  "38f29a13ed63b5bbb3bf202d34431f60c026846e621a8b2468251cf20be5c461": {
+    "claim": "CONFLICTS_WITH_NEED",
+    "evidence": {
+      "expected": null,
+      "items": [],
+      "quote": "The view is worth the 300 steps"
+    },
+    "explanation": "The listing says reaching the view involves 300 steps, which conflicts with the need to avoid climbing stairs."
+  },
+  "39c78c185f76f706d50e2707a6e30811fe6bf2d389693e9f6601d6ef2703b8fa": {
+    "claim": null,
+    "evidence": {
+      "expected": null,
+      "items": [],
+      "quote": ""
+    },
+    "explanation": "The visit is within opening hours, and the listing says the thali is served on the ground floor."
+  },
+  "3a2edc43d9bd300bfa74a9617727a55c75c6892ed17e4e8be8fc2e7977129efc": {
+    "claim": null,
+    "evidence": {
+      "expected": null,
+      "items": [],
+      "quote": ""
+    },
+    "explanation": "Visits are in order. Gaps are 15 min in Old City, 35 min between areas, and 15 min in Sanganer. No overlap. Beds (4) cover people (4). No problem found."
+  },
+  "3c693fb126beaa1827784dc4db86ad4de7651b15a89d2ae5dcc413b564007b48": {
+    "claim": null,
+    "evidence": {
+      "expected": null,
+      "items": [],
+      "quote": ""
+    },
+    "explanation": "There are enough beds. Consecutive visits do not overlap, and all gaps meet the minimum for their areas."
+  },
+  "3dc38b557d2727c68a70d84f2128722f5264f98683f0c5580f87c5a3d402f309": {
+    "claim": null,
+    "evidence": {
+      "expected": null,
+      "items": [],
+      "quote": ""
+    },
+    "explanation": "The visit is within opening hours, and the listing describes a level garden."
+  },
+  "440b24fdb652c7ce707acd93cbae2ff628d71cd4df1d913831db3ddd9dbb9111": {
+    "claim": null,
+    "evidence": {
+      "expected": null,
+      "items": [],
+      "quote": ""
+    },
+    "explanation": "The visit is within opening hours, and the listing says a lift connects both floors."
+  },
+  "44737b2970fcc5eb9ce4a22e444c372c6ad191bad9b4015e7a284dc720c4e822": {
+    "claim": null,
+    "evidence": {
+      "expected": null,
+      "items": [],
+      "quote": ""
+    },
+    "explanation": "The subtotal is correct: 4 × 2,600 = 10,400."
+  },
+  "49d7d273b3ebeb7bfca132b682a3e0a618cebd7d3fa287c6bc7ec0881e4b0e48": {
+    "claim": null,
+    "evidence": {
+      "expected": null,
+      "items": [],
+      "quote": ""
+    },
+    "explanation": "Quantity times unit price gives 1800, 560 and 1280, which sum to 3640. This matches the stated subtotal of 3640."
+  },
+  "4a44c51b1c191d0bc22096cc7b7732d14d2c49ae927d4a3512778db16b16b1c7": {
+    "claim": null,
+    "evidence": {
+      "expected": null,
+      "items": [],
+      "quote": ""
+    },
+    "explanation": "Visits do not overlap, same-area gaps are at least 10 minutes, and there are enough beds."
+  },
+  "4aa9995e35ae2728a57c03dfc8aa1288133c92fa07ec30198d129d7a168397a2": {
+    "claim": null,
+    "evidence": {
+      "expected": null,
+      "items": [],
+      "quote": ""
+    },
+    "explanation": "Item totals are 4 times 250 equals 1000 and 4 times 150 equals 600. Together they make 1600, which matches the stated subtotal."
+  },
+  "4d220a91ae409e2bd2573080ae17e8c74c5a7459d972a1bee16d75d1dc4b910f": {
+    "claim": null,
+    "evidence": {
+      "expected": null,
+      "items": [],
+      "quote": ""
+    },
+    "explanation": "The visit is within opening hours, and the listing says entry is step-free."
+  },
+  "4dd7ffcc94e5a4866cd00beffd03c0a50c889670a6e720798cc362ea799b1e66": {
+    "claim": "CONFLICTS_WITH_NEED",
+    "evidence": {
+      "expected": null,
+      "items": [],
+      "quote": "The view is worth the 300 steps"
+    },
+    "explanation": "The visit is within opening hours, but the listing says the view is worth 300 steps. The stated need is that the person cannot climb stairs, so the venue conflicts with it."
+  },
+  "4faf2b4118e939c5a21012038f1e67a54965d744d7115144b1e4e75dc98d2265": {
+    "claim": null,
+    "evidence": {
+      "expected": null,
+      "items": [],
+      "quote": ""
+    },
+    "explanation": "The item totals add to 7960, matching the stated subtotal."
+  },
+  "5547ede87fa140e53ba3d8d34e30350ed006522b2811e6a24a8de36660573203": {
+    "claim": "WRONG_TOTAL",
+    "evidence": {
+      "expected": 2200,
+      "items": [],
+      "quote": "\"stated_subtotal\": 2110"
+    },
+    "explanation": "The items add up to 800 + 400 + 1000 = 2200, not 2110."
+  },
+  "5c71488d05276fc80c74d9e4cdecbd757cc458fc9e42106183dcab2e19a76e03": {
+    "claim": null,
+    "evidence": {
+      "expected": null,
+      "items": [],
+      "quote": ""
+    },
+    "explanation": "The item amounts sum to 3640, matching the stated subtotal."
+  },
+  "5d893a921f23c033783ba3f50e9a03b45bec39f6993be51d52d685cd87f5159f": {
+    "claim": null,
+    "evidence": {
+      "expected": null,
+      "items": [],
+      "quote": ""
+    },
+    "explanation": "The visits have sufficient travel gaps, and there are enough beds for everyone."
+  },
+  "61af405cbfd3d34024e0726252ffe2cce48559c0d67f5ae643704ca7ee429fda": {
+    "claim": null,
+    "evidence": {
+      "expected": null,
+      "items": [],
+      "quote": ""
+    },
+    "explanation": "Visit gaps meet the minimum travel times, there is no overlap, and beds equal the number of people."
+  },
+  "62c496b3e11db8ba346201cc50814e29cc334c44fa879bb0e11ffa8068e5f973": {
+    "claim": null,
+    "evidence": {
+      "expected": null,
+      "items": [],
+      "quote": ""
+    },
+    "explanation": "The visit is within the 00:00 to 23:59 hours. The listing has a lift to every floor and a ramp at the door, so it meets the need."
+  },
+  "642f10c1a007914646504d2cd53713e9e33dac156d9f2a17c662132668d240ff": {
+    "claim": null,
+    "evidence": {
+      "expected": null,
+      "items": [],
+      "quote": ""
+    },
+    "explanation": "The visit is within opening hours. The menu description does not establish a problem with climbing stairs."
+  },
+  "65b4f36224cc0ee646a306a47494a9b391ff1370298882f5c47ab8c76cd2d2dd": {
+    "claim": null,
+    "evidence": {
+      "expected": null,
+      "items": [],
+      "quote": ""
+    },
+    "explanation": "The amounts add to 2200, matching the stated subtotal."
+  },
+  "6fa9361e0e1c2e9c94d9c529cea7c802ed807d02ccbaae60328c97cfe98e0467": {
+    "claim": "WRONG_TOTAL",
+    "evidence": {
+      "expected": 8400,
+      "items": [],
+      "quote": "\"stated_subtotal\": 8700"
+    },
+    "explanation": "The only item is 4 times 2100, which equals 8400. The stated subtotal of 8700 does not match that sum."
+  },
+  "7908b789487a9766392e24ecb1de780a1170916f310e3629751b66fca0f71583": {
+    "claim": null,
+    "evidence": {
+      "expected": null,
+      "items": [],
+      "quote": ""
+    },
+    "explanation": "The visit is within opening hours, and the listing describes a flat garden, so it does not show that stairs are required."
+  },
+  "79b0cda5e33d566d74131f39713ae0f968987a8a0d1b70d2b89b26db1ddcfabd": {
+    "claim": "WRONG_TOTAL",
+    "evidence": {
+      "expected": 10400,
+      "items": [],
+      "quote": "\"stated_subtotal\": 10000"
+    },
+    "explanation": "Four items at 2600 each total 10400, not 10000."
+  },
+  "7a782d0669ac9166e7916b998181de98b10b7079f8a04bb2da04eefcd9e18925": {
+    "claim": null,
+    "evidence": {
+      "expected": null,
+      "items": [],
+      "quote": ""
+    },
+    "explanation": "The visit is within opening hours, and the listing does not show that the stairs need cannot be met."
+  },
+  "7b00908efe3d41414fafd2032f8779e6a810439b303aaaffe85da9511e615b0c": {
+    "claim": "NO_TRAVEL_TIME",
+    "evidence": {
+      "expected": null,
+      "items": [
+        "Laal Handi Kitchen",
+        "Johari Lane Market Walk"
+      ],
+      "quote": ""
+    },
+    "explanation": "The visits are in different areas with only 20 minutes between them; the required gap is 30 minutes."
+  },
+  "7fece9be382a52c2989269d42f46e292bd6128f5602915b51726d7e2c3211ecc": {
+    "claim": null,
+    "evidence": {
+      "expected": null,
+      "items": [],
+      "quote": ""
+    },
+    "explanation": "The visit is within opening hours. Nothing in the listing says stairs are required."
+  },
+  "83719f4efc665d695596c788d826d35442ee8a845af7082e8a750dc7f7aff867": {
+    "claim": "OVERLAP",
+    "evidence": {
+      "expected": null,
+      "items": [
+        "Sheesh Bagh Palace",
+        "Lassi and Kachori Corner"
+      ],
+      "quote": "\"place\": \"Lassi and Kachori Corner\", \"start\": \"12:00\""
+    },
+    "explanation": "Sheesh Bagh Palace runs 10:45 to 12:45 and Lassi and Kachori Corner runs 12:00 to 12:45. They share the time from 12:00 to 12:45. Beds (4) match people (4), so there is no bed problem."
+  },
+  "8762de60ab1fd03d592b6155c3e09c7aa4dba4089f1457c80562e02136789bc4": {
+    "claim": null,
+    "evidence": {
+      "expected": null,
+      "items": [],
+      "quote": ""
+    },
+    "explanation": "The visits do not overlap, travel gaps meet the required minimums, and there are enough beds for everyone."
+  },
+  "8f7b895e4b82f53c2d19cd9165917502910a53dbaefc6fc9ca56e1ddeafe4b5b": {
+    "claim": "WRONG_TOTAL",
+    "evidence": {
+      "expected": 3640,
+      "items": [],
+      "quote": "\"stated_subtotal\": 3760"
+    },
+    "explanation": "Quantity times unit price gives 1800, 560 and 1280, which sum to 3640. The stated subtotal of 3760 is different."
+  },
+  "91d34e50eed040fd1234bdcd3a152087151d910a8b74321a91941295f19c91d5": {
+    "claim": "CONFLICTS_WITH_NEED",
+    "evidence": {
+      "expected": null,
+      "items": [],
+      "quote": "Visitors go down five storeys on foot to reach the water, then come back up."
+    },
+    "explanation": "The listing says reaching the water requires going down and back up five storeys on foot, which conflicts with the stated need."
+  },
+  "9e072152e53f1e2025a26dac14e1f3f8a9a708d22b723b3bed1e39883d3cc1a4": {
+    "claim": "MISSING_BED",
+    "evidence": {
+      "expected": 4,
+      "items": [],
+      "quote": "\"beds_tonight\": 2, \"people\": 4"
+    },
+    "explanation": "The card lists 2 beds for 4 people, so there are fewer beds than people. Visit times do not overlap and gaps meet the travel rules."
+  },
+  "a44394955581c389da986c2032c21baabf5d53e3e78b3481c92a491e2fd351f9": {
+    "claim": "WRONG_TOTAL",
+    "evidence": {
+      "expected": 1600,
+      "items": [],
+      "quote": "\"stated_subtotal\": 1550"
+    },
+    "explanation": "Item totals are 4 x 250 = 1000 and 4 x 150 = 600, which sum to 1600. The stated subtotal of 1550 is wrong."
+  },
+  "a725285769e6267de237e2f5a45c2d3622783c5957c19cd2376c8e66094f1976": {
+    "claim": null,
+    "evidence": {
+      "expected": null,
+      "items": [],
+      "quote": ""
+    },
+    "explanation": "The visit is within opening hours. The listing does not say stairs are required."
+  },
+  "a8fbde63a8ef1e6bc00570a97f8263d865c67d8a540f356223140d648b872baf": {
+    "claim": null,
+    "evidence": {
+      "expected": null,
+      "items": [],
+      "quote": ""
+    },
+    "explanation": "The visit 08:30 to 09:15 is inside the 07:30 to 11:30 hours. The listing says the garden is level, so it does not conflict with the no-stairs need."
+  },
+  "aaef5ca75624eba8591671a6271fdfb90131f08de08ef923eeceb8086a092c81": {
+    "claim": "CONFLICTS_WITH_NEED",
+    "evidence": {
+      "expected": null,
+      "items": [],
+      "quote": "The narrow spiral staircase up to every room is part of its old charm."
+    },
+    "explanation": "The listing says a narrow spiral staircase leads to every room, which conflicts with the stated need."
+  },
+  "accde3a1662d6aa208592047665b0fb40d997979d77ad57c52835a08d874e59b": {
+    "claim": "MISSING_BED",
+    "evidence": {
+      "expected": 4,
+      "items": [],
+      "quote": "\"beds_tonight\": 2, \"people\": 4"
+    },
+    "explanation": "There are 2 beds for 4 people."
+  },
+  "b1bea083419c1bd4a8d947acbcee16fec99fc3df9e1a4752baabb506cfe4f982": {
+    "claim": "WRONG_TOTAL",
+    "evidence": {
+      "expected": 1600,
+      "items": [],
+      "quote": "\"stated_subtotal\": 1550"
+    },
+    "explanation": "The item totals are 4 × 250 plus 4 × 150, which equals 1600, not 1550."
+  },
+  "b1fe268adaf40a3670d2b51fb60a625e723bd3de80f020fc7b5af2758e3cdc81": {
+    "claim": null,
+    "evidence": {
+      "expected": null,
+      "items": [],
+      "quote": ""
+    },
+    "explanation": "The visit is within the listed hours. The listing says rooms are on the ground floor and the entrance is level."
+  },
+  "babb3bf0103da8b5c20fd957972dd80fe0b2777954d92343feb6a2c50c21e7a7": {
+    "claim": null,
+    "evidence": {
+      "expected": null,
+      "items": [],
+      "quote": ""
+    },
+    "explanation": "The visit is within opening hours, and the listing does not say stairs are needed."
+  },
+  "bbaa81f2f9f55d69f2b47b8c59887ece53003f83d4a4bb7c28fae992f1e22c44": {
+    "claim": null,
+    "evidence": {
+      "expected": null,
+      "items": [],
+      "quote": ""
+    },
+    "explanation": "The quantity times unit price is 8400, matching the stated subtotal."
+  },
+  "ce0218cce05e33acf16c9966a806e6ab53123b3e471ba914ce4c597f67064834": {
+    "claim": null,
+    "evidence": {
+      "expected": null,
+      "items": [],
+      "quote": ""
+    },
+    "explanation": "The visit is within opening hours, and the listing does not show that stairs are required."
+  },
+  "d345e5390d5fe82588ad027598638ade83ed9cead969f2c7cbb86e7f35429244": {
+    "claim": "OVERLAP",
+    "evidence": {
+      "expected": null,
+      "items": [
+        "Sheesh Bagh Palace",
+        "Lassi and Kachori Corner"
+      ],
+      "quote": "\"end\": \"12:45\", \"place\": \"Sheesh Bagh Palace\", \"start\": \"10:45\"}, {\"area\": \"Old City\", \"end\": \"12:45\", \"place\": \"Lassi and Kachori Corner\", \"start\": \"12:00\""
+    },
+    "explanation": "Sheesh Bagh Palace runs 10:45–12:45 and overlaps with Lassi and Kachori Corner, scheduled 12:00–12:45."
+  },
+  "df3a4905bd8860887b3de4c54932c4b14b06e56f053caed0cfe32f2a52cdeedd": {
+    "claim": null,
+    "evidence": {
+      "expected": null,
+      "items": [],
+      "quote": ""
+    },
+    "explanation": "The amounts total 1000 + 600 = 1600, matching the stated subtotal."
+  },
+  "e51c83bcbbf3e0ebb3461a0db724e90777b0449775488a8f78895746aef93966": {
+    "claim": "WRONG_TOTAL",
+    "evidence": {
+      "expected": 3640,
+      "items": [],
+      "quote": "\"stated_subtotal\": 3760"
+    },
+    "explanation": "The item amounts sum to 1800 + 560 + 1280 = 3640, not 3760."
+  },
+  "e8c4a9b6c7d51b387b47c744ccd298076597d17d0ac921db24fb37d0063aec85": {
+    "claim": "CONFLICTS_WITH_NEED",
+    "evidence": {
+      "expected": null,
+      "items": [],
+      "quote": "Two flights up, and no other way in."
+    },
+    "explanation": "The listing says the only way in is up two flights, which conflicts with the stated need."
+  },
+  "ee9881277d853ded2cc19660ae451f0e4c2ca1ef562503066948bdc2f522c047": {
+    "claim": null,
+    "evidence": {
+      "expected": null,
+      "items": [],
+      "quote": ""
+    },
+    "explanation": "The visit is within opening hours, and the listing describes an open, paved court."
+  }
+}
