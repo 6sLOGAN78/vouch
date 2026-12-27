@@ -2,8 +2,9 @@
 
 from __future__ import annotations
 
-import importlib
+import hashlib
 import json
+import secrets
 import threading
 from typing import Annotated, Any
 from weakref import WeakKeyDictionary
@@ -12,28 +13,29 @@ from fastapi import APIRouter, Depends, Header, Request
 
 from vouch_server import events, identity
 from vouch_server.context import get_context
-from vouch_server.db import Database
+from vouch_server.db import Database, one
 from vouch_server.errors import VouchError, not_found
 from vouch_server.platform.accounts import User, check_origin, current_user
 
 router = APIRouter(prefix="/v1")
-ATTACKS = ("impersonation", "fake_reviews", "bad_work")
 _running: WeakKeyDictionary[Database, threading.Lock] = WeakKeyDictionary()
+_source_key = secrets.token_bytes(32)
 
 
 @router.post("/attacks/{attack_id}", dependencies=[Depends(check_origin)])
 def attack(request: Request, attack_id: str, _: Annotated[User, Depends(current_user)]) -> dict[str, Any]:
+    # Each attack imports the app factory to build its private server.
+    from attacks import bad_work, fake_reviews, impersonation
+
     ctx = get_context(request)
-    if attack_id not in ATTACKS:
+    runs = {"impersonation": impersonation.run, "fake_reviews": fake_reviews.run, "bad_work": bad_work.run}
+    if attack_id not in runs:
         raise not_found("attack")
     lock = _running.setdefault(ctx.db, threading.Lock())
     if not lock.acquire(blocking=False):
         raise VouchError(409, "ATTACK_RUNNING", "An attack test is already running", "Wait a few seconds.")
     try:
-        # Imported here because each attack builds a server, which imports this module.
-        # The attack gets its own database. Only the log level is shared, so it is passed on.
-        report: dict[str, Any] = importlib.import_module(f"attacks.{attack_id}").run(ctx.settings.log_level)
-        return report
+        return runs[attack_id](ctx.settings.log_level)
     finally:
         lock.release()
 
@@ -58,7 +60,7 @@ def review(
             actor = user.id
             try:
                 message = json.loads(body)
-            except ValueError:
+            except (ValueError, RecursionError):
                 message = {}
         else:
             agent, message = identity.verify(
@@ -67,13 +69,21 @@ def review(
             actor = agent["name"]
         said = message if isinstance(message, dict) else {}
         stars = said.get("stars")
+        # Only persist a known agent ID. The review itself may contain private text.
+        about = said.get("about")
+        target = (
+            one(c, "SELECT id FROM agents WHERE id = ?", about) if isinstance(about, str) and about.isascii() else None
+        )
+        # Group attempts within this process without keeping a person's address.
+        source = hashlib.blake2s(request.client.host.encode(), key=_source_key).hexdigest() if request.client else None
         events.record(
             c,
             ctx.now(),
             "review_refused",
             actor,
-            about=str(said.get("about", ""))[:40],
-            stars=stars if isinstance(stars, int) and 1 <= stars <= 5 else None,
+            about=target["id"] if target else None,
+            source=source,
+            stars=stars if type(stars) is int and 1 <= stars <= 5 else None,
         )
     raise VouchError(
         403,

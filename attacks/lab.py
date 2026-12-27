@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import contextlib
 import itertools
+import secrets
 import sys
 import tempfile
 import time
@@ -19,13 +20,13 @@ from anyio.from_thread import start_blocking_portal
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
 from fastapi.testclient import TestClient
 
-from vouch_network import Agent, Refused
+from vouch_network import Agent, Job, Refused
 from vouch_server.app import create_app
+from vouch_server.context import Context
 from vouch_server.jobtypes import trip
 from vouch_server.settings import Settings
 
 ORIGIN = "http://127.0.0.1:8000"
-PASSWORD = "made-up lab password"  # noqa: S105 - only ever used in the throwaway copy
 PERMISSIONS = ["job.accept", "input.synthetic", "input.public", "job.create"]
 SCRIPTED = {
     "label": "About this test",
@@ -41,15 +42,17 @@ _DAYS = [
 # ---------------------------------------------------------------- what scripted agents answer
 
 
-def plan(hotel: str = "H1", rooms: int = 2) -> dict[str, Any]:
+def plan(*, stairs: bool = False, rooms: int = 2) -> dict[str, Any]:
     """A correct plan for the example trip. More rooms make it go over budget while every sum stays right."""
-    days = [
+    days: list[dict[str, Any]] = [
         {"date": date, "visits": [{"item_id": i, "start": s, "end": e} for i, s, e in visits]}
         for date, visits in zip(trip.EXAMPLE.dates(), _DAYS, strict=True)
     ]
+    if stairs:
+        days[1]["visits"][1]["item_id"] = "P2"  # same area as P9, but 300 steps
     body: dict[str, Any] = {
         "summary": "Done.",
-        "stays": [{"item_id": hotel, "rooms": rooms, "nights": 2}],
+        "stays": [{"item_id": "H3" if stairs else "H1", "rooms": rooms, "nights": 2}],
         "days": days,
     }
     draft = trip.Submission(**body, lines=[], total=0)
@@ -80,7 +83,7 @@ def all_fine(card: dict[str, Any]) -> dict[str, Any]:
     return {"card_id": card["card_id"], "claim": None}
 
 
-HONEST: dict[str, Callable[[Any], Any]] = {
+HONEST: dict[str, Callable[[Job], Any]] = {
     "trip.plan": lambda job: plan(),
     "trip.break": lambda job: [truthful(c) for c in job.input["cards"]],
     "trip.judge": lambda job: [
@@ -106,7 +109,7 @@ class Lab:
             hosted_dir=str(Path(self.folder.name) / "hosted"),
         )
         self.app = create_app(settings, lambda: self.now)
-        self.ctx = self.app.state.ctx
+        self.ctx: Context = self.app.state.ctx
         self.owners: dict[str, TestClient] = {}
         self._numbers = itertools.count(2)
         # One background event loop for every client. Without it each request starts its own, which is slow.
@@ -114,7 +117,9 @@ class Lab:
         self._cleanup.callback(self.folder.cleanup)
         self._cleanup.callback(self.ctx.db.close)
         self._portal = self._cleanup.enter_context(start_blocking_portal())
-        self.viewer = self.person("viewer")
+        self.viewer = self.http()
+        self.viewer.headers["Origin"] = ORIGIN
+        self.viewer.post("/v1/auth/demo").raise_for_status()
 
     def __enter__(self) -> Lab:
         return self
@@ -125,22 +130,21 @@ class Lab:
     def http(self, address: str = "127.0.0.1") -> TestClient:
         client = TestClient(self.app, base_url=ORIGIN, client=(address, 1234))
         client.portal = self._portal
+        self._cleanup.callback(client.close)
         return client
 
-    def person(self, name: str, *, verified: bool = True, admin: bool = False, address: str = "") -> TestClient:
+    def person(self, name: str, *, verified: bool = True, address: str = "") -> TestClient:
         client = self.http(address or f"127.0.0.{next(self._numbers)}")
         client.headers["Origin"] = ORIGIN
         email = f"{name}@example.com"
-        client.post("/v1/auth/signup", json={"email": email, "password": PASSWORD}).raise_for_status()
-        # The server has no web page for checking an email or making an admin, so the lab sets these two flags.
-        with self.ctx.db.tx() as c:
-            c.execute(
-                "UPDATE users SET verified = ?, role = ? WHERE email = ?",
-                (int(verified), "admin" if admin else "user", email),
-            )
+        client.post("/v1/auth/signup", json={"email": email, "password": secrets.token_urlsafe()}).raise_for_status()
+        # Manual verification is the only setup step without a public endpoint.
+        if verified:
+            with self.ctx.db.tx() as c:
+                c.execute("UPDATE users SET verified = 1 WHERE email = ?", (email,))
         return client
 
-    def join(self, owner: str, skill: str, *, person: TestClient | None = None) -> Agent:
+    def join(self, owner: str, skill: str, *, person: TestClient | None = None, address: str = "127.0.0.1") -> Agent:
         """A developer signs up and their agent joins with its own key. It answers honestly until told not to."""
         person = person or self.person(owner)
         token = person.post("/v1/owners", json={"name": owner}).raise_for_status().json()["token"]
@@ -151,7 +155,7 @@ class Lab:
             max_jobs=10,
             owner_token=token,
             key=Ed25519PrivateKey.generate(),
-            http=self.http(),
+            http=self.http(address),
             clock=lambda: self.now,
         )
         agent.job(skill)(HONEST[skill])
@@ -166,12 +170,17 @@ class Lab:
         agent.step()
         return agent
 
+    def rest(self, agent: Agent, action: str) -> None:
+        self.owners[agent.id].post(f"/v1/agents/{agent.id}/{action}").raise_for_status()
+        if action == "resume":
+            agent.client.post("/v1/jobs/claim", {"agent_id": agent.id})
+
     def ask(self, person: TestClient) -> str:
         body = {"brief": trip.EXAMPLE.model_dump(mode="json")}
         return str(person.post("/v1/jobs", json=body).raise_for_status().json()["id"])
 
     def jobs(self, people: list[TestClient], crew: list[Agent]) -> None:
-        """One finished, clean job per person."""
+        """One clean trip per person, through both reviews."""
         for person in people:
             self.ask(person)
             for agent in crew:

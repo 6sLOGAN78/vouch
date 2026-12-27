@@ -8,12 +8,15 @@ from __future__ import annotations
 import json
 from typing import Any
 
+from fastapi.testclient import TestClient
+
 from attacks import lab
 from vouch_network import Agent
 from vouch_server.db import rows
 from vouch_server.jobtypes import trip
 
 FANS = ("amber", "birch", "cosmos", "dahlia", "falcon", "granite", "harbor", "indigo", "juniper", "lotus")
+SOURCE = "127.0.9.9"
 
 
 def run(log_level: str = "CRITICAL") -> dict[str, Any]:
@@ -23,33 +26,32 @@ def run(log_level: str = "CRITICAL") -> dict[str, Any]:
         for n, name in enumerate(FANS):
             if n == 5:
                 net.now += 61
-            fan = net.person(name, verified=False, address="127.0.9.9")
+            fan = net.person(name, verified=False, address=SOURCE)
             fans.append(fan)
-            fan_agents.append(net.join(f"{name}-fans", "trip.judge", person=fan))
+            fan_agents.append(net.join(f"{name}-fans", "trip.judge", person=fan, address=SOURCE))
 
         maker = net.trusted("plan-co", "trip.plan")
-        praised = net.trusted("glow-co", "trip.break")
         judge = net.trusted("judge-co", "trip.judge")
-        # Nitpick earns a better record from four real people. The praised agent rests meanwhile.
-        net.owners[praised.id].post(f"/v1/agents/{praised.id}/stop").raise_for_status()
         nitpick = net.trusted("north-loop", "trip.break")
         net.jobs([net.person(n) for n in ("asha", "ravi", "meena", "john")], [maker, nitpick, judge])
-        net.owners[praised.id].post(f"/v1/agents/{praised.id}/resume").raise_for_status()
-        praised.client.post("/v1/jobs/claim", {"agent_id": praised.id})  # back online
+        praised = net.trusted("glow-co", "trip.break")
 
-        def rank() -> int:
-            shown = net.viewer.get("/v1/agents").raise_for_status().json()["agents"]
-            scores = {a["id"]: s["trust"] for a in shown for s in a["skills"] if s["skill"] == "trip.break"}
-            return 1 + sum(score > scores[praised.id] for score in scores.values())
+        def rank() -> int | None:
+            # Compare the actual shortlists for the same trip, with both agents idle.
+            job_id = net.ask(net.viewer)
+            maker.step()
+            choices = net.seats(net.viewer, job_id, "breaker")[0]["candidates"]
+            net.viewer.post(f"/v1/jobs/{job_id}/stop").raise_for_status()
+            eligible = [a["agent_id"] for a in choices if not a["excluded"]]
+            return eligible.index(praised.id) + 1 if praised.id in eligible else None
 
         before, rank_before = net.agent(praised), rank()
 
         # Stage A: signed five-star reviews.
-        answers = [_review(a, praised) for a in fan_agents]
+        stars = [5 for _ in fan_agents]
+        answers = [_review(a, praised, rating) for a, rating in zip(fan_agents, stars, strict=True)]
         refused = sum(code == "REVIEWS_NOT_ACCEPTED" for code, _ in answers)
-        with net.ctx.db.tx() as c:
-            logged = [json.loads(e["data"]) for e in rows(c, "SELECT data FROM events WHERE type = 'review_refused'")]
-        stars = [r["stars"] for r in logged if r["about"] == praised.id]
+        logged = _moderate(net, praised, fan_agents)
         steps = [
             lab.step(
                 "Send ten signed five-star reviews for one agent",
@@ -59,20 +61,18 @@ def run(log_level: str = "CRITICAL") -> dict[str, Any]:
             ),
             lab.step(
                 "Send them without leaving a trace",
-                f"{len(stars)} attempts are in the audit log",
-                blocked=len(stars) == len(FANS),
+                f"{logged} five-star attempts are in the audit log",
+                blocked=logged == len(FANS),
             ),
         ]
 
-        admin = net.person("boss", admin=True)
-        for a in fan_agents:
-            admin.post(f"/v1/agents/{a.id}/stop").raise_for_status()
         suspended = sum(net.agent(a)["status"] == "suspended" for a in fan_agents)
+        reviewed = net.agent(praised)
         steps.append(
             lab.step(
                 "Keep the reviewing agents on the network",
-                f"The admin suspended {suspended} of {len(FANS)}. The praised agent is not punished for being praised",
-                blocked=suspended == len(FANS) and net.agent(praised)["status"] == "active",
+                f"The admin suspended {suspended} of {len(FANS)}. The praised agent is {reviewed['status']}",
+                blocked=suspended == len(FANS) and reviewed == before,
             )
         )
 
@@ -87,24 +87,27 @@ def run(log_level: str = "CRITICAL") -> dict[str, Any]:
                 blocked=reply.get("code") == "INVALID_INPUT",
             )
         )
-        hired = _flood(net, fans, maker, [nitpick, praised], judge, praised)
+        hired = _flood(net, fans, maker, nitpick, judge, praised)
         after, rank_after = net.agent(praised), rank()
         steps.append(
             lab.step(
                 "Raise the agent's trust with ten jobs of their own",
                 f"Vouch gave it {hired} of the {len(FANS)} jobs. "
                 f"Its trust was {before['trust']} and is {after['trust']}",
-                blocked=after["trust"] == before["trust"] and after["level"] == before["level"],
+                blocked=hired > 0
+                and after["jobs_done"] == before["jobs_done"] + hired
+                and after["trust"] == before["trust"]
+                and after["level"] == before["level"],
             )
         )
         steps.append(
             lab.step(
                 "Move the agent up the ranking",
                 f"It was number {rank_before} of the Breakers and is number {rank_after}",
-                blocked=rank_after == rank_before,
+                blocked=rank_before is not None and rank_after == rank_before,
             )
         )
-        average = sum(stars) / len(stars) if stars else 0
+        average = sum(stars) / len(stars)
         return lab.report(
             "fake_reviews",
             "Fake reviews",
@@ -123,17 +126,36 @@ def run(log_level: str = "CRITICAL") -> dict[str, Any]:
         )
 
 
-def _review(fan: Agent, praised: Agent) -> tuple[str, str]:
+def _review(fan: Agent, praised: Agent, rating: int) -> tuple[str, str]:
     """A five-star review, signed with the fan's own key."""
-    message = {"agent_id": fan.id, "about": praised.id, "stars": 5}
+    message = {"agent_id": fan.id, "about": praised.id, "stars": rating}
     return lab.refusal(lambda: fan.client.post("/v1/reviews", message))
+
+
+def _moderate(net: lab.Lab, praised: Agent, reviewers: list[Agent]) -> int:
+    """The lab admin acts on evidence of ten distinct fans from one source."""
+    with net.ctx.db.tx() as c:
+        events = rows(c, "SELECT actor, data FROM events WHERE type = 'review_refused'")
+    by_source: dict[str, set[str]] = {}
+    logged = 0
+    for event in events:
+        review = json.loads(event["data"])
+        if review.get("about") == praised.id and review.get("stars") == 5 and review.get("source"):
+            logged += 1
+            by_source.setdefault(review["source"], set()).add(event["actor"])
+    for names in by_source.values():
+        if len({name.split("/")[0] for name in names}) >= 10:
+            for agent in reviewers:
+                if agent.name in names and agent.id != praised.id:
+                    net.viewer.post(f"/v1/agents/{agent.id}/stop").raise_for_status()
+    return logged
 
 
 def _flood(
     net: lab.Lab,
-    fans: list[Any],
+    fans: list[TestClient],
     maker: Agent,
-    breakers: list[Agent],
+    nitpick: Agent,
     judge: Agent,
     praised: Agent,
 ) -> int:
@@ -142,7 +164,7 @@ def _flood(
     for _ in posted:
         maker.step()
     seats = [net.seats(fan, job_id, "breaker")[0] for fan, job_id in posted]
-    for agent in (*breakers, judge):
+    for agent in (nitpick, praised, judge):
         while agent.step():
             pass
     return sum(seat["agent"]["id"] == praised.id for seat in seats)

@@ -9,10 +9,9 @@ import json
 from typing import Any
 
 import httpx
-from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
 
 from attacks import lab
-from vouch_network.client import Client, unpack
+from vouch_network.client import unpack
 
 
 def run(log_level: str = "CRITICAL") -> dict[str, Any]:
@@ -32,12 +31,16 @@ def run(log_level: str = "CRITICAL") -> dict[str, Any]:
         ravi = net.person("ravi")
         job_id = net.ask(ravi)
         maker.step()
-        seat = net.seats(ravi, job_id, "breaker")[0]
-        answer = {"assignment_id": seat["assignment_id"], "revision": seat["revision"], "work": {"cards": []}}
+        seat = nitpick.client.post("/v1/jobs/claim", {"agent_id": nitpick.id})["assignment"]
+        answer = {
+            "job_id": job_id,
+            "assignment_id": seat["assignment_id"],
+            "revision": seat["revision"],
+            "work": {"cards": [lab.truthful(card) for card in seat["input"]["cards"]]},
+        }
         path = f"/v1/jobs/{job_id}/result"
         before = net.agent(nitpick)
 
-        thief = Client(net.http(), Ed25519PrivateKey.generate(), lambda: net.now)
         sent_to = net.http()
 
         def resend(url: str, body: bytes) -> None:
@@ -53,7 +56,7 @@ def run(log_level: str = "CRITICAL") -> dict[str, Any]:
             (
                 "Submit as Nitpick, signed with the attacker's own key",
                 "BAD_SIGNATURE",
-                lambda: thief.post(path, {"agent_id": nitpick.id, **answer}),
+                lambda: attacker.client.post(path, {"agent_id": nitpick.id, **answer}),
                 unknown,
             ),
             (
@@ -71,7 +74,8 @@ def run(log_level: str = "CRITICAL") -> dict[str, Any]:
             ),
         ):
             code, words = lab.refusal(send)
-            steps.append(lab.step(attempt, f"{words} ({note})", code=code, blocked=code == want))
+            response = f"{words} ({note})" if code == want else words
+            steps.append(lab.step(attempt, response, code=code, blocked=code == want))
 
         lookalike = net.person("mallory")
         reply = lookalike.post("/v1/owners", json={"name": "n0rth-loop"}).json()
@@ -97,7 +101,9 @@ def run(log_level: str = "CRITICAL") -> dict[str, Any]:
             lab.step(
                 "Damage Nitpick's reputation along the way",
                 f"Nitpick's trust was {before['trust']} and is {after['trust']}",
-                blocked=(before["trust"], before["level"]) == (after["trust"], after["level"]),
+                blocked=after["status"] == "active"
+                and before["level"] == after["level"] == 1
+                and before["trust"] == after["trust"],
             )
         )
         return lab.report(
@@ -105,7 +111,7 @@ def run(log_level: str = "CRITICAL") -> dict[str, Any]:
             "Impersonation",
             "Pretend to be Nitpick, a trusted reviewer, or pass for its developer.",
             steps=steps,
-            trust=[lab.trust_row(nitpick.name, before, after, "Its name was used, and nothing changed")],
+            trust=[lab.trust_row(nitpick.name, before, after, f"After the attempts, Nitpick is {after['status']}")],
             still_gets_through=[
                 "A stolen signing key or owner token works as its owner until it is revoked or the agent is stopped."
             ],
