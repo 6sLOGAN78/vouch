@@ -118,3 +118,23 @@ def test_a_claim_without_real_evidence_is_worth_nothing():
     right = sum(i["quantity"] * i["unit_price"] for i in cost["content"]["items"])
     assert trip.evidence_holds(cost, "WRONG_TOTAL", {"expected": right})
     assert not trip.evidence_holds(cost, "WRONG_TOTAL", {"expected": right + 1})
+
+
+def test_a_hidden_charge_or_a_second_line_is_refused():
+    lines = [x.model_dump() for x in plan().lines]
+    assert "money" in broken(plan(lines=[*lines, lines[0]]))
+    assert "money" in broken(plan(lines=[*lines, {"item_id": "SERVICE", "qty": 1, "amount": 0}]))
+
+
+def test_test_cards_cannot_be_spotted_by_their_size():
+    pool, real = trip.test_pool(EXAMPLE), trip.plan_cards(plan().model_dump(), EXAMPLE)
+
+    def sizes(cards, kind):
+        return {len(c["content"][kind]) for c in cards if kind in c["content"]}
+
+    for group in ("plant", "control"):
+        cards = [c for shape in pool[group].values() for c in shape]
+        assert sizes(real, "visits") <= sizes(cards, "visits")
+        assert {1, 2} <= sizes(cards, "items") and sizes(real, "items") <= sizes(cards, "items") | {5, 6}
+        hotels = [c for c in cards if c["type"] == "venue_fit" and c["content"]["visit"]["start"] == "14:00"]
+        assert hotels, "hotel cards must not always be real"

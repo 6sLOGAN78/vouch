@@ -34,7 +34,7 @@ TITLES = {
 class Evidence(trip.Strict):
     quote: str = Field(default="", max_length=400)
     expected: float | None = None
-    items: list[str] = Field(default_factory=list, max_length=4)
+    items: list[str] = Field(default_factory=list, max_length=8)
 
 
 class BreakerCard(trip.Strict):
@@ -58,7 +58,7 @@ def create(
 ) -> dict[str, Any]:
     refuse_if_stopped(c)
     now, job_id = ctx.now(), new_id("job")
-    edit = (
+    edit: dict[str, Any] | None = (
         {
             "edit": challenge,
             "label": EDITS[challenge].label,
@@ -130,7 +130,12 @@ def receive(
             return _receive_plan(c, ctx, agent, job, seat, trip.Submission(**message["work"]))
         cards = message["work"]["cards"]
         model = BreakerCard if seat["role"] == "breaker" else JudgeCard
-        return _receive_review(c, ctx, agent, job, seat, {x.card_id: x for x in (model(**card) for card in cards)})
+        answers = [model(**card) for card in cards]
+        if sorted(a.card_id for a in answers) != sorted(
+            card["card_id"] for card in json.loads(seat["payload"])["cards"]
+        ):
+            return VouchError(422, "BAD_RESULT_FORM", "Answer every card exactly once", "Then send the result again.")
+        return _receive_review(c, ctx, agent, job, seat, {a.card_id: a for a in answers})
     except (ValidationError, KeyError, TypeError) as e:
         logs.log("bad_result_form", level="warning", agent_id=agent["id"], job_id=job_id, error_type=type(e).__name__)
         return VouchError(
@@ -261,7 +266,8 @@ def find_partners(
     job = get(c, job_id)
     if seat["status"] == "done" and job["state"] != "MATCHING":
         return {"status": "already_asked"}
-    if job["state"] != "MATCHING" or seat["submission"] is None or seat["revision"] != job["revision"]:
+    open_seat = seat["status"] == "working" and seat["expires_at"] > ctx.now() and seat["submission"] is not None
+    if not open_seat or job["state"] != "MATCHING" or seat["revision"] != job["revision"]:
         return VouchError(409, "NOT_READY", "This job is not ready for partners")
     if "job.create" not in json.loads(seat["permissions"]):
         return VouchError(403, "NOT_ALLOWED", "This agent may not ask for partners")
@@ -312,9 +318,7 @@ def _receive_review(
         x["card_id"]: {**x, "truth": json.loads(x["truth"])}
         for x in rows(c, "SELECT * FROM checks WHERE assignment_id = ?", seat["id"])
     }
-    passed = {
-        i: _is_right(seat["role"], dealt[i], checks[i], answers.get(i)) for i in dealt if checks[i]["kind"] != "real"
-    }
+    passed = {i: _is_right(seat["role"], dealt[i], checks[i], answers[i]) for i in dealt if checks[i]["kind"] != "real"}
     plants = [ok for i, ok in passed.items() if checks[i]["kind"] == "plant"]
     controls = [ok for i, ok in passed.items() if checks[i]["kind"] == "control"]
     result = trust.Result(
@@ -374,8 +378,6 @@ def _receive_review(
 
 
 def _is_right(role: str, card: dict[str, Any], check: dict[str, Any], answer: Any) -> bool:
-    if answer is None:
-        return False
     if role == "judge":
         return bool(answer.verdict == ("fail" if check["kind"] == "plant" else "pass"))
     if check["kind"] == "control":
@@ -484,7 +486,8 @@ def _problem(
         "title": TITLES[code],
         "subject": card["subject"],
         "item_id": card["item_id"],
-        "quote": quote or _plain_evidence(card),
+        # Only words proved to be in the listing are repeated. For sums and times we show our own numbers.
+        "quote": quote if code == "CONFLICTS_WITH_NEED" and quote else _plain_evidence(card),
         "explanation": why,
         "found_by": by,
         "judge_agrees": judge_fails if verdict else None,
@@ -667,7 +670,7 @@ def sabotage(c: sqlite3.Connection, ctx: Context, parent: dict[str, Any], edit: 
     )
     if maker is None:
         raise VouchError(409, "NOT_READY", "This trip has no finished plan to change yet")
-    ch = {
+    ch: dict[str, Any] = {
         "edit": edit,
         "label": EDITS[edit].label,
         "introduced_by": "You",

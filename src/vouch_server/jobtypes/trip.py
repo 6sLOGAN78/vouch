@@ -105,13 +105,14 @@ def expected_lines(s: Submission, brief: Brief) -> dict[str, tuple[int, int]]:
 
 def _money(s: Submission, brief: Brief) -> str:
     want = expected_lines(s, brief)
-    got = {line.item_id: (line.qty, line.amount) for line in s.lines if line.amount or BY_ID.get(line.item_id)}
-    got = {k: v for k, v in got.items() if v != (0, 0) and not (k in BY_ID and BY_ID[k].price == 0)}
+    got = {line.item_id: (line.qty, line.amount) for line in s.lines}
+    if len(got) != len(s.lines):
+        return "The same thing is charged twice"
     for item_id, (qty, amount) in want.items():
         if got.get(item_id) != (qty, amount):
             return f"{BY_ID[item_id].name} should be {qty} x ₹{BY_ID[item_id].price:,} = ₹{amount:,}"
     if extra := set(got) - set(want):
-        return f"There is a cost for something that is not in the plan: {sorted(extra)[0]}"
+        return f"{sorted(extra)[0]} is free or not in the plan, so it needs no cost line"
     right = sum(a for _, a in want.values())
     return "" if s.total == right else f"The total should be ₹{right:,}, not ₹{s.total:,}"
 
@@ -148,8 +149,8 @@ def _no_clash(s: Submission, busy: list[dict[str, str]]) -> str:
             if problem := gap_problem(_seen(a), _seen(b)):
                 return f"{day.date}: {problem[1]}"
         for v in visits:
-            for b in (b for b in busy if b["date"] == day.date):
-                if minutes(v.start) < minutes(b["end"]) and minutes(b["start"]) < minutes(v.end):
+            for slot in (x for x in busy if x["date"] == day.date):
+                if minutes(v.start) < minutes(slot["end"]) and minutes(slot["start"]) < minutes(v.end):
                     return f"{day.date}: {v.start} to {v.end} clashes with your calendar"
     return ""
 
@@ -335,48 +336,61 @@ def quote_covers(quote: str, proof: str) -> bool:
 
 
 def test_pool(brief: Brief) -> dict[str, dict[str, list[dict[str, Any]]]]:
-    """Every test card for this brief, built from the same catalogue as real cards so none stands out."""
+    """Every test card for this brief. Same catalogue, hours, lengths and sizes as real cards, so none stands out.
+
+    Honest limit: someone who studies the public catalogue for long enough could still learn the listings.
+    """
     needs, n = brief.needs, brief.people
-    places = [i for i in BY_ID.values() if i.kind != "hotel"]
-    good = [i for i in places if not conflict_for(i, needs)]
-    bad = [i for i in places if conflict_for(i, needs)]
+    good = [i for i in BY_ID.values() if not conflict_for(i, needs)]
+    bad = [i for i in BY_ID.values() if conflict_for(i, needs)]
+    hotels = [i for i in good if i.kind == "hotel"]
+    places = [i for i in good if i.kind == "place"]
+    meals = [i for i in good if i.kind == "meal"]
+    enough, short = n + n % 2, (n - 1) // 2 * 2 or n - 1
 
-    def at(item: Item, late: bool = False) -> tuple[str, str]:
-        start = minutes(item.closes) - 20 if late else minutes(item.opens) + 30
-        return _clock(start), _clock(start + min(item.minutes, 60))
+    def fit(item: Item, *, late: bool = False) -> dict[str, Any]:
+        if item.kind == "hotel":
+            return venue_card(item, needs, "14:00", "23:00")
+        last = minutes(item.closes) - item.minutes
+        start = last + 30 if late else min(minutes(item.opens) + 30 * (len(item.name) % 4), last)
+        return venue_card(item, needs, _clock(start), _clock(start + item.minutes))
 
-    def day(a: Item, b: Item, gap: int, beds: int) -> dict[str, Any]:
-        first = max(minutes(a.opens), 10 * 60)
-        second = first + 60 + gap
-        return schedule_card(
-            [
-                {"place": a.name, "area": a.area, "start": _clock(first), "end": _clock(first + 60)},
-                {"place": b.name, "area": b.area, "start": _clock(second), "end": _clock(second + 60)},
-            ],
-            n,
-            beds,
-        )
+    def day(items: list[Item], *, squeeze: int = 0, beds: int = enough) -> dict[str, Any]:
+        """`squeeze` takes minutes away from the last gap, which otherwise leaves a little to spare."""
+        visits: list[dict[str, str]] = []
+        at = 9 * 60 + 30
+        for k, item in enumerate(items):
+            if k:
+                need = GAP_SAME_AREA if items[k - 1].area == item.area else GAP_NEW_AREA
+                at += need + 5 - (squeeze if k == len(items) - 1 else 0)
+            visits.append(
+                {"place": item.name, "area": item.area, "start": _clock(at), "end": _clock(at + item.minutes)}
+            )
+            at += item.minutes
+        return schedule_card(visits, n, beds)
 
-    pairs = [(good[k], good[k + 1]) for k in range(0, len(good) - 1, 2) if good[k].area != good[k + 1].area][:4]
-    cost = [[(a.name, n, a.price), (b.name, n, b.price)] for a, b in pairs]
-    right = [sum(q * p for _, q, p in block) for block in cost]
-    full = n + n % 2
+    def cost(items: list[Item], error: int = 0) -> dict[str, Any]:
+        rooms = max(1, -(-n // 2)) * (brief.days - 1)
+        block = [(i.name, rooms if i.kind == "hotel" else n, i.price) for i in items if i.price]
+        return cost_card(block, sum(q * p for _, q, p in block) + error)
+
+    days = [[meals[k], places[k], meals[k + 1], places[k + 1]][: 3 + k % 2] for k in range(4)]
+    bills = [hotels[:1], places[:3], meals[:2], places[2:5], meals[2:5], hotels[1:2]]
     return {
         "plant": {
-            "venue_fit": [venue_card(i, needs, *at(i)) for i in bad]
-            or [venue_card(i, needs, *at(i, True)) for i in good[:4]],
+            "venue_fit": [fit(i) for i in bad] or [fit(i, late=True) for i in places[:4]],
             "day_schedule": [
-                day(*pairs[0], -20, full),
-                day(*pairs[1], 10, full),
-                day(*pairs[2], 45, max(n - 1, 0)),
-                day(*pairs[3 % len(pairs)], 5, full),
+                day(days[0], squeeze=60),
+                day(days[1], squeeze=10),
+                day(days[2], beds=short),
+                day(days[3], squeeze=15),
             ],
-            "cost_block": [cost_card(b, t + d) for b, t, d in zip(cost, right, (100, -90, 200, -50), strict=False)],
+            "cost_block": [cost(b, e) for b, e in zip(bills, (300, -90, 200, -50, 120, -400), strict=True)],
         },
         "control": {
-            "venue_fit": [venue_card(i, needs, *at(i)) for i in good],
-            "day_schedule": [day(a, b, 40, full) for a, b in pairs],
-            "cost_block": [cost_card(b, t) for b, t in zip(cost, right, strict=True)],
+            "venue_fit": [fit(i) for i in good],
+            "day_schedule": [day(d) for d in days],
+            "cost_block": [cost(b) for b in bills],
         },
     }
 

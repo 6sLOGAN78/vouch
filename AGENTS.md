@@ -26,6 +26,18 @@ Do not load them all at once, because their advice overlaps and can conflict.
 
 If two skills disagree, follow this order: SPEC.md, this file, accessibility, then the direction chosen in step 1.
 
+### Added skills
+
+| Use | Skills |
+|---|---|
+| Look and spacing of working screens | `refactoring-ui`, `craftwork-design`, `emil-design-eng` |
+| Small movements that explain something | `cube-motion`, `choreograph`, `improve-animations` |
+| Home page only | `gsap-core`, `gsap-react`, `gsap-scrolltrigger`, `build-threejs-scroll-worlds`, `shader-dev` |
+| Finding layout faults | `break-ui`, `fix-layout-shift` |
+| Launch video, around real product footage | `explainer-default`, `howseen-motion`, `sound-effects`, `hyperframes` |
+| Keeping code small | `ponytail` |
+| Giving small jobs to small models | `icm-architect`, see `.planning/workers/CONTEXT.md` |
+
 - `gsd-*` skills (plan, execute, review) are for running the overall project.
 - If a skill is not installed in your tool, say so and follow the rules in this file. Do not pretend you used it. `frontend-design` was not found in Codex's skills folder.
 - The demo video must show the real product and all three attacks. `brag` can polish it, but not replace real footage.

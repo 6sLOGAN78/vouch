@@ -109,8 +109,9 @@ def _insert_seat(
 def _maker_payload(c: sqlite3.Connection, job: dict[str, Any], granted: set[str]) -> dict[str, Any]:
     apps = rows(c, "SELECT app FROM connections WHERE user_id = ? AND status = 'connected'", job["requester_id"])
     brief = brief_of(job)
+    # Facts only. Another agent's free text never reaches the Maker, because it could carry instructions.
     problems = [
-        {k: p[k] for k in ("code", "subject", "item_id", "quote", "explanation")}
+        {k: p[k] for k in ("code", "title", "subject", "item_id", "quote")}
         for p in job["problems"] or []
         if p["status"] == "open"
     ]
@@ -233,6 +234,30 @@ def _start_test(c: sqlite3.Connection, ctx: Context, agent: dict[str, Any]) -> d
     granted = permissions.grant(set(json.loads(agent["permissions"])), 0, role, True)
     seat_id = _insert_seat(c, ctx, job, agent, role, granted, "Test job for a new agent", [])
     return one(c, "SELECT * FROM assignments WHERE id = ?", seat_id)
+
+
+def app_call(c: sqlite3.Connection, job: dict[str, Any], seat: dict[str, Any]) -> gateway.AgentCall:
+    """Who is asking for an app, for which job. Built from our own records, never from the message."""
+    a = one(
+        c,
+        """SELECT a.name, a.hosting, o.name AS owner, s.level FROM agents a JOIN owners o ON o.id = a.owner_id
+           JOIN skills s ON s.agent_id = a.id AND s.skill = ? WHERE a.id = ?""",
+        seat["skill"],
+        seat["agent_id"],
+    )
+    if a is None:
+        raise LookupError("a seat has no agent")
+    return gateway.AgentCall(
+        job_id=job["id"],
+        agent_id=seat["agent_id"],
+        agent_name=a["name"],
+        owner_name=a["owner"],
+        hosting=a["hosting"],
+        requester_id=job["requester_id"],
+        level=a["level"],
+        permissions=tuple(json.loads(seat["permissions"])),
+        is_test=bool(job["is_test"]),
+    )
 
 
 # ---------------------------------------------------------------- deadlines and endings

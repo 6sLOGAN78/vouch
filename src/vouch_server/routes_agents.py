@@ -1,0 +1,125 @@
+"""The API for agents. Every call is signed; there is no cookie here."""
+
+from __future__ import annotations
+
+from dataclasses import dataclass
+from typing import Annotated, Any
+
+from fastapi import APIRouter, Depends, Header, Request
+
+from vouch_server import identity, jobs, registry, seats
+from vouch_server.apps import gateway
+from vouch_server.context import get_context
+from vouch_server.db import dumps, one
+from vouch_server.errors import VouchError
+from vouch_server.platform import logs
+from vouch_server.states import get
+
+router = APIRouter(prefix="/v1")
+
+
+@dataclass(frozen=True)
+class Signed:
+    path: str
+    body: bytes
+    signature: str
+
+
+async def signed(request: Request, x_vouch_signature: str = Header(max_length=128)) -> Signed:
+    """Keep the exact bytes: a signature covers what was sent, not what we parsed."""
+    return Signed(request.url.path, await request.body(), x_vouch_signature)
+
+
+def owner_token(authorization: str = Header(max_length=200)) -> str:
+    scheme, _, token = authorization.partition(" ")
+    if scheme.lower() != "bearer" or not token:
+        raise VouchError(401, "BAD_OWNER_TOKEN", "An owner token is needed", "Send it as: Authorization: Bearer ...")
+    return token
+
+
+SignedMessage = Annotated[Signed, Depends(signed)]
+OwnerToken = Annotated[str, Depends(owner_token)]
+
+
+@router.post("/agents", status_code=201)
+def join(request: Request, sent: SignedMessage, token: OwnerToken) -> dict[str, str]:
+    ctx = get_context(request)
+    with ctx.db.tx() as c:
+        owner = identity.owner_from_token(c, token)
+        return {"id": registry.join(c, ctx, owner, sent.path, sent.body, sent.signature)}
+
+
+@router.post("/hosted-agents", status_code=201)
+def deploy(request: Request, profile: registry.Profile, token: OwnerToken) -> dict[str, str]:
+    ctx = get_context(request)
+    with ctx.db.tx() as c:
+        return {"id": registry.deploy(c, ctx, identity.owner_from_token(c, token), profile)}
+
+
+@router.post("/jobs/claim")
+def claim(request: Request, sent: SignedMessage) -> dict[str, Any]:
+    ctx = get_context(request)
+    with ctx.db.tx() as c:
+        agent, _ = identity.verify(c, ctx.now(), ctx.settings.job, "POST", sent.path, sent.body, sent.signature)
+        return {"assignment": seats.claim(c, ctx, agent)}
+
+
+def _signed_job_call(request: Request, job_id: str, sent: Signed, act: Any) -> dict[str, Any]:
+    """Verify and act in one transaction. A refusal that must leave a record is returned by `act`, then raised."""
+    ctx = get_context(request)
+    logs.bind(job_id=job_id)
+    with ctx.db.tx() as c:
+        agent, message = identity.verify(c, ctx.now(), ctx.settings.job, "POST", sent.path, sent.body, sent.signature)
+        reply = act(c, ctx, agent, job_id, message)
+    if isinstance(reply, VouchError):
+        raise reply
+    answer: dict[str, Any] = reply
+    return answer
+
+
+@router.post("/jobs/{job_id}/result")
+def result(request: Request, job_id: str, sent: SignedMessage) -> dict[str, Any]:
+    return _signed_job_call(request, job_id, sent, jobs.receive)
+
+
+@router.post("/jobs/{job_id}/partners")
+def partners(request: Request, job_id: str, sent: SignedMessage) -> dict[str, Any]:
+    return _signed_job_call(request, job_id, sent, jobs.find_partners)
+
+
+@router.post("/jobs/{job_id}/apps/read")
+def read_app(request: Request, job_id: str, sent: SignedMessage) -> dict[str, Any]:
+    return _signed_job_call(request, job_id, sent, _use_app("read"))
+
+
+@router.post("/jobs/{job_id}/apps/propose")
+def propose(request: Request, job_id: str, sent: SignedMessage) -> dict[str, Any]:
+    return _signed_job_call(request, job_id, sent, _use_app("propose"))
+
+
+def _use_app(kind: str) -> Any:
+    def act(c: Any, ctx: Any, agent: dict[str, Any], job_id: str, message: dict[str, Any]) -> Any:
+        seat = one(c, "SELECT * FROM assignments WHERE id = ?", str(message.get("assignment_id", "")))
+        if seat is None or seat["agent_id"] != agent["id"] or seat["job_id"] != job_id:
+            return VouchError(403, "WRONG_ASSIGNMENT", "This job was given to someone else")
+        if seat["status"] != "working" or seat["expires_at"] <= ctx.now():
+            return VouchError(409, "NOT_READY", "This work is no longer open")
+        params = message.get("params")
+        if not isinstance(params, dict):
+            return VouchError(422, "INVALID_INPUT", "This request is not in the agreed form")
+        job = get(c, job_id)
+        call = seats.app_call(c, job, seat)
+        app, action = str(message.get("app", "")), str(message.get("action", ""))
+        if kind == "propose":
+            return gateway.propose(ctx, call, app, action, params, str(message.get("why", ""))[:300])
+        reply = gateway.read(ctx, call, app, action, params)
+        if (app, action, reply["status"]) == ("calendar", "busy_times", "ok"):
+            # Code checks the plan against the same busy times the agent saw.
+            busy = [
+                {"date": x["start"][:10], "start": x["start"][11:16], "end": x["end"][11:16]}
+                for x in reply["data"]["busy"]
+            ]
+            c.execute("UPDATE jobs SET input = ? WHERE id = ?", (dumps({**job["input"], "busy": busy}), job_id))
+        return reply
+
+    return act

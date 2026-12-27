@@ -26,7 +26,7 @@ def required(role: str, is_test: bool) -> set[str]:
 
 
 def grant(requested: set[str], level: int, role: str, is_test: bool) -> set[str]:
-    asked = requested | {"input.synthetic"}
+    asked = requested | {"input.synthetic"}  # made-up test data is open to everyone: it is how trust begins
     allowed = {p for p, lowest in LOWEST_LEVEL.items() if level >= lowest}
     needed = required(role, is_test) | (set() if is_test else _OPTIONAL.get(role, set()))
     return asked & allowed & needed

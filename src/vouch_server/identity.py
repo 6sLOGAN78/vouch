@@ -113,7 +113,7 @@ def _one_letter_apart(a: str, b: str) -> bool:
 
 def check_owner_name(c: sqlite3.Connection, name: str) -> str:
     """Returns the skeleton to store, or refuses the name."""
-    if not NAME.match(name) or "--" in name:
+    if not NAME.fullmatch(name) or "--" in name:
         raise VouchError(422, "BAD_NAME", "Use 3 to 30 small letters, numbers or single dashes")
     mine = skeleton(name)
     for o in rows(c, "SELECT name, name_skeleton FROM owners"):

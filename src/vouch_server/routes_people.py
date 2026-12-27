@@ -1,0 +1,270 @@
+"""The API for signed-in people: trips, agents, developer names and Stop."""
+
+from __future__ import annotations
+
+from typing import Annotated, Any, Literal
+
+from fastapi import APIRouter, Depends, Request
+from pydantic import BaseModel, ConfigDict, Field
+
+from vouch_server import jobs, registry, seats
+from vouch_server.apps import gateway
+from vouch_server.context import Context, get_context
+from vouch_server.db import one, rows
+from vouch_server.errors import VouchError, not_found
+from vouch_server.jobtypes import trip
+from vouch_server.platform.accounts import User, check_origin, current_user, require_admin
+from vouch_server.states import get, network_stopped
+from vouch_server.views import AGENTS, agent_view, history, job_view, own_job, summary
+
+router = APIRouter(prefix="/v1")
+CHANGES = [Depends(check_origin)]
+SignedIn = Annotated[User, Depends(current_user)]
+Admin = Annotated[User, Depends(require_admin)]
+VERSION = "0.1.0"
+
+
+class Body(BaseModel):
+    model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
+
+
+class NewJob(Body):
+    brief: trip.Brief
+    challenge: Literal["steps"] | None = None
+
+
+class Dismissal(Body):
+    problem_id: str = Field(max_length=40)
+    reason: str = Field(min_length=3, max_length=200)
+
+
+class Sabotage(Body):
+    edit: Literal["steps", "price", "closed", "custom"]
+    text: str = Field(default="", max_length=300)
+
+
+class OwnerName(Body):
+    name: str = Field(max_length=30)
+
+
+class NewHostedAgent(Body):
+    name: str = Field(max_length=62)
+    description: str = Field(default="", max_length=200)
+    skill: registry.Skill
+    model: str = Field(max_length=80)
+    instructions: str = Field(default="", max_length=4000)
+    members: list[registry.Member] = Field(default_factory=list, max_length=4)
+
+
+@router.get("/meta")
+def meta(request: Request) -> dict[str, Any]:
+    ctx = get_context(request)
+    with ctx.db.tx() as c:
+        stopped = network_stopped(c)
+    s = ctx.settings
+    return {
+        "mode": s.mode, "mode_label": "Live AI" if s.mode == "live" else "Recorded AI replies",
+        "local_demo": s.local_demo, "stopped": stopped, "models": list(s.model.allowed),
+        "example_brief": trip.EXAMPLE.model_dump(mode="json"), "version": VERSION,
+    }  # fmt: skip
+
+
+# ---------------------------------------------------------------- trips
+
+
+@router.get("/jobs")
+def list_jobs(request: Request, user: SignedIn) -> dict[str, Any]:
+    with get_context(request).db.tx() as c:
+        ids = rows(c, "SELECT id FROM jobs WHERE requester_id = ? ORDER BY created_at DESC LIMIT 50", user.id)
+        return {"jobs": [summary(get(c, x["id"])) for x in ids]}
+
+
+@router.post("/jobs", status_code=201, dependencies=CHANGES)
+def new_job(request: Request, body: NewJob, user: SignedIn) -> dict[str, Any]:
+    ctx = get_context(request)
+    with ctx.db.tx() as c:
+        _not_too_many(c, user.id)
+        return job_view(c, jobs.create(c, ctx, user.id, body.brief, body.challenge))
+
+
+def _not_too_many(c: Any, user_id: str) -> None:
+    """Each job costs model calls, so one person cannot start an endless number at once."""
+    busy = one(
+        c,
+        """SELECT COUNT(*) AS n FROM jobs WHERE requester_id = ? AND state IN
+           ('CREATED','MATCHING','WORKING','CHECKING')""",
+        user_id,
+    )
+    if busy and busy["n"] >= 5:
+        raise VouchError(429, "TOO_MANY_JOBS", "Five trips are already being worked on", "Wait for one, or stop one.")
+
+
+@router.get("/jobs/{job_id}")
+def one_job(request: Request, job_id: str, user: SignedIn) -> dict[str, Any]:
+    with get_context(request).db.tx() as c:
+        return job_view(c, own_job(c, job_id, user.id))
+
+
+def _change(request: Request, job_id: str, user: User, act: Any) -> dict[str, Any]:
+    """Check the job is theirs, change it and show the result, all in one transaction."""
+    ctx = get_context(request)
+    with ctx.db.tx() as c:
+        made = act(c, ctx, own_job(c, job_id, user.id))
+        return job_view(c, made if made is not None else get(c, job_id))
+
+
+@router.post("/jobs/{job_id}/fix", dependencies=CHANGES)
+def fix(request: Request, job_id: str, user: SignedIn) -> dict[str, Any]:
+    return _change(request, job_id, user, jobs.request_fix)
+
+
+@router.post("/jobs/{job_id}/accept", dependencies=CHANGES)
+def accept(request: Request, job_id: str, user: SignedIn) -> dict[str, Any]:
+    return _change(request, job_id, user, jobs.accept)
+
+
+@router.post("/jobs/{job_id}/reject", dependencies=CHANGES)
+def reject(request: Request, job_id: str, user: SignedIn) -> dict[str, Any]:
+    return _change(request, job_id, user, jobs.reject)
+
+
+@router.post("/jobs/{job_id}/stop", dependencies=CHANGES)
+def stop(request: Request, job_id: str, user: SignedIn) -> dict[str, Any]:
+    return _change(request, job_id, user, lambda c, ctx, job: seats.stop_job(c, ctx, job, "You"))
+
+
+@router.post("/jobs/{job_id}/dismiss", dependencies=CHANGES)
+def dismiss(request: Request, job_id: str, body: Dismissal, user: SignedIn) -> dict[str, Any]:
+    return _change(request, job_id, user, lambda c, ctx, job: jobs.dismiss(c, ctx, job, body.problem_id, body.reason))
+
+
+@router.post("/jobs/{job_id}/sabotage", dependencies=CHANGES)
+def sabotage(request: Request, job_id: str, body: Sabotage, user: SignedIn) -> dict[str, Any]:
+    return _change(request, job_id, user, lambda c, ctx, job: jobs.sabotage(c, ctx, job, body.edit, body.text))
+
+
+@router.post("/jobs/{job_id}/calendar", dependencies=CHANGES)
+def add_to_calendar(request: Request, job_id: str, user: SignedIn) -> dict[str, Any]:
+    """Asks for one approval in the Maker's name. Nothing is saved until the person allows it."""
+
+    def act(c: Any, ctx: Context, job: dict[str, Any]) -> None:
+        if job["state"] != "ACCEPTED" or job["parent_id"]:
+            raise VouchError(409, "NOT_READY", "Accept the trip first")
+        seat = one(
+            c,
+            """SELECT * FROM assignments WHERE job_id = ? AND role = 'maker' AND status = 'done'
+               ORDER BY rowid DESC LIMIT 1""",
+            job_id,
+        )
+        if seat is None:
+            raise not_found("planner")
+        days = seats.brief_of(job).dates()
+        params = {"title": summary(job)["title"], "start": days[0], "end": days[-1]}
+        gateway.propose(ctx, seats.app_call(c, job, seat), "calendar", "add_event", params, "Keep these days free")
+
+    return _change(request, job_id, user, act)
+
+
+# ---------------------------------------------------------------- agents and developers
+
+
+@router.get("/agents")
+def list_agents(request: Request, user: SignedIn) -> dict[str, Any]:
+    ctx = get_context(request)
+    with ctx.db.tx() as c:
+        return {"agents": [agent_view(c, ctx, a, user.id) for a in rows(c, f"{AGENTS} ORDER BY a.name")]}
+
+
+def _agent(c: Any, agent_id: str) -> dict[str, Any]:
+    a = one(c, f"{AGENTS} WHERE a.id = ?", agent_id)
+    if a is None:
+        raise not_found("agent")
+    return a
+
+
+@router.get("/agents/{agent_id}")
+def one_agent(request: Request, agent_id: str, user: SignedIn) -> dict[str, Any]:
+    ctx = get_context(request)
+    with ctx.db.tx() as c:
+        return {**agent_view(c, ctx, _agent(c, agent_id), user.id), "history": history(c, agent_id)}
+
+
+@router.post("/agents/{agent_id}/stop", dependencies=CHANGES)
+def stop_agent(request: Request, agent_id: str, user: SignedIn) -> dict[str, Any]:
+    ctx = get_context(request)
+    with ctx.db.tx() as c:
+        a = _agent(c, agent_id)
+        if a["owner_user"] != user.id and user.role != "admin":
+            raise VouchError(403, "NOT_ALLOWED", "Only its owner or an admin can stop this agent")
+        if a["status"] == "active":
+            by = "its owner" if a["owner_user"] == user.id else "an admin"
+            seats.stop_agent(c, ctx, agent_id, "stopped", f"Stopped by {by}", by)
+        return agent_view(c, ctx, _agent(c, agent_id), user.id)
+
+
+@router.post("/agents/{agent_id}/resume", dependencies=CHANGES)
+def resume_agent(request: Request, agent_id: str, user: SignedIn) -> dict[str, Any]:
+    ctx = get_context(request)
+    with ctx.db.tx() as c:
+        a = _agent(c, agent_id)
+        # A suspension is a safety decision, so an owner cannot undo it alone.
+        if user.role != "admin" and (a["owner_user"] != user.id or a["status"] == "suspended"):
+            raise VouchError(403, "NOT_ALLOWED", "Only an admin can let this agent work again")
+        if a["status"] != "active":
+            seats.resume_agent(c, ctx, agent_id, "an admin" if user.role == "admin" else "its owner")
+        return agent_view(c, ctx, _agent(c, agent_id), user.id)
+
+
+@router.post("/owners", status_code=201, dependencies=CHANGES)
+def new_owner(request: Request, body: OwnerName, user: SignedIn) -> dict[str, Any]:
+    ctx = get_context(request)
+    with ctx.db.tx() as c:
+        owner_id, token = registry.create_owner(c, ctx.now(), user.id, user.verified, body.name)
+        return {"owner": {"id": owner_id, "name": body.name, "verified": user.verified}, "token": token}
+
+
+def _own_owner(c: Any, user: User) -> dict[str, Any]:
+    owner = one(c, "SELECT * FROM owners WHERE user_id = ?", user.id)
+    if owner is None:
+        raise VouchError(409, "NO_DEVELOPER_NAME", "Choose a developer name first")
+    if owner["status"] != "active":
+        raise VouchError(403, "OWNER_SUSPENDED", "This owner has been suspended")
+    return owner
+
+
+@router.post("/owners/token", dependencies=CHANGES)
+def new_token(request: Request, user: SignedIn) -> dict[str, str]:
+    ctx = get_context(request)
+    with ctx.db.tx() as c:
+        return {"token": registry.replace_token(c, ctx.now(), _own_owner(c, user)["id"])}
+
+
+@router.post("/my/hosted-agents", status_code=201, dependencies=CHANGES)
+def new_hosted_agent(request: Request, body: NewHostedAgent, user: SignedIn) -> dict[str, Any]:
+    ctx = get_context(request)
+    profile = registry.Profile(
+        name=body.name, kind="swarm" if body.members else "single", description=body.description, model=body.model,
+        instructions=body.instructions, members=body.members, skills=[body.skill],
+        permissions=registry.default_permissions(body.skill),
+    )  # fmt: skip
+    with ctx.db.tx() as c:
+        agent_id = registry.deploy(c, ctx, _own_owner(c, user), profile)
+        return agent_view(c, ctx, _agent(c, agent_id), user.id)
+
+
+# ---------------------------------------------------------------- stop everything
+
+
+@router.post("/stop-all", dependencies=CHANGES)
+def stop_all(request: Request, _: Admin) -> dict[str, int]:
+    ctx = get_context(request)
+    with ctx.db.tx() as c:
+        return {"stopped": seats.stop_everything(c, ctx, "an admin")}
+
+
+@router.post("/resume-all", dependencies=CHANGES)
+def resume_all(request: Request, _: Admin) -> dict[str, int]:
+    ctx = get_context(request)
+    with ctx.db.tx() as c:
+        seats.resume_everything(c, ctx, "an admin")
+        return {"stopped": 0}

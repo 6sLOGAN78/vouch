@@ -71,6 +71,7 @@ class Settings:
     allowed_origins: tuple[str, ...] = ("http://127.0.0.1:8000", "http://localhost:8000")
     web_dir: str = str(ROOT / "web" / "out")
     recordings_dir: str = str(ROOT / "recordings")
+    hosted_dir: str = str(ROOT / "data" / "hosted")  # private keys and settings of agents that Vouch runs
     trust: TrustRules = field(default_factory=TrustRules)
     match: MatchRules = field(default_factory=MatchRules)
     job: JobRules = field(default_factory=JobRules)
