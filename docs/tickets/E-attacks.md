@@ -18,3 +18,7 @@ Read SPEC section 10 (the source of truth), sections 5, 7, 11 and 23, `AttackRep
 
 ## Tests
 Each attack passes; each test would fail if its defence were removed (prove this for at least one defence per attack by switching it off with monkeypatch and checking that `passed` becomes false); the route and the command return the same steps; the main database is unchanged by a run; two runs at once are refused.
+
+## Continue here (28 Dec, 01:00)
+An earlier worker wrote most of `attacks/*`, `routes_attacks.py` and `tests/attacks/` but was cut off before testing and reporting. Read it with a fresh eye, keep what is right, fix or rewrite what is not, and finish every point above. Main has moved on: `vouch demo` and a shared model budget now exist, and are already merged into this folder. Keep the code as small as it can be while staying clear: the owner must explain it in a live call.
+Before finishing, run the whole suite, `ruff check src tests agents attacks` and `mypy src agents attacks`.
