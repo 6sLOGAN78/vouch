@@ -17,8 +17,17 @@ def _digest(prev: str, ts: float, type_: str, actor: str, job_id: str | None, da
 def record(c: sqlite3.Connection, now: float, type_: str, actor: str, job_id: str | None = None, **data: Any) -> None:
     last = one(c, "SELECT hash FROM events ORDER BY seq DESC LIMIT 1")
     prev, body = last["hash"] if last else "", dumps(data)
-    insert(c, "events", ts=now, type=type_, actor=actor, job_id=job_id, data=body, prev_hash=prev,
-           hash=_digest(prev, now, type_, actor, job_id, body))
+    insert(
+        c,
+        "events",
+        ts=now,
+        type=type_,
+        actor=actor,
+        job_id=job_id,
+        data=body,
+        prev_hash=prev,
+        hash=_digest(prev, now, type_, actor, job_id, body),
+    )
 
 
 def chain_is_intact(c: sqlite3.Connection) -> bool:

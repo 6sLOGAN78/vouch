@@ -5,6 +5,7 @@ from __future__ import annotations
 import os
 from dataclasses import dataclass, field
 from pathlib import Path
+from urllib.parse import urlsplit
 
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -63,7 +64,7 @@ class ModelRules:
 class Settings:
     db_path: str = str(ROOT / "vouch.db")
     mode: str = "replay"  # "replay" uses recorded AI replies, "live" calls OpenRouter
-    local_demo: bool = True  # allows "Continue as demo user" on this computer only
+    local_demo: bool = False  # "Continue as demo user". Only `vouch demo` turns it on, never a real server
     secret_key: str = ""  # encrypts app tokens; created by setup
     seed: str | None = None  # fixed only for prepared scenarios and tests
     log_level: str = "INFO"
@@ -78,11 +79,17 @@ class Settings:
     def check(self) -> Settings:
         if self.mode not in ("replay", "live"):
             raise BadSetup(f"VOUCH_MODE must be 'replay' or 'live', not {self.mode!r}")
+        if self.local_demo and not all(is_loopback(o) for o in self.allowed_origins):
+            raise BadSetup("VOUCH_LOCAL_DEMO signs people in without a password, so every origin must be this computer")
         if self.trust.leave_level_1 > self.trust.enter_level_1:
             raise BadSetup("The trust needed to stay must not be higher than the trust needed to enter")
         if self.trust.test_job_cap < self.trust.enter_level_1:
             raise BadSetup("test_job_cap is below enter_level_1, so no new agent could ever become trusted")
         return self
+
+
+def is_loopback(origin: str) -> bool:
+    return urlsplit(origin).hostname in ("127.0.0.1", "localhost", "::1")
 
 
 def read_env_file(path: Path) -> dict[str, str]:
@@ -97,7 +104,7 @@ def load_settings(**overrides: object) -> Settings:
     values: dict[str, object] = {
         "db_path": env.get("VOUCH_DB", Settings.db_path),
         "mode": env.get("VOUCH_MODE", "replay"),
-        "local_demo": env.get("VOUCH_LOCAL_DEMO", "1") == "1",
+        "local_demo": env.get("VOUCH_LOCAL_DEMO", "0") == "1",
         "secret_key": env.get("VOUCH_SECRET_KEY", ""),
         "log_level": env.get("VOUCH_LOG_LEVEL", "INFO"),
     }
