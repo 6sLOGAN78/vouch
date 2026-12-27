@@ -1,0 +1,215 @@
+"""The `vouch` command. `vouch demo` starts the web server and every demo agent on this computer."""
+
+from __future__ import annotations
+
+import argparse
+import contextlib
+import os
+import signal
+import socket
+import sqlite3
+import subprocess  # noqa: S404 - it starts our own modules, with arguments made here
+import sys
+import time
+from collections.abc import Callable
+from dataclasses import dataclass
+from pathlib import Path
+
+import httpx
+from cryptography.fernet import Fernet
+
+from vouch_server import demo
+from vouch_server.context import Context
+from vouch_server.db import Database
+from vouch_server.platform import logs
+from vouch_server.settings import ROOT, BadSetup, Settings, read_env_file
+
+DATA = ROOT / "data"  # Settings.hosted_dir is DATA / "hosted", where the runner looks
+MAX_RESTARTS = 3
+
+
+def say(text: str) -> None:
+    print(text, flush=True)
+
+
+@dataclass
+class Child:
+    name: str
+    command: list[str]
+    env: dict[str, str]
+    log: Path
+    process: subprocess.Popen[bytes]
+    restarts: int = 0
+    given_up: bool = False
+
+
+class Children:
+    """The programs this command started, and only those."""
+
+    def __init__(self, logs: Path) -> None:
+        self.logs = logs
+        self.all: list[Child] = []
+
+    def start(self, name: str, command: list[str], env: dict[str, str]) -> Child:
+        log = self.logs / f"{name.replace(' ', '-')}.log"
+        child = Child(name, command, env, log, self._spawn(command, env, log))
+        self.all.append(child)
+        return child
+
+    def _spawn(self, command: list[str], env: dict[str, str], log: Path) -> subprocess.Popen[bytes]:
+        with log.open("ab") as out:
+            # Its own session, so Ctrl-C reaches only this program, which then ends the children itself.
+            return subprocess.Popen(  # noqa: S603
+                command, cwd=ROOT, env=env, stdin=subprocess.DEVNULL, stdout=out, stderr=out, start_new_session=True
+            )
+
+    def watch(self) -> None:
+        for child in self.all:
+            if child.given_up or child.process.poll() is None:
+                continue
+            if child.restarts == MAX_RESTARTS:
+                child.given_up = True
+                say(f"The {child.name} stopped again and will not be restarted. Its log is {child.log}")
+                continue
+            child.restarts += 1
+            say(f"The {child.name} stopped unexpectedly. Restarting it. Its log is {child.log}")
+            child.process = self._spawn(child.command, child.env, child.log)
+
+    def stop(self) -> None:
+        for child in self.all:
+            child.process.terminate()  # does nothing if it already ended
+        deadline = time.monotonic() + 2.0
+        for child in self.all:
+            try:
+                child.process.wait(max(0.0, deadline - time.monotonic()))
+            except subprocess.TimeoutExpired:
+                child.process.kill()
+                child.process.wait()
+
+
+def secret_key(data: Path) -> str:
+    """Made once and reused, so app tokens saved in the database can still be read next time."""
+    path = data / "demo.key"
+    if not path.exists():
+        with os.fdopen(os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600), "wb") as f:
+            f.write(Fernet.generate_key())
+    return path.read_text()
+
+
+def start_over(data: Path) -> None:
+    """Delete the demo database and the hosted agent files listed in it. Nothing else."""
+    database = data / "demo.db"
+    if database.exists():
+        # A database that was never finished lists no agents.
+        with contextlib.suppress(sqlite3.DatabaseError), contextlib.closing(sqlite3.connect(database)) as c:
+            for (agent_id,) in c.execute("SELECT id FROM agents WHERE hosting = 'vouch'").fetchall():
+                (data / "hosted" / f"{agent_id}.json").unlink(missing_ok=True)
+    for path in data.glob("demo.db*"):
+        path.unlink()
+
+
+def check_port(port: int) -> None:
+    with socket.socket() as s:
+        s.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)  # as the web server does
+        try:
+            s.bind(("127.0.0.1", port))
+        except (OSError, OverflowError) as e:
+            other = 8001 if port != 8001 else 8002
+            raise demo.DemoFailed(
+                f"Port {port} cannot be used (something else may be using it): try `uv run vouch demo --port {other}`."
+            ) from e
+
+
+def _wait_for_server(url: str, web: Child) -> None:
+    deadline = time.monotonic() + 15
+    while web.process.poll() is None and time.monotonic() < deadline:
+        with contextlib.suppress(httpx.HTTPError):
+            if httpx.get(f"{url}/healthz", timeout=1, trust_env=False).is_success:
+                return
+        time.sleep(0.1)
+    raise demo.DemoFailed(f"The web server did not start; its log is {web.log}")
+
+
+def run_demo(data: Path, port: int, fresh: bool, live: bool) -> None:
+    check_port(port)  # first, so --fresh never deletes the database of a demo that is still running
+    mode = "live" if live else "replay"
+    model_key = {}
+    if live:
+        key = os.environ.get("OPENROUTER_API_KEY") or read_env_file(ROOT / ".env").get("OPENROUTER_API_KEY", "")
+        if not key.strip():
+            raise demo.DemoFailed("Live mode needs OPENROUTER_API_KEY: add it to .env, or start without --live.")
+        model_key = {"OPENROUTER_API_KEY": key}
+    (data / "logs").mkdir(mode=0o700, parents=True, exist_ok=True)
+    if fresh:
+        start_over(data)
+
+    url = f"http://127.0.0.1:{port}"
+    database = str(data / "demo.db")
+    env = {
+        **os.environ,
+        "PYTHONUNBUFFERED": "1",
+        "VOUCH_MODE": mode,
+        "VOUCH_DB": database,
+        "VOUCH_SERVER": url,
+        "VOUCH_LOCAL_DEMO": "0",  # only the web server signs people in, and it asks for this itself
+    }
+    env.pop("VOUCH_OWNER_TOKEN", None)
+    python = sys.executable
+    children = Children(data / "logs")
+    try:
+        say("Starting the web server.")
+        server = [python, "-m", "uvicorn", "--factory", "vouch_server.demo:web_app", "--host", "127.0.0.1"]
+        server += ["--port", str(port), "--log-level", "warning", "--no-access-log", "--timeout-graceful-shutdown", "1"]
+        web = children.start(
+            "web server", server, {**env, "VOUCH_DEMO_PORT": str(port), "VOUCH_SECRET_KEY": secret_key(data)}
+        )
+        _wait_for_server(url, web)
+        ctx = Context(Settings(db_path=database, mode=mode, hosted_dir=str(data / "hosted")), Database(database))
+        logs.configure("error")  # this window shows plain words only; the server writes its own log file
+        tokens = demo.owner_tokens(ctx)
+        say("Starting the agents.")
+        children.start("hosted runner", [python, "-m", "vouch_host.runner"], env)
+        for owner, module in demo.SELF_HOSTED.items():
+            # HOME is the data folder so that the demo agents keep their private keys there.
+            private = {**env, **model_key, "VOUCH_OWNER_TOKEN": tokens[owner], "HOME": str(data)}
+            children.start(module, [python, "-m", module], private)
+
+        def pause() -> None:
+            children.watch()
+            time.sleep(0.2)
+
+        if not demo.is_ready(ctx):
+            demo.fill(ctx, pause, 120 if live else 20, say)
+        if not Path(ctx.settings.web_dir).is_dir():
+            say("The web pages are not built (web/out is missing), so only the API will answer.")
+        say(f"\nVouch is ready: {url}\nMode: {'Live AI' if live else 'Recorded AI replies'}\nPress Ctrl-C to stop.")
+        while True:
+            children.watch()
+            time.sleep(0.5)
+    finally:
+        signal.signal(signal.SIGINT, signal.SIG_IGN)  # a second Ctrl-C must not leave children behind
+        children.stop()
+
+
+def main(argv: list[str] | None = None, run: Callable[[Path, int, bool, bool], None] = run_demo) -> int:
+    parser = argparse.ArgumentParser(prog="vouch")
+    commands = parser.add_subparsers(dest="command", required=True)
+    options = commands.add_parser("demo", help="start a working network on this computer")
+    options.add_argument("--fresh", action="store_true", help="delete the demo database and start over")
+    options.add_argument("--live", action="store_true", help="use live AI instead of recorded replies")
+    options.add_argument("--port", type=int, default=8000)
+    args = parser.parse_args(argv)
+
+    def interrupt(*_: object) -> None:
+        raise KeyboardInterrupt
+
+    for number in (signal.SIGINT, signal.SIGTERM, signal.SIGHUP):
+        signal.signal(number, interrupt)
+    try:
+        run(DATA, args.port, args.fresh, args.live)
+    except KeyboardInterrupt:
+        say("\nStopped.")
+    except (demo.DemoFailed, BadSetup) as e:
+        say(str(e))
+        return 1
+    return 0
