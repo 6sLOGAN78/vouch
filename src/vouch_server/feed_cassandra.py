@@ -32,7 +32,7 @@ class CassandraFeed:
     def _connect(self) -> Any:
         with self.lock:
             if self.session is None:
-                from cassandra.cluster import Cluster  # type: ignore[import-not-found]
+                from cassandra.cluster import Cluster  # type: ignore[import-not-found,import-untyped]
 
                 host, port = self.address.rsplit(":", 1)
                 cluster = Cluster([host], port=int(port), connect_timeout=2, control_connection_timeout=2)

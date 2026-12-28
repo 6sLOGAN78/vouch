@@ -68,7 +68,12 @@ def claim(request: Request, sent: SignedMessage) -> dict[str, Any]:
         assignment = seats.claim(c, ctx, agent)
         if assignment:
             logs.bind(job_id=assignment["job_id"])
-        return {"assignment": assignment}
+    if assignment and ctx.memory and ctx.settings.mode == "live":
+        # Keep the network query outside SQLite and memory outside the recorded input.
+        lessons = ctx.memory.recall(agent["id"], assignment["assignment_id"])
+        if lessons:
+            assignment["lessons"] = lessons
+    return {"assignment": assignment}
 
 
 def _signed_job_call(request: Request, job_id: str, sent: Signed, act: Any) -> dict[str, Any]:

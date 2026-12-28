@@ -11,6 +11,9 @@ from fastapi import Request
 
 from vouch_server.db import Database
 from vouch_server.feed_store import Replica
+from vouch_server.platform.exports import Worker
+from vouch_server.platform.memory import Memory
+from vouch_server.platform.shared import Shared
 from vouch_server.settings import Settings
 
 
@@ -21,6 +24,9 @@ class Context:
     clock: Callable[[], float] = field(default=time.time)
     shutting_down: bool = False
     replica: Replica | None = None
+    exports: list[Worker] = field(default_factory=list)
+    shared: Shared | None = None
+    memory: Memory | None = None
 
     def now(self) -> float:
         return self.clock()

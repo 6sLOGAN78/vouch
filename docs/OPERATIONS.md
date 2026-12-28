@@ -1,0 +1,117 @@
+# Optional services
+
+With no settings the demo uses its usual local services. Install only the extras you use, for
+example `uv run --extra traces vouch demo`. Repeat `--extra` for more than one. Set variables in
+the server environment or in the private demo environment file. Restart after changing them.
+Use test accounts and keep credentials out of source control.
+
+## Langfuse
+
+Set `LANGFUSE_HOST` to the service origin, `LANGFUSE_PUBLIC_KEY` to the project ID (or the
+original public key for a legacy key pair) and `LANGFUSE_SECRET_KEY` to the matching secret.
+Use HTTPS unless running on localhost. Install the `traces` extra.
+
+Finish a job and find its ID in the [Langfuse trace view](https://langfuse.com/integrations/native/opentelemetry).
+Expand the job to see seats, checks and calls with times, status, model, token counts and available
+cost. Recorded calls have no measured price. Look for the seat's trust score out of 100 and the
+reviewers' hidden check pass fraction. The server sends these numbers, internal IDs and fixed names.
+It omits prompts, replies, free-form span labels, card contents, user details and agent instructions.
+
+The server queues newly finished jobs in memory. It does not upload history. A slow or unreachable
+service can lose exports, including at shutdown. Look for `job_export_failed` or `export_queue_full`
+in the server log. Clear all three variables to turn it off.
+
+## Local monitoring
+
+Start the demo first so it creates `data/logs/web-server.log`. Use the default port 8000, or
+change the target in `deploy/monitoring/prometheus.yml`. For a separate server set `VOUCH_LOG_FILE`
+to that same file. On Linux, set `VOUCH_GRAFANA_PASSWORD` in your shell using a secret manager.
+Compose passes it to Grafana as a secret on first start. Keep the password for later logins.
+
+Run `docker compose --profile monitoring config --quiet` and
+`docker compose --profile monitoring up -d`. Prometheus and Grafana use Linux host networking
+so Prometheus can reach the server as a local peer. All published listeners stay on loopback.
+Keep this on a trusted machine. Other local users can read Prometheus and Loki directly.
+
+- [Prometheus targets](http://127.0.0.1:9090/targets) should show Vouch as up. It reads the
+  local `/metrics` every 15 seconds. Labels contain route templates and status groups.
+- [Prometheus alerts](http://127.0.0.1:9090/alerts) shows four rules. They cover a minute
+  without a successful scrape, more than 5% HTTP errors over five minutes, new failed jobs
+  and 80% of today's AI budget. The cost gauge resets at UTC midnight. These local rules
+  do not send messages. Existing Vouch admin alerts still run separately.
+- Sign in to [Grafana](http://127.0.0.1:3001/d/vouch) as `admin`. The provisioned Vouch
+  dashboard should show jobs, latency, traffic, budget, tokens and server logs. Request
+  `/metrics` once to produce a log line. In Explore select Loki and query `{job="vouch"}`.
+  Alloy reads only the server log, drops malformed JSON and forwards event, time, level,
+  job ID, status and duration to Loki. Loki uses container-local storage for this demo.
+
+To stop the stack run `docker compose --profile monitoring stop prometheus grafana alloy loki`.
+
+## Sentry
+
+Install the `sentry` extra and set `SENTRY_DSN` to an HTTPS project DSN. Unexpected server
+errors send a fixed category, event ID, timestamp, severity and platform. Sentry receives no
+exception text, stack, bodies, headers or user context. To check without sending an error,
+run `uv run --extra sentry pytest tests/platform/test_industry_monitoring.py`. It intercepts
+the SDK envelope locally. A real unexpected error appears under Issues in your project.
+
+## Redis
+
+Install the `redis` extra and set `VOUCH_REDIS_URL` to a dedicated Redis database, for example
+`redis://127.0.0.1:6379/0`. Use `rediss://` for a remote TLS connection. Use the same Vouch
+server key across workers. Redis gets opaque keyed hashes, times, random attempt IDs and ordered
+public post IDs. It receives no email or IP addresses, post text, session cookies or viewer flags.
+
+Minute limits use one atomic sliding window across workers. The first unfiltered feed page
+caches IDs for three seconds. New posts can take that long to appear. Each read checks visibility
+and current claps in SQLite. A failed connection logs `redis_unavailable` and pauses shared calls
+for five seconds. Requests still use the process's own limits and normal feed query.
+
+Read `/v1/feed` twice with public posts present. Look for a short TTL on a `vouch:*` key and
+a minute TTL on the request counter in the selected database. Remove the variable to run locally.
+
+## Agent memory
+
+Install the `memory` extra, set `VOUCH_QDRANT_URL` to a dedicated Qdrant origin such as
+`http://127.0.0.1:6333` and supply `VOUCH_QDRANT_API_KEY` if required. Use HTTPS for a remote
+service. This only runs on a server in live mode. Replay never opens a memory client.
+
+After acceptance or refusal the server writes to `vouch_lessons_v1`. A point contains the
+public agent ID, field, role, outcome, mistake code, a fixed sentence and a vector of those
+categories. Identical lessons share a point. No embedding model runs. Names, job text, hidden
+cards, quotes, prompts and replies stay out. Test jobs and challenge copies do not teach lessons.
+
+On the next signed claim the server looks up at most three similar lessons for that agent
+and role. Use `Harness.recall(job)` before running, or pass `on_recall=your_callback` to
+`Harness`. The callback receives a tuple before the first model call. Lessons stay separate
+from instructions and job input. The built-in prompts never change. An unavailable store
+leaves the agent with no lessons.
+
+For a check with no paid calls run `uv run --extra memory pytest tests/core/test_memory.py`.
+This uses Qdrant's in-memory engine. On an enabled server inspect the collection after
+a decision, then check the callback on the next similar job. Unset the URL to stop reads and
+writes. Previously stored lessons remain in Qdrant.
+
+## Google sign-in
+
+Install the `google` extra and create a web application client for
+[Google OpenID Connect](https://developers.google.com/identity/openid-connect/openid-connect).
+Register the exact callback URL on the first origin in `VOUCH_ALLOWED_ORIGINS`. For the
+default local demo this is `http://127.0.0.1:8000/v1/auth/google/callback`. For a public
+demo use `VOUCH_PUBLIC_URL` followed by `/v1/auth/google/callback`. Use HTTPS outside
+loopback. A reverse proxy must preserve the public host and scheme and omit query strings
+from its logs. Set `VOUCH_GOOGLE_CLIENT_ID` and `VOUCH_GOOGLE_CLIENT_SECRET` on the server.
+
+With both set, `GET /v1/meta` reports `google_signin` as true. Open `/v1/auth/google/start`
+in a browser on that origin and use a test account. After consent Google returns to the
+callback, then Vouch redirects to the home page. Check `/v1/auth/me` in that browser.
+The offline check is `uv run --extra google pytest tests/api/test_google.py`.
+
+Vouch requests only `openid email profile`. Google receives the client ID, callback address,
+random state and nonce, and PKCE challenge. The server exchanges the code and verifier
+directly with Google using the client credentials. It verifies the signed ID token and
+discards the provider tokens. The one-use sign-in expires after five minutes. Vouch keeps
+the verified address and a hash of the Google account ID, and issues its usual session.
+It ignores profile names and photos. An existing account can link only if both Google and
+Vouch have verified that address. A conflicting account link is refused. Remove both
+variables and restart to disable the routes. Existing account links remain in SQLite.

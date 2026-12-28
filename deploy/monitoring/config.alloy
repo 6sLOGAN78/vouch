@@ -1,0 +1,33 @@
+loki.source.file "server" {
+  targets = [{ __path__ = "/var/log/vouch/web-server.log", job = "vouch" }]
+  forward_to = [loki.process.server.receiver]
+}
+
+loki.process "server" {
+  stage.json {
+    expressions = { ts = "ts", level = "level", event = "event", status = "status", duration_ms = "duration_ms", job_id = "job_id" }
+    drop_malformed = true
+  }
+  stage.timestamp {
+    source = "ts"
+    format = "RFC3339Nano"
+  }
+  stage.labels {
+    values = { level = "" }
+  }
+  // Rebuild a bounded summary. No raw lines, request IDs, exception text or headers.
+  stage.template {
+    source = "summary"
+    template = `{"event":"{{ .event }}","level":"{{ .level }}","job_id":"{{ .job_id }}","status":"{{ .status }}","duration_ms":"{{ .duration_ms }}"}`
+  }
+  stage.output {
+    source = "summary"
+  }
+  forward_to = [loki.write.local.receiver]
+}
+
+loki.write "local" {
+  endpoint {
+    url = "http://loki:3100/loki/api/v1/push"
+  }
+}
