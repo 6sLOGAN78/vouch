@@ -30,7 +30,7 @@ export default function HackathonScreen() {
   const { data } = useJobs(Boolean(user));
   const trips = (data?.jobs ?? []).filter((j) => j.type === "trip" && j.state === "ACCEPTED" && !j.is_challenge);
   return (
-    <div className="feed-page hack">
+    <div className="wide hack">
       <header className="page-top"><h1>For the hackathon</h1><p>Try to break Vouch. Each attack really runs, against a private copy of the network, and nothing here changes anyone&rsquo;s trust.</p></header>
       <Attacks onNeedsPerson={user ? null : () => router.push("/signin/")} />
       <section className="hack-fool" aria-labelledby="fool">

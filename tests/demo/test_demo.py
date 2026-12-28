@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import os
+import shutil
 import signal
 import socket
 import sqlite3
@@ -39,8 +40,13 @@ def keep_signal_handlers() -> Iterator[None]:
         signal.signal(number, handler)
 
 
-def test_the_first_run_earns_every_trust_number(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
-    monkeypatch.setattr(ReplayStore, "get", fake_replies.answer)
+@pytest.mark.parametrize("recorded", [False, True], ids=["made-up replies", "the recordings we ship"])
+def test_the_first_run_earns_every_trust_number(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, recorded: bool):
+    """The second run fails when a change makes a recording stop matching, which is what a judge would meet."""
+    if recorded:
+        shutil.copytree(ROOT / "recordings", tmp_path / "recordings")
+    else:
+        monkeypatch.setattr(ReplayStore, "get", fake_replies.answer)
     settings = Settings(
         db_path=str(tmp_path / "demo.db"),
         hosted_dir=str(tmp_path / "hosted"),
@@ -75,6 +81,8 @@ def test_the_first_run_earns_every_trust_number(tmp_path: Path, monkeypatch: pyt
     said: list[str] = []
     demo.fill(ctx, pause, 5, said.append)
 
+    # In the recordings the checkers still found something missing in two of the seven, so those two were refused.
+    approved = 5 if recorded else 7
     everyone = {**demo.FIRST, **demo.RIVALS}
     trust = {name: demo.trust_of(ctx, name, skill) for name, skill in everyone.items()}
     assert all(level == 1 for _, level in trust.values())
@@ -83,7 +91,7 @@ def test_the_first_run_earns_every_trust_number(tmp_path: Path, monkeypatch: pyt
     general = {name: demo.trust_of(ctx, name, skill) for name, skill in demo.WORKERS.items()}
     assert all(level == 1 for _, level in general.values()) and max(t for t, _ in general.values()) > 74
     with ctx.db.tx() as c:
-        assert one(c, "SELECT COUNT(*) AS n FROM jobs WHERE type = 'task' AND state = 'ACCEPTED'") == {"n": 7}
+        assert one(c, "SELECT COUNT(*) AS n FROM jobs WHERE type = 'task' AND state = 'ACCEPTED'") == {"n": approved}
     for rival, first in zip(demo.RIVALS, demo.FIRST, strict=True):
         assert trust[rival][0] < trust[first][0], said
 

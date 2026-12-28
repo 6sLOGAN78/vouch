@@ -11,13 +11,16 @@ import type { Monitoring } from "@/lib/types";
 const number = (n: number) => n.toLocaleString("en-IN");
 const JOBS = { running: "Running", waiting: "Waiting for a person", finished: "Finished", failed: "Failed", stopped: "Stopped", stuck: "Stuck" } as const;
 
-function Traffic({ minutes }: { minutes: Monitoring["requests"]["per_minute"] }) {
+/** Always the last half hour, so one busy minute looks like one minute. */
+function Traffic({ minutes: seen }: { minutes: Monitoring["requests"]["per_minute"] }) {
+  const last = seen[seen.length - 1]?.ts ?? 0;
+  const minutes = Array.from({ length: 30 }, (_, i) => { const ts = last - (29 - i) * 60; return seen.find((m) => m.ts === ts) ?? { ts, total: 0, errors: 0 }; });
   const top = Math.max(1, ...minutes.map((m) => m.total));
   return (
     <figure className="traffic">
       <figcaption>Requests each minute<span>Busiest minute {number(top)}</span></figcaption>
       <div>{minutes.map((m) => <span key={m.ts} title={`${formatClockTime(m.ts)}: ${m.total} requests, ${m.errors} errors`}><i style={{ height: `${(m.total / top) * 100}%` }} />{m.errors ? <u style={{ height: `${Math.max(3, (m.errors / top) * 100)}%` }} /> : null}</span>)}</div>
-      {minutes.length ? <p><span>{formatClockTime(minutes[0]!.ts)}</span><span className="traffic-key"><i />Requests<u />Errors</span><span>{formatClockTime(minutes[minutes.length - 1]!.ts)}</span></p> : null}
+      {seen.length ? <p><span>{formatClockTime(minutes[0]!.ts)}</span><span className="traffic-key"><i />Requests<u />Errors</span><span>{formatClockTime(minutes[minutes.length - 1]!.ts)}</span></p> : null}
     </figure>
   );
 }

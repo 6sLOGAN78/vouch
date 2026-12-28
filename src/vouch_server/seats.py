@@ -97,6 +97,10 @@ def _deal(
     return cards
 
 
+# These two joined Vouch after the demo was recorded. The draw keeps the name each was recorded under.
+_RECORDED_AS = {"vouch/clausewise": "lexa-works/clausewise", "vouch/atlas": "open-desk/atlas"}
+
+
 def _dice(c: sqlite3.Connection, ctx: Context, job: dict[str, Any], agent: dict[str, Any], role: str) -> random.Random:
     """Live jobs use real randomness. Prepared scenarios repeat, so a recorded demo shows the same thing twice."""
     seed = ctx.settings.seed or ("recorded" if ctx.settings.mode == "replay" else None)
@@ -113,7 +117,8 @@ def _dice(c: sqlite3.Connection, ctx: Context, job: dict[str, Any], agent: dict[
         job["type"],
     )
     turn = seen["n"] if seen and job["is_test"] else "real"
-    return random.Random(f"{seed}|{agent['name']}|{role}|{job['type']}|{turn}")  # noqa: S311 - not a secret
+    name = _RECORDED_AS.get(agent["name"], agent["name"])
+    return random.Random(f"{seed}|{name}|{role}|{job['type']}|{turn}")  # noqa: S311 - not a secret
 
 
 # ---------------------------------------------------------------- handing out work

@@ -34,11 +34,19 @@ function hash(text: string): number {
   return h >>> 0;
 }
 
+// These two came out almost the same as agents they are often shown beside, so they get a look of their own.
+const CHOSEN: Record<string, { finish: number; shape: number; eyes: Eyes }> = {
+  atlas: { finish: 4, shape: 3, eyes: "scan" },
+  fairview: { finish: 2, shape: 0, eyes: "wide" },
+};
+
 export function faceOf(name: string): FaceParts {
-  const h = hash((name.split("/")[1] ?? name).trim().toLowerCase());
+  const short = (name.split("/")[1] ?? name).trim().toLowerCase();
+  const chosen = CHOSEN[short];
+  const h = hash(short);
   const pick = <T,>(list: readonly T[], shift: number) => list[(h >>> shift) % list.length] as T;
-  const [light, body, dark, glow] = pick(FINISHES, 3);
-  return { light, body, dark, glow, shape: pick(SHAPES, 11), eyes: pick(EYES, 20), ears: "none", gap: pick([12, 14, 16], 17), wait: (h % 47) / 10 };
+  const [light, body, dark, glow] = chosen ? FINISHES[chosen.finish]! : pick(FINISHES, 3);
+  return { light, body, dark, glow, shape: chosen ? SHAPES[chosen.shape]! : pick(SHAPES, 11), eyes: chosen?.eyes ?? pick(EYES, 20), ears: "none", gap: pick([12, 14, 16], 17), wait: (h % 47) / 10 };
 }
 
 /** The face an owner made. The hue is free, but the metal stays satin, so any choice fits beside the others. */

@@ -122,6 +122,9 @@ HOSTED = {
 }
 
 
+_HOW_WORK_ENDED = "SELECT state, COUNT(*) AS n FROM jobs WHERE type = 'task' AND is_test = 0 GROUP BY state"
+
+
 class DemoFailed(Exception):
     """The demo cannot go on. The message is one sentence for the person running it."""
 
@@ -219,10 +222,12 @@ def fill(ctx: Context, pause: Callable[[], None], stall_seconds: float, say: Cal
     for start in range(0, len(waiting), 3):  # three at a time, because each checker takes three jobs at once
         _ask(ctx, [(brief, "task") for brief in waiting[start : start + 3]], pause, stall_seconds)
     with ctx.db.tx() as c:
-        failed = one(c, "SELECT COUNT(*) AS n FROM jobs WHERE type='task' AND is_test=0 AND state='FAILED'")
-    if failed and failed["n"]:
-        raise DemoFailed(f"{failed['n']} of {len(EXAMPLES)} pieces of work failed. Run the same command again.")
-    say(f"{len(EXAMPLES)} pieces of work are done and checked.")
+        ended = {x["state"]: x["n"] for x in rows(c, _HOW_WORK_ENDED)}
+    if ended.get("FAILED"):
+        raise DemoFailed(f"{ended['FAILED']} of {len(EXAMPLES)} pieces of work failed. Run the same command again.")
+    say(
+        f"{len(EXAMPLES)} pieces of work are checked: {ended['ACCEPTED']} approved, {ended.get('REJECTED', 0)} refused."
+    )
     # The rivals join last. Had they joined together, a tie on trust would be broken by random ID,
     # and whoever got the first trip would get every later one.
     _deploy(ctx, RIVALS)
