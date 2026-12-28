@@ -10,6 +10,7 @@ from pydantic import ValidationError
 from vouch_host.planner import Ask, _object, _text
 from vouch_llm.client import ModelError, Request
 from vouch_llm.schema import matches
+from vouch_network import Harness, span
 from vouch_server.jobtypes import task
 
 PROMPT_VERSION = "writer-v1"
@@ -42,12 +43,11 @@ SCHEMA = _object(
 def write(ask: Ask, work: dict[str, Any], instructions: str, members: list[dict[str, Any]]) -> dict[str, Any]:
     """Repaired at most once, then sent as it is: the network judges it."""
     team = members or [{"name": "", "instructions": instructions}]
-    draft: dict[str, Any] | None = None
-    for member in team:
-        draft = _draft(ask, work, member, draft, [])
-    assert draft is not None  # noqa: S101 - a team always has someone
-    if faults := _faults(draft, work["brief"]):
-        draft = _draft(ask, work, team[-1], draft, faults)
+    draft = Harness.drafts(
+        team,
+        lambda member, previous, faults: _draft(ask, work, member, previous, faults),
+        lambda answer: _faults(answer, work["brief"]),
+    )
     return draft
 
 
@@ -94,6 +94,7 @@ def _draft(
         "content": content,
     }
     answer = ask(key_parts, request)
-    if not matches(answer, SCHEMA):
-        raise ModelError("invalid_reply")
+    with span("check", "form"):
+        if not matches(answer, SCHEMA):
+            raise ModelError("invalid_reply")
     return answer

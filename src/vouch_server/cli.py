@@ -4,7 +4,9 @@ from __future__ import annotations
 
 import argparse
 import contextlib
+import json
 import os
+import runpy
 import signal
 import socket
 import sqlite3
@@ -17,6 +19,7 @@ from pathlib import Path
 
 import httpx
 
+from vouch_network import evaluate
 from vouch_server import demo
 from vouch_server.context import Context
 from vouch_server.db import Database, backup
@@ -251,6 +254,8 @@ def _backup(destination: Path) -> int:
 def main(argv: list[str] | None = None, run: Callable[[Path, int, bool, bool], None] = run_demo) -> int:
     parser = argparse.ArgumentParser(prog="vouch")
     commands = parser.add_subparsers(dest="command", required=True)
+    local = commands.add_parser("eval", help="run a trusted local agent and its offline cases")
+    local.add_argument("file", type=Path)
     copy = commands.add_parser("backup", help="back up VOUCH_DB, vouch.db or the local demo database")
     copy.add_argument("file", type=Path)
     options = commands.add_parser("demo", help="start a working network on this computer")
@@ -261,6 +266,14 @@ def main(argv: list[str] | None = None, run: Callable[[Path, int, bool, bool], N
     )
     options.add_argument("--port", type=int, default=8000)
     args = parser.parse_args(argv)
+    if args.command == "eval":
+        try:
+            module = runpy.run_path(str(args.file))
+            say(json.dumps(evaluate(module["agent"], module["cases"])))
+        except Exception:
+            say("Evaluation failed. Check that the file defines agent and cases.")
+            return 1
+        return 0
     if args.command == "backup":
         return _backup(args.file)
 

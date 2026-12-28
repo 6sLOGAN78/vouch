@@ -14,7 +14,7 @@ from vouch_llm.client import ModelError
 from vouch_llm.openrouter import OpenRouter
 from vouch_llm.replay import ReplayStore
 from vouch_llm.review import ROLE_OF_SKILL, review_cards
-from vouch_network import Agent, Job
+from vouch_network import Agent, Harness, Job
 from vouch_network.updates import write_update
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -49,16 +49,19 @@ def reviewer(
         # Card text comes from strangers: review_cards keeps it inside a data block.
         if job.assignment_id in gave_up:  # do not pay for the same failing call every second
             return None
-        needs = next((c["content"]["needs"] for c in job.cards if c["type"] == "venue_fit"), "")
         client = None
         if mode == "live":
             client = OpenRouter(http, key, budget=budget, job_id=job.id, worst_case_cost=0.005)
         try:
-            answers = review_cards(client, store, mode, ROLE_OF_SKILL[job.skill], model, instructions, needs, job.cards)
+            return Harness.review(
+                job,
+                lambda needs: review_cards(
+                    client, store, mode, ROLE_OF_SKILL[job.skill], model, instructions, needs, job.cards
+                ),
+            )
         except ModelError:
             gave_up.add(job.assignment_id)
             raise
-        return [{"card_id": card_id, **answer} for card_id, answer in answers.items()]
 
     for skill in skills:
         agent.job(skill)(work)

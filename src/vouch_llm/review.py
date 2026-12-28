@@ -4,6 +4,8 @@ import json
 import secrets
 from collections.abc import Sequence
 
+from vouch_network.trace import span
+
 from . import prompts
 from .client import ModelClient, ModelError, Object, Request
 from .replay import MissingRecording, ReplayStore
@@ -54,7 +56,15 @@ def _batch(
         schema,
         max_tokens=6000 if parts["role"].startswith("work") else 4096,
     )
-    result = client.ask(request).data
+    with span("model", "review") as row_span:
+        reply = client.ask(request)
+        row_span.update(model=parts["model"], tokens_in=reply.tokens_in, tokens_out=reply.tokens_out, cost=reply.cost)
+        result = reply.data
+    with span("check", "form"):
+        return _validated(result, schema, aliases)
+
+
+def _validated(result: Object, schema: Object, aliases: dict[str, str]) -> dict[str, Object]:
     if not matches(result, schema):
         raise ModelError("invalid_reply")
     answers = {}
@@ -113,6 +123,9 @@ def review_cards(
         else:
             missing[identifier] = public
 
+    if answers:
+        with span("model", "review") as s:
+            s.update(model=model, status="recorded")
     if missing:
         if client is None:
             raise ModelError("invalid_request")

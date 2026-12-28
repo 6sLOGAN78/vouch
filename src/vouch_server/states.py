@@ -27,6 +27,8 @@ def move(c: sqlite3.Connection, now: float, job: dict[str, Any], to: str, note: 
     if to not in allowed:
         raise VouchError(409, "WRONG_STATE", "This job has moved on", "Refresh the page to see where it is now.")
     c.execute("UPDATE jobs SET state = ?, note = ?, updated_at = ? WHERE id = ?", (to, note, now, job["id"]))
+    if to == "AWAITING_HUMAN" or job["state"] == "AWAITING_HUMAN":
+        events.record(c, now, "human_wait" if to == "AWAITING_HUMAN" else "human_answer", "Vouch", job["id"])
     job.update(state=to, note=note, updated_at=now)
     if to in FINISHED:
         metrics.count("jobs_ended", state=to)

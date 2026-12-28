@@ -2,19 +2,20 @@
 
 from __future__ import annotations
 
+import json
 from dataclasses import dataclass
-from typing import Annotated, Any
+from typing import Annotated, Any, get_args
 
 from fastapi import APIRouter, Depends, Header, Request
 
-from vouch_server import identity, jobs, registry, seats
+from vouch_server import identity, jobs, lead, matcher, permissions, registry, seats
 from vouch_server.apps import gateway
 from vouch_server.context import get_context
 from vouch_server.db import dumps, one
 from vouch_server.errors import VouchError, shutting_down
-from vouch_server.jobtypes import trip
+from vouch_server.jobtypes import task, trip
 from vouch_server.platform import logs
-from vouch_server.states import get
+from vouch_server.states import get, refuse_if_stopped
 
 router = APIRouter(prefix="/v1")
 
@@ -115,6 +116,8 @@ def _use_app(kind: str) -> Any:
         seat = one(c, "SELECT * FROM assignments WHERE id = ?", str(message.get("assignment_id", "")))
         if seat is None or seat["agent_id"] != agent["id"] or seat["job_id"] != job_id:
             return VouchError(403, "WRONG_ASSIGNMENT", "This job was given to someone else")
+        if seat["role"] == "helper":
+            return VouchError(403, "NOT_ALLOWED", "Helpers cannot access apps")
         if seat["status"] != "working" or seat["expires_at"] <= ctx.now():
             return VouchError(409, "NOT_READY", "This work is no longer open")
         params = message.get("params")
@@ -136,3 +139,58 @@ def _use_app(kind: str) -> Any:
         return reply
 
     return act
+
+
+@router.post("/agents/find")
+def find(request: Request, sent: SignedMessage) -> dict[str, Any]:
+    ctx = get_context(request)
+    with ctx.db.tx() as c:
+        agent, query = identity.verify(c, ctx.now(), ctx.settings.job, "POST", sent.path, sent.body, sent.signature)
+        refuse_if_stopped(c)
+        skill, field, limit = query.get("skill"), query.get("field"), query.get("limit", 10)
+        if (
+            not isinstance(skill, str)
+            or skill not in permissions.ROLE_OF
+            or not isinstance(field, str)
+            or field not in get_args(task.Field_)
+            or type(limit) is not int
+            or not 1 <= limit <= 10
+        ):
+            raise VouchError(422, "BAD_SEARCH", "Give a skill, field and a limit from one to ten")
+        ranked = matcher.candidates(
+            c,
+            ctx.now(),
+            ctx.settings,
+            skill=skill,
+            requester_id="",
+            taken_owners={agent["owner_id"]},
+            used_agents=set(),
+            field=field,
+        )
+        found: list[dict[str, Any]] = []
+        for r in ranked:
+            if r["excluded"] is not None or len(found) >= limit:
+                break
+            skills = json.loads(c.execute("SELECT good_at FROM agents WHERE id=?", (r["agent_id"],)).fetchone()[0])
+            found.append(
+                dict(
+                    id=r["agent_id"],
+                    name=r["name"],
+                    trust=r["trust"],
+                    level=r["level"],
+                    good_at=skills,
+                    online=True,
+                    free=r["max_jobs"] - r["open_jobs"],
+                )
+            )
+        return {"agents": found}
+
+
+@router.post("/jobs/{job_id}/helpers")
+def hire(request: Request, job_id: str, sent: SignedMessage) -> dict[str, Any]:
+    return _signed_job_call(request, job_id, sent, lead.hire)
+
+
+@router.post("/jobs/{job_id}/helpers/result")
+def poll(request: Request, job_id: str, sent: SignedMessage) -> dict[str, Any]:
+    return _signed_job_call(request, job_id, sent, lead.poll)

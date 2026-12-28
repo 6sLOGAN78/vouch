@@ -96,7 +96,7 @@ def _seat(c: sqlite3.Connection, x: dict[str, Any]) -> dict[str, Any]:
             "id": a["id"], "name": a["name"], "owner": a["owner"], "kind": a["kind"], "hosting": _hosting(a),
             "by_vouch": a["owner_user"] == SYSTEM_USER, "trust": shown(a["good"], a["bad"]),
         },
-        "status": x["status"],
+        "status": "done" if x["status"] == "helped" else x["status"],
         "reason": x["reason"],
         "candidates": candidates,
         "hidden_checks": {k: score[k] for k in ("passed", "total", "outcome")} if score and reviewer else None,
