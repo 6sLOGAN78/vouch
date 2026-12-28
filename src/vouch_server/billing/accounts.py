@@ -15,6 +15,8 @@ from .credits import _append_ledger, balances
 from .plans import FREE_MONTHLY_JOBS, NETWORK_JOB_CREDITS, TRIAL_CREDITS, TRIAL_DAYS, VOUCH_JOB_CREDITS
 
 IST = timezone(timedelta(hours=5, minutes=30))
+# A Stripe renewal may reach us late: a 31-day month, or a retried webhook.
+_RENEWAL_GRACE = 3 * 86400
 
 
 def _month_bounds(now: float) -> tuple[float, float]:
@@ -94,11 +96,14 @@ def account_state(c: sqlite3.Connection, now: float, user_id: str) -> dict[str, 
             "period_start": None,
             "period_end": None,
         }
+    grace = _RENEWAL_GRACE if row["stripe_subscription_id"] else 0
+    ended = not exempt and row["period_end"] is not None and now >= row["period_end"] + grace
+    status = "cancelled" if ended else row["status"]
     return {
         "user_id": user_id,
-        "plan": row["plan"],
-        "status": row["status"],
-        "trial": row["status"] == "trialing",
+        "plan": "free" if ended else row["plan"],
+        "status": status,
+        "trial": status == "trialing",
         "exempt": exempt,
         "stripe_customer_id": row["stripe_customer_id"],
         "stripe_subscription_id": row["stripe_subscription_id"],

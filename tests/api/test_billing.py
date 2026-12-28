@@ -435,3 +435,22 @@ def test_guest_gets_automatic_pro_trial_and_can_schedule_tasks(
         assert one(c, "SELECT id FROM jobs WHERE id = ?", listed[0]["last_job_id"]) is not None
     cancelled = guest.post(f"/v1/schedules/{sched['id']}/cancel").raise_for_status().json()
     assert cancelled["status"] == "cancelled"
+
+
+def test_pro_ends_with_its_period_and_a_late_renewal_gets_three_days(web: TestClient, ctx: Context, clock: Any) -> None:
+    buyer = _fresh_user(web, "ended@corp.test")
+    uid = buyer.get("/v1/auth/me").raise_for_status().json()["id"]
+    end = clock() + 30 * 86400
+    with ctx.db.tx() as c:
+        c.execute("DELETE FROM billing_accounts WHERE user_id=?", (uid,))
+        c.execute(
+            """INSERT INTO billing_accounts(user_id,plan,status,period_start,period_end,updated_at)
+               VALUES(?,'pro','trialing',?,?,?)""",
+            (uid, clock(), end, clock()),
+        )
+        assert billing.has_pro(billing.account_state(c, end - 1, uid))
+        ended = billing.account_state(c, end, uid)
+        assert (ended["plan"], ended["status"], ended["trial"]) == ("free", "cancelled", False)
+        c.execute("UPDATE billing_accounts SET status='active',stripe_subscription_id='sub_1' WHERE user_id=?", (uid,))
+        assert billing.has_pro(billing.account_state(c, end + 2 * 86400, uid))
+        assert not billing.has_pro(billing.account_state(c, end + 3 * 86400, uid))

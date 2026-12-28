@@ -166,6 +166,20 @@ def test_memory_routes_by_kind_status_privacy_recall_and_forget(
     assert del_me.status_code == 200 and del_me.json() == {"deleted": 1}
     assert all(m["scope"] == "agent" for m in asha.get(f"/v1/agents/{maker.id}/memory").json()["semantic"])
 
+    # A recall alone, with no stored fact, is forgotten too.
+    with ctx.db.tx() as c:
+        c.execute(
+            """INSERT INTO memory_recalls(id,agent_id,assignment_id,job_id,user_id,role,field,needed,gate_reason,
+                   keywords,matched_skill,recalled,created_at)
+               SELECT 'rec_only',agent_id,id,job_id,?,role,'travel',1,'','["museum"]','','[]',1
+               FROM assignments WHERE agent_id=? LIMIT 1""",
+            (asha_uid, maker.id),
+        )
+        assert one(c, "SELECT 1 AS x FROM memory_recalls WHERE id='rec_only'")
+    assert asha.delete("/v1/me/memory").json() == {"deleted": 0}
+    with ctx.db.tx() as c:
+        assert one(c, "SELECT 1 AS x FROM memory_recalls WHERE user_id=?", asha_uid) is None
+
     # 8. Reflection endpoint: forbidden for stranger, allowed for owner.
     assert ravi.post(f"/v1/agents/{maker.id}/memory/reflect").status_code == 403
     ref = owner_maker.post(f"/v1/agents/{maker.id}/memory/reflect")

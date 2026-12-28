@@ -255,7 +255,7 @@ def _scrub_recalls(c: sqlite3.Connection, agent_id: str, item_ids: set[str]) -> 
         items = json.loads(rec["recalled"] or "[]")
         kept = [item for item in items if item.get("memory_id") not in item_ids]
         if len(kept) != len(items):
-            c.execute("UPDATE memory_recalls SET recalled=? WHERE id=?", (dumps(kept), rec["id"]))
+            c.execute("UPDATE memory_recalls SET recalled=?, keywords='[]' WHERE id=?", (dumps(kept), rec["id"]))
 
 
 def forget_in_tx(c: sqlite3.Connection, agent_id: str, item_id: str) -> tuple[str, str, Row | None] | None:
@@ -281,17 +281,16 @@ def forget_user_in_tx(c: sqlite3.Connection, user_id: str, agent_id: str = "") -
         agent_id,
         agent_id,
     )
-    if not found:
-        return 0
+    # A recall holds words from the person's request, even when no lesson about them was kept.
+    c.execute(
+        "DELETE FROM memory_recalls WHERE user_id=? AND (?='' OR agent_id=?)",
+        (user_id, agent_id, agent_id),
+    )
     by_agent: dict[str, set[str]] = {}
     for row in found:
         by_agent.setdefault(row["agent_id"], set()).add(row["id"])
     c.execute(
         "DELETE FROM memory_items WHERE scope='person' AND user_id=? AND (?='' OR agent_id=?)",
-        (user_id, agent_id, agent_id),
-    )
-    c.execute(
-        "DELETE FROM memory_recalls WHERE user_id=? AND (?='' OR agent_id=?)",
         (user_id, agent_id, agent_id),
     )
     for aid, ids in by_agent.items():
