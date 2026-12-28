@@ -23,16 +23,16 @@ export function CertificatePanel({ certificate }: { certificate: Certificate }) 
             </p>
           </div>
         </div>
-        <div className="text-left sm:text-right">
-          <p className="type-caption text-ink-soft">Accepted total</p>
-          <p className="text-xl font-semibold text-ink tabular-nums">
-            {formatInr(certificate.total)}
-          </p>
-        </div>
+        {certificate.total === null ? null : (
+          <div className="text-left sm:text-right">
+            <p className="type-caption text-ink-soft">Accepted total</p>
+            <p className="text-xl font-semibold text-ink tabular-nums">{formatInr(certificate.total)}</p>
+          </div>
+        )}
       </div>
 
       <div className="pt-4 border-t border-edge">
-        <h3 className="type-small font-semibold text-ink mb-2">Agents who worked on this trip</h3>
+        <h3 className="type-small font-semibold text-ink mb-2">Agents who worked on this</h3>
         <ul className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
           {certificate.crew.map((member) => (
             <li

@@ -70,7 +70,7 @@ export function Robot({ mood }: { mood: Mood }) {
         return g;
       };
 
-      const satin = new T.MeshPhysicalMaterial({ color: "#565B70", metalness: 0.72, roughness: 0.36, clearcoat: 0.7, clearcoatRoughness: 0.28 });
+      const satin = new T.MeshPhysicalMaterial({ color: "#5A5D68", metalness: 0.72, roughness: 0.36, clearcoat: 0.7, clearcoatRoughness: 0.28 });
       const dark = new T.MeshPhysicalMaterial({ color: "#14161E", metalness: 0.8, roughness: 0.42, clearcoat: 0.4 });
       const page = document.createElement("canvas");
       page.width = 640; page.height = 300;
@@ -78,7 +78,7 @@ export function Robot({ mood }: { mood: Mood }) {
       const eyes = new T.CanvasTexture(page);
       eyes.colorSpace = T.SRGBColorSpace;
       const glass = new T.MeshPhysicalMaterial({ color: "#020305", roughness: 0.09, metalness: 0.1, clearcoat: 1, clearcoatRoughness: 0.04, emissive: "#ffffff", emissiveMap: eyes, emissiveIntensity: 1.45 });
-      const ring = new T.MeshBasicMaterial({ color: "#8F9AFF" });
+      const ring = new T.MeshBasicMaterial({ color: "#C3C9E6" });
 
       const head = new T.Group(), all = new T.Group();
       head.add(new T.Mesh(pebble(1.3, 1, 1.04, 3), satin));
@@ -102,7 +102,7 @@ export function Robot({ mood }: { mood: Mood }) {
       scene.add(all);
 
       const lamp = (colour: string, power: number, x: number, y: number, z: number) => { const l = new T.DirectionalLight(colour, power); l.position.set(x, y, z); scene.add(l); return l; };
-      lamp("#5F7BFF", 8, -4.5, 1.2, -2.8); lamp("#FFF0DC", 13, 3.2, 3.4, -2.6); lamp("#A9BCFF", 4, 0, 5, -3); lamp("#FFFFFF", 0.7, 2.6, 3, 4);
+      lamp("#98A4D8", 6, -4.5, 1.2, -2.8); lamp("#FFF0DC", 13, 3.2, 3.4, -2.6); lamp("#C9D0EA", 4, 0, 5, -3); lamp("#FFFFFF", 0.7, 2.6, 3, 4);
 
       let small = false, sharp = 1;
       const size = () => {

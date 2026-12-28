@@ -1,6 +1,7 @@
 @import "tailwindcss";
 @import "tw-animate-css";
 @import "./shell.css";
+@import "./work.css";
 
 /* One dark look: Linear's colours with Notion's type and sizes. docs/DESIGN.md explains it. */
 :root {
@@ -13,6 +14,7 @@
   --edge: #23252A;
   --edge-strong: #3E3E44;
   --accent: #5E6AD2;
+  --on-accent: #FFFFFF;
   --accent-hover: #6F7BE3;
   --accent-tint: #1B1D33;
   --accent-text: #98A2FF;

@@ -80,6 +80,15 @@
     },
     "explanation": "The quoted requirement sets the threshold at 400, not 1205."
   },
+  "18f2d6b674f032b47f8d63fd9900cb28facd9fb6e612492449566a4f69db7a9e": {
+    "claim": null,
+    "evidence": {
+      "expected": null,
+      "items": [],
+      "quote": ""
+    },
+    "explanation": "Together, the parts cover the clauses that could cost money, expose data, or lock the Client in."
+  },
   "1cccc3f5a0f4efd6f8498cd3a9441a47fd55b26bb59911eede1ffb202e3a6a08": {
     "claim": null,
     "evidence": {
@@ -88,6 +97,15 @@
       "quote": ""
     },
     "explanation": "August is correctly identified as the only month below 400 in the original forecast."
+  },
+  "1eb2f5ffe9fbc30b84d9bd07699732dfcaa7c9f4dd0f7f4c55a46bc1f94b11a2": {
+    "claim": "NOT_MET",
+    "evidence": {
+      "expected": null,
+      "items": [],
+      "quote": "Vendor staff follow the Client's site rules"
+    },
+    "explanation": "The parts do not quote clause 14 exactly, despite referring to it. The must-have requires exact words for each clause."
   },
   "208230d4c127a47f9fb114a4051f99ff9a169b528a21f7ef45b65c6763188f6a": {
     "claim": null,
@@ -115,6 +133,15 @@
       "quote": "All 77 people"
     },
     "explanation": "The source says 24 people work there, not 77."
+  },
+  "228c8e1eb2112c021ed71330edf1e3308ebd939f3c4d8d8c56872ef27fa9303f": {
+    "claim": null,
+    "evidence": {
+      "expected": null,
+      "items": [],
+      "quote": ""
+    },
+    "explanation": "It quotes the exact comparison line, explains the timing concern in plain words, and gives a constant-time comparison fix."
   },
   "239a92414c0597c02dd7351fdeae6e9cb9cc26c679139af88ed133f9e6f1ce9e": {
     "claim": null,
@@ -188,6 +215,33 @@
     },
     "explanation": "It recommends improving delivery reliability and proactively updating customers about delays and parcel status."
   },
+  "4488360a4ec228f0e022be7a7c7aceb8a0150d5c96d171c2eb9be459e775c309": {
+    "claim": null,
+    "evidence": {
+      "expected": null,
+      "items": [],
+      "quote": ""
+    },
+    "explanation": "It quotes the exact MD5 line, explains the risk, and recommends a slow password hash."
+  },
+  "4530bb1da9350a8c2f886fc57648bfa7162b1e56733f6fe129716705ed7b250b": {
+    "claim": null,
+    "evidence": {
+      "expected": null,
+      "items": [],
+      "quote": ""
+    },
+    "explanation": "Both clauses are quoted accurately and the part suggests safer alternatives."
+  },
+  "458c33b448d88b6f1d5a8b1f4614096093244e587b5f9199ffc1032b6fff0f66": {
+    "claim": null,
+    "evidence": {
+      "expected": null,
+      "items": [],
+      "quote": ""
+    },
+    "explanation": "The headings and quotes cover the relevant clauses, and the text suggests safer terms for the risks identified. No clearly requested topic is missed."
+  },
   "46bc6d142485d99217c73506f88c54f722056fe3011e1d1e7f6a6e7ae3ddcbad": {
     "claim": "NOT_MET",
     "evidence": {
@@ -233,6 +287,15 @@
     },
     "explanation": "The source is accurately described, and the proposed wording addresses the stated scope, support and change concerns."
   },
+  "499b26f4dfdb08c8eebed29da996f728ef85ecb059fcb5635b60467d61896164": {
+    "claim": null,
+    "evidence": {
+      "expected": null,
+      "items": [],
+      "quote": ""
+    },
+    "explanation": "The covered parts address the clauses that could cost money, expose data, or lock the Client in. No clear factual or arithmetic error is shown."
+  },
   "49b158248893b3fbaffcd9bd0dcb14a007225b81b8a571ddfeec4fdc3016a51b": {
     "claim": "MISREADS_SOURCE",
     "evidence": {
@@ -241,6 +304,24 @@
       "quote": "after the order"
     },
     "explanation": "The policy says the 14-day period starts after delivery, not after the order."
+  },
+  "4da2e70b1e7f96cf206276a65a8f17e0489cc92f02e9d449070f5f1d3ebe9178": {
+    "claim": null,
+    "evidence": {
+      "expected": null,
+      "items": [],
+      "quote": ""
+    },
+    "explanation": "The covered headings and quotes account for the source lines identified as holes; no clearly required issue is left out."
+  },
+  "51c45ce693059a8cea8b11fa2e2883797d208e17104dc318024346edab246ef7": {
+    "claim": null,
+    "evidence": {
+      "expected": null,
+      "items": [],
+      "quote": ""
+    },
+    "explanation": "The quoted clauses match the file, and the annual fee calculation is correct."
   },
   "51e092c20a62fc2405b67ee53adbbf6c62d2a9d0fec79e97bd47e3f6955cb844": {
     "claim": null,
@@ -485,6 +566,15 @@
     },
     "explanation": "The message counts are accurate and add up to 12."
   },
+  "84d98ca599afee1f5ff3661c6edd0c0e5877563e2986d985e7ff166b04978db3": {
+    "claim": null,
+    "evidence": {
+      "expected": null,
+      "items": [],
+      "quote": ""
+    },
+    "explanation": "The covered headings and quotes address the clauses that could cost money, expose data, or lock the Client in."
+  },
   "85e61969d633f313a9b7cfefa8a479bd5a1db73ac84d6cb62de670f75abef7dc": {
     "claim": null,
     "evidence": {
@@ -493,6 +583,15 @@
       "quote": ""
     },
     "explanation": "The messages are grouped by cause, and the counts are correct and total 12."
+  },
+  "89edc56e645f6006286c516cb7074ea6879404090bac17c894ba9608a366fde2": {
+    "claim": "NOT_MET",
+    "evidence": {
+      "expected": null,
+      "items": [],
+      "quote": "Notices are sent in writing to the registered address."
+    },
+    "explanation": "The parts do not suggest safer notice wording. This matters because an ineffective notice could affect the Client's ability to end or prevent renewal."
   },
   "8c81e67e8070ebaa9d74286f974e66a3d5b29e077ed83398d11112f54866aca2": {
     "claim": "MISSED",
@@ -503,6 +602,15 @@
     },
     "explanation": "The file’s second-half income figures are not covered, though they are needed to show the money left at each month-end."
   },
+  "8c8bbe912d5d0db3bbfd53d0a67a9d1f9f5eb63cc3db59c27929f25e02a353ad": {
+    "claim": null,
+    "evidence": {
+      "expected": null,
+      "items": [],
+      "quote": ""
+    },
+    "explanation": "The liability terms are quoted accurately, and the fee calculations are correct."
+  },
   "8ed75f58e5908b9c26b29ce31ff805e60f2ccb0104915fa8f5d886c5b936eed4": {
     "claim": null,
     "evidence": {
@@ -511,6 +619,15 @@
       "quote": ""
     },
     "explanation": "This part checks the rules and identifies missing or uncertain items. A work part need not satisfy every must-have by itself."
+  },
+  "924995696f67eedb373bf396382b6a31883aa0c17acfbee549839ffd92d01651": {
+    "claim": null,
+    "evidence": {
+      "expected": null,
+      "items": [],
+      "quote": ""
+    },
+    "explanation": "The quotes match the file, and the part offers safer alternatives for the stated backup, incident, support, and confidentiality terms."
   },
   "9287cda8f8c34aa6ef15e9b58d15a0fb911b6a7233d79339a0642ab7071408af": {
     "claim": "MISREADS_SOURCE",
@@ -548,6 +665,24 @@
     },
     "explanation": "The risk statements match the source clauses, and the suggested wording addresses backups and incident reporting."
   },
+  "996cc9537718d101bda979aea86b4876847206943c32f5ee5337a3f47a2e11f2": {
+    "claim": null,
+    "evidence": {
+      "expected": null,
+      "items": [],
+      "quote": ""
+    },
+    "explanation": "The supplied parts quote the clauses they discuss exactly, covering clauses 1 through 18 across the parts."
+  },
+  "99f602d8c6717525d5e37927bb8e1f64c46182127cab750568c74e725e922bd9": {
+    "claim": null,
+    "evidence": {
+      "expected": null,
+      "items": [],
+      "quote": ""
+    },
+    "explanation": "Taken together, these parts suggest safer terms for the clauses that present risks; the clauses described as protective or acceptable do not require a safer change."
+  },
   "9abeade88fc96640734bd1195e4c828fb5f3a622783e35daf0b6b05ef8bbb393": {
     "claim": null,
     "evidence": {
@@ -565,6 +700,15 @@
       "quote": ""
     },
     "explanation": "The parts explain what could go wrong for the listed issues in plain words."
+  },
+  "9e8d8c472cd5c250ad89fe3f87e615b28a4b733c019c9d5d76d1a0f535a87b98": {
+    "claim": null,
+    "evidence": {
+      "expected": null,
+      "items": [],
+      "quote": ""
+    },
+    "explanation": "The clauses are quoted accurately, and the renewal and early-exit calculations are correct."
   },
   "a1cc08ec18f6e07cbc594dfea9d1da2bd973222d660210bf9b4ac53f48bcbfaa": {
     "claim": "NOT_MET",
@@ -592,6 +736,15 @@
       "quote": "if typed != user.secret_hash:"
     },
     "explanation": "The file has a non-constant-time hash comparison, but no heading or quote identifies that line as an issue."
+  },
+  "a3a1e1d3f099c920a183dfe974c773d37a85d6fd39dea2f8d607be83f533d047": {
+    "claim": null,
+    "evidence": {
+      "expected": null,
+      "items": [],
+      "quote": ""
+    },
+    "explanation": "The parts explain in plain words what could go wrong for each listed hole."
   },
   "a857aaa283ecbe23c54d68235c20724d47fb5f39b3b27dbd9d903ceb8e9ba0f1": {
     "claim": "MISREADS_SOURCE",
@@ -710,6 +863,15 @@
     },
     "explanation": "The headings deal with causes, counts, and a recommendation, so none of the must-haves is clearly missed."
   },
+  "bce0e2ea2e293b181bf556edf8dbb410a01944d713756031aef0814b4d0bf69a": {
+    "claim": null,
+    "evidence": {
+      "expected": null,
+      "items": [],
+      "quote": ""
+    },
+    "explanation": "Each listed hole has an exact source line in its quote."
+  },
   "bd8122b6b90a88f25eac2302cfc550d25a864455be2344a3752f9e427da1f92a": {
     "claim": "MISSED",
     "evidence": {
@@ -764,6 +926,15 @@
     },
     "explanation": "Three payments of 60,000 total 180,000, not 160,000. The text's sum is wrong."
   },
+  "c2ba8470643b8792f029cbe6dae3fe334cc19e2324425a9345dc1feca2d64bf1": {
+    "claim": null,
+    "evidence": {
+      "expected": null,
+      "items": [],
+      "quote": ""
+    },
+    "explanation": "Each listed hole includes a proposed fix."
+  },
   "c2f6f00e5432f68a66cf2247d8cf0f2ca1e6d8ec0b38e563c78879276b5ef8d6": {
     "claim": "MISREADS_SOURCE",
     "evidence": {
@@ -772,6 +943,15 @@
       "quote": "605 boxes"
     },
     "explanation": "The source says Elm’s smallest order is 200 boxes, not 605."
+  },
+  "c63ff89411e27865a3a426629a9075829fce4ee38105ceb1cd964d6725999da1": {
+    "claim": "NOT_MET",
+    "evidence": {
+      "expected": null,
+      "items": [],
+      "quote": "Vendor staff follow the Client's site rules"
+    },
+    "explanation": "The part refers to clause 14 but does not quote its exact words, as the must-have requires."
   },
   "c929ca18b4ac4c7bd2ac8f3aa5dca23a8a9c1e5ef52ec1228e7660300edc888b": {
     "claim": null,
@@ -790,6 +970,15 @@
       "quote": ""
     },
     "explanation": "The parts provide exact source wording for the clauses addressed and include safer wording for the clear risks."
+  },
+  "cb14344fca33ff63a2b59afc5ba7f686c006746fe643e7fecce45bb6970a1daa": {
+    "claim": null,
+    "evidence": {
+      "expected": null,
+      "items": [],
+      "quote": ""
+    },
+    "explanation": "The part quotes each clause exactly and suggests safeguards for subcontractor use. The other quoted clauses are described as protective or acceptable."
   },
   "d2af959eb12d8f35e3577358df3c60a5daa6ac725545cd2b343b93fdbfe1b1c3": {
     "claim": null,
@@ -817,6 +1006,15 @@
       "quote": ""
     },
     "explanation": "The price, delivery time, smallest order, and damage rate match the quoted notes."
+  },
+  "d4becaee3a1e4641fd27a36e85a9221463104d89ead6d6ec67ad7938996533b1": {
+    "claim": "MISREADS_SOURCE",
+    "evidence": {
+      "expected": null,
+      "items": [],
+      "quote": "32 am"
+    },
+    "explanation": "The text says support starts at 32 am, but the quoted clause says it starts at 9 am."
   },
   "d687d549b9f50e9b86e684e9d121a147d1709d4b80446f7f0ab91440a49175e3": {
     "claim": null,
@@ -854,6 +1052,15 @@
     },
     "explanation": "It promises answers later but gives none of the policy's answers."
   },
+  "e307a89a790cbce876c51c87811e4b3dd9620579fa2fd138c2ccb4ef061c202a": {
+    "claim": null,
+    "evidence": {
+      "expected": null,
+      "items": [],
+      "quote": ""
+    },
+    "explanation": "Both data clauses are quoted exactly and the part suggests safer terms for sharing and ownership."
+  },
   "e3ac9dd81aa1e74c189f07bd57bbee4dd9e70e897c90f10d994a92f43cd7601a": {
     "claim": null,
     "evidence": {
@@ -862,6 +1069,15 @@
       "quote": ""
     },
     "explanation": "The groups and counts are accurate. This part need not include the fix addressed in another part."
+  },
+  "e424b6414354d70d4d8f7e55ba08d1da7a0481f68969aae71a085c166318257f": {
+    "claim": null,
+    "evidence": {
+      "expected": null,
+      "items": [],
+      "quote": ""
+    },
+    "explanation": "The quoted payment terms match the file, the safer alternatives are stated, and 2% of 80,000 is 1,600."
   },
   "e5bf017fe71e23e7e4b5aba2eee0db6d58bd2c720e39df0572757e72e135a2fc": {
     "claim": null,

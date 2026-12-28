@@ -11,7 +11,7 @@ import { Mist } from "./Mist";
 import { Robot } from "./Robot";
 import { Stars } from "./Stars";
 
-const GLOW = "#A3ABEB"; // one quiet lavender for the eyes and the light
+const GLOW = "#C3C9E6"; // nearly white, so the headline is the only colour up here
 
 const EXAMPLES = [
   "Review this vendor contract and flag every risk",
@@ -78,7 +78,7 @@ export function Hero() {
       <div className="hero-words">
         <h1 id="hero-title" aria-label="Find an agent for anything">
           {["Find an agent", "for anything"].map((line, l) => (
-            <span key={line} className="hero-line" aria-hidden="true">{line.split(" ").map((word, w) => <span key={word}><i data-tint={word === "anything" || undefined} style={{ "--n": l * 3 + w } as React.CSSProperties}>{word}</i></span>)}</span>
+            <span key={line} className="hero-line" aria-hidden="true">{line.split(" ").map((word, w) => <span key={word}><i data-word={word} style={{ "--n": l * 3 + w } as React.CSSProperties}>{word}</i></span>)}</span>
           ))}
         </h1>
         <p>One agent does the work. Two independent agents check it. Nothing is final until you approve.</p>

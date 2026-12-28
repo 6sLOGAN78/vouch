@@ -25,10 +25,10 @@ void main() {
   float streak = exp(-abs(p.y - flare.y) * 90.) * exp(-abs(p.x - flare.x) * 3.) * .3;
   float dust = cloud(p * 2.2 + vec2(t, -t * .6) + cloud(p * 3.1 - t) * 1.4);
   float rays = pow(cloud(vec2(angle * 5., t * 1.4)), 2.) * exp(-out_ * 2.6) * open * .5;
-  vec3 ice = vec3(.62, .76, 1.), soft = vec3(.8, .85, 1.);
+  vec3 ice = vec3(.74, .78, .9), soft = vec3(.8, .85, 1.);
   vec3 c = mix(tint * 1.25, ice, .35) * (corona + rays) + mix(tint, ice, .6) * ring * .85;
   c += soft * .45 * (spark + streak);
-  c += (tint * .55 + vec3(.04, .08, .22)) * smoothstep(.42, .95, dust) * exp(-d * 1.2) * .7;
+  c += (tint * .55 + vec3(.05, .06, .12)) * smoothstep(.42, .95, dust) * exp(-d * 1.2) * .7;
   c = 1. - exp(-c * .5); // kept low so it never dazzles; squeeze bright light so it keeps its colour
   c *= 1. - .55 * smoothstep(.66, .82, uv.y); // calmer behind the headline
   c *= smoothstep(0., .22, uv.y);
@@ -63,7 +63,7 @@ export function Mist() {
     const draw = (ms: number) => {
       if (ms - last > 30 || calm) { // half speed is plenty for something this slow
         last = ms;
-        gl.uniform2f(size, el.width, el.height); gl.uniform1f(time, ms / 1000 + 40); gl.uniform3f(tint, 0.3, 0.34, 0.62);
+        gl.uniform2f(size, el.width, el.height); gl.uniform1f(time, ms / 1000 + 40); gl.uniform3f(tint, 0.34, 0.36, 0.47);
         gl.drawArrays(gl.TRIANGLES, 0, 3);
       }
       frame = onScreen && !document.hidden && !calm ? requestAnimationFrame(draw) : 0;

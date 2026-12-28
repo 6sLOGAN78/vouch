@@ -1,8 +1,6 @@
 import * as React from "react";
-import { Check, X } from "lucide-react";
-import type { Job, Plan } from "@/lib/types";
-import { formatClockTime, formatInr } from "@/lib/format";
-import { cn } from "@/lib/cn";
+import type { Plan } from "@/lib/types";
+import { formatInr } from "@/lib/format";
 
 export function Costs({ plan }: { plan: Plan }) {
   return (
@@ -26,49 +24,6 @@ export function Costs({ plan }: { plan: Plan }) {
           </tr>
         </tfoot>
       </table>
-    </section>
-  );
-}
-
-export function Rules({ rules }: { rules: Job["rules"] }) {
-  return (
-    <section aria-labelledby="rules">
-      <h2 id="rules" className="type-section-title text-ink">What code checked</h2>
-      <p className="mt-1 type-small text-ink-soft">These five rules need no AI, so they are checked by plain code.</p>
-      <ul className="mt-3 divide-y divide-edge">
-        {rules.map((rule) => (
-          <li key={rule.id} className="flex gap-2.5 py-2.5 type-small">
-            {rule.ok ? <Check className="mt-0.5 h-4 w-4 shrink-0 text-green" aria-label="Passed" /> : <X className="mt-0.5 h-4 w-4 shrink-0 text-red" aria-label="Failed" />}
-            <span className="text-ink">
-              {rule.label}
-              {rule.detail ? <span className="block text-ink-soft">{rule.detail}</span> : null}
-            </span>
-          </li>
-        ))}
-      </ul>
-    </section>
-  );
-}
-
-const DOT: Record<Job["timeline"][number]["tone"], string> = {
-  neutral: "bg-edge-strong", good: "bg-green", warning: "bg-warn", bad: "bg-red", you: "bg-accent",
-};
-
-export function Story({ timeline }: { timeline: Job["timeline"] }) {
-  return (
-    <section aria-labelledby="story">
-      <h2 id="story" className="type-section-title text-ink">Everything that happened</h2>
-      <ol className="mt-4 max-w-[76ch]">
-        {timeline.map((entry) => (
-          <li key={entry.seq} className="grid grid-cols-[4.5rem_auto_minmax(0,1fr)] gap-x-3 type-small">
-            <time className="pt-0.5 type-caption text-ink-soft tabular-nums">{formatClockTime(entry.ts)}</time>
-            <span className="relative w-2 before:absolute before:inset-y-0 before:left-[3.5px] before:w-px before:bg-edge" aria-hidden="true">
-              <span className={cn("absolute top-1.5 h-2 w-2 rounded-full", DOT[entry.tone])} />
-            </span>
-            <p className="pb-4 text-ink"><span className="font-semibold">{entry.actor}:</span> {entry.text}</p>
-          </li>
-        ))}
-      </ol>
     </section>
   );
 }

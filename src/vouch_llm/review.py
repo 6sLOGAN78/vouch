@@ -116,7 +116,12 @@ def review_cards(
     if missing:
         if client is None:
             raise ModelError("invalid_request")
-        fresh = _batch(client, parts, missing, system, schema)
+        try:
+            fresh = _batch(client, parts, missing, system, schema)
+        except ModelError as e:
+            if e.kind not in ("invalid_reply", "unsafe_recording"):
+                raise
+            fresh = _batch(client, parts, missing, system, schema)  # a model slips now and then: ask once more
         store.put_many((dict(parts, card=missing[key]), answer) for key, answer in fresh.items())
         answers.update(fresh)
     return answers

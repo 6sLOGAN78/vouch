@@ -106,13 +106,13 @@ export function describeJobState(state: JobState): {
 } {
   switch (state) {
     case "CREATED":
-      return { label: "Brief confirmed", tone: "accent", stepIndex: 0 };
+      return { label: "Starting", tone: "accent", stepIndex: 0 };
     case "MATCHING":
-      return { label: "Finding crew", tone: "accent", stepIndex: 1 };
+      return { label: "Choosing agents", tone: "accent", stepIndex: 1 };
     case "WORKING":
-      return { label: "Drafting plan", tone: "accent", stepIndex: 1 };
+      return { label: "Working", tone: "accent", stepIndex: 1 };
     case "CHECKING":
-      return { label: "Checking plan", tone: "accent", stepIndex: 2 };
+      return { label: "Being checked", tone: "accent", stepIndex: 2 };
     case "AWAITING_HUMAN":
       return { label: "Waiting for you", tone: "warn", stepIndex: 3 };
     case "ACCEPTED":
@@ -151,4 +151,14 @@ export function groupByDay<T extends { updated_at: number }>(list: T[], now = ne
     groups[place]?.[1].push(item);
   }
   return groups.filter(([, items]) => items.length > 0);
+}
+
+const DOES: Record<string, string> = { Maker: "to do the work", Breaker: "to look for problems", Judge: "for a second opinion" };
+
+/** The record says "north-loop/nitpick joined as Breaker". People read "nitpick joined to look for problems". */
+export function plainActivity(actor: string, text: string): string {
+  const rest = text.startsWith(`${actor} `) ? text.slice(actor.length + 1) : actor === "You" ? text.replace(/^You /, "") : text;
+  return rest
+    .replace(/ as (Maker|Breaker|Judge)\./, (_, role: string) => ` ${DOES[role]}.`)
+    .replace(/\b[a-z0-9-]+\/([a-z0-9-]+)/g, "$1");
 }

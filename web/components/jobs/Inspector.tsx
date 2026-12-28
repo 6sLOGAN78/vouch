@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { useCalm } from "@/lib/motion";
-import type { Job, Plan, PlanVisit, JobProblem } from "@/lib/types";
+import type { Plan, PlanVisit, JobProblem, TripJob } from "@/lib/types";
 import { formatInr, formatShortDay } from "@/lib/format";
 import { replacedBy } from "@/lib/plan";
 import { HighlightQuote } from "@/components/ui/ScanMark";
@@ -42,7 +42,7 @@ function foundBy(problem: JobProblem): string {
 }
 
 export interface InspectorProps {
-  job: Job;
+  job: TripJob;
   plan: Plan;
   date: string | null;
   visit: PlanVisit | null;

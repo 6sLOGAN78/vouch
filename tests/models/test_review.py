@@ -141,8 +141,23 @@ def test_bad_batch_never_partially_recorded(tmp_path: Path, fault: str) -> None:
             reviewer.live([STAIRS], "breaker")
         else:
             reviewer.live([BEDS, STAIRS])
-    assert len(reviewer.requests) == (2 if fault == "too_long" else 1)
+    assert len(reviewer.requests) == {"too_long": 4, "private": 1}.get(fault, 2)  # asked once more
     assert not list(tmp_path.iterdir())
+
+
+def test_one_slip_is_asked_again(tmp_path: Path) -> None:
+    reviewer = Reviewer(tmp_path)
+    reviewer.fault = "missing"
+    first = reviewer.respond
+
+    def once(request: httpx.Request) -> httpx.Response:
+        response = first(request)
+        reviewer.fault = ""
+        return response
+
+    reviewer.respond = once  # type: ignore[method-assign]
+    assert reviewer.live([BEDS, STAIRS]) == {"original-two": PASS, "original-one": FAIL}
+    assert len(reviewer.requests) == 2
 
 
 def test_missing_recording_never_calls_provider(tmp_path: Path) -> None:

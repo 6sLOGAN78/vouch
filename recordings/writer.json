@@ -814,6 +814,119 @@
     ],
     "title": "Security review of the file download code"
   },
+  "7d4a3daad96b261f809f6df113e7092d37ea8b98997f07c20274a5f9c4297604": {
+    "covers": [
+      {
+        "need": 1,
+        "parts": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8
+        ]
+      },
+      {
+        "need": 2,
+        "parts": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8
+        ]
+      },
+      {
+        "need": 3,
+        "parts": [
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8
+        ]
+      }
+    ],
+    "parts": [
+      {
+        "heading": "Overview and gaps in the file",
+        "quotes": [
+          "The Vendor provides hosting and support as described in Schedule A.",
+          "Notices are sent in writing to the registered address."
+        ],
+        "text": "This review goes clause by clause. Each risk says what it means and what to ask for instead. The file does not include Schedule A, so the scope of hosting and support cannot be checked. The file also gives no notice address for the Client, no price-change rule, and no rule on what happens to data when the contract ends. Ask for all three before signing. Fee check: 80,000 per month x 12 months = 960,000 per year."
+      },
+      {
+        "heading": "Clause 7: Unlimited Client liability, capped Vendor liability",
+        "quotes": [
+          "The Client's liability under this Agreement is unlimited.",
+          "The Vendor's liability is limited to one month's fee."
+        ],
+        "text": "Meaning: the Client could owe any amount, with no ceiling. The Vendor's liability is capped at one month's fee, which is 80,000. The Vendor could cause a loss far larger than 80,000 and still pay only 80,000. Ask instead for a mutual cap, for example 12 months of fees (960,000) for each party. Ask that the Vendor's cap be higher for data loss and security breaches. Ask that the Client's liability also be capped."
+      },
+      {
+        "heading": "Clauses 2 and 3: Payment terms and late interest",
+        "quotes": [
+          "The fee is ₹80,000 per month, billed on the first day of each month.",
+          "The Client shall pay each invoice within 15 days.",
+          "Late amounts carry interest of 2 percent per month."
+        ],
+        "text": "Meaning: the fee is 80,000 per month, billed on the first day of each month. Invoices are due in 15 days. Late amounts carry 2 percent interest per month. On an unpaid 80,000 invoice, interest is 80,000 x 0.02 = 1,600 per month. Ask instead for 30 days to pay. Ask for interest of 1 percent per month, only after written notice of late payment, and only on the disputed or overdue amount. Ask that the Client may withhold disputed amounts in good faith."
+      },
+      {
+        "heading": "Clauses 9 and 15: Auto-renewal and early exit fee",
+        "quotes": [
+          "This Agreement renews for twelve months unless either party gives not less than ninety (90) days' written notice.",
+          "If the Client ends this Agreement early, it shall pay three months' fees."
+        ],
+        "text": "Meaning: the contract renews for 12 months unless notice is given at least 90 days before the end. Missing that window locks the Client in for another 12 months, which is 80,000 x 12 = 960,000. If the Client leaves early, it must pay three months of fees: 80,000 x 3 = 240,000. Ask instead for renewal month to month after the first term. Ask for 30 days' notice to end. Ask for an early exit fee of no more than one month (80,000), or a fee based on the time left. Ask for a reminder from the Vendor before each renewal date."
+      },
+      {
+        "heading": "Clauses 8 and 12: Client data and sharing with partners",
+        "quotes": [
+          "The Vendor may share Client data with its partners for any business purpose.",
+          "The Client owns all data that it uploads."
+        ],
+        "text": "Meaning: clause 12 lets the Vendor share Client data with its partners for any business purpose. This conflicts with clause 8, which says the Client owns the data it uploads. Shared data could be used for marketing or sold on, and the Client would have no say. Ask instead for the clause to be deleted. Ask that data be shared only with named subcontractors needed to run the service, with written approval. Ask for a clear rule that the Client keeps ownership, and that data is returned or deleted on request and at the end of the contract."
+      },
+      {
+        "heading": "Clauses 6, 13, 4 and 5: Backups, incidents, support hours and secrecy",
+        "quotes": [
+          "The Vendor keeps daily backups for 30 days.",
+          "The Vendor tells the Client about a security incident within 72 hours.",
+          "The Vendor gives support from 9 am to 6 pm on working days.",
+          "Each party keeps the other's confidential information secret for three years."
+        ],
+        "text": "Meaning: daily backups are kept for only 30 days, so older data may be lost. The Vendor reports a security incident within 72 hours, which may be too slow to act on. Support runs 9 am to 6 pm on working days only, so urgent problems outside those hours get no help. Confidential information is protected for only three years, which may end before the data itself stops being sensitive. Ask for backups kept for at least 90 days, with a restore copy on request. Ask for incident reports within 24 hours. Ask for 24/7 support for critical problems. Ask that secrecy for client data last as long as the Vendor holds it."
+      },
+      {
+        "heading": "Clauses 11, 10 and 14: Subcontractors, changes to Schedule A and site rules",
+        "quotes": [
+          "The Vendor may use trained subcontractors and stays responsible for their work.",
+          "Changes to Schedule A need the written agreement of both parties.",
+          "The Vendor's staff follow the Client's site rules."
+        ],
+        "text": "Meaning: the Vendor may use subcontractors without asking first. It stays responsible for their work, which protects the Client, but the Client does not know who holds its data. Changes to Schedule A need written agreement from both parties, which protects the Client. Clause 14 says the Vendor's staff follow the Client's site rules, which is acceptable. Ask instead for a named list of subcontractors and prior written approval for any new one. Ask that the Vendor's responsibility for subcontractors is stated as full responsibility, with no exclusion. Keep the written-agreement rule for all changes."
+      },
+      {
+        "heading": "Clauses 16 and 18: Events outside control and disputes",
+        "quotes": [
+          "Neither party is liable for events outside its control.",
+          "Any dispute shall be heard only by the courts of Singapore."
+        ],
+        "text": "Meaning: neither party is liable for events outside its control. This is normal, but it could let the Vendor stop service for a long time and still avoid liability. It could also be used to avoid payment duties. Clause 18 sends any dispute only to the courts of Singapore. The file does not say where the Client is based, so the cost and travel burden is unknown. Ask instead that force majeure does not excuse data protection duties or backup duties, and that the Vendor must restore service within a set time. Ask for disputes to be heard in the Client's own courts, or for neutral arbitration with a seat agreed by both parties."
+      }
+    ],
+    "title": "Northwind Cloud Master Services Agreement: Risk Review"
+  },
   "82c3c6f6a94efc400cf4e6f1789937288f5dfec755f7019ff1fcfe564b7be429": {
     "covers": [
       {
@@ -908,6 +1021,105 @@
     ],
     "title": "What the refund page should explain"
   },
+  "a15947abb615bec77c48293d52a62d3da3b30729f51ab823b6ef1b872aff3a50": {
+    "covers": [
+      {
+        "need": 1,
+        "parts": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          8
+        ]
+      },
+      {
+        "need": 2,
+        "parts": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          8
+        ]
+      },
+      {
+        "need": 3,
+        "parts": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8
+        ]
+      }
+    ],
+    "parts": [
+      {
+        "heading": "Hole 1: SQL injection in find_user",
+        "quotes": [
+          "q = \"SELECT * FROM users WHERE name = '\" + name + \"'\""
+        ],
+        "text": "Exact unsafe line: q = \"SELECT * FROM users WHERE name = '\" + name + \"'\". What could go wrong: the typed name is joined straight into the database command. An attacker can type a name such as ' OR '1'='1 to get every user row, or add commands that read, change or delete data. Fix: stop joining text into the query. Safer line: return db.run(\"SELECT * FROM users WHERE name = ?\", [name]).first(). The ? keeps the name as plain data, the same way the sessions insert already does."
+      },
+      {
+        "heading": "Hole 2: Weak hash for the secret word",
+        "quotes": [
+          "typed = hashlib.md5(request.form[\"word\"].encode()).hexdigest()"
+        ],
+        "text": "Exact unsafe line: typed = hashlib.md5(request.form[\"word\"].encode()).hexdigest(). What could go wrong: MD5 is a very fast hash. If the secret_hash values leak, an attacker can test very many guesses per second and recover weak secret words. Fix: use a slow password hash such as bcrypt, scrypt or argon2. The file does not show which library is used, so bcrypt is one choice. Safer line: if not bcrypt.checkpw(request.form[\"word\"].encode(), user.secret_hash): . Move existing MD5 values to the new hash when each user next signs in."
+      },
+      {
+        "heading": "Hole 3: Predictable session ID",
+        "quotes": [
+          "session = str(random.randint(1, 999999))"
+        ],
+        "text": "Exact unsafe line: session = str(random.randint(1, 999999)). What could go wrong: the random module is not built for security, and there are only about one million possible values. An attacker can guess a valid session value by trying numbers. Fix: use a secure random token. Safer line: session = secrets.token_urlsafe(32). Add import secrets and remove random from the imports if it is no longer used."
+      },
+      {
+        "heading": "Hole 4: Session cookie has no safety flags",
+        "quotes": [
+          "reply.set_cookie(\"session\", session)"
+        ],
+        "text": "Exact unsafe line: reply.set_cookie(\"session\", session). What could go wrong: there is no HttpOnly flag, so page scripts can read the cookie if any cross-site scripting bug exists. There is no Secure flag, so the cookie may be sent over plain HTTP. There is no SameSite setting, so other sites may send the cookie in cross-site requests. Fix: Safer line: reply.set_cookie(\"session\", session, httponly=True, secure=True, samesite=\"Lax\")."
+      },
+      {
+        "heading": "Hole 5: Messages reveal which user names exist",
+        "quotes": [
+          "return \"No such user\", 404",
+          "return \"Wrong secret word\", 401"
+        ],
+        "text": "Exact unsafe lines: return \"No such user\", 404 and return \"Wrong secret word\", 401. What could go wrong: the two different messages tell an attacker which names are real accounts. They can then focus guessing on those accounts. Fix: return the same message and status for both cases. Safer line: return \"Wrong name or secret word\", 401. Also run the hash check even when the user is not found, so response time does not reveal the answer."
+      },
+      {
+        "heading": "Hole 6: Sign out and no limit on wrong tries",
+        "quotes": [
+          "return make_response(\"Bye\")"
+        ],
+        "text": "Exact unsafe line: return make_response(\"Bye\"). What could go wrong: sign out does not delete the row in the sessions table and does not clear the cookie. A copied session value may still work after the user leaves. Also, the file shows no limit on wrong tries in sign_in, so an attacker can keep guessing. Fix: Safer lines: db.run(\"DELETE FROM sessions WHERE id = ?\", [request.cookies.get(\"session\")]) then reply = make_response(\"Bye\") then reply.delete_cookie(\"session\") then return reply. The file does not show the sessions column name, so check it. For tries, count failed sign-ins per name and lock the name for a short time after a set number of failures."
+      },
+      {
+        "heading": "Not shown in the file",
+        "quotes": [],
+        "text": "The file does not show HTTPS settings, session expiry, or protection against cross-site request forgery. These are not in the file, so they cannot be confirmed. Check the app settings and the form handling for each of them before release."
+      },
+      {
+        "heading": "Hole 7: Hash check line compares values directly",
+        "quotes": [
+          "if typed != user.secret_hash:"
+        ],
+        "text": "Exact unsafe line: if typed != user.secret_hash:. What could go wrong: the != check stops at the first different character, so response time may give an attacker clues about the stored hash. Fix: compare in constant time. Interim safer line while MD5 is still used: if not hmac.compare_digest(typed, user.secret_hash): and add import hmac. Once bcrypt is in place, the check in Hole 2 replaces this line, and bcrypt.checkpw compares safely."
+      }
+    ],
+    "title": "Login code security audit"
+  },
   "a359f8d47597f071645c83a3cadb03366b00f0e8c1e83ec6a0134d0a674dc4d0": {
     "covers": [
       {
@@ -979,6 +1191,118 @@
       }
     ],
     "title": "Unsafe lines in the file download code"
+  },
+  "bc7200223367b4217b684d15b9c598cc56e67de398d8cfeda1d00b7da231ddaa": {
+    "covers": [
+      {
+        "need": 1,
+        "parts": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8
+        ]
+      },
+      {
+        "need": 2,
+        "parts": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8
+        ]
+      },
+      {
+        "need": 3,
+        "parts": [
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8
+        ]
+      }
+    ],
+    "parts": [
+      {
+        "heading": "Overview and gaps in the file",
+        "quotes": [
+          "The Vendor provides hosting and support as described in Schedule A.",
+          "Notices are sent in writing to the registered address."
+        ],
+        "text": "This review goes clause by clause. Each risk says what it means and what to ask for instead. The file does not include Schedule A, so the scope of hosting and support cannot be checked. The file also gives no notice address for the Client, no price-change rule, and no rule on what happens to data when the contract ends. Ask for all three before signing. Fee check: 80,000 per month x 12 months = 960,000 per year."
+      },
+      {
+        "heading": "Clause 7: Unlimited Client liability, capped Vendor liability",
+        "quotes": [
+          "The Client's liability under this Agreement is unlimited.",
+          "The Vendor's liability is limited to one month's fee."
+        ],
+        "text": "Meaning: the Client could owe any amount, with no ceiling. The Vendor's liability is capped at one month's fee, which is 80,000. The Vendor could cause a loss far larger than 80,000 and still pay only 80,000. Ask instead for a mutual cap, for example 12 months of fees (960,000) for each party. Ask that the Vendor's cap be higher for data loss and security breaches. Ask that the Client's liability also be capped."
+      },
+      {
+        "heading": "Clauses 2 and 3: Payment terms and late interest",
+        "quotes": [
+          "The fee is ₹80,000 per month, billed on the first day of each month.",
+          "The Client shall pay each invoice within 15 days.",
+          "Late amounts carry interest of 2 percent per month."
+        ],
+        "text": "Meaning: the fee is 80,000 per month, billed on the first day of each month. Invoices are due in 15 days. Late amounts carry 2 percent interest per month. On an unpaid 80,000 invoice, interest is 80,000 x 0.02 = 1,600 per month. Ask instead for 30 days to pay. Ask for interest of 1 percent per month, only after written notice of late payment, and only on the disputed or overdue amount. Ask that the Client may withhold disputed amounts in good faith."
+      },
+      {
+        "heading": "Clauses 9 and 15: Auto-renewal and early exit fee",
+        "quotes": [
+          "This Agreement renews for twelve months unless either party gives not less than ninety (90) days' written notice.",
+          "If the Client ends this Agreement early, it shall pay three months' fees."
+        ],
+        "text": "Meaning: the contract renews for 12 months unless notice is given at least 90 days before the end. Missing that window locks the Client in for another 12 months, which is 80,000 x 12 = 960,000. If the Client leaves early, it must pay three months of fees: 80,000 x 3 = 240,000. Ask instead for renewal month to month after the first term. Ask for 30 days' notice to end. Ask for an early exit fee of no more than one month (80,000), or a fee based on the time left. Ask for a reminder from the Vendor before each renewal date."
+      },
+      {
+        "heading": "Clauses 8 and 12: Client data and sharing with partners",
+        "quotes": [
+          "The Vendor may share Client data with its partners for any business purpose.",
+          "The Client owns all data that it uploads."
+        ],
+        "text": "Meaning: clause 12 lets the Vendor share Client data with its partners for any business purpose. This conflicts with clause 8, which says the Client owns the data it uploads. Shared data could be used for marketing or sold on, and the Client would have no say. Ask instead for the clause to be deleted. Ask that data be shared only with named subcontractors needed to run the service, with written approval. Ask for a clear rule that the Client keeps ownership, and that data is returned or deleted on request and at the end of the contract."
+      },
+      {
+        "heading": "Clauses 6, 13, 4 and 5: Backups, incidents, support hours and secrecy",
+        "quotes": [
+          "The Vendor keeps daily backups for 30 days.",
+          "The Vendor tells the Client about a security incident within 72 hours.",
+          "The Vendor gives support from 9 am to 6 pm on working days.",
+          "Each party keeps the other's confidential information secret for three years."
+        ],
+        "text": "Meaning: daily backups are kept for only 30 days, so older data may be lost. The Vendor reports a security incident within 72 hours, which may be too slow to act on. Support runs 9 am to 6 pm on working days only, so urgent problems outside those hours get no help. Confidential information is protected for only three years, which may end before the data itself stops being sensitive. Ask for backups kept for at least 90 days, with a restore copy on request. Ask for incident reports within 24 hours. Ask for 24/7 support for critical problems. Ask that secrecy for client data last as long as the Vendor holds it."
+      },
+      {
+        "heading": "Clauses 11, 10 and 14: Subcontractors and changes to Schedule A",
+        "quotes": [
+          "The Vendor may use trained subcontractors and stays responsible for their work.",
+          "Changes to Schedule A need the written agreement of both parties."
+        ],
+        "text": "Meaning: the Vendor may use subcontractors without asking first. It stays responsible for their work, which protects the Client, but the Client does not know who holds its data. Changes to Schedule A need written agreement from both parties, which protects the Client. Vendor staff follow the Client's site rules, which is acceptable. Ask instead for a named list of subcontractors and prior written approval for any new one. Ask that the Vendor's responsibility for subcontractors is stated as full responsibility, with no exclusion. Keep the written-agreement rule for all changes."
+      },
+      {
+        "heading": "Clauses 16 and 18: Events outside control and disputes",
+        "quotes": [
+          "Neither party is liable for events outside its control.",
+          "Any dispute shall be heard only by the courts of Singapore."
+        ],
+        "text": "Meaning: neither party is liable for events outside its control. This is normal, but it could let the Vendor stop service for a long time and still avoid liability. It could also be used to avoid payment duties. Clause 18 sends any dispute only to the courts of Singapore. The file does not say where the Client is based, so the cost and travel burden is unknown. Ask instead that force majeure does not excuse data protection duties or backup duties, and that the Vendor must restore service within a set time. Ask for disputes to be heard in the Client's own courts, or for neutral arbitration with a seat agreed by both parties."
+      }
+    ],
+    "title": "Northwind Cloud Master Services Agreement: Risk Review"
   },
   "bf4c8f4fe55b2bec404ba41222f7e808c9f54d9581861cb822ea180381f3e297": {
     "covers": [

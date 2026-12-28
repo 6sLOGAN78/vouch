@@ -4,11 +4,11 @@ const TINT = `
 uniform vec3 tint; uniform float time;
 // Light runs around the ring in long arcs, brighter on the side near the sun.
 float arcs(float a) { return .28 + pow(.5 + .5 * cos(a - time * .55), 5.) * 1.5 + pow(.5 + .5 * cos(a * 2. + time * .32 + 1.7), 8.) * .8; }
-vec3 hue(float a, float r) { vec3 c = mix(tint, vec3(.42, .58, 1.), smoothstep(2.3, 5.2, r)); return mix(c, vec3(.8, .84, 1.), .6 * pow(.5 + .5 * cos(a - .75), 4.)); }`;
+vec3 hue(float a, float r) { vec3 c = mix(tint, vec3(.5, .56, .74), smoothstep(2.3, 5.2, r)); return mix(c, vec3(.8, .84, 1.), .6 * pow(.5 + .5 * cos(a - .75), 4.)); }`;
 
 /** A ring like Saturn's around the robot: fine lines of light, with thousands of grains that move faster near the middle. */
 export function makeHalo(T: typeof Three, grains: number) {
-  const uniforms = { time: { value: 0 }, tint: { value: new T.Color("#8F9AFF") }, dot: { value: 1 } };
+  const uniforms = { time: { value: 0 }, tint: { value: new T.Color("#C3C9E6") }, dot: { value: 1 } };
   const look = { uniforms, transparent: true, depthWrite: false, blending: T.AdditiveBlending };
   const disc = new T.Mesh(new T.RingGeometry(1.95, 5.6, 220, 1), new T.ShaderMaterial({
     ...look, side: T.DoubleSide,
