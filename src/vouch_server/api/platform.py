@@ -16,7 +16,7 @@ from vouch_server.core import errors
 from vouch_server.core.context import Context, get_context
 from vouch_server.core.migrations import MIGRATIONS
 from vouch_server.core.settings import BadSetup
-from vouch_server.platform import metrics, notifications
+from vouch_server.platform import metrics, notifications, reminders
 
 router = APIRouter()
 Ctx = Annotated[Context, Depends(get_context)]
@@ -36,6 +36,12 @@ class Credentials(Body):
 
 class Access(Body):
     scopes: list[Id] = Field(min_length=1, max_length=20)
+
+
+class NewReminder(Body):
+    text: str = Field(min_length=1, max_length=200, pattern=r"^\S[^\x00-\x1f\x7f\u2028\u2029]*$")
+    due_at: float = Field(allow_inf_nan=False)
+    job_id: Id | None = None
 
 
 class ReadIds(Body):
@@ -126,6 +132,24 @@ def allow(approval_id: str, ctx: Ctx, user: SignedIn, body: Body | None = None) 
 @router.post("/v1/approvals/{approval_id}/deny", dependencies=Origin)
 def deny(approval_id: str, ctx: Ctx, user: SignedIn, body: Body | None = None) -> dict[str, Any]:
     return gateway.decide(ctx, user.id, approval_id, False)
+
+
+@router.get("/v1/reminders")
+def list_reminders(ctx: Ctx, user: SignedIn) -> dict[str, Any]:
+    with ctx.db.tx() as c:
+        return reminders.listing(c, ctx, user.id)
+
+
+@router.post("/v1/reminders", status_code=201, dependencies=Origin)
+def add_reminder(ctx: Ctx, user: SignedIn, body: NewReminder) -> dict[str, Any]:
+    with ctx.db.tx() as c:
+        return reminders.create(c, ctx, user.id, body.text, body.due_at, body.job_id)
+
+
+@router.delete("/v1/reminders/{reminder_id}", status_code=204, dependencies=Origin)
+def remove_reminder(reminder_id: str, ctx: Ctx, user: SignedIn) -> None:
+    with ctx.db.tx() as c:
+        reminders.remove(c, user.id, reminder_id)
 
 
 @router.get("/v1/notifications")

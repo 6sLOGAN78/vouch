@@ -25,7 +25,7 @@ _MAX_ATTEMPTS = 3
 def _message(settings: Settings, row: dict[str, Any], email: str) -> dict[str, Any]:
     origin = settings.allowed_origins[0]
     kind = row["kind"]
-    title = _TITLES[kind]
+    title = _TITLES.get(kind) or f"Reminder: {row['reminder']}"
     headers = {}
     if kind in outbox.OPTIONAL:
         token = outbox.mac(settings, kind, row["user_id"])
@@ -40,6 +40,8 @@ def _message(settings: Settings, row: dict[str, Any], email: str) -> dict[str, A
             url = origin + "/jobs/"
         else:
             url = origin + "/job/?id=" + row["job_id"]
+    elif kind == "reminder":
+        url = origin + (f"/job/?id={row['job_id']}" if row["job_id"] else "/reminders/")
     else:
         token = outbox.mac(settings, kind, row["id"])
         url = f"{origin}/v1/auth/{kind}#{token}"
@@ -55,7 +57,13 @@ def _message(settings: Settings, row: dict[str, Any], email: str) -> dict[str, A
 def _claim(ctx: Context, mid: str) -> dict[str, Any] | None:
     with ctx.db.tx() as c:
         now = ctx.now()
-        row = one(c, "SELECT * FROM mail_outbox WHERE id=? AND status='pending' AND next_attempt<=?", mid, now)
+        row = one(
+            c,
+            """SELECT m.*,r.text AS reminder FROM mail_outbox m LEFT JOIN reminders r ON r.id=m.reminder_id
+               WHERE m.id=? AND m.status='pending' AND m.next_attempt<=?""",
+            mid,
+            now,
+        )
         if not row:
             return None
         user_id = row["user_id"]

@@ -8,6 +8,7 @@ import { useBilling, useCreateWork, useMe, useMeta, useSignInDemo } from "@/lib/
 import { isApiError } from "@/lib/api";
 import { keepAsk, takeAsk } from "@/lib/ask";
 import { readImage } from "@/lib/read-image";
+import { isReminder } from "@/lib/remind";
 import { useSpeech } from "@/lib/useSpeech";
 import { fieldOf, FIELDS, FieldTile, type AnyField } from "@/lib/fields";
 import { Dialog } from "@/components/ui/Dialog";
@@ -75,11 +76,12 @@ export function Composer({ onTrip }: { onTrip: () => void }) {
   React.useEffect(() => {
     if (!opened) return;
     const words = takeAsk();
+    if (isReminder(words)) { keepAsk(words); router.replace("/reminders/?new=1"); return; }
     const example = examples.find((e) => e.ask === words);
     if (example) use(example);
     else if (words) setBrief({ ...EMPTY, ask: words });
     ask.current?.focus();
-  }, [opened, examples, use]);
+  }, [opened, examples, use, router]);
 
   // The box grows with the words.
   React.useLayoutEffect(() => {
@@ -91,7 +93,8 @@ export function Composer({ onTrip }: { onTrip: () => void }) {
 
   const needs = brief.needs.map((n) => n.trim()).filter(Boolean);
   const field = fieldOf(brief.ask);
-  const enough = brief.ask.trim().length >= 8;
+  const reminder = isReminder(brief.ask);
+  const enough = !reminder && brief.ask.trim().length >= 8;
   const ready = enough && needs.length > 0;
   const recorded = meta?.mode === "replay";
   const isExample = examples.some((e) => e.ask === brief.ask.trim() && e.material === brief.material && e.needs.join("|") === needs.join("|"));
@@ -137,6 +140,7 @@ export function Composer({ onTrip }: { onTrip: () => void }) {
   };
 
   const send = async () => {
+    if (reminder) { keepAsk(brief.ask); router.push("/reminders/?new=1"); return; }
     if (!ready || busy) return;
     try {
       if (!user) {
@@ -195,11 +199,12 @@ export function Composer({ onTrip }: { onTrip: () => void }) {
           <button type="button" className="composer-tool composer-ours" data-on={ours || undefined} aria-pressed={recorded ? undefined : ours} title={recorded ? "See what Vouch's own agents can do" : "Let one of Vouch's own agents do the work"} onClick={() => (recorded ? router.push("/vouch/") : setOurs(!ours))}><Sparkle aria-hidden="true" />Vouch agent</button>
           <input ref={picker} type="file" hidden accept="image/png,image/jpeg,image/webp,text/*,.txt,.md,.csv,.tsv,.json,.log,.py,.js,.ts,.sql,.yaml,.yml,.html" onChange={(e) => { void attach(e.target.files?.[0]); e.target.value = ""; }} />
           <span className="composer-kind" data-on={enough || undefined}><FieldTile field={field} size="sm" />{FIELDS[field].name} work</span>
-          <button type="submit" className="composer-send" disabled={!ready || busy} aria-label="Start this job" title="Start this job (Ctrl Enter)">{busy ? <Loader2 className="animate-spin" aria-hidden="true" /> : <ArrowUp aria-hidden="true" />}</button>
+          <button type="submit" className="composer-send" disabled={!(ready || reminder) || busy} aria-label={reminder ? "Set this reminder" : "Start this job"} title={`${reminder ? "Set this reminder" : "Start this job"} (Ctrl Enter)`}>{busy ? <Loader2 className="animate-spin" aria-hidden="true" /> : <ArrowUp aria-hidden="true" />}</button>
         </div>
       </form>
       <div className="composer-under" role="status">
         {error ? <p data-bad=""><b>{error.title}.</b> {error.description}</p>
+          : reminder ? <p>This is a reminder, not a job. Vouch reads the time from your words and shows it to you first.</p>
           : enough && needs.length === 0 ? <p>Add at least one must-have. It is what the two checkers test the work against.</p>
           : recorded && enough && !isExample ? <p>This copy runs on recorded AI replies, so it can do the examples below exactly as they are. Your own work needs live AI.</p>
           : ours ? <p>One of Vouch&rsquo;s own agents does the work for {bill?.job_prices.vouch ?? 3} credits. Two agents from other owners check it.</p>

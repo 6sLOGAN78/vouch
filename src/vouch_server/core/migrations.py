@@ -559,6 +559,43 @@ def _scheduler(c: sqlite3.Connection) -> None:
     c.execute("CREATE INDEX scheduler_history ON scheduler_runs(name,id)")
 
 
+def _reminders(c: sqlite3.Connection) -> None:
+    c.execute("""CREATE TABLE reminders (
+        id TEXT PRIMARY KEY NOT NULL,
+        user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+        job_id TEXT REFERENCES jobs(id) ON DELETE CASCADE,
+        text TEXT NOT NULL,
+        due_at REAL NOT NULL,
+        created_at REAL NOT NULL,
+        sent_at REAL)""")
+    c.execute("CREATE INDEX reminders_due ON reminders(due_at) WHERE sent_at IS NULL")
+    c.execute("CREATE INDEX reminders_by_user ON reminders(user_id,due_at)")
+    # SQLite cannot widen a CHECK, so the outbox is rebuilt with one more kind of email.
+    c.execute("ALTER TABLE mail_outbox RENAME TO old_outbox")
+    c.execute("""CREATE TABLE mail_outbox (
+        id TEXT PRIMARY KEY NOT NULL,
+        user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+        address_hash TEXT NOT NULL,
+        kind TEXT NOT NULL
+            CHECK(kind IN ('confirm','reset','job_needs_you','job_finished','weekly_summary','reminder')),
+        job_id TEXT REFERENCES jobs(id) ON DELETE CASCADE,
+        weekly_count INTEGER,
+        dedupe_key TEXT NOT NULL,
+        token_hash TEXT UNIQUE,
+        created_at REAL NOT NULL,
+        expires_at REAL NOT NULL,
+        next_attempt REAL NOT NULL,
+        attempts INTEGER NOT NULL DEFAULT 0,
+        first_attempt REAL,
+        status TEXT NOT NULL DEFAULT 'pending' CHECK(status IN ('pending','sent','failed','cancelled')),
+        reminder_id TEXT REFERENCES reminders(id) ON DELETE CASCADE,
+        UNIQUE(user_id,kind,dedupe_key))""")
+    c.execute("INSERT INTO mail_outbox SELECT *,NULL FROM old_outbox")
+    c.execute("DROP TABLE old_outbox")
+    c.execute("CREATE INDEX mail_ready ON mail_outbox(next_attempt) WHERE status='pending'")
+    c.execute("CREATE INDEX mail_budget ON mail_outbox(user_id,first_attempt)")
+
+
 MIGRATIONS = (
     _base,
     _feed,
@@ -572,6 +609,7 @@ MIGRATIONS = (
     _account_delete_cascade,
     _mail,
     _scheduler,
+    _reminders,
 )
 
 

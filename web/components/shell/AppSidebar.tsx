@@ -5,7 +5,7 @@ import * as React from "react";
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
 import { Dialog as Sheet } from "@base-ui/react/dialog";
-import { Activity, Blocks, BookOpen, ChevronDown, FlaskConical, House, Newspaper, PanelLeft, Plus, Sparkle, SquarePen, Users, X } from "lucide-react";
+import { Activity, Bell, Blocks, BookOpen, ChevronDown, FlaskConical, House, Newspaper, PanelLeft, Plus, Sparkle, SquarePen, Users, X } from "lucide-react";
 import { describeJobState, groupByDay } from "@/lib/format";
 import { useJobs, useMe, useMeta } from "@/lib/queries";
 import { useStars } from "@/lib/store";
@@ -23,6 +23,7 @@ const PLACES = [
   { href: "/vouch/", label: "Vouch agents", Icon: Sparkle, also: null },
   { href: "/skills/", label: "Skills", Icon: BookOpen, also: null },
   { href: "/apps/", label: "Connected apps", Icon: Blocks, also: null },
+  { href: "/reminders/", label: "Reminders", Icon: Bell, also: null },
 ];
 
 function JobLine({ job, here }: { job: JobSummary; here: boolean }) {

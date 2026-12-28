@@ -1,4 +1,4 @@
-import type { Agent, AgentDetail, AgentMemoryResponse, Approval, AttackReport, Avatar, BillingMe, Brief, CheckoutSession, ConnectedApp, Evaluation, FeedPage, FeedPost, Job, JobSummary, MailChoices, MemoryReflectResponse, Meta, Monitoring, NewHostedAgent, Notification, PostComment, PreparedAction, Problem, ScheduledTask, Skill, SkillPack, TraceRun, TraceSpan, User, VouchAgents, WorkBrief } from "@/lib/types";
+import type { Agent, AgentDetail, AgentMemoryResponse, Approval, AttackReport, Avatar, BillingMe, Brief, CheckoutSession, ConnectedApp, Evaluation, FeedPage, FeedPost, Job, JobSummary, MailChoices, MemoryReflectResponse, Meta, Monitoring, NewHostedAgent, Notification, PostComment, PreparedAction, Problem, Reminder, ScheduledTask, Skill, SkillPack, TraceRun, TraceSpan, User, VouchAgents, WorkBrief } from "@/lib/types";
 
 const DEFAULT_TIMEOUT_MS = 15_000;
 
@@ -287,6 +287,9 @@ export const api = {
   listSchedules: (signal?: AbortSignal) => request<{ schedules: ScheduledTask[] }>("/v1/schedules", { signal }),
   addSchedule: (body: { title: string; brief: WorkBrief; cadence: ScheduledTask["cadence"]; tier: "vouch" }) => request<ScheduledTask>("/v1/schedules", { method: "POST", body }),
   cancelSchedule: (id: string) => request<ScheduledTask>(`/v1/schedules/${encodeURIComponent(id)}/cancel`, { method: "POST" }),
+  listReminders: (signal?: AbortSignal) => request<{ by_email: boolean; reminders: Reminder[] }>("/v1/reminders", { signal }),
+  addReminder: (body: { text: string; due_at: number; job_id?: string }) => request<Reminder>("/v1/reminders", { method: "POST", body }),
+  removeReminder: (id: string) => request<void>(`/v1/reminders/${encodeURIComponent(id)}`, { method: "DELETE" }),
   listNotifications: (signal?: AbortSignal) =>
     request<{ unread: number; notifications: Notification[] }>("/v1/notifications", { signal }),
   markNotificationsRead: (ids: string[]) =>

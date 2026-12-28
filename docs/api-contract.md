@@ -30,6 +30,9 @@ Cookie `vouch_session`. Every change (POST, DELETE) needs an `Origin` in `settin
 | DELETE `/v1/connections/{app}` | | `ConnectedApp` | platform |
 | GET `/v1/approvals` | `?job_id=` optional | `{approvals: Approval[]}` | platform |
 | POST `/v1/approvals/{id}/allow`, `/deny` | | `Approval` | platform |
+| GET `/v1/reminders` | | `{by_email, reminders: {id, text, job_id, due_at, sent_at}[]}` | platform |
+| POST `/v1/reminders` | `{text, due_at, job_id?}` | the new reminder | platform |
+| DELETE `/v1/reminders/{id}` | | nothing (204) | platform |
 | GET `/v1/notifications` | | `{unread, notifications: Notification[]}` | platform |
 | POST `/v1/notifications/read` | `{ids: string[]}` | `{unread}` | platform |
 | GET `/v1/monitoring` | | `Monitoring`, admin | platform |

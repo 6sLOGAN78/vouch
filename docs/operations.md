@@ -145,7 +145,12 @@ public server until the domain is verified, or people will wait for a link that 
 - New accounts get a link to confirm the address. A forgotten password gets a reset link.
 - A person can also turn on three kinds of email: a job needs them, a job finished, and a weekly
   summary. All three start off, and each email carries an unsubscribe link.
-- Guests, demo accounts and reserved test domains never get email.
+- A reminder goes to the person who set it. Setting one is the request, so there is nothing else to turn on.
+- Guests, demo accounts and reserved test domains never get email, and an unconfirmed address gets only the
+  link that confirms it. Their reminders still arrive inside Vouch.
+
+The server looks for due reminders every second and the email leaves within about ten seconds. A job that has
+waited an hour for an answer creates one note, and an email if the person turned on "A job needs you".
 
 A request only adds a row to `mail_outbox`. A scheduled job sends it, tries three times at most and
 uses the row's ID as the idempotency key. The table holds hashes of the address and link, never the

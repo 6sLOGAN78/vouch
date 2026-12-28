@@ -27,6 +27,7 @@ export const queryKeys = {
   prepared: (jobId: string) => ["prepared", jobId] as const,
   billing: ["billing"] as const,
   schedules: ["schedules"] as const,
+  reminders: ["reminders"] as const,
 };
 
 /** Tracks browser tab visibility so background tabs never poll. */
@@ -547,4 +548,15 @@ export function useScheduleControl() {
     add: useMutation({ mutationFn: ({ brief, cadence }: { brief: WorkBrief; cadence: ScheduledTask["cadence"] }) => api.addSchedule({ title: brief.ask.slice(0, 120), brief, cadence, tier: "vouch" }), ...done }),
     cancel: useMutation({ mutationFn: (id: string) => api.cancelSchedule(id), ...done }),
   };
+}
+
+export function useReminders(enabled: boolean) {
+  const visible = useDocumentVisible();
+  return useQuery({ queryKey: queryKeys.reminders, queryFn: ({ signal }) => api.listReminders(signal), enabled, refetchInterval: visible ? 5000 : false });
+}
+
+export function useReminderControl() {
+  const qc = useQueryClient();
+  const done = { onSuccess: () => void qc.invalidateQueries({ queryKey: queryKeys.reminders }) };
+  return { add: useMutation({ mutationFn: api.addReminder, ...done }), remove: useMutation({ mutationFn: api.removeReminder, ...done }) };
 }

@@ -10,6 +10,7 @@ from vouch_server.core.context import Context
 from vouch_server.core.db import insert, one
 from vouch_server.core.settings import SYSTEM_USER, Settings
 
+LINKS = ("confirm", "reset")
 OPTIONAL = ("job_needs_you", "job_finished", "weekly_summary")
 DAY = 86400
 WEEK = 7 * DAY
@@ -81,6 +82,7 @@ def queue(
     dedupe_key: str = "",
     job_id: str | None = None,
     weekly_count: int | None = None,
+    reminder_id: str | None = None,
 ) -> None:
     settings = ctx.settings
     email = recipient(c, settings, user_id, kind)
@@ -95,7 +97,7 @@ def queue(
     ):
         return
     now = ctx.now()
-    if kind not in OPTIONAL and one(
+    if kind in LINKS and one(
         c,
         """SELECT 1 FROM mail_outbox
             WHERE user_id=? AND kind=? AND created_at>? AND status='pending'""",
@@ -118,8 +120,9 @@ def queue(
         address_hash=address_hash(settings, email),
         job_id=job_id,
         weekly_count=weekly_count,
+        reminder_id=reminder_id,
         dedupe_key=dedupe_key or mid,
-        token_hash=None if kind in OPTIONAL else digest(mac(settings, kind, mid)),
+        token_hash=digest(mac(settings, kind, mid)) if kind in LINKS else None,
         created_at=now,
         next_attempt=now,
         expires_at=now + (1800 if kind == "reset" else DAY),

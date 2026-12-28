@@ -156,6 +156,7 @@ export interface Approval {
   status: "pending" | "allowed" | "denied" | "used" | "expired" | "revoked"; created_at: number; expires_at: number;
 }
 
+export interface Reminder { id: string; text: string; job_id: string | null; due_at: number; sent_at: number | null }
 export interface Notification { id: string; type: string; needs_you: boolean; message: string; link: string; created_at: number; read: boolean }
 
 export interface Monitoring {

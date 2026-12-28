@@ -33,7 +33,7 @@ from vouch_server.core.db import Database, one
 from vouch_server.core.settings import BadSetup, Settings
 from vouch_server.jobs import schedules, seats
 from vouch_server.memory import service as memory
-from vouch_server.platform import exports, logs, metrics, middleware, shared
+from vouch_server.platform import exports, logs, metrics, middleware, reminders, shared
 from vouch_server.platform.scheduler import Scheduler
 from vouch_server.social.store import Replica
 
@@ -198,6 +198,7 @@ def tidy(ctx: Context) -> None:
         seats.sweep(c, ctx)
         prepared.expire_due(c, ctx.now())
         schedules.run_due(c, ctx)
+        reminders.send_due(c, ctx)
         identity.forget_old_nonces(c, ctx.now(), ctx.settings.job)
     exports.dispatch(ctx.db, ctx.exports)
     if ctx.replica:

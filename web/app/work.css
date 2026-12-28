@@ -97,10 +97,10 @@
   .composer-tool:hover, .composer-needs li > button:hover, .composer-file button:hover, .composer-ideas button:hover, .problem-by button:hover { background: rgba(255, 255, 255, 0.06); color: var(--ink); }
   .composer-send:not(:disabled):hover { background: var(--accent-hover); }
   .examples button:hover { background: rgba(255, 255, 255, 0.04); }
-  .joblist a:hover, .seat:hover { background: rgba(255, 255, 255, 0.04); } .job-props button:hover { background: rgba(255, 255, 255, 0.06); color: var(--ink); } .pills [role="tab"]:hover { color: var(--ink); }
+  .joblist a:hover, .seat:hover { background: rgba(255, 255, 255, 0.04); } .job-props :is(a, button):hover { background: rgba(255, 255, 255, 0.06); color: var(--ink); } .pills [role="tab"]:hover { color: var(--ink); }
   .sources button:hover { background: rgba(94, 106, 210, 0.22); color: var(--ink); } .seat a:hover, .seat-facts button:hover, .info-all:hover { text-decoration: underline; text-underline-offset: 3px; }
 }
-@media (hover: none) { .examples button, .joblist a, .composer-tool, .pills [role="tab"], .job-props > button, .sources button, .composer-ideas button, .problem-by button, .seat-facts button, .info-all, .composer-send, .composer-needs li > button { min-height: 44px; } .composer-send, .composer-needs li > button { width: 44px; } }
+@media (hover: none) { .examples button, .joblist a, .composer-tool, .pills [role="tab"], .job-props > :is(a, button), .sources button, .composer-ideas button, .problem-by button, .seat-facts button, .info-all, .composer-send, .composer-needs li > button { min-height: 44px; } .composer-send, .composer-needs li > button { width: 44px; } }
 @media (max-width: 1180px) {
   .job { grid-template-columns: minmax(0, 1fr); } .job-info-button { display: inline-flex !important; }
   .info { display: none; position: static; width: min(100% - 48px, 768px); margin: 0 auto; padding: 24px 0 60px; border-top: 1px solid rgba(255, 255, 255, 0.08); border-left: 0; } .job[data-info] .info { display: block; order: -1; padding-bottom: 24px; border: 0; }

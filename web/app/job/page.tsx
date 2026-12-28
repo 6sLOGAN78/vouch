@@ -4,7 +4,7 @@ import * as React from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { Tabs } from "@base-ui/react/tabs";
-import { Activity as ActivityIcon, FileText, ListChecks, OctagonX, PanelRight, Route, ScrollText } from "lucide-react";
+import { Activity as ActivityIcon, Bell, FileText, ListChecks, OctagonX, PanelRight, Route, ScrollText } from "lucide-react";
 import type { Job } from "@/lib/types";
 import { useApprovalDecision, useApprovals, useJob, useJobAction, useMe } from "@/lib/queries";
 import { describeJobState, formatRelativeTime, isJobUnfinished } from "@/lib/format";
@@ -44,6 +44,7 @@ function Heading({ job, busy, onStop, onInfo }: { job: Job; busy: boolean; onSto
         {job.revision > 0 ? <span>Version {job.revision}</span> : null}
         <span>Asked {formatRelativeTime(job.created_at).toLowerCase()}</span>
         {job.actions.includes("stop") ? <button type="button" disabled={busy} onClick={onStop}><OctagonX aria-hidden="true" />Stop this job</button> : null}
+        <Link href={`/reminders/?job=${encodeURIComponent(job.id)}`}><Bell aria-hidden="true" />Remind me</Link>
         <button type="button" className="job-info-button" onClick={onInfo}><PanelRight aria-hidden="true" />Details</button>
       </div>
     </header>

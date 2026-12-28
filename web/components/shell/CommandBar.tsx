@@ -6,6 +6,7 @@ import { Autocomplete } from "@base-ui/react/autocomplete";
 import { ArrowUpRight, Search, Sparkles } from "lucide-react";
 import { Face } from "@/components/agents/Face";
 import { keepAsk } from "@/lib/ask";
+import { isReminder } from "@/lib/remind";
 import { useAgents, useJobs, useMe } from "@/lib/queries";
 
 interface Result { id: string; label: string; note: string; kind: "new" | "agent" | "job"; go: () => void }
@@ -31,7 +32,7 @@ export function CommandBar() {
   const wanted = text.trim().toLowerCase();
   const has = (...words: string[]) => words.some((w) => w.toLowerCase().includes(wanted));
   const results: Result[] = [
-    ...(wanted ? [{ id: "new", label: text.trim(), note: "Start this job", kind: "new" as const, go: () => { keepAsk(text.trim()); router.push(`/jobs/?new=${Date.now()}`); } }] : []),
+    ...(wanted ? [{ id: "new", label: text.trim(), note: isReminder(wanted) ? "Set this reminder" : "Start this job", kind: "new" as const, go: () => { keepAsk(text.trim()); router.push(`${isReminder(wanted) ? "/reminders/" : "/jobs/"}?new=${Date.now()}`); } }] : []),
     ...(agents?.agents ?? []).filter((a) => has(a.name, a.description, a.owner)).slice(0, wanted ? 4 : 5)
       .map((a) => ({ id: a.id, label: a.name, note: a.description, kind: "agent" as const, go: () => router.push(`/agent/?id=${encodeURIComponent(a.id)}`) })),
     ...(jobs?.jobs ?? []).filter((j) => wanted && has(j.title)).slice(0, 4)
