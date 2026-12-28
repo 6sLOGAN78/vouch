@@ -24,7 +24,7 @@ export function Steps({ job }: { job: Job }) {
         <li key={i} data-now={s.now}>
           <span className="step-mark">{s.now === "done" ? <Check aria-label="Done" /> : s.now === "now" ? <Loader2 aria-label="Happening now" /> : <i aria-hidden="true" />}</span>
           {s.name ? <Face name={s.name} size={24} /> : null}
-          <span className={s.now === "now" ? "shimmer" : undefined}>{s.name ? <b>{s.name} </b> : null}{s.words}</span>
+          <span className={s.now === "now" ? "shimmer" : undefined}>{s.name ? <b>{s.name} </b> : s.name === "" ? "An agent " : null}{s.words}</span>
         </li>
       ))}
     </ol>

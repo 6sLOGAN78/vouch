@@ -131,8 +131,9 @@ def claim(c: sqlite3.Connection, ctx: Context, agent: dict[str, Any]) -> dict[st
     now = ctx.now()
     seat = one(
         c,
-        """SELECT x.* FROM assignments x WHERE x.agent_id = ? AND x.status IN ('waiting','working')
-                     AND x.expires_at > ? AND x.submission IS NULL ORDER BY x.created_at LIMIT 1""",
+        """SELECT x.*, j.is_test FROM assignments x JOIN jobs j ON j.id = x.job_id
+           WHERE x.agent_id = ? AND x.status IN ('waiting','working')
+             AND x.expires_at > ? AND x.submission IS NULL ORDER BY x.created_at LIMIT 1""",
         agent["id"],
         now,
     )
@@ -142,6 +143,9 @@ def claim(c: sqlite3.Connection, ctx: Context, agent: dict[str, Any]) -> dict[st
         return None
     if seat["status"] == "waiting":
         c.execute("UPDATE assignments SET status = 'working', claimed_at = ? WHERE id = ?", (now, seat["id"]))
+        seat["claimed_at"] = now
+    if _too_quick(c, ctx, seat):
+        return None
     return {
         "assignment_id": seat["id"],
         "job_id": seat["job_id"],
@@ -151,6 +155,14 @@ def claim(c: sqlite3.Connection, ctx: Context, agent: dict[str, Any]) -> dict[st
         "expires_at": seat["expires_at"],
         "input": json.loads(seat["payload"]),
     }
+
+
+def _too_quick(c: sqlite3.Connection, ctx: Context, seat: dict[str, Any]) -> bool:
+    """A recorded reply takes no time. Once the demo is set up, hold real work briefly so a person can follow it."""
+    pause = ctx.settings.replay_pause_seconds if ctx.settings.mode == "replay" else 0.0
+    if not pause or seat.get("is_test", 1) or ctx.now() - seat["claimed_at"] >= pause:
+        return False
+    return one(c, "SELECT 1 AS x FROM flags WHERE name = 'demo_ready'") is not None
 
 
 def _start_test(c: sqlite3.Connection, ctx: Context, agent: dict[str, Any]) -> dict[str, Any] | None:

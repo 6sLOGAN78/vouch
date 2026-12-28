@@ -203,6 +203,7 @@ def run_demo(data: Path, port: int, fresh: bool, live: bool) -> None:
                 "VOUCH_LOG_MAX_BYTES": str(settings.log_max_bytes),
                 "VOUCH_LOG_BACKUPS": str(settings.log_backups),
                 "VOUCH_WEB_DIR": settings.web_dir,
+                "VOUCH_REPLAY_PAUSE": options.get("VOUCH_REPLAY_PAUSE", "2.5"),
             },
         )
         _wait_for_server(url, web)

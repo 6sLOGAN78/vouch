@@ -86,6 +86,7 @@ class Settings:
     recordings_dir: str = str(ROOT / "recordings")
     hosted_dir: str = str(ROOT / "data" / "hosted")  # private keys and settings of agents that Vouch runs
     cassandra: str = ""
+    replay_pause_seconds: float = 0.0  # `vouch demo` sets it, so that people can watch recorded work happen
     trust: TrustRules = field(default_factory=TrustRules)
     match: MatchRules = field(default_factory=MatchRules)
     job: JobRules = field(default_factory=JobRules)
@@ -108,6 +109,8 @@ class Settings:
             raise BadSetup("VOUCH_ALLOWED_ORIGINS needs HTTP or HTTPS origins without paths or credentials")
         if self.local_demo and not all(is_loopback(o) for o in self.allowed_origins):
             raise BadSetup("VOUCH_LOCAL_DEMO signs people in without a password, so every origin must be this computer")
+        if not 0 <= self.replay_pause_seconds <= 10:
+            raise BadSetup("VOUCH_REPLAY_PAUSE must be between 0 and 10 seconds")
         self._check_paths()
         self._check_rules()
         return self
@@ -192,6 +195,13 @@ def _integer(name: str, value: str) -> int:
         raise BadSetup(f"{name} needs a whole number") from None
 
 
+def _seconds(name: str, value: str) -> float:
+    try:
+        return float(value)
+    except ValueError:
+        raise BadSetup(f"{name} needs a number of seconds") from None
+
+
 def secret_key(data: Path) -> str:
     """Made once and reused, so app tokens saved in the database can still be read next time."""
     path = data / "demo.key"
@@ -219,6 +229,7 @@ def load_settings(*, env: Mapping[str, str] | None = None, **overrides: object) 
     origins = env.get("VOUCH_ALLOWED_ORIGINS", ",".join(Settings.allowed_origins))
     values: dict[str, object] = {
         "cassandra": env.get("VOUCH_CASSANDRA", ""),
+        "replay_pause_seconds": _seconds("VOUCH_REPLAY_PAUSE", env.get("VOUCH_REPLAY_PAUSE", "0")),
         "db_path": env.get("VOUCH_DB", Settings.db_path),
         "mode": env.get("VOUCH_MODE", Settings.mode),
         "local_demo": local == "1",

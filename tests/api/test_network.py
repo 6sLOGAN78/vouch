@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import dataclasses
 import json
 from collections.abc import Callable
 from pathlib import Path
@@ -144,6 +145,27 @@ def test_a_quiet_agent_is_replaced_without_any_request(sign_in: SignIn, crew: li
     clock.now += ctx.settings.job.assignment_seconds + 1
     tidy(ctx)
     assert asha.get(f"/v1/jobs/{job['id']}").json()["crew"][0]["status"] == "timed_out"
+
+
+def test_recorded_work_waits_a_moment_so_people_can_follow_it(
+    sign_in: SignIn, crew: list[Agent], ctx: Context, clock: Any
+):
+    ctx.settings = dataclasses.replace(ctx.settings, mode="replay", replay_pause_seconds=2.5)
+    with ctx.db.tx() as c:
+        c.execute("INSERT OR IGNORE INTO flags(name, value) VALUES ('demo_ready', '1')")
+    asha = sign_in("asha")
+    job = ask(asha)
+
+    def maker() -> str:
+        return str(asha.get(f"/v1/jobs/{job['id']}").json()["crew"][0]["status"])
+
+    work(crew, 1)
+    assert maker() == "working"  # seen at work, but nothing has been handed over yet
+    work(crew, 1)
+    assert maker() == "working"
+    clock.now += 2.5
+    work(crew, 1)
+    assert maker() == "done"
 
 
 def test_a_network_break_is_not_hidden(tmp_path: Path):
