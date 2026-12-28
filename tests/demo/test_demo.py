@@ -14,6 +14,7 @@ import sys
 from collections.abc import Iterator
 from contextlib import suppress
 from pathlib import Path
+from typing import Any
 
 import pytest
 from fastapi.testclient import TestClient
@@ -26,6 +27,7 @@ from vouch_server import cli, demo
 from vouch_server.app import create_app
 from vouch_server.context import Context
 from vouch_server.db import Database, one, rows
+from vouch_server.jobtypes import trip
 from vouch_server.settings import ROOT, Settings
 
 ORIGIN = "http://127.0.0.1:8000"
@@ -113,6 +115,23 @@ def test_the_first_run_earns_every_trust_number(tmp_path: Path, monkeypatch: pyt
     visitor = TestClient(app, base_url=ORIGIN, headers={"Origin": ORIGIN}, client=("127.0.0.1", 1))
     visitor.post("/v1/auth/demo").raise_for_status()
     assert visitor.get("/v1/jobs").json() == {"jobs": []}
+
+    if recorded:  # "Try to fool us" has to work without a key too: every prepared change is found
+        trip_id = visitor.post("/v1/jobs", json={"brief": trip.EXAMPLE.model_dump(mode="json")}).json()["id"]
+
+        def finished(job_id: str) -> dict[str, Any]:
+            for _ in range(12):
+                pause()
+            return dict(visitor.get(f"/v1/jobs/{job_id}").json())
+
+        assert finished(trip_id)["state"] == "AWAITING_HUMAN"
+        visitor.post(f"/v1/jobs/{trip_id}/accept").raise_for_status()
+        for edit in ("steps", "price", "closed"):
+            changed = visitor.post(f"/v1/jobs/{trip_id}/sabotage", json={"edit": edit}).raise_for_status().json()
+            assert finished(changed["id"])["challenge"]["result"] == "caught", edit
+
+    with ctx.db.tx() as c:
+        jobs_before = one(c, "SELECT COUNT(*) AS n FROM jobs")
 
     # A second start finds the same network and has nothing to add.
     again = Context(settings, Database(settings.db_path))

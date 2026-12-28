@@ -72,6 +72,7 @@ export function PlanLanes({ job, plan, selected, onSelect }: PlanLanesProps) {
                       className="visit"
                       data-kind={visit.kind}
                       data-tone={tone}
+                      data-narrow={toMinutes(visit.end) - toMinutes(visit.start) <= 60 || undefined}
                       aria-pressed={selected === key}
                       onClick={() => onSelect(key)}
                       style={{ "--from": start, "--span": span } as React.CSSProperties}

@@ -17,6 +17,15 @@
     },
     "explanation": "The visit starts at opening time and ends within hours. The listing describes a flat garden."
   },
+  "04c25e87ee647c12f7d3826abc898428e9620dffeae1533eddc61e7fb6fc82a7": {
+    "claim": null,
+    "evidence": {
+      "expected": null,
+      "items": [],
+      "quote": ""
+    },
+    "explanation": "No visits overlap; the consecutive gaps meet the travel-time rules, and there are four beds for four people."
+  },
   "04f738944f68390a7d3b73c9b223c3c661832a51ade254439846b5094c8fbfce": {
     "claim": "CONFLICTS_WITH_NEED",
     "evidence": {
@@ -35,6 +44,15 @@
     },
     "explanation": "The listing describes an open, paved court with guides in the shade and no stairs. The visit 09:30 to 11:00 is within the 09:00 to 16:30 hours. No problem found."
   },
+  "0f119c5b21d4bf023936aed81145cb43d41bfbb115b3a69a11ea839e05bd780a": {
+    "claim": null,
+    "evidence": {
+      "expected": null,
+      "items": [],
+      "quote": ""
+    },
+    "explanation": "The item amounts sum to 3440, matching the stated subtotal."
+  },
   "10bf1134731a6bf4f461be40dfd8991dfeea7e159ad1980d77e4b8766550230d": {
     "claim": null,
     "evidence": {
@@ -43,6 +61,15 @@
       "quote": ""
     },
     "explanation": "The amounts add to 3640, matching the stated subtotal."
+  },
+  "14c7ba3517ab4be8f85b07b97feb4420b842b8bd06107451b4bc860b4bdda878": {
+    "claim": null,
+    "evidence": {
+      "expected": null,
+      "items": [],
+      "quote": ""
+    },
+    "explanation": "There are no overlaps or travel gaps below the minimums; four beds are enough for four people."
   },
   "171983446347188caa35d4d66bd1d9d2dd2bc8d3100eae5cab09ae3a8efccc3f": {
     "claim": null,
@@ -458,6 +485,15 @@
     },
     "explanation": "Quantity times unit price gives 1800, 560 and 1280, which sum to 3640. The stated subtotal of 3760 is different."
   },
+  "917cded2327de02dd4af0829ed14355fd3a0e5453fc38ea7a32277ade57d54ec": {
+    "claim": "CONFLICTS_WITH_NEED",
+    "evidence": {
+      "expected": null,
+      "items": [],
+      "quote": "The view is worth the 300 steps, and there is a tea stall at the top."
+    },
+    "explanation": "The listing says reaching the view involves 300 steps, which conflicts with the stated need."
+  },
   "91d34e50eed040fd1234bdcd3a152087151d910a8b74321a91941295f19c91d5": {
     "claim": "CONFLICTS_WITH_NEED",
     "evidence": {
@@ -607,6 +643,15 @@
       "quote": "\"end\": \"12:45\", \"place\": \"Sheesh Bagh Palace\", \"start\": \"10:45\"}, {\"area\": \"Old City\", \"end\": \"12:45\", \"place\": \"Lassi and Kachori Corner\", \"start\": \"12:00\""
     },
     "explanation": "Sheesh Bagh Palace runs 10:45–12:45 and overlaps with Lassi and Kachori Corner, scheduled 12:00–12:45."
+  },
+  "de33ebd7ad7b99c15ecab3e662a2f1e6b63f700836572bb8221486736b34c143": {
+    "claim": "CLOSED",
+    "evidence": {
+      "expected": null,
+      "items": [],
+      "quote": "09:30 to 17:00"
+    },
+    "explanation": "The visit from 05:00 to 06:00 is outside the listed opening hours."
   },
   "df3a4905bd8860887b3de4c54932c4b14b06e56f053caed0cfe32f2a52cdeedd": {
     "claim": null,

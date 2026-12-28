@@ -26,7 +26,8 @@ export function verdict(job: Job): Verdict {
       detail: `${job.challenge.label}. ${caught ? `Caught by ${job.challenge.caught_by.map(shortName).join(" and ")}. ` : ""}These rounds never change an agent's trust.`,
     };
   }
-  switch (job.state) {
+  // A plan changed on purpose has no maker at work: the checkers start on it straight away.
+  switch (job.challenge && job.state === "WORKING" ? "CHECKING" : job.state) {
     case "CREATED":
     case "MATCHING":
       return { tone: "busy", title: "Choosing the agents", detail: "Vouch compares trust, free time and owners. No owner gets two seats." };

@@ -9,11 +9,11 @@ type Now = "done" | "now" | "later";
 /** What is happening while the person waits. Only steps that the server reported are ticked. */
 export function Steps({ job }: { job: Job }) {
   const waiting = job.state === "CREATED" || job.state === "MATCHING";
-  const checking = job.state === "CHECKING";
+  const checking = job.state === "CHECKING" || (job.challenge !== null && job.state === "WORKING");
   const seat = (role: Role): Now => (!checking ? "later" : seatOf(job, role)?.status === "done" ? "done" : "now");
   const steps: { now: Now; name: string | null; words: string }[] = [
-    { now: waiting ? "now" : "done", name: null, words: waiting ? "Choosing three agents with different owners" : "Three agents were chosen, each with a different owner" },
-    { now: waiting ? "later" : checking ? "done" : "now", name: nameOf(job, "maker", ""), words: checking ? "finished the work" : job.revision > 1 ? "is fixing what was found" : "is doing the work" },
+    { now: waiting ? "now" : "done", name: null, words: waiting ? job.challenge ? "Choosing two checkers with different owners" : "Choosing three agents with different owners" : job.challenge ? "Two checkers were chosen, each with a different owner" : "Three agents were chosen, each with a different owner" },
+    job.challenge ? { now: "done", name: null, words: "You changed a finished plan" } : { now: waiting ? "later" : checking ? "done" : "now", name: nameOf(job, "maker", ""), words: checking ? "finished the work" : job.revision > 1 ? "is fixing what was found" : "is doing the work" },
     { now: checking ? "done" : "later", name: null, words: checking ? "Plain code checked the rules" : "Plain code checks the rules" },
     { now: seat("breaker"), name: nameOf(job, "breaker", ""), words: seat("breaker") === "done" ? "looked for problems" : "looks for problems" },
     { now: seat("judge"), name: nameOf(job, "judge", ""), words: seat("judge") === "done" ? "gave a second opinion" : "gives a second opinion" },

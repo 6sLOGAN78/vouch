@@ -2,7 +2,7 @@
 .shell { --side: 244px; --rail: #08090A; display: grid; grid-template-columns: var(--side) minmax(0, 1fr); height: 100dvh; background: var(--rail); font-size: 0.875rem; }
 .shell.is-collapsed { --side: 60px; }
 .shell-page { position: relative; display: flex; flex-direction: column; min-width: 0; margin: 8px 8px 8px 0; overflow: hidden; border: 1px solid var(--edge); border-radius: 12px; background: linear-gradient(#0F1012, #0B0C0D 420px); }
-.shell-main { flex: 1; min-height: 0; width: 100%; overflow-y: auto; outline: 0; scrollbar-width: thin; scrollbar-color: var(--edge-strong) transparent; }
+.shell-main { position: relative; flex: 1; min-height: 0; width: 100%; overflow-y: auto; outline: 0; scrollbar-width: thin; scrollbar-color: var(--edge-strong) transparent; }
 .skip-link { position: fixed; z-index: 80; top: 10px; left: 10px; padding: 12px 18px; border-radius: 8px; background: var(--ink); color: var(--canvas); font-weight: 600; transform: translateY(-200%); }
 .skip-link:focus { transform: none; }
 .icon-button { display: inline-grid; place-items: center; flex: none; width: 32px; height: 32px; border-radius: 8px; color: var(--ink-soft); cursor: pointer; }

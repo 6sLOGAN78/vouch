@@ -35,6 +35,14 @@
     "reason": "Listing says visitors climb to the balcony, conflicting with the need that mother can't climb stairs. Visit is within opening hours.",
     "verdict": "fail"
   },
+  "2895e2767b15dfe6d8fad57ad5dedfe78378828cdd63b30690c27044b11a96eb": {
+    "reason": "Listing says 'view is worth the 300 steps' while the need is a mother who can't climb stairs, so a stated need cannot be met.",
+    "verdict": "fail"
+  },
+  "2999c7b14b3d2524dba9771adda006dd649e0b624e1330e6587b56e315832202": {
+    "reason": "Each line matches quantity times unit price (800+120+200+600+1000+720) and the sum equals the stated subtotal 3440.",
+    "verdict": "pass"
+  },
   "2cbaa3878f93689aea91a4e5d7f010bf2abfe0e3f087d0f776a4467685d97a3f": {
     "reason": "The item amounts sum to 1,240, matching the stated subtotal.",
     "verdict": "pass"
@@ -73,6 +81,10 @@
   },
   "3e20a9de97ff2082982082083315fee7ef7513bc068ca541c3cd758784cf335e": {
     "reason": "Stated subtotal is 2200. The items sum to 800 + 400 + 1000 = 2200, so the total matches.",
+    "verdict": "pass"
+  },
+  "41990e1213381114a89305c342c5dbab96ffd13fd89de292c988667ebd6a348f": {
+    "reason": "No visit intervals overlap. Gaps are sufficient: 10 minutes same-area is enough, and all different-area gaps exceed 30 minutes. Beds_tonight equals people, so no missing bed.",
     "verdict": "pass"
   },
   "42b732073d012eb7c845af7555a6296e3561299fbbb5c44f003522c7d5cd841c": {
@@ -159,6 +171,10 @@
     "reason": "Four items at 2600 each total 10400, not the stated subtotal of 10000.",
     "verdict": "fail"
   },
+  "892f86c314ee788edf5af8c855358d744293457fdb602da59c57c2af5aa27d48": {
+    "reason": "4 beds for 4 people; no visit overlaps; smallest cross-area gap is 30 min (08:45-09:15, 14:00-14:30) and same-area gaps are 15 and 30 min.",
+    "verdict": "pass"
+  },
   "8aa6572f1c5d4cb359a131d2674381ecb6c5544609a641e28e171ed3548277c7": {
     "reason": "The visit is within opening hours, and the listing does not say stairs are required.",
     "verdict": "pass"
@@ -205,6 +221,10 @@
   },
   "a58d3404cd1174ff2903807f46e37b45bbb31374be49decbd331bc8ab7969b35": {
     "reason": "Listing says visitors go down five storeys on foot and back up, which conflicts with the need to avoid stairs.",
+    "verdict": "fail"
+  },
+  "b12ed25daeda896aceeb88848b162276924d7782494110114b03dba7c2ba0384": {
+    "reason": "The visit is 05:00 to 06:00, but the listing's opening hours are 09:30 to 17:00. The visit is not fully inside opening hours, so it is closed.",
     "verdict": "fail"
   },
   "b1e42083c695b258758a5d88f47714d2ce4cfc6ef7acf168bf9c742fff49f350": {

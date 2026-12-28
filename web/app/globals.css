@@ -443,10 +443,15 @@ body {
     bottom: 8px;
     left: calc(var(--from) * 100%);
     width: calc(var(--span) * 100%);
-    padding: 8px;
-    font-size: 0.8125rem;
-    overflow-wrap: anywhere;
+    padding: 7px 6px;
+    font-size: 0.75rem;
+    line-height: 1.3;
+    overflow-wrap: break-word;
   }
+  .visit[data-tone="problem"], .visit[data-tone="new"] { flex-direction: column; gap: 2px; }
+  /* An hour or less is too narrow to read across, so the name runs down the block. */
+  .visit[data-narrow] { padding: 6px 3px; font-size: 0.6875rem; line-height: 1.15; }
+  .visit[data-narrow] > span:last-child { max-height: 100%; overflow: hidden; writing-mode: vertical-rl; }
   .hour-lines {
     background-image: linear-gradient(to right, var(--color-edge) 1px, transparent 1px);
     background-size: calc(100% / var(--hours)) 100%;
