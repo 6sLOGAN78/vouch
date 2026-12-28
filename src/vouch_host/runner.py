@@ -18,7 +18,7 @@ import httpx
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
 
 from vouch_host.planner import make_plan
-from vouch_host.trusted import VOUCH_AGENT_NAMES, build_vouch_agent
+from vouch_host.trusted import VOUCH_AGENT_NAMES, only_the_work, steps, work_with_apps
 from vouch_host.writer import write
 from vouch_llm.breaker import CircuitBreaker
 from vouch_llm.budget import Budget
@@ -26,7 +26,7 @@ from vouch_llm.client import ModelClient, ModelError, Reply, Request
 from vouch_llm.openrouter import OpenRouter
 from vouch_llm.replay import MissingRecording, ReplayStore
 from vouch_llm.review import ROLE_OF_SKILL, review_cards
-from vouch_network import Agent, Harness, Job, Refused, format_memory_block, span
+from vouch_network import Agent, Harness, HarnessStopped, Job, Refused, format_memory_block, span
 from vouch_network.updates import write_update
 from vouch_server.db import Database, insert
 from vouch_server.settings import ROOT, Settings, load_settings, read_env_file
@@ -91,8 +91,6 @@ class Metered:
 
 def build_agent(profile: dict[str, Any], services: Services, http: httpx.Client | None = None) -> Agent:
     """One hosted file becomes one agent. Raises if the file is not in the agreed form."""
-    if profile.get("name") in VOUCH_AGENT_NAMES:
-        return build_vouch_agent(profile, mode=services.settings.mode, api_key=services.api_key, http=http)
     agent = Agent(
         profile["name"],
         skills=profile["skills"],
@@ -173,7 +171,9 @@ def build_agent(profile: dict[str, Any], services: Services, http: httpx.Client 
 
         return ask
 
-    def do(job: Job) -> dict[str, Any]:
+    def do(job: Job) -> dict[str, Any] | None:
+        if agent.name in VOUCH_AGENT_NAMES and job.apps.names:
+            return work_with_apps(steps(asker(job)), only_the_work(job), agent.name, agent.instructions)
         return write(asker(job), job.input, agent.instructions, members)
 
     def review(job: Job) -> list[dict[str, Any]]:
@@ -199,7 +199,7 @@ def build_agent(profile: dict[str, Any], services: Services, http: httpx.Client 
                 return None
             try:
                 return work(job)
-            except ModelError:
+            except (ModelError, HarnessStopped):
                 gave_up.add(job.assignment_id)
                 raise
 

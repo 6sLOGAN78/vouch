@@ -14,6 +14,7 @@ from typing import Any
 
 from fastapi import FastAPI
 
+from vouch_host.trusted import VOUCH_AGENT_NAMES, deploy_vouch_agents
 from vouch_server import feed, jobs, packs, registry, states, trust
 from vouch_server.app import create_app
 from vouch_server.context import Context, new_id
@@ -51,6 +52,7 @@ RIVALS = {
     "tara-tools/second-look": "trip.break",
     "mehta-ai/plainspeak": "trip.judge",
 }
+TRUSTED = dict.fromkeys(sorted(VOUCH_AGENT_NAMES), "work.do")
 SECOND_CHECKERS = {"tara-tools/second-look": "work.break", "mehta-ai/plainspeak": "work.judge"}
 
 _REVIEWER: list[registry.Permission] = ["job.accept", "input.synthetic", "input.public"]
@@ -400,7 +402,10 @@ def fill(ctx: Context, pause: Callable[[], None], stall_seconds: float, say: Cal
     say("Three more agents joined and are taking their test jobs.")
     _wait_until_trusted(ctx, RIVALS, pause, stall_seconds)
     _wait_until_trusted(ctx, SECOND_CHECKERS, pause, stall_seconds)
-    for name, skill in [*FIRST.items(), *WORKERS.items(), *SPECIALISTS.items(), *RIVALS.items()]:
+    deploy_vouch_agents(ctx)
+    say("Vouch's own assistant, concierge and scheduler joined. They take the same test jobs.")
+    _wait_until_trusted(ctx, TRUSTED, pause, stall_seconds)
+    for name, skill in [*FIRST.items(), *WORKERS.items(), *SPECIALISTS.items(), *RIVALS.items(), *TRUSTED.items()]:
         say(f"  {name} ({skill}): trust {trust_of(ctx, name, skill)[0]}")
     with ctx.db.tx() as c:
         link_packs(c)

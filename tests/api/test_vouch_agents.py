@@ -10,7 +10,8 @@ import pytest
 from fastapi.testclient import TestClient
 
 from tests import scripted
-from vouch_host.trusted import VOUCH_AGENT_NAMES, build_vouch_agent, deploy_vouch_agents
+from tests.api.scripted_vouch import build_vouch_agent
+from vouch_host.trusted import APP_GUIDE, VOUCH_AGENT_NAMES, deploy_vouch_agents
 from vouch_network import Agent
 from vouch_server import events, matcher
 from vouch_server.apps.sandbox import APPS
@@ -48,9 +49,7 @@ def _setup_vouch_and_checkers(
     vouch_agents: dict[str, Agent] = {}
     for name, aid in ids.items():
         profile = json.loads((tmp_path / "hosted" / f"{aid}.json").read_text())
-        vouch_agents[name] = build_vouch_agent(
-            profile, mode="replay", http=TestClient(web.app, base_url=ORIGIN), clock=clock
-        )
+        vouch_agents[name] = build_vouch_agent(profile, http=TestClient(web.app, base_url=ORIGIN), clock=clock)
 
     breaker = _outside_agent(
         web,
@@ -289,9 +288,18 @@ def test_vouch_agent_bounded_loop_stops_on_repeated_tool_or_step_limit(
     loop_call = {"tool": "add_up", "arguments": {"expression": "2 + 2"}}
     agent = build_vouch_agent(
         profile,
-        mode="replay",
         http=TestClient(web.app, base_url=ORIGIN),
         clock=clock,
         model_override=lambda *_: loop_call,
     )
     assert agent.step() is False
+
+
+def test_the_app_guide_names_every_action_the_agents_may_use() -> None:
+    for app in ("swiggy", "zomato", "makemytrip", "uber", "calendar"):
+        for name, action in APPS[app].actions.items():
+            if action.kind == "change" and not name.startswith("prepare_"):
+                continue
+            line = next(x for x in APP_GUIDE.replace(",\n ", ",").splitlines() if f'"{app}"' in x and f'"{name}"' in x)
+            assert ("read_app" if action.kind == "read" else "propose_app") in line
+            assert all(f'"{field}"' in line for field, f in action.schema.model_fields.items() if f.is_required())

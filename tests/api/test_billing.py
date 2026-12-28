@@ -17,8 +17,9 @@ import pytest
 from fastapi.testclient import TestClient
 
 from tests import scripted
+from tests.api.scripted_vouch import build_vouch_agent
 from tests.api.test_network import new_agent
-from vouch_host.trusted import build_vouch_agent, deploy_vouch_agents
+from vouch_host.trusted import deploy_vouch_agents
 from vouch_network import Agent
 from vouch_server import billing, events
 from vouch_server.app import tidy
@@ -162,9 +163,7 @@ def test_builtin_checkout_ledger_hold_charge_release_and_append_only_immutabilit
     vouch_agents = []
     for aid in vouch_ids.values():
         profile = json.loads((tmp_path / "hosted" / f"{aid}.json").read_text())
-        vouch_agents.append(
-            build_vouch_agent(profile, mode="replay", http=TestClient(web.app, base_url=ORIGIN), clock=clock)
-        )
+        vouch_agents.append(build_vouch_agent(profile, http=TestClient(web.app, base_url=ORIGIN), clock=clock))
     for _ in range(4):
         for va in vouch_agents:
             va.step()
@@ -257,9 +256,7 @@ def test_no_double_charge_under_retries_and_concurrent_requests(
     vouch_agents = []
     for aid in vouch_ids.values():
         profile = json.loads((tmp_path / "hosted" / f"{aid}.json").read_text())
-        vouch_agents.append(
-            build_vouch_agent(profile, mode="replay", http=TestClient(web.app, base_url=ORIGIN), clock=clock)
-        )
+        vouch_agents.append(build_vouch_agent(profile, http=TestClient(web.app, base_url=ORIGIN), clock=clock))
     for _ in range(4):
         for va in vouch_agents:
             va.step()
