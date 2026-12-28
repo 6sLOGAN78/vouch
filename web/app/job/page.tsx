@@ -19,6 +19,7 @@ import { showToast } from "@/components/ui/Toast";
 import { Checks } from "@/components/work/Checks";
 import { Decision, type Act } from "@/components/work/Decision";
 import { Activity, fieldOfJob, Info } from "@/components/work/Info";
+import { Orders } from "@/components/work/Orders";
 import { PlanView } from "@/components/work/PlanView";
 import { DocSkeleton, Steps } from "@/components/work/Steps";
 import { JobTrace } from "@/components/work/Trace";
@@ -75,6 +76,7 @@ function JobScreen() {
     setTab("work");
     requestAnimationFrame(() => [...document.querySelectorAll(".part h3")].find((h) => h.textContent?.startsWith(heading))?.scrollIntoView({ block: "center" }));
   };
+  const asking = (asked?.approvals ?? []).filter((a) => a.status === "pending");
   const tabs = [
     { value: "work" as const, name: "Overview", Icon: FileText },
     ...(job.type === "task" ? [{ value: "file" as const, name: "Your file", Icon: ScrollText }] : []),
@@ -92,7 +94,9 @@ function JobScreen() {
         </Tabs.List>
         <Heading job={job} busy={busy !== null} onStop={() => act("stop")} onInfo={() => setInfo((on) => !on)} />
 
-        {(asked?.approvals ?? []).filter((a) => a.status === "pending").map((a) => <ApprovalCard key={a.id} approval={a} pending={decide.isPending} onDecision={(which, decision) => decide.mutate({ id: which, decision }, { onError: failed })} />)}
+        {asking.map((a) => <ApprovalCard key={a.id} approval={a} pending={decide.isPending} onDecision={(which, decision) => decide.mutate({ id: which, decision }, { onError: failed })} />)}
+
+        {job.type === "task" && user ? <Orders job={job} working={working} /> : null}
 
         <Tabs.Panel value="work">
           {job.type === "task" && job.brief.ask !== job.title ? <p className="job-ask">{job.brief.ask}</p> : null}
@@ -106,7 +110,7 @@ function JobScreen() {
         <Tabs.Panel value="activity"><Activity job={job} /></Tabs.Panel>
         <Tabs.Panel value="trace"><JobTrace job={job.id} live={working} who={(s) => (s.kind === "agent" ? job.crew.find((c) => c.assignment_id === s.assignment_id)?.agent.name.split("/")[1] ?? null : null)} /></Tabs.Panel>
 
-        <Decision job={job} busy={busy} onAct={act} />
+        {asking.length > 0 && working ? null : <Decision job={job} busy={busy} onAct={act} />}
       </Tabs.Root>
       <Info job={job} onAll={() => setTab("activity")} />
     </div>

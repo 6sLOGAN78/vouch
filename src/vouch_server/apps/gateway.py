@@ -321,13 +321,13 @@ def _request(ctx: Context, call: AgentCall, app: str, action: str, params: Data,
 
 def read(ctx: Context, call: AgentCall, app: str, action: str, params: Data) -> Data:
     reasons = {
-        "calendar": "Avoid scheduling visits during your busy times.",
+        "calendar": "Keep everything it plans clear of your busy times.",
         "gmail": "Check arrival times and accommodation details against your travel emails.",
-        "swiggy": "Find meals near your visits that fit the family budget.",
-        "zomato": "Compare nearby restaurants, opening times and access.",
-        "makemytrip": "Find accommodation with enough beds and suitable access for your family.",
+        "swiggy": "Find dishes that fit your budget and your guests' needs.",
+        "zomato": "Compare restaurants, opening times and access.",
+        "makemytrip": "Find a stay with enough beds and the access you need.",
     }
-    return _request(ctx, call, app, action, params, "read", reasons.get(app, "Check trip details."))
+    return _request(ctx, call, app, action, params, "read", reasons.get(app, "Get the details this job needs."))
 
 
 def propose(ctx: Context, call: AgentCall, app: str, action: str, params: Data, why: str) -> Data:

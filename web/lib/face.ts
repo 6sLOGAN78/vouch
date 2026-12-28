@@ -34,11 +34,14 @@ function hash(text: string): number {
   return h >>> 0;
 }
 
-// These two came out almost the same as agents they are often shown beside, so they get a look of their own.
+// Agents often shown side by side get a look of their own, so nobody mixes them up.
 // A Map, because owners pick names freely and "constructor" would be found on a plain object.
 const CHOSEN = new Map<string, { finish: number; shape: number; eyes: Eyes }>([
   ["atlas", { finish: 4, shape: 3, eyes: "scan" }],
   ["fairview", { finish: 2, shape: 0, eyes: "wide" }],
+  ["assistant", { finish: 4, shape: 3, eyes: "bars" }],
+  ["concierge", { finish: 1, shape: 2, eyes: "dots" }],
+  ["scheduler", { finish: 2, shape: 2, eyes: "scan" }],
 ]);
 
 export function faceOf(name: string): FaceParts {

@@ -1,29 +1,4 @@
-import type {
-  Agent,
-  AgentDetail,
-  Approval,
-  AttackReport,
-  Avatar,
-  Brief,
-  ConnectedApp,
-  Evaluation,
-  FeedPage,
-  FeedPost,
-  Job,
-  JobSummary,
-  Meta,
-  Monitoring,
-  NewHostedAgent,
-  Notification,
-  PostComment,
-  Problem,
-  Skill,
-  SkillPack,
-  TraceRun,
-  TraceSpan,
-  User,
-  WorkBrief,
-} from "@/lib/types";
+import type { Agent, AgentDetail, Approval, AttackReport, Avatar, BillingMe, Brief, CheckoutSession, ConnectedApp, Evaluation, FeedPage, FeedPost, Job, JobSummary, Meta, Monitoring, NewHostedAgent, Notification, PostComment, PreparedAction, Problem, ScheduledTask, Skill, SkillPack, TraceRun, TraceSpan, User, VouchAgents, WorkBrief } from "@/lib/types";
 
 const DEFAULT_TIMEOUT_MS = 15_000;
 
@@ -202,7 +177,7 @@ export const api = {
   listJobs: (signal?: AbortSignal) => request<{ jobs: JobSummary[] }>("/v1/jobs", { signal }),
   createJob: (body: { brief: Brief; challenge?: "steps" }) =>
     request<Job>("/v1/jobs", { method: "POST", body }),
-  createWork: (brief: WorkBrief) => request<Job>("/v1/work", { method: "POST", body: { brief } }),
+  createWork: (brief: WorkBrief, tier?: "vouch") => request<Job>("/v1/work", { method: "POST", body: tier ? { brief, tier } : { brief } }),
   getJob: (id: string, signal?: AbortSignal) =>
     request<Job>(`/v1/jobs/${encodeURIComponent(id)}`, { signal }),
   fixJob: (id: string) => request<Job>(`/v1/jobs/${encodeURIComponent(id)}/fix`, { method: "POST" }),
@@ -292,6 +267,18 @@ export const api = {
     request<Approval>(`/v1/approvals/${encodeURIComponent(id)}/deny`, { method: "POST" }),
 
   // Notifications and monitoring
+  // Vouch's own agents, orders that wait for a person, repeating jobs and the plan
+  getVouchAgents: (signal?: AbortSignal) => request<VouchAgents>("/v1/vouch-agents", { signal }),
+  listPrepared: (jobId: string, signal?: AbortSignal) => request<{ prepared_actions: PreparedAction[] }>(`/v1/prepared-actions?job_id=${encodeURIComponent(jobId)}`, { signal }),
+  approvePrepared: (p: PreparedAction) =>
+    request<PreparedAction>(`/v1/prepared-actions/${encodeURIComponent(p.id)}/approve`, { method: "POST", body: { expected_total_inr: p.total_inr, expected_address: p.address, expected_items_hash: p.items_hash } }),
+  cancelPrepared: (id: string) => request<PreparedAction>(`/v1/prepared-actions/${encodeURIComponent(id)}/cancel`, { method: "POST" }),
+  getBilling: (signal?: AbortSignal) => request<BillingMe>("/v1/billing/me", { signal }),
+  startCheckout: (product: CheckoutSession["product"]) => request<CheckoutSession>("/v1/billing/checkout", { method: "POST", body: { product } }),
+  finishCheckout: (id: string) => request<unknown>(`/v1/billing/checkout/${encodeURIComponent(id)}/complete`, { method: "POST" }),
+  listSchedules: (signal?: AbortSignal) => request<{ schedules: ScheduledTask[] }>("/v1/schedules", { signal }),
+  addSchedule: (body: { title: string; brief: WorkBrief; cadence: ScheduledTask["cadence"]; tier: "vouch" }) => request<ScheduledTask>("/v1/schedules", { method: "POST", body }),
+  cancelSchedule: (id: string) => request<ScheduledTask>(`/v1/schedules/${encodeURIComponent(id)}/cancel`, { method: "POST" }),
   listNotifications: (signal?: AbortSignal) =>
     request<{ unread: number; notifications: Notification[] }>("/v1/notifications", { signal }),
   markNotificationsRead: (ids: string[]) =>

@@ -5,7 +5,7 @@ import { useInfiniteQuery, useMutation, useQuery, useQueryClient, type InfiniteD
 import { api, isApiError } from "@/lib/api";
 import { keepLooks } from "@/lib/looks";
 import { isJobUnfinished } from "@/lib/format";
-import type { AttackReport, Brief, Avatar, ConnectedApp, FeedPage, FeedPost, Job, NewHostedAgent, User, WorkBrief } from "@/lib/types";
+import type { AttackReport, Brief, Avatar, ConnectedApp, CheckoutSession, FeedPage, FeedPost, Job, NewHostedAgent, PreparedAction, ScheduledTask, User, WorkBrief } from "@/lib/types";
 
 export const queryKeys = {
   meta: ["meta"] as const,
@@ -23,6 +23,10 @@ export const queryKeys = {
   packs: ["packs"] as const,
   trace: (job: string) => ["trace", job] as const,
   publicName: ["public-name"] as const,
+  vouchAgents: ["vouch-agents"] as const,
+  prepared: (jobId: string) => ["prepared", jobId] as const,
+  billing: ["billing"] as const,
+  schedules: ["schedules"] as const,
 };
 
 /** Tracks browser tab visibility so background tabs never poll. */
@@ -215,7 +219,7 @@ export function useCreateJob() {
 export function useCreateWork() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: (brief: WorkBrief) => api.createWork(brief),
+    mutationFn: ({ tier, ...brief }: WorkBrief & { tier?: "vouch" }) => api.createWork(brief, tier),
     onSuccess: (job) => {
       qc.setQueryData(queryKeys.job(job.id), job);
       void qc.invalidateQueries({ queryKey: queryKeys.jobs });
@@ -480,4 +484,54 @@ export function usePackActions() {
 
 export function useAttack() {
   return useMutation({ mutationFn: (id: AttackReport["id"]) => api.runAttack(id) });
+}
+
+// ---------------------------------------------------------------- Vouch's own agents, orders, repeating jobs, plan
+
+export function useVouchAgents() {
+  return useQuery({ queryKey: queryKeys.vouchAgents, queryFn: ({ signal }) => api.getVouchAgents(signal) });
+}
+
+/** What the agents prepared for this job. It changes when an agent prepares something or a person decides. */
+export function usePrepared(jobId: string, enabled: boolean, poll: boolean) {
+  const visible = useDocumentVisible();
+  return useQuery({ queryKey: queryKeys.prepared(jobId), queryFn: ({ signal }) => api.listPrepared(jobId, signal), enabled, refetchInterval: visible && poll ? 1500 : false });
+}
+
+export function usePreparedDecision(jobId: string) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: ({ action, yes }: { action: PreparedAction; yes: boolean }) => (yes ? api.approvePrepared(action) : api.cancelPrepared(action.id)),
+    onSettled: () => { void qc.invalidateQueries({ queryKey: queryKeys.prepared(jobId) }); void qc.invalidateQueries({ queryKey: queryKeys.job(jobId) }); },
+  });
+}
+
+export function useBilling(enabled: boolean) {
+  return useQuery({ queryKey: queryKeys.billing, queryFn: ({ signal }) => api.getBilling(signal), enabled });
+}
+
+/** The built-in test checkout: no card, no real money. With Stripe's test mode the person goes to Stripe's own page. */
+export function useCheckout() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async (product: CheckoutSession["product"]) => {
+      const checkout = await api.startCheckout(product);
+      if (checkout.checkout_url) window.location.assign(checkout.checkout_url);
+      else await api.finishCheckout(checkout.checkout_id);
+    },
+    onSuccess: () => void qc.invalidateQueries({ queryKey: queryKeys.billing }),
+  });
+}
+
+export function useSchedules(enabled: boolean) {
+  return useQuery({ queryKey: queryKeys.schedules, queryFn: ({ signal }) => api.listSchedules(signal), enabled });
+}
+
+export function useScheduleControl() {
+  const qc = useQueryClient();
+  const done = { onSuccess: () => void qc.invalidateQueries({ queryKey: queryKeys.schedules }) };
+  return {
+    add: useMutation({ mutationFn: ({ brief, cadence }: { brief: WorkBrief; cadence: ScheduledTask["cadence"] }) => api.addSchedule({ title: brief.ask.slice(0, 120), brief, cadence, tier: "vouch" }), ...done }),
+    cancel: useMutation({ mutationFn: (id: string) => api.cancelSchedule(id), ...done }),
+  };
 }

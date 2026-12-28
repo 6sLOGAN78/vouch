@@ -33,6 +33,7 @@ export default function SignInScreen() {
       {error ? <div className="mb-4"><ErrorPanel error={error} /></div> : null}
       {meta?.local_demo ? <><Button variant="primary" className="w-full" loading={demo.isPending} onClick={() => demo.mutate(undefined, { onSuccess: () => router.push("/jobs/"), onError: setError })}>Continue as demo user</Button></> : null}
       <Button variant={meta?.local_demo ? "secondary" : "primary"} className="mt-2 w-full" loading={guest.isPending} onClick={() => guest.mutate(undefined, { onError: setError })}>Go in without an account</Button>
+      {meta?.google_signin ? <a className="enter-google" href="/v1/auth/google/start">Continue with Google</a> : null}
       <p className="enter-or">or use an email</p>
       <form onSubmit={send}>
         <Field label="Email" htmlFor="email"><TextInput id="email" type="email" autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)} placeholder="name@example.com" /></Field>

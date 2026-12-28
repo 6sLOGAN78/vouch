@@ -303,3 +303,28 @@ def test_the_app_guide_names_every_action_the_agents_may_use() -> None:
             line = next(x for x in APP_GUIDE.replace(",\n ", ",").splitlines() if f'"{app}"' in x and f'"{name}"' in x)
             assert ("read_app" if action.kind == "read" else "propose_app") in line
             assert all(f'"{field}"' in line for field, f in action.schema.model_fields.items() if f.is_required())
+
+
+def test_a_person_who_does_not_answer_holds_up_nobody_else(
+    web: TestClient, sign_in: Any, tmp_path: Path, clock: Any, ctx: Context
+) -> None:
+    vouch_agents, checkers, _ = _setup_vouch_and_checkers(web, sign_in, tmp_path, clock, ctx)
+    concierge = vouch_agents["vouch/concierge"]
+    for _ in range(4):
+        for a in (concierge, *checkers):
+            a.step()  # earn trust first
+    clock.now += 15
+    for a in (concierge, *checkers):
+        a.client.post("/v1/jobs/claim", {"agent_id": a.id})  # online
+    asked = []
+    for n in (81, 82):
+        person = TestClient(web.app, base_url=ORIGIN, headers={"Origin": ORIGIN}, client=(f"127.0.0.{n}", 1234))
+        person.post("/v1/auth/guest").raise_for_status()
+        person.post("/v1/connections/swiggy", json={"scopes": list(APPS["swiggy"].actions)}).raise_for_status()
+        body = {"brief": VOUCH_EXAMPLES[0].model_dump(mode="json"), "tier": "vouch"}
+        asked.append((person, person.post("/v1/work", json=body).raise_for_status().json()["id"]))
+    for _ in range(6):  # it asks the first person, who never answers, and must go on to the second
+        concierge.step()
+    for person, job_id in asked:
+        waiting = person.get(f"/v1/approvals?job_id={job_id}").json()["approvals"]
+        assert [a["status"] for a in waiting] == ["pending"]

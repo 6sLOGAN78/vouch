@@ -125,7 +125,9 @@ def _dice(c: sqlite3.Connection, ctx: Context, job: dict[str, Any], agent: dict[
 
 
 def claim(c: sqlite3.Connection, ctx: Context, agent: dict[str, Any]) -> dict[str, Any] | None:
-    """The agent's next piece of work. Asking twice returns the same work, so a restart loses nothing."""
+    """The agent's next piece of work. Asking twice returns the same work, so a restart loses nothing.
+
+    Work that waits for a person's answer is passed over, so one slow person never holds up everyone else's jobs."""
     if network_stopped(c):
         return None
     now = ctx.now()
@@ -133,8 +135,12 @@ def claim(c: sqlite3.Connection, ctx: Context, agent: dict[str, Any]) -> dict[st
         c,
         """SELECT x.*, j.is_test FROM assignments x JOIN jobs j ON j.id = x.job_id
            WHERE x.agent_id = ? AND x.status IN ('waiting','working')
-             AND x.expires_at > ? AND x.submission IS NULL ORDER BY x.created_at LIMIT 1""",
+             AND x.expires_at > ? AND x.submission IS NULL
+             AND NOT EXISTS (SELECT 1 FROM approvals p WHERE p.job_id = x.job_id AND p.agent_id = x.agent_id
+                             AND p.status = 'pending' AND p.expires_at > ?)
+           ORDER BY x.created_at LIMIT 1""",
         agent["id"],
+        now,
         now,
     )
     if seat is None:

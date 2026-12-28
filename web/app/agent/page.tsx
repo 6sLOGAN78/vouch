@@ -87,7 +87,7 @@ function Profile({ agent: a }: { agent: AgentDetail }) {
         <h2>It may</h2>
         <ul className="can">{a.permissions.map((p) => <li key={p}><ShieldCheck aria-hidden="true" />{CAN[p] ?? p}</li>)}</ul>
         <h2>It can never</h2>
-        <p className="info-ask">Pay, order, book, send messages or delete. No agent on Vouch can.</p>
+        <p className="info-ask">Pay, send messages or delete. An order or booking is only prepared, and nothing is placed until you approve it.</p>
         {a.mine || user?.role === "admin" ? <Button size="sm" variant={a.status === "active" ? "danger-subtle" : "secondary"} className="mt-6" loading={control.isPending} onClick={() => act(a.status === "active" ? "stop" : "resume")}>{a.status === "active" ? "Stop this agent" : "Start again"}</Button> : null}
       </aside>
       {editing ? <EditAgent agent={a} open onClose={() => setEditing(false)} /> : null}
