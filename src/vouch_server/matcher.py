@@ -8,7 +8,7 @@ from typing import Any
 
 from vouch_server import permissions
 from vouch_server.db import rows
-from vouch_server.settings import SYSTEM_USER, Settings
+from vouch_server.settings import SYSTEM_USER, VOUCH_PRO_AGENTS, Settings
 from vouch_server.trust import shown
 
 OPEN = ("waiting", "working")
@@ -86,9 +86,10 @@ def _excluded(
         return "Belongs to the person who asked"
     if a["owner_id"] in taken:
         return "Its owner already has a seat on this job"
-    if tier == "network" and a["owner_user"] == SYSTEM_USER:
+    is_pro_vouch = a["owner_user"] == SYSTEM_USER and a["name"] in VOUCH_PRO_AGENTS
+    if tier == "network" and is_pro_vouch:
         return "Requires a Vouch agent job (Vouch Pro)"
-    if tier == "vouch" and a["owner_user"] != SYSTEM_USER:
+    if tier == "vouch" and not is_pro_vouch:
         return "Only Vouch agents can take a Vouch agent job"
     if a["level"] < 1:
         return "Not trusted yet: still doing test jobs"

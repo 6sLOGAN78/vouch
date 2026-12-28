@@ -512,7 +512,26 @@ def _vouch_trusted(c: sqlite3.Connection) -> None:
     c.execute("CREATE INDEX schedules_due ON scheduled_tasks(next_run_at) WHERE status='active'")
 
 
-MIGRATIONS = (_base, _feed, _traces, _social, _more_fields, _google, _guest_limits, _memory, _vouch_trusted)
+def _account_delete_cascade(c: sqlite3.Connection) -> None:
+    """Keep credit_ledger append-only while allowing ON DELETE CASCADE when an account is deleted."""
+    c.execute("DROP TRIGGER IF EXISTS credit_ledger_no_delete")
+    c.execute("""CREATE TRIGGER credit_ledger_no_delete BEFORE DELETE ON credit_ledger
+        WHEN EXISTS (SELECT 1 FROM users WHERE id = OLD.user_id)
+        BEGIN SELECT RAISE(ABORT, 'credit_ledger is append-only'); END""")
+
+
+MIGRATIONS = (
+    _base,
+    _feed,
+    _traces,
+    _social,
+    _more_fields,
+    _google,
+    _guest_limits,
+    _memory,
+    _vouch_trusted,
+    _account_delete_cascade,
+)
 
 
 def migrate(c: sqlite3.Connection) -> None:

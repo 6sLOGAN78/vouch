@@ -12,10 +12,11 @@ from vouch_server import events, permissions, trust
 from vouch_server.apps import gateway
 from vouch_server.context import Context, new_id
 from vouch_server.db import dumps, insert, one, prune, rows
+from vouch_server.errors import VouchError
 from vouch_server.jobtypes import kinds
 from vouch_server.lead import end, replace
 from vouch_server.platform import logs
-from vouch_server.settings import SYSTEM_USER
+from vouch_server.settings import GUEST_OPEN_JOBS, SYSTEM_USER
 from vouch_server.states import UNFINISHED, get, move, network_stopped, say, stop_flag
 
 
@@ -371,8 +372,45 @@ def resume_agent(c: sqlite3.Connection, ctx: Context, agent_id: str, by: str) ->
     events.record(c, ctx.now(), "agent_resumed", by, None, agent_id=agent_id)
 
 
+def check_open_job_limit(c: sqlite3.Connection, user_id: str, source_hash: str = "") -> None:
+    """Each job costs model calls, so one person (or guest address) cannot start an endless number at once."""
+    user = one(c, "SELECT email FROM users WHERE id = ?", user_id)
+    if user and str(user["email"]).endswith("@guest.invalid"):
+        stored = one(c, "SELECT source_hash FROM guest_sources WHERE user_id = ?", user_id)
+        sources = sorted({s for s in (source_hash, stored["source_hash"] if stored else "") if s})
+        if sources:
+            marks = ",".join("?" * len(sources))
+            busy = one(
+                c,
+                f"""SELECT COUNT(*) AS n FROM jobs WHERE state IN ('CREATED','MATCHING','WORKING','CHECKING')
+                    AND (requester_id = ? OR requester_id IN (
+                        SELECT user_id FROM guest_sources WHERE source_hash IN ({marks})))""",  # noqa: S608
+                user_id,
+                *sources,
+            )
+        else:
+            busy = one(
+                c,
+                """SELECT COUNT(*) AS n FROM jobs WHERE requester_id = ? AND state IN
+                   ('CREATED','MATCHING','WORKING','CHECKING')""",
+                user_id,
+            )
+    else:
+        busy = one(
+            c,
+            """SELECT COUNT(*) AS n FROM jobs WHERE requester_id = ? AND state IN
+               ('CREATED','MATCHING','WORKING','CHECKING')""",
+            user_id,
+        )
+    if busy and busy["n"] >= GUEST_OPEN_JOBS:
+        raise VouchError(429, "TOO_MANY_JOBS", "Five jobs are already being worked on", "Wait for one, or stop one.")
+
+
 def stop_everything(c: sqlite3.Connection, ctx: Context, by: str, user_id: str = "") -> int:
     """With a user_id, only that person's work stops and only they are refused new work."""
+    from vouch_server import prepared, schedules
+
+    now = float(ctx.now())
     already = network_stopped(c, user_id)
     if not already:
         c.execute("INSERT OR REPLACE INTO flags (name, value) VALUES (?, '1')", (stop_flag(user_id),))
@@ -391,6 +429,8 @@ def stop_everything(c: sqlite3.Connection, ctx: Context, by: str, user_id: str =
            WHERE status IN ('pending', 'allowed') AND (? = '' OR user_id = ?)""",
         (user_id, user_id),
     ).rowcount
+    cancelled_prepared = prepared.cancel_for_stop(c, now, by, user_id)
+    cancelled_schedules = schedules.cancel_for_stop(c, now, by, user_id)
     own_agents = (
         rows(
             c,
@@ -403,9 +443,9 @@ def stop_everything(c: sqlite3.Connection, ctx: Context, by: str, user_id: str =
     )
     for a in own_agents:
         stop_agent(c, ctx, a["id"], "stopped", "Stopped by its owner", by)
-    if not already or open_jobs or revoked or own_agents:
+    if not already or open_jobs or revoked or cancelled_prepared or cancelled_schedules or own_agents:
         event = "own_work_stopped" if user_id else "network_stopped"
-        events.record(c, ctx.now(), event, by, None, jobs=len(open_jobs))
+        events.record(c, now, event, by, None, jobs=len(open_jobs))
         logs.log(event, level="info" if user_id else "warning", jobs=len(open_jobs))
     return len(open_jobs)
 

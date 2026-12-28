@@ -125,7 +125,7 @@ def test_empty_database_and_settings(tmp_path: Path) -> None:
         assert c.execute("PRAGMA journal_mode").fetchone()[0] == "wal"
         assert c.execute("PRAGMA synchronous").fetchone()[0] == 1
         assert c.execute("PRAGMA foreign_keys").fetchone()[0] == 1
-        assert c.execute("PRAGMA busy_timeout").fetchone()[0] == 3000
+        assert c.execute("PRAGMA busy_timeout").fetchone()[0] == 15000
         assert c.execute("PRAGMA foreign_key_check").fetchall() == []
         assert c.execute("SELECT count(*) FROM posts").fetchone()[0] == 0
         c.set_trace_callback(statements.append)

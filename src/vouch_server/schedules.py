@@ -44,11 +44,29 @@ def create(
     cadence: Cadence,
     next_run_at: float | None = None,
     tier: billing.Tier = "vouch",
+    source_hash: str = "",
 ) -> dict[str, Any]:
     refuse_if_stopped(c, user_id)
     now = float(ctx.now())
     billing.require_pro(c, now, user_id, "Scheduled tasks")
-    active = one(c, "SELECT COUNT(*) AS n FROM scheduled_tasks WHERE user_id=? AND status='active'", user_id)
+    user = one(c, "SELECT email FROM users WHERE id = ?", user_id)
+    if user and str(user["email"]).endswith("@guest.invalid"):
+        stored = one(c, "SELECT source_hash FROM guest_sources WHERE user_id = ?", user_id)
+        sources = sorted({s for s in (source_hash, stored["source_hash"] if stored else "") if s})
+        if sources:
+            marks = ",".join("?" * len(sources))
+            active = one(
+                c,
+                f"""SELECT COUNT(*) AS n FROM scheduled_tasks WHERE status='active'
+                    AND (user_id = ? OR user_id IN (
+                        SELECT user_id FROM guest_sources WHERE source_hash IN ({marks})))""",  # noqa: S608
+                user_id,
+                *sources,
+            )
+        else:
+            active = one(c, "SELECT COUNT(*) AS n FROM scheduled_tasks WHERE user_id=? AND status='active'", user_id)
+    else:
+        active = one(c, "SELECT COUNT(*) AS n FROM scheduled_tasks WHERE user_id=? AND status='active'", user_id)
     if active and int(active["n"]) >= MAX_ACTIVE_SCHEDULES:
         raise VouchError(429, "TOO_MANY_SCHEDULES", "You already have ten active scheduled tasks")
     when = float(next_run_at) if next_run_at is not None else now + 60.0
@@ -92,8 +110,29 @@ def cancel(c: sqlite3.Connection, now: float, user_id: str, schedule_id: str) ->
     return _view(updated)
 
 
-def _trigger(c: sqlite3.Connection, ctx: Context, row: dict[str, Any]) -> dict[str, Any]:
+def cancel_for_stop(c: sqlite3.Connection, now: float, by: str, user_id: str = "") -> int:
+    open_items = rows(
+        c,
+        "SELECT id FROM scheduled_tasks WHERE status != 'cancelled' AND (?='' OR user_id=?)",
+        user_id,
+        user_id,
+    )
+    reason = "You stopped all your work" if user_id else "The whole network was stopped"
+    for item in open_items:
+        updated = c.execute(
+            "UPDATE scheduled_tasks SET status='cancelled' WHERE id=? AND status != 'cancelled'",
+            (item["id"],),
+        )
+        if updated.rowcount == 1:
+            events.record(c, now, "SCHEDULE_CANCELLED", by, schedule_id=item["id"], why=reason)
+    return len(open_items)
+
+
+def _trigger(c: sqlite3.Connection, ctx: Context, row: dict[str, Any], source_hash: str = "") -> dict[str, Any]:
+    from vouch_server import seats
+
     now = float(ctx.now())
+    seats.check_open_job_limit(c, row["user_id"], source_hash)
     brief = task.Brief(**json.loads(row["brief"]))
     job = jobs.create(c, ctx, row["user_id"], brief, type_="task", tier=row["tier"], use_apps=True)
     if row["cadence"] == "once":
@@ -114,7 +153,9 @@ def _trigger(c: sqlite3.Connection, ctx: Context, row: dict[str, Any]) -> dict[s
     return job
 
 
-def run_now(c: sqlite3.Connection, ctx: Context, user_id: str, schedule_id: str) -> dict[str, Any]:
+def run_now(
+    c: sqlite3.Connection, ctx: Context, user_id: str, schedule_id: str, *, source_hash: str = ""
+) -> dict[str, Any]:
     refuse_if_stopped(c, user_id)
     now = float(ctx.now())
     billing.require_pro(c, now, user_id, "Scheduled tasks")
@@ -123,7 +164,7 @@ def run_now(c: sqlite3.Connection, ctx: Context, user_id: str, schedule_id: str)
         raise not_found("schedule")
     if row["status"] == "cancelled":
         raise VouchError(409, "SCHEDULE_CANCELLED", "This scheduled task has been cancelled")
-    job = _trigger(c, ctx, row)
+    job = _trigger(c, ctx, row, source_hash)
     updated = one(c, "SELECT * FROM scheduled_tasks WHERE id=?", schedule_id)
     assert updated is not None  # noqa: S101
     return {"schedule": _view(updated), "job_id": job["id"]}
@@ -151,8 +192,9 @@ def run_due(c: sqlite3.Connection, ctx: Context) -> int:
         try:
             _trigger(c, ctx, row)
             triggered += 1
-        except VouchError:
+        except VouchError as e:
             c.execute("ROLLBACK TO run_sched")
-            c.execute("UPDATE scheduled_tasks SET status='paused' WHERE id=?", (row["id"],))
+            if e.code != "TOO_MANY_JOBS":
+                c.execute("UPDATE scheduled_tasks SET status='paused' WHERE id=?", (row["id"],))
         c.execute("RELEASE run_sched")
     return triggered

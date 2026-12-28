@@ -15,15 +15,17 @@ from argon2.exceptions import VerificationError
 from fastapi import Request, Response
 
 from vouch_server import billing, events
-from vouch_server.context import get_context, new_id
+from vouch_server.context import Context, get_context, new_id
 from vouch_server.db import Database, insert, one
 from vouch_server.errors import VouchError
 from vouch_server.platform import logs, metrics
 from vouch_server.platform.notifications import notify
-from vouch_server.settings import SESSION_IDLE_SECONDS, is_loopback
+from vouch_server.settings import SESSION_IDLE_SECONDS, SYSTEM_USER, is_loopback
+from vouch_server.states import stop_flag
 
 _COOKIE = "vouch_session"
 _DEMO = "demo@example.com"
+_DELETED_USER = "u_deleted"
 _GUEST = "@guest.invalid"  # .invalid can never be a real address, so sign-up refuses it: those are ours
 _ABSOLUTE = 86400
 _HASHER = PasswordHasher(type=Type.ID, memory_cost=19456, time_cost=2, parallelism=1)
@@ -295,3 +297,47 @@ def signout(request: Request, response: Response) -> None:
         c.execute("DELETE FROM sessions WHERE token_hash=?", (hashed,))
     response.delete_cookie(_COOKIE, httponly=True, samesite="lax", secure=secure_cookie(request))
     logs.log("signed_out")
+
+
+def delete_user_in_tx(c: Connection, ctx: Context, user_id: str) -> None:
+    """Delete an account and clear its person memory, credits, billing records, prepared orders, and schedules."""
+    from vouch_server import seats
+
+    row = one(c, "SELECT id, email FROM users WHERE id=?", user_id)
+    if row is None:
+        return
+    if user_id in (SYSTEM_USER, _DELETED_USER) or row["email"] == _DEMO:
+        raise VouchError(403, "NOT_ALLOWED", "This account cannot be deleted")
+    now = float(ctx.now())
+    # Stop open jobs (releasing credit holds), revoke approvals, cancel prepared orders & schedules, stop own agents.
+    seats.stop_everything(c, ctx, user_id, user_id)
+    if ctx.memory is not None:
+        ctx.memory.forget_user_in_tx(c, user_id)
+    else:
+        c.execute("DELETE FROM memory_items WHERE scope='person' AND user_id=?", (user_id,))
+        c.execute("DELETE FROM memory_recalls WHERE user_id=?", (user_id,))
+    if one(c, "SELECT 1 AS x FROM jobs WHERE requester_id=?", user_id):
+        if one(c, "SELECT 1 AS x FROM users WHERE id=?", _DELETED_USER) is None:
+            insert(c, "users", id=_DELETED_USER, email="deleted@vouch.invalid", verified=0, created_at=now)
+        c.execute("UPDATE jobs SET requester_id=? WHERE requester_id=?", (_DELETED_USER, user_id))
+    c.execute("UPDATE owners SET user_id=NULL, status='suspended' WHERE user_id=?", (user_id,))
+    c.execute("UPDATE skill_packs SET added_by=NULL WHERE added_by=?", (user_id,))
+    c.execute("DELETE FROM flags WHERE name=?", (stop_flag(user_id),))
+    c.execute("DELETE FROM users WHERE id=?", (user_id,))
+    events.record(c, now, "ACCOUNT_DELETED", "Vouch")
+    logs.log("account_deleted")
+
+
+def delete_account(request: Request, response: Response, user: User) -> None:
+    check_origin(request)
+    ctx = get_context(request)
+    if user.id in (SYSTEM_USER, _DELETED_USER) or user.email == _DEMO:
+        raise VouchError(403, "NOT_ALLOWED", "This account cannot be deleted")
+    with ctx.db.tx() as c:
+        acct = one(c, "SELECT stripe_subscription_id FROM billing_accounts WHERE user_id=?", user.id)
+        sub_id = str(acct["stripe_subscription_id"]) if acct and acct["stripe_subscription_id"] else ""
+    if sub_id:
+        billing._cancel_stripe_subscription(ctx.settings, sub_id)
+    with ctx.db.tx() as c:
+        delete_user_in_tx(c, ctx, user.id)
+    response.delete_cookie(_COOKIE, httponly=True, samesite="lax", secure=secure_cookie(request))

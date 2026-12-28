@@ -186,6 +186,6 @@ The user asked for a hyperspace tunnel in the launch video. It is used once, wit
 - Never write API keys, passwords or private signing keys into files, logs or commits.
 - Work only on the files you were given. Do not edit `SPEC.md` or `IDEA-LOG.md` unless asked.
 - Follow SPEC.md sections 22 to 28 for errors, logs and security. Never log private data, prompts or tokens.
-- Never add a way for an agent to pay, order, book, send messages or delete.
+- An agent may only prepare an order or booking. It is placed, in the sandbox, by the person's approval. No agent can pay, send messages or delete.
 - Report honestly what was tested and what was not.
 - Keep code simple enough for the developer to explain and change in a live call.

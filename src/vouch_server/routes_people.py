@@ -15,7 +15,6 @@ from vouch_server.errors import VouchError, not_found
 from vouch_server.jobtypes import task, trip
 from vouch_server.jobtypes.examples import EXAMPLES, VOUCH_EXAMPLES, is_example, is_vouch_example
 from vouch_server.platform.accounts import User, address_of, check_origin, current_user, rate_limit, source_hash
-from vouch_server.settings import GUEST_OPEN_JOBS
 from vouch_server.states import get, network_stopped
 from vouch_server.views import AGENTS, agent_view, history, job_view, own_job, summary
 
@@ -154,35 +153,7 @@ def new_work(
 
 def _not_too_many(c: Any, user: User, source: str = "") -> None:
     """Each job costs model calls, so one person (or guest address) cannot start an endless number at once."""
-    if user.guest:
-        stored = one(c, "SELECT source_hash FROM guest_sources WHERE user_id = ?", user.id)
-        sources = sorted({s for s in (source, stored["source_hash"] if stored else "") if s})
-        if sources:
-            marks = ",".join("?" * len(sources))
-            busy = one(
-                c,
-                f"""SELECT COUNT(*) AS n FROM jobs WHERE state IN ('CREATED','MATCHING','WORKING','CHECKING')
-                    AND (requester_id = ? OR requester_id IN (
-                        SELECT user_id FROM guest_sources WHERE source_hash IN ({marks})))""",  # noqa: S608
-                user.id,
-                *sources,
-            )
-        else:
-            busy = one(
-                c,
-                """SELECT COUNT(*) AS n FROM jobs WHERE requester_id = ? AND state IN
-                   ('CREATED','MATCHING','WORKING','CHECKING')""",
-                user.id,
-            )
-    else:
-        busy = one(
-            c,
-            """SELECT COUNT(*) AS n FROM jobs WHERE requester_id = ? AND state IN
-               ('CREATED','MATCHING','WORKING','CHECKING')""",
-            user.id,
-        )
-    if busy and busy["n"] >= GUEST_OPEN_JOBS:
-        raise VouchError(429, "TOO_MANY_JOBS", "Five jobs are already being worked on", "Wait for one, or stop one.")
+    seats.check_open_job_limit(c, user.id, source)
 
 
 def _with_limit(act: Any, user: User, source: str = "") -> Any:

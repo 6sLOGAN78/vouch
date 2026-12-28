@@ -522,10 +522,12 @@ class Memory:
         with self.db.tx() as c:
             job = one(
                 c,
-                """SELECT id, type, input, problems, state, updated_at
-                   FROM jobs
-                   WHERE id = ? AND is_test = 0 AND parent_id IS NULL
-                     AND state IN ('ACCEPTED','REJECTED','FAILED')""",
+                """SELECT j.id, j.type, j.input, j.problems, j.state, j.updated_at
+                   FROM jobs j
+                   JOIN users u ON u.id = j.requester_id
+                   WHERE j.id = ? AND j.is_test = 0 AND j.parent_id IS NULL
+                     AND u.verified = 1
+                     AND j.state IN ('ACCEPTED','REJECTED','FAILED')""",
                 job_id,
             )
             if not job:
@@ -599,6 +601,16 @@ class Memory:
 
     def _plan_candidates(self, c: sqlite3.Connection, episode: Row) -> list[CandidateOp]:
         """Built-in rule-based manager over facts Vouch already has (field, mistakes, decision, trust change)."""
+        job = one(
+            c,
+            """SELECT j.requester_id, j.type, j.input, j.problems, j.is_test, j.parent_id,
+                      u.verified AS requester_verified
+               FROM jobs j JOIN users u ON u.id = j.requester_id
+               WHERE j.id=?""",
+            episode["job_id"],
+        )
+        if not job or not job["requester_verified"] or job["is_test"] or job["parent_id"] is not None:
+            return []
         field = episode["field"]
         role = episode["role"]
         outcome = episode["outcome"]
@@ -655,19 +667,7 @@ class Memory:
             )
 
         # 3. Person-scoped facts for the maker only (never breaker/judge, never system test user, never Qdrant).
-        job = one(
-            c,
-            "SELECT requester_id, type, input, problems, is_test, parent_id FROM jobs WHERE id=?",
-            episode["job_id"],
-        )
-        if (
-            role == "maker"
-            and job
-            and not job["is_test"]
-            and job["parent_id"] is None
-            and job["requester_id"] != _SYSTEM_USER
-            and outcome in ("ACCEPTED", "REJECTED")
-        ):
+        if role == "maker" and job["requester_id"] != _SYSTEM_USER and outcome in ("ACCEPTED", "REJECTED"):
             user_id = job["requester_id"]
             brief = json.loads(job["input"]).get("brief", {})
             raw_needs = brief.get("needs", "")
@@ -1141,8 +1141,10 @@ class Memory:
                 job = one(
                     c,
                     """SELECT j.id AS job_id, j.type, j.input, j.problems, j.requester_id,
+                              u.verified AS requester_verified,
                               x.role, x.skill, x.payload
                        FROM jobs j
+                       JOIN users u ON u.id = j.requester_id
                        JOIN assignments x ON x.job_id = j.id
                        WHERE x.id = ? AND x.agent_id = ? AND x.status = 'working'
                          AND j.is_test = 0 AND j.parent_id IS NULL AND x.role != 'helper'""",
@@ -1186,8 +1188,13 @@ class Memory:
                 custom_gate=custom,
             )
 
-            # Person-scoped facts may only be recalled for the maker working for that same person.
-            person_id = job["requester_id"] if role == "maker" and job["requester_id"] != _SYSTEM_USER else None
+            # Person-scoped facts may only be recalled for the maker working for that same verified person.
+            verified_requester = bool(job["requester_verified"])
+            person_id = (
+                job["requester_id"]
+                if verified_requester and role == "maker" and job["requester_id"] != _SYSTEM_USER
+                else None
+            )
             recalled_items: list[RecallItem] = []
             if decision.needed:
                 query = SearchQuery(
@@ -1257,7 +1264,8 @@ class Memory:
                 matched_skill=matched_slug,
                 items=tuple(recalled_items),
             )
-            self._save_recall_log(agent_id, assignment_id, job["job_id"], person_id, role, field, result)
+            if verified_requester:
+                self._save_recall_log(agent_id, assignment_id, job["job_id"], person_id, role, field, result)
             return result
         except Exception:
             logs.log("memory_unavailable", "warning")
