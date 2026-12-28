@@ -304,6 +304,8 @@ def _request(ctx: Context, call: AgentCall, app: str, action: str, params: Data,
             "/job?" + urlencode({"id": call.job_id}),
             row["id"],
             True,
+            ctx=ctx,
+            job_id=call.job_id,
         )
         events.record(
             c,

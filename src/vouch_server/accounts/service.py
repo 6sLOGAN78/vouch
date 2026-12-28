@@ -21,6 +21,7 @@ from vouch_server.core.db import Database, insert, one
 from vouch_server.core.errors import VouchError
 from vouch_server.core.settings import SESSION_IDLE_SECONDS, SYSTEM_USER, is_loopback
 from vouch_server.jobs.states import stop_flag
+from vouch_server.mail import outbox
 from vouch_server.platform import logs, metrics
 from vouch_server.platform.notifications import notify
 
@@ -151,19 +152,26 @@ def valid_email(email: str) -> bool:
     return bool(len(email) <= 254 and email.isprintable() and re.fullmatch(r"[^\s@]+@[^\s@.]+(?:\.[^\s@.]+)+", email))
 
 
+def hash_password(password: str) -> str:
+    if not 8 <= len(password) <= 256 or not password.strip():
+        raise VouchError(422, "INVALID_ACCOUNT", "Check your email and use a password of 8 to 256 characters")
+    return _HASHER.hash(password)
+
+
 def signup(request: Request, response: Response, email: str, password: str) -> User:
     check_origin(request)
     email = email.strip().lower()
     _throttle(request, email)
-    if not valid_email(email) or not 8 <= len(password) <= 256 or not password.strip():
+    if not valid_email(email):
         raise VouchError(422, "INVALID_ACCOUNT", "Check your email and use a password of 8 to 256 characters")
-    hashed = _HASHER.hash(password)
+    hashed = hash_password(password)
     ctx = get_context(request)
     with ctx.db.tx() as c:
         if email == _DEMO or email.endswith(".invalid") or one(c, "SELECT id FROM users WHERE email=?", email):
             raise VouchError(409, "ACCOUNT_EXISTS", "Try signing in or use another email")
         user_id = new_id("usr")
         insert(c, "users", id=user_id, email=email, password_hash=hashed, created_at=ctx.now())
+        outbox.queue(c, ctx, user_id, "confirm")
         return _issue(c, request, response, user_id)
 
 
@@ -287,6 +295,9 @@ def signin(request: Request, response: Response, email: str, password: str) -> U
         logs.log("sign_in_failed", "warning")
         raise VouchError(401, "INVALID_CREDENTIALS", "Invalid email or password")
     with ctx.db.tx() as c:
+        # A reset may have revoked this password while Argon2 was running.
+        if not one(c, "SELECT 1 FROM users WHERE id=? AND password_hash=?", row["id"], hashed):
+            raise VouchError(401, "INVALID_CREDENTIALS", "Invalid email or password")
         return _issue(c, request, response, row["id"])
 
 

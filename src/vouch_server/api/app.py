@@ -20,9 +20,11 @@ from vouch_server.agents import identity, packs
 from vouch_server.api import agents as routes_agents
 from vouch_server.api import attacks as routes_attacks
 from vouch_server.api import billing as routes_billing
+from vouch_server.api import mail as routes_mail
 from vouch_server.api import memory as routes_memory
 from vouch_server.api import people as routes_people
 from vouch_server.api import platform as platform_routes
+from vouch_server.api import scheduler as routes_scheduler
 from vouch_server.api import traces as routes_traces
 from vouch_server.apps import prepared
 from vouch_server.core import errors
@@ -32,6 +34,7 @@ from vouch_server.core.settings import BadSetup, Settings
 from vouch_server.jobs import schedules, seats
 from vouch_server.memory import service as memory
 from vouch_server.platform import exports, logs, metrics, middleware, shared
+from vouch_server.platform.scheduler import Scheduler
 from vouch_server.social.store import Replica
 
 
@@ -42,7 +45,13 @@ def create_app(settings: Settings, clock: Callable[[], float] = time.time) -> Fa
 
         google.require_extra()
     if not logs.request_id():
-        logs.configure(settings.log_level, settings.log_file, settings.log_max_bytes, settings.log_backups)
+        logs.configure(
+            settings.log_level,
+            settings.log_file,
+            settings.log_max_bytes,
+            settings.log_backups,
+            sample_every=settings.log_sample_every,
+        )
     try:
         ctx = Context(settings, Database(settings.db_path), clock)
         ctx.memory = memory.Memory(ctx.db, clock=ctx.clock, settings=settings)
@@ -53,6 +62,7 @@ def create_app(settings: Settings, clock: Callable[[], float] = time.time) -> Fa
         _system_user(ctx)
         with ctx.db.tx() as c:
             packs.sync(c, ctx.now())
+        scheduler = Scheduler(ctx)
     except sqlite3.Error:
         raise BadSetup("Cannot open or initialise VOUCH_DB. Check its permissions and schema.") from None
 
@@ -101,6 +111,7 @@ def create_app(settings: Settings, clock: Callable[[], float] = time.time) -> Fa
                 exports.watch(ctx.db)
                 ctx.exports = [exports.Worker(send) for send in consumers]
             await asyncio.to_thread(tidy, ctx)
+            scheduler.start()
             housekeeping = asyncio.create_task(_every_second(ctx))
             logs.log("server_ready", mode=settings.mode, log_level=settings.log_level)
             try:
@@ -110,6 +121,7 @@ def create_app(settings: Settings, clock: Callable[[], float] = time.time) -> Fa
                 housekeeping.cancel()
                 with suppress(asyncio.CancelledError):
                     await housekeeping
+                await asyncio.to_thread(scheduler.close)
         finally:
             if listen:
                 signal.signal(signal.SIGTERM, previous)
@@ -133,6 +145,7 @@ def create_app(settings: Settings, clock: Callable[[], float] = time.time) -> Fa
 
     app = FastAPI(title="Vouch", docs_url=None, redoc_url=None, openapi_url=None, lifespan=lifespan)
     app.state.ctx = ctx
+    app.state.scheduler = scheduler
     errors.install(app)
     middleware.install(app)
     for router in (
@@ -140,6 +153,8 @@ def create_app(settings: Settings, clock: Callable[[], float] = time.time) -> Fa
         routes_people.router,
         routes_memory.router,
         routes_billing.router,
+        routes_mail.router,
+        routes_scheduler.router,
         platform_routes.router,
     ):
         app.include_router(router)
@@ -185,8 +200,6 @@ def tidy(ctx: Context) -> None:
         schedules.run_due(c, ctx)
         identity.forget_old_nonces(c, ctx.now(), ctx.settings.job)
     exports.dispatch(ctx.db, ctx.exports)
-    if ctx.memory:
-        ctx.memory.schedule_reflect(ctx.now())
     if ctx.replica:
         ctx.replica.deliver(ctx.db)
 

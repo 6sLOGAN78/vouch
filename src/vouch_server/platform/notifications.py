@@ -3,8 +3,9 @@
 import sqlite3
 from typing import Any
 
-from vouch_server.core.context import new_id
+from vouch_server.core.context import Context, new_id
 from vouch_server.core.db import rows
+from vouch_server.mail import outbox
 
 
 def notify(
@@ -16,12 +17,34 @@ def notify(
     link: str,
     dedupe_key: str,
     needs_you: bool = False,
+    *,
+    ctx: Context | None = None,
+    job_id: str | None = None,
 ) -> None:
-    c.execute(
+    note_id = new_id("note")
+    inserted = c.execute(
         """INSERT INTO notifications(id,user_id,type,message,link,dedupe_key,created_at,needs_you)
                  VALUES(?,?,?,?,?,?,?,?) ON CONFLICT(user_id,dedupe_key) DO NOTHING""",
-        (new_id("note"), user_id, type, message, link, dedupe_key, now, needs_you),
+        (note_id, user_id, type, message, link, dedupe_key, now, needs_you),
     )
+    if inserted.rowcount and ctx and job_id:
+        kind = "job_needs_you" if needs_you else "job_finished"
+        outbox.queue(c, ctx, user_id, kind, job_id=job_id, dedupe_key=note_id)
+
+
+def finished(c: sqlite3.Connection, ctx: Context, job: dict[str, Any]) -> None:
+    if not job["is_test"] and not job["parent_id"]:
+        notify(
+            c,
+            ctx.now(),
+            job["requester_id"],
+            "job_finished",
+            "Your job has finished.",
+            f"/job/?id={job['id']}",
+            f"finished:{job['id']}",
+            ctx=ctx,
+            job_id=job["id"],
+        )
 
 
 def inbox(c: sqlite3.Connection, user_id: str) -> dict[str, Any]:

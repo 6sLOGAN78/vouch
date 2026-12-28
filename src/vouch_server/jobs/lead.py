@@ -14,7 +14,7 @@ from vouch_server.core.errors import VouchError
 from vouch_server.jobs import matcher
 from vouch_server.jobs.states import get, move, refuse_if_stopped, say
 from vouch_server.jobs.types import kinds, task
-from vouch_server.platform.notifications import notify
+from vouch_server.platform.notifications import finished, notify
 
 ROLE_NAME = {"maker": "Maker", "breaker": "Breaker", "judge": "Judge"}
 
@@ -129,7 +129,11 @@ def end(c: sqlite3.Connection, ctx: Context, job: dict[str, Any], state: str, no
             f"/job/?id={job['id']}",
             f"failed:{job['id']}",
             needs_you=False,
+            ctx=ctx,
+            job_id=job["id"],
         )
+    elif state == "STOPPED":
+        finished(c, ctx, job)
 
 
 type Obj = dict[str, Any]

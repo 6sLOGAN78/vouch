@@ -42,6 +42,7 @@ from vouch_network import Harness
 
 harness = Harness(model=model, instructions="Check every card and give a reason.", tools=["check_quote"], max_steps=6)
 
+
 @harness.check
 def has_reason(answer, job):
     return [] if all(a["reason"] for a in answer) else ["Give a reason for every card"]

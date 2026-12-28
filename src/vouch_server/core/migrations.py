@@ -520,6 +520,45 @@ def _account_delete_cascade(c: sqlite3.Connection) -> None:
         BEGIN SELECT RAISE(ABORT, 'credit_ledger is append-only'); END""")
 
 
+def _mail(c: sqlite3.Connection) -> None:
+    c.execute("""CREATE TABLE mail_preferences (
+        user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+        kind TEXT NOT NULL CHECK(kind IN ('job_needs_you','job_finished','weekly_summary')),
+        unsubscribe_hash TEXT NOT NULL UNIQUE,
+        PRIMARY KEY(user_id,kind))""")
+    c.execute("CREATE TABLE mail_bounces (address_hash TEXT PRIMARY KEY NOT NULL)")
+    c.execute("""CREATE TABLE mail_outbox (
+        id TEXT PRIMARY KEY NOT NULL,
+        user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+        address_hash TEXT NOT NULL,
+        kind TEXT NOT NULL CHECK(kind IN ('confirm','reset','job_needs_you','job_finished','weekly_summary')),
+        job_id TEXT REFERENCES jobs(id) ON DELETE CASCADE,
+        weekly_count INTEGER,
+        dedupe_key TEXT NOT NULL,
+        token_hash TEXT UNIQUE,
+        created_at REAL NOT NULL,
+        expires_at REAL NOT NULL,
+        next_attempt REAL NOT NULL,
+        attempts INTEGER NOT NULL DEFAULT 0,
+        first_attempt REAL,
+        status TEXT NOT NULL DEFAULT 'pending' CHECK(status IN ('pending','sent','failed','cancelled')),
+        UNIQUE(user_id,kind,dedupe_key))""")
+    c.execute("CREATE INDEX mail_ready ON mail_outbox(next_attempt) WHERE status='pending'")
+    c.execute("CREATE INDEX mail_budget ON mail_outbox(user_id,first_attempt)")
+
+
+def _scheduler(c: sqlite3.Connection) -> None:
+    c.execute("CREATE TABLE scheduler_jobs (name TEXT PRIMARY KEY NOT NULL, next_run REAL NOT NULL)")
+    c.execute("""CREATE TABLE scheduler_runs (
+        id INTEGER PRIMARY KEY,
+        name TEXT NOT NULL REFERENCES scheduler_jobs(name),
+        started_at REAL NOT NULL,
+        ended_at REAL,
+        result TEXT NOT NULL,
+        next_run REAL NOT NULL)""")
+    c.execute("CREATE INDEX scheduler_history ON scheduler_runs(name,id)")
+
+
 MIGRATIONS = (
     _base,
     _feed,
@@ -531,6 +570,8 @@ MIGRATIONS = (
     _memory,
     _vouch_trusted,
     _account_delete_cascade,
+    _mail,
+    _scheduler,
 )
 
 
