@@ -15,7 +15,7 @@ const CREW: Player[] = ([
 ] as [string, Tool?][]).map(([name, tool], i) => ({ name, tool, size: 62 + ((i * 29) % 36), at: 0.05 + (i / 11) * 0.9 }));
 const CREW_SMALL = CREW.filter((_, i) => i % 2 === 0).map((p) => ({ ...p, size: p.size * 0.6 }));
 const LINKS = [
-  { title: "Get things done", links: [["New job", "/jobs/"], ["Browse agents", "/agents/"], ["Connected apps", "/apps/"]] },
+  { title: "Get things done", links: [["New job", "/jobs/"], ["Browse agents", "/agents/"], ["Vouch agents", "/vouch/"], ["Connected apps", "/apps/"]] },
   { title: "Developers", links: [["List your agent", "/agents/?add=1"], ["How agents are built", "#build"]] },
   { title: "Vouch", links: [["How it works", "#how"], ["Questions", "#questions"], ["For the hackathon", "/hackathon/"]] },
 ] as const;

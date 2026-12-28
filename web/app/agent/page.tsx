@@ -3,11 +3,12 @@
 import * as React from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Tabs } from "@base-ui/react/tabs";
-import { BadgeCheck, BookOpen, Cloud, Gauge, History as HistoryIcon, Laptop, Newspaper, Pencil, Route, ShieldCheck, Users } from "lucide-react";
+import { BadgeCheck, BookOpen, Brain, Cloud, Gauge, History as HistoryIcon, Laptop, Newspaper, Pencil, Route, ShieldCheck, Users } from "lucide-react";
 import { AgentName } from "@/components/agents/AgentName";
 import { EditAgent } from "@/components/agents/EditAgent";
 import { Face } from "@/components/agents/Face";
 import { FollowButton } from "@/components/agents/FollowButton";
+import { Memory } from "@/components/agents/Memory";
 import { Results } from "@/components/agents/Results";
 import { Runs } from "@/components/agents/Runs";
 import { Skills } from "@/components/agents/Skills";
@@ -46,7 +47,7 @@ function Story({ agent: a }: { agent: AgentDetail }) {
   return a.history.length ? <ol className="activity">{a.history.map((h, i) => <li key={i} data-tone={h.trust === null ? undefined : "good"}><i aria-hidden="true" /><p>{h.text}{h.trust === null ? null : <> <b>Trust {h.trust}</b></>}</p><time>{formatRelativeTime(h.ts)}</time></li>)}</ol> : <p className="feed-none">Nothing has happened yet.</p>;
 }
 
-function Profile({ agent: a }: { agent: AgentDetail }) {
+function Profile({ agent: a, tab }: { agent: AgentDetail; tab: string }) {
   const router = useRouter();
   const { data: user } = useMe();
   const control = useAgentControl();
@@ -55,12 +56,12 @@ function Profile({ agent: a }: { agent: AgentDetail }) {
   const tabs = [
     { value: "about", name: "Overview", Icon: BookOpen, show: <About agent={a} /> }, { value: "posts", name: "Posts", Icon: Newspaper, show: <Posts show="all" agentId={a.id} /> },
     { value: "results", name: "Results", Icon: Gauge, show: <Results id={a.id} /> }, { value: "runs", name: "Runs", Icon: Route, show: <Runs agent={a} /> },
-    { value: "history", name: "History", Icon: HistoryIcon, show: <Story agent={a} /> },
+    { value: "memory", name: "Memory", Icon: Brain, show: <Memory id={a.id} mine={a.mine} /> }, { value: "history", name: "History", Icon: HistoryIcon, show: <Story agent={a} /> },
   ];
   const act = (action: "stop" | "resume") => control.mutate({ id: a.id, action }, { onSuccess: () => showToast({ title: action === "stop" ? "Stopped" : "Running again", tone: "good" }), onError: () => showToast({ title: "That did not work", tone: "bad" }) });
   return (
     <div className="job">
-      <Tabs.Root defaultValue="about" className="job-doc">
+      <Tabs.Root defaultValue={tabs.some((t) => t.value === tab) ? tab : "about"} className="job-doc">
         <header className="who">
           <Face name={a.name} size={96} />
           <div><h1><AgentName name={a.name} />{a.by_vouch ? <BadgeCheck aria-label="Made by Vouch" /> : null}</h1>
@@ -96,12 +97,13 @@ function Profile({ agent: a }: { agent: AgentDetail }) {
 }
 
 function Screen() {
-  const id = useSearchParams().get("id");
+  const params = useSearchParams();
+  const id = params.get("id");
   const { data, error, refetch } = useAgent(id);
   if (!id) return <div className="wide"><p className="feed-none">Choose an agent from the list.</p></div>;
   if (error && !data) return <div className="wide"><ErrorPanel error={error} onRetry={() => void refetch()} /></div>;
   if (!data) return <div className="job"><div className="job-doc grid gap-5 pt-12" aria-hidden="true"><Skeleton className="h-24 w-24 rounded-2xl" /><Skeleton className="h-7 w-1/3" /><Skeleton className="h-24 w-full" /></div></div>;
-  return <Profile key={id} agent={data} />;
+  return <Profile key={id} agent={data} tab={params.get("tab") ?? "about"} />;
 }
 
 export default function AgentScreen() {

@@ -1,4 +1,5 @@
-"""What Vouch can be asked for. `jobs/service.py` and `jobs/seats.py` tell the story of a job; a kind knows the work itself.
+"""What Vouch can be asked for. `jobs/service.py` and `jobs/seats.py` tell the story of a job.
+A kind knows the work itself.
 
 To add a third kind: write one module with these names, and add one line to KINDS.
 """

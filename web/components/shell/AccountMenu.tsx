@@ -2,13 +2,13 @@
 
 import * as React from "react";
 import Link from "next/link";
-import { Activity, LogIn, LogOut, ShieldCheck } from "lucide-react";
+import { Activity, Brain, LogIn, LogOut, ShieldCheck } from "lucide-react";
 import { Face } from "@/components/agents/Face";
 import { Popover } from "@/components/ui/Popover";
 import { Button } from "@/components/ui/Button";
 import { showToast } from "@/components/ui/Toast";
 import { useSignInDemo, useSignOut } from "@/lib/queries";
-import { isApiError } from "@/lib/api";
+import { api, isApiError } from "@/lib/api";
 import type { Meta, User } from "@/lib/types";
 
 export function AccountMenu({ user, meta }: { user: User | null | undefined; meta: Meta | undefined }) {
@@ -39,6 +39,16 @@ export function AccountMenu({ user, meta }: { user: User | null | undefined; met
         setOpen(false);
       },
     });
+  };
+
+  const handleForget = async () => {
+    try {
+      const { deleted } = await api.forgetMe();
+      showToast({ title: deleted ? "Forgotten" : "Agents know nothing about you", description: deleted ? `${deleted} ${deleted === 1 ? "note" : "notes"} deleted.` : undefined, tone: "good" });
+      setOpen(false);
+    } catch (e) {
+      showToast({ title: "Nothing was deleted", description: isApiError(e) ? e.problem.detail : "Try again.", tone: "bad" });
+    }
   };
 
   if (!user) {
@@ -101,6 +111,14 @@ export function AccountMenu({ user, meta }: { user: User | null | undefined; met
             Monitoring
           </Link>
         ) : null}
+        <button
+          type="button"
+          onClick={handleForget}
+          className="flex min-h-10 w-full items-center gap-2.5 rounded-[8px] px-2.5 py-2 text-left text-sm text-ink hover:bg-surface-subtle cursor-pointer"
+        >
+          <Brain className="h-4 w-4 text-ink-soft" aria-hidden="true" />
+          Forget what agents know about me
+        </button>
         <button
           type="button"
           onClick={handleSignOut}

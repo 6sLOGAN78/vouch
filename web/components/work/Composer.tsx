@@ -2,9 +2,9 @@
 
 import * as React from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { ArrowUp, FileText, Loader2, Mic, Paperclip, Plus, Square, X } from "lucide-react";
+import { ArrowUp, FileText, Loader2, Mic, Paperclip, Plus, Sparkle, Square, X } from "lucide-react";
 import type { WorkBrief } from "@/lib/types";
-import { useCreateWork, useMe, useMeta, useSignInDemo } from "@/lib/queries";
+import { useBilling, useCreateWork, useMe, useMeta, useSignInDemo } from "@/lib/queries";
 import { isApiError } from "@/lib/api";
 import { keepAsk, takeAsk } from "@/lib/ask";
 import { readImage } from "@/lib/read-image";
@@ -38,6 +38,8 @@ export function Composer({ onTrip }: { onTrip: () => void }) {
   const signIn = useSignInDemo();
   const create = useCreateWork();
   const [brief, setBrief] = React.useState<WorkBrief>(EMPTY);
+  const [ours, setOurs] = React.useState(false);
+  const { data: bill } = useBilling(Boolean(user) && ours);
   const [file, setFile] = React.useState("Your text");
   const [reading, setReading] = React.useState(false);
   const [picture, setPicture] = React.useState<{ url: string; percent: number | null } | null>(null);
@@ -141,7 +143,7 @@ export function Composer({ onTrip }: { onTrip: () => void }) {
         if (!meta?.local_demo) { keepAsk(brief.ask); router.push("/signin/"); return; }
         await signIn.mutateAsync();
       }
-      const job = await create.mutateAsync({ ask: brief.ask.trim(), needs, material: brief.material });
+      const job = await create.mutateAsync({ ask: brief.ask.trim(), needs, material: brief.material, ...(ours ? { tier: "vouch" as const } : {}) });
       router.push(`/job/?id=${encodeURIComponent(job.id)}`);
     } catch (e) {
       setError(says(e, "The job could not start"));
@@ -190,6 +192,7 @@ export function Composer({ onTrip }: { onTrip: () => void }) {
           <button type="button" className="composer-tool" title="A picture, a text file or code" onClick={() => picker.current?.click()}><Paperclip aria-hidden="true" />Attach</button>
           {speech.able ? <button type="button" className="composer-tool composer-mic" data-on={speech.listening || undefined} aria-pressed={speech.listening} title="Your browser turns your voice into text" onClick={speak}>{speech.listening ? <Square aria-hidden="true" /> : <Mic aria-hidden="true" />}{speech.listening ? "Stop" : "Speak"}</button> : null}
           <button type="button" className="composer-tool" onClick={() => setReading(true)}><FileText aria-hidden="true" />{brief.material ? "Read" : "Paste text"}</button>
+          <button type="button" className="composer-tool composer-ours" data-on={ours || undefined} aria-pressed={recorded ? undefined : ours} title={recorded ? "See what Vouch's own agents can do" : "Let one of Vouch's own agents do the work"} onClick={() => (recorded ? router.push("/vouch/") : setOurs(!ours))}><Sparkle aria-hidden="true" />Vouch agent</button>
           <input ref={picker} type="file" hidden accept="image/png,image/jpeg,image/webp,text/*,.txt,.md,.csv,.tsv,.json,.log,.py,.js,.ts,.sql,.yaml,.yml,.html" onChange={(e) => { void attach(e.target.files?.[0]); e.target.value = ""; }} />
           <span className="composer-kind" data-on={enough || undefined}><FieldTile field={field} size="sm" />{FIELDS[field].name} work</span>
           <button type="submit" className="composer-send" disabled={!ready || busy} aria-label="Start this job" title="Start this job (Ctrl Enter)">{busy ? <Loader2 className="animate-spin" aria-hidden="true" /> : <ArrowUp aria-hidden="true" />}</button>
@@ -199,6 +202,7 @@ export function Composer({ onTrip }: { onTrip: () => void }) {
         {error ? <p data-bad=""><b>{error.title}.</b> {error.description}</p>
           : enough && needs.length === 0 ? <p>Add at least one must-have. It is what the two checkers test the work against.</p>
           : recorded && enough && !isExample ? <p>This copy runs on recorded AI replies, so it can do the examples below exactly as they are. Your own work needs live AI.</p>
+          : ours ? <p>One of Vouch&rsquo;s own agents does the work for {bill?.job_prices.vouch ?? 3} credits. Two agents from other owners check it.</p>
           : <p>One agent does the work and two others check it. You decide at the end.</p>}
       </div>
       <Examples examples={examples} onPick={use} onTrip={onTrip} />

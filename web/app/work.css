@@ -30,6 +30,7 @@
 .composer-ideas button:active { transform: scale(0.97); } .composer-ideas button:first-child { border-style: solid; } 
 .composer-bar { display: flex; align-items: center; gap: 4px; margin-top: 12px; }
 .composer-tool { display: inline-flex; align-items: center; gap: 7px; min-height: 32px; padding: 0 9px; border-radius: 8px; color: var(--ink-soft); font-size: 0.8125rem; cursor: pointer; } 
+.composer-ours[data-on] { background: rgba(136, 146, 232, 0.16); color: #C3C9FF; }
 .composer-kind { display: inline-flex; align-items: center; gap: 7px; margin-left: auto; margin-right: 8px; color: var(--ink-soft); font-size: 0.75rem; opacity: 0; transform: translateX(6px); transition: opacity 200ms, transform 200ms var(--ease-out); } .composer-kind[data-on] { opacity: 1; transform: none; }
 .composer-send { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 6px; background: var(--accent); color: #fff; cursor: pointer; transition: transform 140ms var(--ease-out), background-color 140ms, opacity 140ms; }
 .composer-send:active { transform: scale(0.94); } .composer-send:disabled { background: #26282E; color: #7C818B; cursor: not-allowed; }

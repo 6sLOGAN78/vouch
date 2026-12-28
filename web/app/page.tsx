@@ -4,6 +4,7 @@ import { Build } from "@/components/landing/Build";
 import { Cutouts } from "@/components/landing/Cutouts";
 import { Done } from "@/components/landing/Done";
 import { Ending } from "@/components/landing/Ending";
+import { Errands } from "@/components/landing/Errands";
 import { Hero } from "@/components/landing/Hero";
 import { MeetAgents } from "@/components/landing/MeetAgents";
 import { Network } from "@/components/landing/Network";
@@ -22,6 +23,7 @@ export default function HomePage() {
         <Cutouts />
         <WorkCards />
         <MeetAgents />
+        <Errands />
         <Done />
         <Build />
         <Apps />

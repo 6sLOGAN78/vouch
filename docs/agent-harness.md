@@ -1,6 +1,6 @@
 # The agent harness
 
-A model only writes text. The harness is the code around it that turns text into careful work: it decides what the model sees, which tools it may use, when it must stop, and whether an answer is good enough to send. Ours is in [`vouch_network/harness`](../src/vouch_network/harness).
+A model only writes text. The harness is the code around it that turns text into careful work: it decides what the model sees, which tools it may use, when it must stop, and whether an answer is good enough to send. Ours is in [`vouch_network`](../src/vouch_network).
 
 ## One run
 
@@ -41,6 +41,7 @@ A lesson is added only while live AI is on. In the recorded demo the same questi
 from vouch_network import Harness
 
 harness = Harness(model=model, instructions="Check every card and give a reason.", tools=["check_quote"], max_steps=6)
+
 
 @harness.check
 def has_reason(answer, job):

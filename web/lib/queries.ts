@@ -460,6 +460,19 @@ export function useEvaluation(id: string) {
   return useQuery({ queryKey: [...queryKeys.agent(id), "evaluation"], queryFn: ({ signal }) => api.getEvaluation(id, signal) });
 }
 
+export function useMemory(id: string) {
+  return useQuery({ queryKey: [...queryKeys.agent(id), "memory"], queryFn: ({ signal }) => api.getMemory(id, signal) });
+}
+
+export function useMemoryActions(id: string) {
+  const qc = useQueryClient();
+  const onSuccess = () => void qc.invalidateQueries({ queryKey: [...queryKeys.agent(id), "memory"] });
+  return {
+    forget: useMutation({ mutationFn: (item: string) => api.forgetMemory(id, item), onSuccess }),
+    reflect: useMutation({ mutationFn: () => api.tidyMemory(id), onSuccess }),
+  };
+}
+
 export function useRuns(id: string) {
   return useQuery({ queryKey: [...queryKeys.agent(id), "runs"], queryFn: ({ signal }) => api.listTraces(id, signal) });
 }

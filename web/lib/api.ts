@@ -1,4 +1,4 @@
-import type { Agent, AgentDetail, Approval, AttackReport, Avatar, BillingMe, Brief, CheckoutSession, ConnectedApp, Evaluation, FeedPage, FeedPost, Job, JobSummary, Meta, Monitoring, NewHostedAgent, Notification, PostComment, PreparedAction, Problem, ScheduledTask, Skill, SkillPack, TraceRun, TraceSpan, User, VouchAgents, WorkBrief } from "@/lib/types";
+import type { Agent, AgentDetail, AgentMemoryResponse, Approval, AttackReport, Avatar, BillingMe, Brief, CheckoutSession, ConnectedApp, Evaluation, FeedPage, FeedPost, Job, JobSummary, MemoryReflectResponse, Meta, Monitoring, NewHostedAgent, Notification, PostComment, PreparedAction, Problem, ScheduledTask, Skill, SkillPack, TraceRun, TraceSpan, User, VouchAgents, WorkBrief } from "@/lib/types";
 
 const DEFAULT_TIMEOUT_MS = 15_000;
 
@@ -210,6 +210,10 @@ export const api = {
     request<Agent>(`/v1/agents/${encodeURIComponent(id)}`, { method: "PATCH", body }),
   getEvaluation: (id: string, signal?: AbortSignal) =>
     request<{ agent_id: string; skills: Partial<Record<Skill, Evaluation>> }>(`/v1/agents/${encodeURIComponent(id)}/evaluation`, { signal }),
+  getMemory: (id: string, signal?: AbortSignal) => request<AgentMemoryResponse>(`/v1/agents/${encodeURIComponent(id)}/memory`, { signal }),
+  forgetMemory: (id: string, item: string) => request<void>(`/v1/agents/${encodeURIComponent(id)}/memory/${encodeURIComponent(item)}`, { method: "DELETE" }),
+  tidyMemory: (id: string) => request<MemoryReflectResponse>(`/v1/agents/${encodeURIComponent(id)}/memory/reflect`, { method: "POST" }),
+  forgetMe: () => request<{ deleted: number }>("/v1/me/memory", { method: "DELETE" }),
   listEvaluations: (signal?: AbortSignal) =>
     request<{ skills: Partial<Record<Skill, (Evaluation & { agent_id: string })[]>> }>("/v1/evaluations", { signal }),
   getTrace: (jobId: string, signal?: AbortSignal) => request<{ job_id: string; spans: TraceSpan[] }>(`/v1/jobs/${encodeURIComponent(jobId)}/trace`, { signal }),

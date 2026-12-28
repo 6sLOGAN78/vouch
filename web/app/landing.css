@@ -399,3 +399,16 @@
 .done a:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
 @media (hover: hover) { .done li > a:hover .done-go { transform: translate(3px, -3px); } .done [data-seen] li + li > a:hover::before { transform: scale(1.06); } }
 @media (max-width: 800px) { .done-top { align-items: start; flex-direction: column; } .done ul { grid-template-columns: 1fr; } .done li > a { min-height: 380px; padding: 24px; } .done-crew small { display: none; } }
+
+/* Vouch's own agents: what they are on the left, the slip they hand over on the right */
+.errands { padding: 0 var(--gutter) clamp(72px, 9vw, 130px); }
+.errands > div { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.12fr); align-items: center; gap: clamp(36px, 6vw, 96px); }
+.errands-say > p { max-width: 34em; margin-top: 18px; color: #8A8F98; font-size: 1rem; line-height: 1.55; text-wrap: pretty; }
+.errands-say ul { display: grid; gap: 18px; margin: 32px 0 34px; } .errands-say li { display: grid; grid-template-columns: 48px minmax(0, 1fr); align-items: center; gap: 16px; } .errands-say li b { font-size: 1rem; font-weight: 590; } .errands-say li p { color: #A9AFBC; font-size: 0.9375rem; line-height: 1.45; }
+.errands figure { display: flex; flex-direction: column-reverse; gap: 16px; } .errands figcaption { color: #A9AFBC; font-size: 0.9375rem; line-height: 1.5; text-wrap: balance; }
+.errands .slip { border-color: rgba(217, 160, 102, 0.34); border-radius: 14px; background: var(--surface-subtle); box-shadow: 0 30px 80px -30px rgba(0, 0, 0, 0.7); animation: none; } .errands .slip header { padding: 20px 22px; } .errands .slip h3 { font-size: 1rem; font-weight: 590; letter-spacing: -0.012em; } .errands .slip-items { padding: 4px 22px 14px; font-size: 1rem; } .errands .slip-items > div { padding: 8px 0; } .errands .slip-checks { padding: 0 22px 20px; font-size: 0.875rem; } .errands .slip footer { padding: 16px 22px; } .errands .slip footer p { font-size: 0.875rem; }
+.errands :is(.slip-items > div, .slip-checks li) { opacity: 0; transform: translateY(8px); transition: opacity 420ms var(--ease-out), transform 420ms var(--ease-out); transition-delay: calc(var(--n) * 130ms + 200ms); }
+.errands [data-seen] :is(.slip-items > div, .slip-checks li) { opacity: 1; transform: none; }
+@media (prefers-reduced-motion: reduce) { .errands :is(.slip-items > div, .slip-checks li) { opacity: 1; transform: none; transition: none; } }
+@media (max-width: 900px) { .errands > div { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 600px) { .errands .slip footer { flex-wrap: wrap; } .errands .slip footer .button { width: 100%; } }
