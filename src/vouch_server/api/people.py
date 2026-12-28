@@ -84,7 +84,7 @@ def meta(request: Request) -> dict[str, Any]:
     s = ctx.settings
     return {
         "mode": s.mode, "mode_label": "Live AI" if s.mode == "live" else "Recorded AI replies",
-        "google_signin": s.google_enabled,
+        "google_signin": s.google_enabled, "mail": s.mail_enabled,
         "local_demo": s.local_demo, "stopped": stopped, "stopped_by_you": by_you, "models": list(s.model.allowed),
         "example_brief": trip.EXAMPLE.model_dump(mode="json"), "version": VERSION,
         "examples": [{**b.model_dump(mode="json"), "field": task.field_of(b.ask)} for b in EXAMPLES],

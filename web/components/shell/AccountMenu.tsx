@@ -2,8 +2,9 @@
 
 import * as React from "react";
 import Link from "next/link";
-import { Activity, Brain, LogIn, LogOut, ShieldCheck } from "lucide-react";
+import { Activity, Brain, LogIn, LogOut, Mail, ShieldCheck } from "lucide-react";
 import { Face } from "@/components/agents/Face";
+import { EmailChoices } from "@/components/shell/EmailChoices";
 import { Popover } from "@/components/ui/Popover";
 import { Button } from "@/components/ui/Button";
 import { showToast } from "@/components/ui/Toast";
@@ -13,6 +14,7 @@ import type { Meta, User } from "@/lib/types";
 
 export function AccountMenu({ user, meta }: { user: User | null | undefined; meta: Meta | undefined }) {
   const [open, setOpen] = React.useState(false);
+  const [mailOpen, setMailOpen] = React.useState(false);
   const signInDemo = useSignInDemo();
   const signOut = useSignOut();
 
@@ -72,6 +74,8 @@ export function AccountMenu({ user, meta }: { user: User | null | undefined; met
   }
 
   return (
+    <>
+    {meta?.mail && !user.guest ? <EmailChoices user={user} open={mailOpen} onOpenChange={setMailOpen} /> : null}
     <Popover
       open={open}
       onOpenChange={setOpen}
@@ -111,6 +115,16 @@ export function AccountMenu({ user, meta }: { user: User | null | undefined; met
             Monitoring
           </Link>
         ) : null}
+        {meta?.mail && !user.guest ? (
+          <button
+            type="button"
+            onClick={() => { setOpen(false); setMailOpen(true); }}
+            className="flex min-h-10 w-full items-center gap-2.5 rounded-[8px] px-2.5 py-2 text-left text-sm text-ink hover:bg-surface-subtle cursor-pointer"
+          >
+            <Mail className="h-4 w-4 text-ink-soft" aria-hidden="true" />
+            Emails from Vouch
+          </button>
+        ) : null}
         <button
           type="button"
           onClick={handleForget}
@@ -130,5 +144,6 @@ export function AccountMenu({ user, meta }: { user: User | null | undefined; met
         </button>
       </div>
     </Popover>
+    </>
   );
 }

@@ -19,11 +19,18 @@ export default function SignInScreen() {
   const [joining, setJoining] = React.useState(false);
   const [email, setEmail] = React.useState("");
   const [password, setPassword] = React.useState("");
+  const [resetSent, setResetSent] = React.useState(false);
   const [busy, setBusy] = React.useState(false);
   const [error, setError] = React.useState<unknown>(null);
   async function send(e: React.FormEvent) {
     e.preventDefault(); setError(null); setBusy(true);
     try { change(await (joining ? api.signUp : api.signIn)({ email: email.trim(), password })); router.push("/jobs/"); } catch (err) { setError(err); setBusy(false); }
+  }
+  async function forgot() {
+    const field = document.querySelector<HTMLInputElement>("#email");
+    if (!field?.reportValidity()) return;
+    setError(null);
+    try { await api.askMailLink("reset", email.trim()); setResetSent(true); } catch (err) { setError(err); }
   }
   return (
     <div className="enter"><div>
@@ -40,6 +47,7 @@ export default function SignInScreen() {
         <Field label="Password" htmlFor="password" description={joining ? "At least 8 characters." : undefined}><TextInput id="password" type="password" autoComplete={joining ? "new-password" : "current-password"} required minLength={8} value={password} onChange={(e) => setPassword(e.target.value)} /></Field>
         <Button variant="secondary" type="submit" loading={busy} className="w-full">{joining ? "Create account" : "Sign in"}</Button>
       </form>
+      {meta?.mail && !joining ? (resetSent ? <p role="status" className="enter-swap">If that address has an account, a link is on its way.</p> : <button type="button" className="enter-swap" onClick={() => void forgot()}>Forgot your password?</button>) : null}
       <button type="button" className="enter-swap" onClick={() => { setJoining(!joining); setError(null); }}>{joining ? <>Already have an account? <b>Sign in</b></> : <>New here? <b>Create an account</b></>}</button>
     </div></div>
   );

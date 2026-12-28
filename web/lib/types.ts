@@ -23,7 +23,7 @@ export interface PricingInfo {
 export interface Meta {
   mode: Mode; mode_label: string; local_demo: boolean; stopped: boolean; stopped_by_you: boolean;
   models: string[]; example_brief: Brief; examples: (WorkBrief & { field: FieldOfWork })[];
-  vouch_examples?: VouchExample[]; pricing?: PricingInfo; google_signin?: boolean; version: string;
+  vouch_examples?: VouchExample[]; pricing?: PricingInfo; google_signin?: boolean; mail?: boolean; version: string;
 }
 
 export interface VouchExample extends WorkBrief { field: FieldOfWork; apps: string[] }
@@ -31,6 +31,8 @@ export interface VouchAgents {
   agents: { name: string; description: string; model: string; deployed: boolean; agent: Agent | null }[];
   examples: VouchExample[]; pricing: PricingInfo;
 }
+
+export interface MailChoices { job_needs_you: boolean; job_finished: boolean; weekly_summary: boolean }
 
 export interface User {
   id: string; email: string; role: "user" | "admin"; verified: boolean; guest: boolean;

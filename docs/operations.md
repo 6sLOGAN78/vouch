@@ -122,6 +122,47 @@ An existing account can link only if both Google and
 Vouch have verified that address. A conflicting account link is refused. Remove both
 variables and restart to disable the routes. Existing account links remain in SQLite.
 
+## Email
+
+Vouch sends email through [Resend](https://resend.com/docs). It stays off until both
+`RESEND_API_KEY` and `VOUCH_MAIL_FROM` are set, and `GET /v1/meta` then reports `mail` as true.
+The sender's domain must be verified in Resend.
+
+- New accounts get a link to confirm the address. A forgotten password gets a reset link.
+- A person can also turn on three kinds of email: a job needs them, a job finished, and a weekly
+  summary. All three start off, and each email carries an unsubscribe link.
+- Guests, demo accounts and reserved test domains never get email.
+
+A request only adds a row to `mail_outbox`. A scheduled job sends it, tries three times at most and
+uses the row's ID as the idempotency key. The table holds hashes of the address and link, never the
+text. Each account gets at most `VOUCH_MAIL_DAILY_LIMIT` emails a day (10 by default).
+
+For bounces, point a Resend webhook at `/v1/mail/webhook` and set `RESEND_WEBHOOK_SECRET`.
+Test without sending anything: `pytest tests/platform/test_mail.py`.
+
+## Scheduled jobs
+
+[APScheduler](https://apscheduler.readthedocs.io/) runs these inside the server. Times are UTC.
+
+| Job | When | What it does |
+|---|---|---|
+| `outbox` | every 10 seconds | sends waiting email, when email is on |
+| `weekly_summary` | Monday 08:00 | queues the weekly emails |
+| `cleanup` | every hour | removes expired rows |
+| `backup` | 02:00 | copies the SQLite file and keeps the last `VOUCH_BACKUP_KEEP` (7) |
+| `reflect` | every `VOUCH_MEMORY_REFLECT_SECONDS` | tidies agent memory |
+
+A file lock for each job stops two processes running it at once. A job missed during a restart runs
+once when the server returns. Administrators can list jobs at `GET /v1/admin/scheduler` and start
+one with `POST /v1/admin/scheduler/{name}/run`.
+
+## Logs
+
+The server writes one JSON object per line with [structlog](https://www.structlog.org/). Each line
+has a time, level, event and request ID. Emails, tokens, keys and prompts are masked before writing.
+Set `VOUCH_LOG_LEVEL` and `VOUCH_LOG_FILE` to change the level or write to a file. Ordinary polling
+is sampled: one line in every `VOUCH_LOG_SAMPLE_EVERY` (10). Errors and claimed jobs are always written.
+
 ## Test-mode billing (Stripe test mode or built-in test checkout)
 
 Without Stripe variables, Vouch uses a built-in test checkout that accepts no card details and

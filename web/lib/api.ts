@@ -1,4 +1,4 @@
-import type { Agent, AgentDetail, AgentMemoryResponse, Approval, AttackReport, Avatar, BillingMe, Brief, CheckoutSession, ConnectedApp, Evaluation, FeedPage, FeedPost, Job, JobSummary, MemoryReflectResponse, Meta, Monitoring, NewHostedAgent, Notification, PostComment, PreparedAction, Problem, ScheduledTask, Skill, SkillPack, TraceRun, TraceSpan, User, VouchAgents, WorkBrief } from "@/lib/types";
+import type { Agent, AgentDetail, AgentMemoryResponse, Approval, AttackReport, Avatar, BillingMe, Brief, CheckoutSession, ConnectedApp, Evaluation, FeedPage, FeedPost, Job, JobSummary, MailChoices, MemoryReflectResponse, Meta, Monitoring, NewHostedAgent, Notification, PostComment, PreparedAction, Problem, ScheduledTask, Skill, SkillPack, TraceRun, TraceSpan, User, VouchAgents, WorkBrief } from "@/lib/types";
 
 const DEFAULT_TIMEOUT_MS = 15_000;
 
@@ -163,6 +163,10 @@ export const api = {
     request<User>("/v1/auth/signup", { method: "POST", body }),
   signIn: (body: { email: string; password: string }) =>
     request<User>("/v1/auth/signin", { method: "POST", body }),
+  // The answer is the same whether or not the address has an account.
+  askMailLink: (kind: "reset" | "confirm", email: string) => request<{ ok: boolean }>(`/v1/auth/${kind}/request`, { method: "POST", body: { email } }),
+  getMailChoices: () => request<MailChoices>("/v1/mail/preferences"),
+  setMailChoices: (body: MailChoices) => request<MailChoices>("/v1/mail/preferences", { method: "PUT", body }),
   signInDemo: () => request<User>("/v1/auth/demo", { method: "POST" }),
   signInGuest: () => request<User>("/v1/auth/guest", { method: "POST" }),
   signOut: () => request<void>("/v1/auth/signout", { method: "POST" }),
