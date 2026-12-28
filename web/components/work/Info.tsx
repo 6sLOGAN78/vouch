@@ -37,6 +37,9 @@ function Seat({ seat, onWhy }: { seat: CrewSeat; onWhy: () => void }) {
 }
 
 /** Everything around the work: what was asked, who does it and what happened. */
+/** After a fix every seat is filled again. Only the newest crew is shown here; Activity has the whole story. */
+const latest = (crew: Job["crew"]) => { const newest = Math.max(...crew.map((s) => s.revision)); return crew.filter((s) => s.revision === newest); };
+
 export function Info({ job, onAll }: { job: Job; onAll: () => void }) {
   const [why, setWhy] = React.useState<CrewSeat | null>(null);
   const field = FIELDS[fieldOfJob(job)];
@@ -57,7 +60,7 @@ export function Info({ job, onAll }: { job: Job; onAll: () => void }) {
       {job.type === "trip"
         ? <p className="info-ask">{job.brief.needs || "No special needs."}</p>
         : <ul className="needs">{job.brief.needs.map((n, i) => <li key={n} data-ok={checked && !unmet.has(n) ? "" : undefined} style={{ "--n": i } as React.CSSProperties}><i><Check aria-hidden="true" /></i><span>{n}{checked ? <span className="sr-only">{unmet.has(n) ? ", not met yet" : ", met"}</span> : null}</span></li>)}</ul>}
-      {job.crew.length > 0 ? <><h2>Agents</h2><ul className="seats">{job.crew.map((s) => <Seat key={s.assignment_id} seat={s} onWhy={() => setWhy(s)} />)}</ul></> : null}
+      {job.crew.length > 0 ? <><h2>Agents</h2><ul className="seats">{latest(job.crew).map((s) => <Seat key={s.assignment_id} seat={s} onWhy={() => setWhy(s)} />)}</ul></> : null}
       <h2>Activity</h2>
       <Activity job={job} last={6} />
       {job.timeline.length > 6 ? <button type="button" className="info-all" onClick={onAll}>Show all {job.timeline.length}</button> : null}

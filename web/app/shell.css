@@ -77,5 +77,5 @@
   .shell-page { margin: 0; border: 0; border-radius: 0; }
   .bar { grid-template-columns: auto minmax(0, 1fr) auto; gap: 6px; min-height: 56px; padding: 0 8px; }
   .bar-menu { display: inline-grid; }
-  .command, .bar .hold-button { display: none; }
+  .command { display: none; } .bar .hold-button-label { padding-inline: 10px; } .bar .stop-long { display: none; }
 }

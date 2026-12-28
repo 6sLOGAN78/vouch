@@ -62,7 +62,7 @@ export function StopAllControl({ stopped }: { stopped: boolean }) {
     <>
       <HoldButton busy={stopAll.isPending} onHold={handleStopAll} onTap={() => setConfirmOpen(true)}>
         <OctagonX className="h-4 w-4" aria-hidden="true" />
-        Stop everything
+        <span>Stop<span className="stop-long"> everything</span></span>
       </HoldButton>
 
       <Dialog
