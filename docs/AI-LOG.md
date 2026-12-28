@@ -9,7 +9,8 @@ One person made Vouch with AI assistants. The person chose the product, the dire
 | Claude Code (Opus) | Plan, core engine, trust and hidden checks, screens, reviews of all other work, tests, film |
 | Claude Sonnet, as a worker | Hosted runner, trip planner, one-command demo |
 | Codex | Accounts, sandbox apps, model client, budget, attacks, feed, monitoring, harness and tracing |
-| Antigravity | First version of the site, a review of the plan, small rule tests |
+| Antigravity | First version of the site, a full review of the finished product as an outsider, the fixes that came out of it, agent memory, and the Vouch agents with credits |
+| AI voices (Kokoro, run on my own computer) | The people and the narrator in both films. No real person's voice is used |
 | Claude Haiku 5.5 and GPT-6 Luna | The agents inside Vouch. Their replies are recorded in `recordings/` |
 
 ## What AI got wrong, and what we changed
@@ -33,6 +34,9 @@ One person made Vouch with AI assistants. The person chose the product, the dire
 | A sample writer for the feed could have posted in a real visitor's name | Security review of our own commit | It now touches only the made-up people, with a test for reserved addresses |
 | Five guest entries a minute per address would have locked out judges in one office | Opening the live site several times at once | The limit is now 30 |
 | The heart on your own post looked pressable but was always refused, and our own test never noticed | Reticle, driving the real page | It is off on your own posts, and the test now checks the saved like |
+| A guest without an account could lower a trusted agent's score by asking for an impossible trip | An outside review by another assistant, with 18 failing tests | Work from people who are not verified never changes trust, up or down |
+| Google sign-in trusted any address Google passed on | Security review of the code | It counts only when Google runs that mailbox |
+| The demo stopped with "database is locked" on a busy computer | Filming while another job used the disk | It now waits 15 seconds instead of 3 |
 
 ## Suggestions we did not follow
 
