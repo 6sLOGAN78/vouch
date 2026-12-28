@@ -87,11 +87,23 @@ def test_otlp_and_scores(net, crew, monkeypatch):
     attrs = [{a.key: getattr(a.value, a.value.WhichOneof("value")) for a in s.attributes} for s in calls]
     assert attrs[0]["gen_ai.request.model"] == ModelRules.allowed[0]
     assert attrs[0]["gen_ai.usage.input_tokens"] == 9 and attrs[0]["gen_ai.usage.output_tokens"] == 3
-    assert attrs[0]["gen_ai.usage.cost"] == 0.02 and attrs[0]["vouch.duration_ms"] == 250
+    assert attrs[0]["gen_ai.usage.cost"] == 0.02 and attrs[0]["langfuse.observation.type"] == "generation"
     assert "gen_ai.usage.cost" not in attrs[1] and calls[2].status.code == 2
+    # Langfuse filters each step on its own, so every step says which job, session and environment it is from.
+    everything = [{a.key: a.value for a in s.attributes} for s in spans]
+    for step in everything:
+        assert step["langfuse.trace.name"].string_value == "run-job"
+        assert step["langfuse.session.id"].string_value == jid
+        assert step["langfuse.environment"].string_value == "development"
+        assert [t.string_value for t in step["langfuse.trace.tags"].array_value.values] == ["request", "recorded"]
+    assert json.loads(everything[0]["langfuse.observation.input"].string_value) == {"job": "trip", "agent_test": False}
+    assert json.loads(everything[0]["langfuse.observation.output"].string_value)["result"] == "ACCEPTED"
+    kinds = {s.name: step["langfuse.observation.type"].string_value for s, step in zip(spans, everything, strict=True)}
+    assert (kinds["maker"], kinds["money"], kinds["find_agents"]) == ("agent", "evaluator", "retriever")
     assert all(r.url.path == "/api/public/scores" for r in scores)
     results = [json.loads(r.content) for r in scores]
     assert all(bytes.fromhex(r["observationId"]) in ids and r["traceId"] == spans[0].trace_id.hex() for r in results)
+    assert {r["environment"] for r in results} == {"development"}
     assert len([r for r in results if r["name"] == "trust"]) == 3
     assert [r["value"] for r in results if r["name"] == "hidden_checks"] == [1, 1]
 

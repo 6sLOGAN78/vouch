@@ -7,15 +7,27 @@ Use test accounts and keep credentials out of source control.
 
 ## Langfuse
 
-Set `LANGFUSE_HOST` to the service origin, `LANGFUSE_PUBLIC_KEY` to the project ID (or the
-original public key for a legacy key pair) and `LANGFUSE_SECRET_KEY` to the matching secret.
+Set `LANGFUSE_HOST` to the service origin (Langfuse shows it as `LANGFUSE_BASE_URL`),
+`LANGFUSE_PUBLIC_KEY` to the project ID (or the original public key for a legacy key pair) and
+`LANGFUSE_SECRET_KEY` to the matching secret.
 Use HTTPS unless running on localhost. Install the `traces` extra.
 
-Finish a job and find its ID in the [Langfuse trace view](https://langfuse.com/integrations/native/opentelemetry).
-Expand the job to see seats, checks and calls with times, status, model, token counts and available
-cost. Recorded calls have no measured price. Look for the seat's trust score out of 100 and the
+Finish a job and open Tracing in Langfuse. Each job is one trace, named `run-job`, or `test-agent` when
+Vouch is testing an agent. Expand it to see seats, checks and calls with times, result, model, token
+counts and available cost. You can filter by these:
+
+| Filter | Values |
+|---|---|
+| Environment | `production` on an https address, otherwise `development` |
+| Tags | `request` or `agent-test`, and `recorded` or `live` |
+| Type | `agent` for a seat, `evaluator` for a check, `retriever` for finding agents, `generation` for a model call |
+| Session | A job, together with any "Try to fool us" job started from it |
+| Metadata | `job_id`, `job_type`, `assignment_id`, and `source`: measured by the server or reported by the agent |
+
+Recorded calls have no measured price. Look for the seat's trust score out of 100 and the
 reviewers' hidden check pass fraction. The server sends these numbers, internal IDs and fixed names.
-It omits prompts, replies, free-form span labels, card contents, user details and agent instructions.
+Inputs and outputs hold only the kind of job, results and counts. Prompts, replies, free-form span
+labels, card contents, user details and agent instructions are never sent.
 
 The server queues newly finished jobs in memory. It does not upload history. A slow or unreachable
 service can lose exports, including at shutdown. Look for `job_export_failed` or `export_queue_full`
@@ -126,7 +138,9 @@ variables and restart to disable the routes. Existing account links remain in SQ
 
 Vouch sends email through [Resend](https://resend.com/docs). It stays off until both
 `RESEND_API_KEY` and `VOUCH_MAIL_FROM` are set, and `GET /v1/meta` then reports `mail` as true.
-The sender's domain must be verified in Resend.
+The sender's domain must be verified in Resend. Without one, you can send from `onboarding@resend.dev`, but
+Resend delivers only to your own address and its test inbox, `delivered@resend.dev`. Leave email off on a
+public server until the domain is verified, or people will wait for a link that never comes.
 
 - New accounts get a link to confirm the address. A forgotten password gets a reset link.
 - A person can also turn on three kinds of email: a job needs them, a job finished, and a weekly

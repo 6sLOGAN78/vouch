@@ -10,7 +10,7 @@ import httpx
 from vouch_server.api.traces import tree
 from vouch_server.core.context import Context
 from vouch_server.core.db import rows
-from vouch_server.core.settings import BadSetup, ModelRules
+from vouch_server.core.settings import BadSetup, ModelRules, Settings
 
 type Row = dict[str, Any]
 
@@ -46,17 +46,40 @@ def _id(value: str, size: int) -> bytes:
     return hashlib.sha256(value.encode()).digest()[:size]
 
 
-def _attributes(item: Row, job_id: str, measured: bool) -> Row:
-    attrs: Row = {
-        "vouch.job_id": job_id,
-        "vouch.status": item["status"],
-        "vouch.source": "agent" if item["source"] == "reported by the agent" else "server",
-        "vouch.duration_ms": max(0.0, (item["end"] - item["start"]) * 1000),
+_TYPES = {"check": "evaluator", "tool": "tool", "app": "tool"}
+
+
+def _trace_attributes(job: Row, settings: Settings) -> Row:
+    """Langfuse reads each step on its own, so these go on every one."""
+    test = bool(job["is_test"])
+    return {
+        "langfuse.trace.name": "test-agent" if test else "run-job",
+        "langfuse.trace.tags": ["agent-test" if test else "request", "live" if settings.mode == "live" else "recorded"],
+        # "Try to fool us" starts a second job from the first. A session shows the two together.
+        "langfuse.session.id": job["parent_id"] or job["id"],
+        "langfuse.environment": "production" if settings.allowed_origins[0].startswith("https://") else "development",
+        "langfuse.trace.metadata.job_id": job["id"],
+        "langfuse.trace.metadata.job_type": job["type"],
     }
+
+
+def _attributes(item: Row, measured: bool) -> Row:
+    reported = item["source"] == "reported by the agent"
+    outcome = {"status": item["status"]}
+    if not reported:
+        # Only the server's own facts are safe to repeat: how many agents it considered, which attempt.
+        outcome.update(item["facts"])
+    attrs: Row = {
+        "langfuse.observation.type": _TYPES.get(item["kind"], "span"),
+        "langfuse.observation.output": json.dumps(outcome),
+        "langfuse.observation.metadata.source": "agent" if reported else "server",
+    }
+    if item["name"] == "find_agents" and not reported:
+        attrs["langfuse.observation.type"] = "retriever"
     if "assignment_id" in item:
         attrs.update(
             {
-                "vouch.assignment_id": item["assignment_id"],
+                "langfuse.observation.metadata.assignment_id": item["assignment_id"],
                 "gen_ai.agent.id": item["agent_id"],
                 "gen_ai.agent.name": item["name"],
                 "gen_ai.operation.name": "invoke_agent",
@@ -74,6 +97,18 @@ def _attributes(item: Row, job_id: str, measured: bool) -> Row:
     return attrs
 
 
+def _set(value: Any, content: Any) -> None:
+    if isinstance(content, list):
+        for part in content:
+            _set(value.array_value.values.add(), part)
+    elif isinstance(content, int):
+        value.int_value = content
+    elif isinstance(content, float):
+        value.double_value = content
+    else:
+        value.string_value = content
+
+
 class Langfuse:
     def __init__(self, ctx: Context) -> None:
         self.ctx = ctx
@@ -86,7 +121,13 @@ class Langfuse:
 
     def export(self, job_id: str) -> None:
         with self.ctx.db.tx() as c:
-            job = dict(c.execute("SELECT id,state,created_at,updated_at FROM jobs WHERE id=?", (job_id,)).fetchone())
+            job = dict(
+                c.execute(
+                    """SELECT id,type,is_test,parent_id,revision,replacements,state,created_at,updated_at
+                   FROM jobs WHERE id=?""",
+                    (job_id,),
+                ).fetchone()
+            )
             spans = tree(c, job, self.ctx.now())["spans"]
             results = {
                 row["id"]: json.loads(row["score"])
@@ -100,6 +141,7 @@ class Langfuse:
         trace_id = _id(job_id, 16)
         ids = {s["id"]: _id(f"{job_id}/{s['id']}", 8) for s in spans}
         metered = {s["parent_id"] for s in spans if s["kind"] == "model" and s["source"] == "measured by Vouch"}
+        shared = _trace_attributes(job, self.ctx.settings)
         seats: dict[str, str | None] = {}
         scores = []
         for item in spans:
@@ -120,14 +162,17 @@ class Langfuse:
                 end_time_unix_nano=int(max(item["start"], item["end"]) * 1e9),
             )
             span.status.code = 1 if item["status"] in _OK else 2
-            for key, value in _attributes(item, job_id, duplicate).items():
-                attr = span.attributes.add(key=key).value
-                if isinstance(value, int):
-                    attr.int_value = value
-                elif isinstance(value, float):
-                    attr.double_value = value
-                else:
-                    attr.string_value = value
+            attrs = shared | _attributes(item, duplicate)
+            if parent is None:
+                attrs["langfuse.observation.type"] = "chain"
+                attrs["langfuse.observation.input"] = json.dumps(
+                    {"job": job["type"], "agent_test": bool(job["is_test"])}
+                )
+                attrs["langfuse.observation.output"] = json.dumps(
+                    {"result": job["state"], "revision": job["revision"], "agents_replaced": job["replacements"]}
+                )
+            for key, value in attrs.items():
+                _set(span.attributes.add(key=key).value, value)
             if result := results.get(item.get("assignment_id")):
                 values = {"trust": result["after"]}
                 if name in ("breaker", "judge") and result["total"]:
@@ -141,6 +186,7 @@ class Langfuse:
                             name=metric,
                             value=number,
                             dataType="NUMERIC",
+                            environment=shared["langfuse.environment"],
                         )
                     )
         self.send(body.SerializeToString(), scores)
@@ -154,7 +200,7 @@ class Langfuse:
         if not auth:
             headers.update({"Authorization": f"Bearer {secret}", "langfuse-project-id": key})
         with httpx.Client(
-            base_url=settings.langfuse_host, headers=headers, auth=auth, timeout=2, trust_env=False
+            base_url=settings.langfuse_host, headers=headers, auth=auth, timeout=10, trust_env=False
         ) as http:
             http.post(
                 "/api/public/otel/v1/traces", content=body, headers={"Content-Type": "application/x-protobuf"}
