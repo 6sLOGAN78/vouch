@@ -84,7 +84,7 @@ def test_the_first_run_earns_every_trust_number(tmp_path: Path, monkeypatch: pyt
     demo.fill(ctx, pause, 5, said.append)
 
     # In the recordings the checkers still found something missing in two of the thirteen, so those two were refused.
-    approved = 5 if recorded else 7
+    approved = 11 if recorded else 13
     everyone = {**demo.FIRST, **demo.RIVALS}
     trust = {name: demo.trust_of(ctx, name, skill) for name, skill in everyone.items()}
     assert all(level == 1 for _, level in trust.values())
@@ -108,7 +108,7 @@ def test_the_first_run_earns_every_trust_number(tmp_path: Path, monkeypatch: pyt
             assert [before for before, _ in chain] == [25, *(after for _, after in chain[:-1])]
             assert chain[-1][1] == now
         owners = rows(c, "SELECT o.name, o.user_id, u.verified FROM owners o JOIN users u ON u.id = o.user_id")
-        assert len({o["user_id"] for o in owners}) == len(owners) == 8 and all(o["verified"] for o in owners)
+        assert len({o["user_id"] for o in owners}) == len(owners) == 14 and all(o["verified"] for o in owners)
         assert {o["name"]: o["user_id"] for o in owners}["vouch"] == "u_vouch"
         jobs_before = one(c, "SELECT COUNT(*) AS n FROM jobs")
 
@@ -139,7 +139,7 @@ def test_the_first_run_earns_every_trust_number(tmp_path: Path, monkeypatch: pyt
     demo.fill(again, pause, 5, said.append)
     with again.db.tx() as c:
         assert one(c, "SELECT COUNT(*) AS n FROM jobs") == jobs_before
-        assert one(c, "SELECT COUNT(*) AS n FROM agents") == {"n": 10}
+        assert one(c, "SELECT COUNT(*) AS n FROM agents") == {"n": 16}
 
 
 def test_missing_recordings_end_the_wait_with_one_sentence(tmp_path: Path):

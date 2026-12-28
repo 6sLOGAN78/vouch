@@ -43,8 +43,9 @@ def test_guest_accounts_need_our_page_and_are_limited(web: TestClient) -> None:
         enter(web, "127.0.0.8")
     assert browser(web, "127.0.0.8").post("/v1/auth/guest").status_code == 429
     # Nobody can take a guest's address with a password.
-    new = {"email": "guest-123456@guest.invalid", "password": "made-up-words"}
-    assert browser(web, "127.0.0.9").post("/v1/auth/signup", json=new).status_code == 409
+    for email in ("guest-123456@guest.invalid", "someone@demo.invalid"):
+        new = {"email": email, "password": "made-up-words"}
+        assert browser(web, "127.0.0.9").post("/v1/auth/signup", json=new).status_code == 409
 
 
 def test_stop_everything_stops_only_that_persons_work(

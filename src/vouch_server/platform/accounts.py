@@ -23,7 +23,7 @@ from vouch_server.settings import SESSION_IDLE_SECONDS, is_loopback
 
 _COOKIE = "vouch_session"
 _DEMO = "demo@example.com"
-_GUEST = "@guest.invalid"  # .invalid can never be a real address
+_GUEST = "@guest.invalid"  # .invalid can never be a real address, so sign-up refuses it: those are ours
 _ABSOLUTE = 86400
 _HASHER = PasswordHasher(type=Type.ID, memory_cost=19456, time_cost=2, parallelism=1)
 _DUMMY = _HASHER.hash(secrets.token_bytes())
@@ -146,7 +146,7 @@ def signup(request: Request, response: Response, email: str, password: str) -> U
     hashed = _HASHER.hash(password)
     ctx = get_context(request)
     with ctx.db.tx() as c:
-        if email == _DEMO or email.endswith(_GUEST) or one(c, "SELECT id FROM users WHERE email=?", email):
+        if email == _DEMO or email.endswith(".invalid") or one(c, "SELECT id FROM users WHERE email=?", email):
             raise VouchError(409, "ACCOUNT_EXISTS", "Try signing in or use another email")
         user_id = new_id("usr")
         insert(c, "users", id=user_id, email=email, password_hash=hashed, created_at=ctx.now())

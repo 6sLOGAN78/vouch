@@ -328,6 +328,87 @@
     ],
     "title": "Courier service comparison"
   },
+  "1c940458888de9df1783803942c900c3ea2b9b27515f87a55b60fe860a1530f4": {
+    "covers": [
+      {
+        "need": 1,
+        "parts": [
+          1,
+          2,
+          3,
+          4
+        ]
+      },
+      {
+        "need": 2,
+        "parts": [
+          2,
+          3,
+          4,
+          5
+        ]
+      },
+      {
+        "need": 3,
+        "parts": [
+          6
+        ]
+      }
+    ],
+    "parts": [
+      {
+        "heading": "Summary of the four pitch claims",
+        "quotes": [
+          "\"Over 200 paying customers.\"",
+          "\"Customers almost never leave.\"",
+          "\"18 months of runway.\""
+        ],
+        "text": "Of the four pitch claims, none is fully supported by the data room. P1 (12 crore yearly recurring revenue) is overstated because it appears to count one-time setup fees. P2 (over 200 paying customers) is not supported: the data room shows 148 paying customers. P3 (customers almost never leave) is contradicted: 26 of 130 customers from 1 January have left. That is 26 / 130 = 0.2 = 20 percent. P4 (18 months of runway) is not supported: on net burn the runway is 12 months. Units: all money is in lakh rupees, where 100 lakh = 1 crore. The data room does not state the exact churn period, so the loss figure is for the whole period from 1 January to November 2026."
+      },
+      {
+        "heading": "P1: Yearly recurring revenue",
+        "quotes": [
+          "Monthly subscriptions: 62. One-time setup fees: 38. Total billed in the month: 100."
+        ],
+        "text": "Risk means the 12 crore figure may overstate recurring revenue, because one-time setup fees recur only if customers pay them again, and the data room shows them as one-time. Check: 62 x 12 = 744 lakh = 7.44 crore of yearly recurring revenue. Check: 100 x 12 = 1200 lakh = 12 crore, which includes the 38 lakh one-time fees, so it is not recurring. Ask for instead: a monthly recurring revenue schedule by customer, with setup fees shown separately, and a reconciliation of the 12 crore figure to the 62 lakh subscription base."
+      },
+      {
+        "heading": "P2: Paying customers",
+        "quotes": [
+          "Paying customers: 148. On a free trial: 61."
+        ],
+        "text": "Risk means the pitch overstates the customer base. The data room shows 148 paying customers and 61 on a free trial. Check: 148 is below 200, so the claim is not supported. Check: 148 + 61 = 209. This may explain the pitch figure if trial users were counted, but the data room does not confirm this. Trial users do not pay. Ask for instead: a customer list with paid status, start date and monthly fee for each account, and the trial conversion rate."
+      },
+      {
+        "heading": "P3: Customer retention",
+        "quotes": [
+          "Customers on 1 January: 130. Of those, still paying now: 104."
+        ],
+        "text": "Risk means customers do leave, so revenue may not be stable. Of 130 customers on 1 January, 104 are still paying now. Check: 130 - 104 = 26 customers lost. Check: 26 / 130 = 0.2 = 20 percent lost. Retention is 104 / 130 = 0.8 = 80 percent. The data room does not give the exact period or a monthly churn rate, so this is a total loss over the period from 1 January to November 2026. Ask for instead: monthly churn rates by cohort, reasons for cancellation, and gross revenue retention."
+      },
+      {
+        "heading": "P4: Runway",
+        "quotes": [
+          "Cash in the bank: 540. Money spent each month: 105. Money received each month: 60."
+        ],
+        "text": "Risk means the company may run out of cash sooner than the 18 months claimed. The company spends more than it receives each month. Check: 105 - 60 = 45 lakh net burn per month. Check: 540 / 45 = 12 months of runway on net burn. Check: 540 / 105 = about 5.1 months if no money came in. The 18 months figure is not in the data room. It would need monthly net burn of 30 lakh (540 / 18 = 30), which the data room does not show. Ask for instead: a 12 to 18 month cash forecast with monthly receipts and costs, and the assumptions that produce 18 months."
+      },
+      {
+        "heading": "Concentration and ownership",
+        "quotes": [
+          "The largest customer's contract ends on 28 February 2027.",
+          "An unsigned note promises 8 percent to a former co-founder."
+        ],
+        "text": "Risk means revenue depends on a few customers, and the largest contract ends soon. Largest customer: 24.8 lakh a month. Check: 24.8 x 12 = 297.6 lakh = 2.976 crore a year. Share of recurring subscriptions: 24.8 / 62 = 0.4 = 40 percent. Share of total billed in the month: 24.8 / 100 = 0.248 = 24.8 percent. Top five customers (largest plus next four): 24.8 + 12.4 = 37.2 lakh a month. Check: 37.2 / 62 = 0.6 = 60 percent of recurring subscriptions. The largest contract ends on 28 February 2027, inside the 12 month runway. Ownership risk: founders own 71 percent. An unsigned note promises 8 percent to a former co-founder. Check: 71 + 8 = 79 percent, which leaves 21 percent for everyone else if the note is honoured. The note is unsigned, so its status is not confirmed. Ask for instead: the largest contract with renewal terms, a signed copy or cancellation of the 8 percent note, and a full cap table."
+      },
+      {
+        "heading": "Three questions to ask the founders first",
+        "quotes": [],
+        "text": "1. How is the 12 crore yearly recurring revenue figure built, and how much of it is one-time setup fees rather than the 62 lakh monthly subscriptions? 2. Will the largest customer, which pays 24.8 lakh a month, renew when its contract ends on 28 February 2027, and what are its terms? 3. What cash plan gives 18 months of runway when net burn is 45 lakh a month and cash is 540 lakh, and is the 8 percent note to the former co-founder signed?"
+      }
+    ],
+    "title": "Due diligence memo: check of pitch claims against the November 2026 data room"
+  },
   "1fbf0203b79f6d65819503fa548da2008b6b909fd5fd292891deaa785bf6688b": {
     "covers": [
       {
@@ -356,6 +437,49 @@
       }
     ],
     "title": "Hall fire safety check"
+  },
+  "23c84f3539b651a47a46533a59ded70d6c6aa4cd8d148fe2c050a080ddad63e4": {
+    "covers": [
+      {
+        "need": 1,
+        "parts": [
+          1,
+          2
+        ]
+      },
+      {
+        "need": 2,
+        "parts": [
+          3
+        ]
+      }
+    ],
+    "parts": [
+      {
+        "heading": "Price, delivery and lost parcels",
+        "quotes": [
+          "Swiftbox: ₹62 per parcel up to 1 kg. Delivers in 3 days. 4 of 200 test parcels were lost.",
+          "Paper Plane: ₹48 per parcel up to 1 kg. Delivers in 6 days. 11 of 200 test parcels were lost.",
+          "Greenroad: ₹70 per parcel up to 1 kg. Delivers in 2 days. 1 of 200 test parcels was lost."
+        ],
+        "text": "Swiftbox: ₹62 per parcel up to 1 kg, delivers in 3 days, 4 of 200 test parcels lost (2%).\nPaper Plane: ₹48 per parcel up to 1 kg, delivers in 6 days, 11 of 200 test parcels lost (5.5%).\nGreenroad: ₹70 per parcel up to 1 kg, delivers in 2 days, 1 of 200 test parcels lost (0.5%).\nCustomers ask for delivery within 4 days. Swiftbox and Greenroad meet this. Paper Plane does not."
+      },
+      {
+        "heading": "Monthly cost and expected losses",
+        "quotes": [
+          "We send about 500 parcels a month"
+        ],
+        "text": "We send about 500 parcels a month.\nSwiftbox: 62 x 500 = 31000 rupees per month. Lost: 2% x 500 = 10 parcels.\nPaper Plane: 48 x 500 = 24000 rupees per month. Lost: 5.5% x 500 = 27.5 parcels.\nGreenroad: 70 x 500 = 35000 rupees per month. Lost: 0.5% x 500 = 2.5 parcels.\nGreenroad costs 35000 - 31000 = 4000 rupees more than Swiftbox each month.\nGreenroad loses 10 - 2.5 = 7.5 fewer parcels than Swiftbox each month.\nBreak-even: 4000 / 7.5 = 533.33 rupees per lost parcel.\nThe file does not say what a lost parcel costs us. The loss rates come from test parcels only."
+      },
+      {
+        "heading": "Recommendation: Greenroad",
+        "quotes": [
+          "customers ask for delivery within 4 days."
+        ],
+        "text": "Recommend Greenroad.\nWhy: it has the fewest lost parcels (1 of 200 in tests), the fastest delivery (2 days), and it meets the 4-day customer need.\nIt costs 4000 rupees a month more than Swiftbox, which also meets the 4-day need. If a lost parcel costs us more than about 533 rupees, Greenroad is the cheaper choice overall.\nPaper Plane is the cheapest, but it takes 6 days, misses the 4-day need, and loses the most parcels.\nThe file does not give prices for parcels over 1 kg or any refund rules for lost parcels."
+      }
+    ],
+    "title": "Courier service comparison for our online shop"
   },
   "24aeba288b2b60a071cd4904a3fa9a8580bcfccc73b70626a9d66090e18d2b11": {
     "covers": [
@@ -391,6 +515,287 @@
       }
     ],
     "title": "Office move plan"
+  },
+  "2814c0af640e77acee3edb7f26c2126be707e1854ec90e22295ec8ea8de9295e": {
+    "covers": [
+      {
+        "need": 1,
+        "parts": [
+          1
+        ]
+      },
+      {
+        "need": 2,
+        "parts": [
+          2,
+          3,
+          4,
+          5,
+          6
+        ]
+      }
+    ],
+    "parts": [
+      {
+        "heading": "Questions customers ask",
+        "quotes": [
+          "I got it 10 days ago, can I still send it back?",
+          "Who pays the courier when I return a shirt?",
+          "It was in the sale. Can I get my money back?",
+          "I sent it back on Monday, where is my money?"
+        ],
+        "text": "Four questions appear in the messages. 1) Can I still send back an item I got 10 days ago? 2) Who pays the courier when I return a shirt? 3) Can I get my money back for an item bought in the sale? 4) I sent my item back on Monday, so where is my money?"
+      },
+      {
+        "heading": "Question 1: Can I still return an item after 10 days?",
+        "quotes": [
+          "Refunds are open for 14 days after delivery."
+        ],
+        "text": "Yes. Refunds are open for 14 days after delivery. 14 - 10 = 4 days are left. The page should say the 14 days count from the delivery date, and that the customer has until day 14 to ask for a refund."
+      },
+      {
+        "heading": "Question 2: Who pays the courier for a return?",
+        "quotes": [
+          "The customer pays for the return parcel."
+        ],
+        "text": "The customer pays for the return parcel. This applies to returns in general, including a shirt. The file does not give a courier cost or a way to get it paid back, so the page should not promise one."
+      },
+      {
+        "heading": "Question 3: Can a sale item be refunded?",
+        "quotes": [
+          "Sale items can be exchanged but not refunded."
+        ],
+        "text": "No. Sale items can be exchanged but not refunded. The page should say this clearly before the customer buys, and should explain that an exchange is the only option for sale items. The file does not say whether an exchange is free or who pays for it, so the page should not state this."
+      },
+      {
+        "heading": "Question 4: Where is my refund after I sent it back?",
+        "quotes": [
+          "We return the money in 5 working days."
+        ],
+        "text": "We return the money in 5 working days. The file does not say whether the 5 working days start on the day the customer posts the item or the day we receive it. The file also does not give the date of the customer's return, so we cannot say the exact day the money will arrive. The page should state the start point clearly."
+      },
+      {
+        "heading": "What the refund page should explain better",
+        "quotes": [],
+        "text": "Show the 14 day limit and when it starts. Say that the customer pays the return courier. Say that sale items get exchanges, not refunds. Say that refunds are paid within 5 working days, and state when that time starts. Items not listed here, such as exchange costs and the start point of the 5 days, are not in the file and should be confirmed before publishing."
+      }
+    ],
+    "title": "Refund page: customer questions and policy answers"
+  },
+  "2999a569ab4d1d34c2f2b2dc853e2981a37b24d18d22668e80229c63b6c93ea2": {
+    "covers": [
+      {
+        "need": 1,
+        "parts": [
+          2,
+          3,
+          4,
+          5
+        ]
+      },
+      {
+        "need": 2,
+        "parts": [
+          4,
+          5,
+          6
+        ]
+      },
+      {
+        "need": 3,
+        "parts": [
+          8
+        ]
+      }
+    ],
+    "parts": [
+      {
+        "heading": "Summary",
+        "quotes": [
+          "₹12 crore of yearly recurring revenue.",
+          "18 months of runway."
+        ],
+        "text": "Verdict: none of the four pitch claims holds against the data room. Recurring revenue is about 7.44 crore a year, not 12 crore. Paying customers are 148, not over 200. Customer loss is 20 percent, not almost zero. Runway is about 12 months, not 18.\nNot in the file: signed contracts, renewal status, the cap table, and the terms of the unsigned note.\nTreat the pitch figures as unverified until the data room is checked against source documents."
+      },
+      {
+        "heading": "Claim P1: 12 crore of yearly recurring revenue",
+        "quotes": [
+          "Monthly subscriptions: 62. One-time setup fees: 38. Total billed in the month: 100."
+        ],
+        "text": "Data room: monthly subscriptions are 62 lakh.\nAnnual run rate from subscriptions: 62 × 12 = 744 lakh = 7.44 crore.\nThe 12 crore figure matches total billed in the month: 100 × 12 = 1200 lakh = 12 crore.\nThat total includes 38 lakh of one-time setup fees, which do not recur.\nVerdict: not supported.\nAsk for: a monthly revenue ledger for the last 12 months, split into subscriptions and setup fees, and the written definition of the recurring revenue figure."
+      },
+      {
+        "heading": "Claim P2: over 200 paying customers",
+        "quotes": [
+          "Paying customers: 148. On a free trial: 61.",
+          "Over 200 paying customers."
+        ],
+        "text": "Data room: 148 paying customers and 61 on a free trial.\n148 + 61 = 209, but trial users do not pay, so the paying count is 148.\nGap to 200: 200 - 148 = 52 customers.\nVerdict: not supported.\nAsk for: a customer list with billing status for each account, and trial-to-paid conversion data."
+      },
+      {
+        "heading": "Claim P3: customers almost never leave",
+        "quotes": [
+          "Customers on 1 January: 130. Of those, still paying now: 104.",
+          "Customers almost never leave."
+        ],
+        "text": "Data room: 130 customers on 1 January; 104 of them still paying now.\nLost customers: 130 - 104 = 26.\nShare lost: 26 ÷ 130 = 0.2 = 20 percent over about 10 months to November 2026.\nVerdict: not supported. A 20 percent loss over this period is high for a subscription business.\nAsk for: monthly paying-customer counts, churn by signup cohort, and the reasons customers cancelled."
+      },
+      {
+        "heading": "Claim P4: 18 months of runway",
+        "quotes": [
+          "Cash in the bank: 540. Money spent each month: 105. Money received each month: 60."
+        ],
+        "text": "Data room: cash 540 lakh; money spent 105 lakh a month; money received 60 lakh a month.\nNet burn: 105 - 60 = 45 lakh a month.\nRunway: 540 ÷ 45 = 12 months.\nWith no receipts at all: 540 ÷ 105 = 5.142857143, about 5.1 months.\nVerdict: not supported. 12 months is the best case on current figures.\nAsk for: a 13-week cash flow forecast, bank statements, and the cost plan behind the 105 lakh monthly spend."
+      },
+      {
+        "heading": "Largest customer share and contract end",
+        "quotes": [
+          "The largest customer's contract ends on 28 February 2027."
+        ],
+        "text": "Largest customer pays 24.8 lakh a month.\nShare of monthly subscriptions: 24.8 ÷ 62 = 0.4 = 40 percent.\nShare of total billed: 24.8 ÷ 100 = 24.8 percent.\nNext four customers together: 12.4 lakh, which is 12.4 ÷ 62 = 0.2 = 20 percent.\nTop five together: 24.8 + 12.4 = 37.2 lakh, which is 37.2 ÷ 62 = 0.6 = 60 percent of subscriptions.\nRisk: the largest contract ends on 28 February 2027, about three months after the data room date. Its meaning is that a single lost renewal could cut a large part of revenue.\nIf it is not renewed, subscriptions fall to 62 - 24.8 = 37.2 lakh a month.\nIllustration only: if receipts also fall by 24.8 lakh (60 - 24.8 = 35.2 received), net burn rises to 105 - 35.2 = 69.8 lakh and runway falls to about 540 ÷ 69.8 = 7.7 months.\nAsk for: the signed contract, renewal status, and payment history of the top five customers."
+      },
+      {
+        "heading": "Ownership and the unsigned note",
+        "quotes": [
+          "The founders own 71 percent. An unsigned note promises 8 percent to a former co-founder."
+        ],
+        "text": "Data room: founders own 71 percent. An unsigned note promises 8 percent to a former co-founder.\nMeaning: an unsigned promise may not be binding yet, but if it is signed, the founders' stake could fall.\nThe file does not say whether the 8 percent is new shares or taken from the founders, and it does not give the terms.\nNot in the file: the cap table, the note's terms, and any board approval.\nAsk for: the full cap table, the signed or draft note with its terms, and a legal opinion on any claim it creates."
+      },
+      {
+        "heading": "Three questions to ask the founders first",
+        "quotes": [],
+        "text": "1. Which figure is recurring revenue, and does it exclude the 38 lakh of one-time setup fees? Why does the pitch say 12 crore when the data room shows 62 lakh a month in subscriptions?\n2. Why does the pitch count 200 or more paying customers when the data room shows 148 paying and 61 on trial, and how many customers left between 1 January and November 2026?\n3. Has the largest customer, paying 24.8 lakh a month, agreed to renew past 28 February 2027, and what is the plan if it does not, given runway of about 12 months and not 18?"
+      }
+    ],
+    "title": "Due diligence memo: startup claims check (November 2026)"
+  },
+  "2d2e400a31a4d97b2503564122c6411d26c06092609791e607cdbb6cebddeca2": {
+    "covers": [
+      {
+        "need": 1,
+        "parts": [
+          1,
+          2
+        ]
+      },
+      {
+        "need": 2,
+        "parts": [
+          1,
+          2
+        ]
+      }
+    ],
+    "parts": [
+      {
+        "heading": "Download function",
+        "quotes": [
+          "log.info(\"download %s token=%s\", request.query[\"file\"], request.token)",
+          "log.info(\"guest download\")",
+          "return open(\"/srv/reports/\" + request.query[\"file\"]).read()"
+        ],
+        "text": "Line 2: Logging the file parameter can expose user-supplied data and allow log injection; the token is sensitive. Do not log tokens, and use structured logging with safe, limited fields.\nLine 3: A guest is only logged, not denied. Require authentication and authorization before serving a file.\nLine 4: Concatenating the query value into a path permits path traversal and may expose files outside the reports directory. Accept an authorized file ID or allowlisted name, resolve the path and verify it remains inside the approved directory, then open it safely. Apply file-size limits as needed."
+      },
+      {
+        "heading": "Configuration",
+        "quotes": [
+          "DEBUG = True",
+          "LINK_LIFETIME_DAYS = 3650"
+        ],
+        "text": "Line 6: DEBUG=True can expose diagnostic details in production. Disable debug mode in production.\nLine 7: A 3,650-day link lifetime leaves access valid for a long time if a link is exposed. Use a shorter expiry suited to the risk, and scope links to the intended file and user where possible."
+      }
+    ],
+    "title": "Download code security review"
+  },
+  "33522005984f5e5380879b662bd8f3287dfecfc8c740093b382d98a65bb27976": {
+    "covers": [
+      {
+        "need": 1,
+        "parts": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ]
+      },
+      {
+        "need": 2,
+        "parts": [
+          2,
+          3,
+          4,
+          7
+        ]
+      },
+      {
+        "need": 3,
+        "parts": [
+          8
+        ]
+      }
+    ],
+    "parts": [
+      {
+        "heading": "Sample size does not add up",
+        "quotes": [
+          "75 patients in each group, 120 patients in total"
+        ],
+        "text": "Sum check: 75 patients in each group + 75 patients in each group = 150, but the protocol says 120 patients in total. Harm: a wrong sample size can leave the study unable to show a real result, so patients take a tablet without a useful answer, and the committee cannot judge risk against benefit. The totals match only if each group has 60 patients: 60 + 60 = 120."
+      },
+      {
+        "heading": "Serious side effect reporting time conflicts with rule E1",
+        "quotes": [
+          "serious side effects are reported to the sponsor within 7 days",
+          "Serious side effects reach the committee within 24 hours."
+        ],
+        "text": "Item 8 says serious side effects go to the sponsor within 7 days. Rule E1 says they must reach the committee within 24 hours. The protocol never says the committee gets reports. Harm: a patient with a serious reaction may go unmonitored for up to 7 days, and the committee cannot act in time to protect other patients."
+      },
+      {
+        "heading": "Who can stop the study conflicts with rule E2",
+        "quotes": [
+          "the study stops early if the sponsor decides so",
+          "An independent safety board decides about stopping early."
+        ],
+        "text": "Item 11 lets the sponsor decide to stop the study early. Rule E2 says an independent safety board decides about stopping early. Harm: a sponsor with a financial interest could keep a harmful study running or stop a useful one, and patients could stay in a trial that is unsafe for them."
+      },
+      {
+        "heading": "Patient names in results conflict with rule E3",
+        "quotes": [
+          "names and phone numbers are kept in the results file",
+          "Results files carry a code, never a name."
+        ],
+        "text": "Item 12 keeps names and phone numbers in the results file. Rule E3 says results files carry a code, never a name. Harm: patients can be identified from study results, so their privacy and trust are broken, and the study breaks ethics rules."
+      },
+      {
+        "heading": "Main result needs a week 12 visit that is not planned",
+        "quotes": [
+          "Visits: weeks 0, 4 and 8",
+          "the change in blood pressure from week 0 to week 12"
+        ],
+        "text": "Item 6 plans visits only at weeks 0, 4 and 8. Item 7 measures the main result from week 0 to week 12. No week 12 blood pressure reading is planned. Harm: the main result cannot be measured as written, and patients on the higher dose from week 4 have no final check."
+      },
+      {
+        "heading": "Age limits conflict",
+        "quotes": [
+          "adults aged 18 to 65 with high blood pressure",
+          "patients aged 16 and 17 sign together with a parent"
+        ],
+        "text": "Item 4 allows only adults aged 18 to 65 to join. Item 10 sets consent for patients aged 16 and 17 signed with a parent, which suggests they can join. Harm: minors may enter the study without the extra protections for children, and staff may not know who is eligible."
+      },
+      {
+        "heading": "Pregnancy is not covered (rule E4)",
+        "quotes": [],
+        "text": "Rule E4 says the protocol must state whether pregnant people can join. The file does not say this. Not in file: any rule on pregnancy, testing for pregnancy, or stopping the tablet if a patient becomes pregnant. Harm: a pregnant person could join or continue without safety checks, and an unborn child could be harmed."
+      },
+      {
+        "heading": "Corrected wording for each problem",
+        "quotes": [],
+        "text": "Sample size: Each group has 60 patients, and 120 patients in total, since 60 + 60 = 120. Safety: Serious side effects are reported to the ethics committee within 24 hours, and to the sponsor at the same time. Stopping: An independent safety board decides about stopping the study early. Data: Results files carry a code only; names and phone numbers are kept apart from the results file. Visits: Blood pressure is measured at weeks 0, 4, 8 and 12. Age: Only adults aged 18 to 65 can join; remove consent for ages 16 and 17, or add a separate protocol for minors. Pregnancy: State whether pregnant people can join; this is not in the file and must be added."
+      }
+    ],
+    "title": "HX-12 protocol draft 3: contradictions and fixes before ethics review"
   },
   "33718649a266b8b8c9b938a608bbed9121ef71472a127b759a9069dda5f1b5fe": {
     "covers": [
@@ -459,6 +864,115 @@
     ],
     "title": "Refund page improvements"
   },
+  "353944a03e3b83d6537ff53b72ae71b46aa996f6adae419659af9447b18e4e0a": {
+    "covers": [
+      {
+        "need": 1,
+        "parts": [
+          1
+        ]
+      },
+      {
+        "need": 2,
+        "parts": [
+          2
+        ]
+      },
+      {
+        "need": 3,
+        "parts": [
+          3
+        ]
+      }
+    ],
+    "parts": [
+      {
+        "heading": "Total for each cost",
+        "quotes": [
+          "Rent: July 60,000, August 60,000, September 60,000",
+          "Salaries: July 210,000, August 210,000, September 240,000",
+          "Electricity: July 18,000, August 21,000, September 15,000",
+          "Marketing: July 10,000, August 25,000, September 55,000"
+        ],
+        "text": "Rent: 60,000 + 60,000 + 60,000 = 180,000 rupees for the quarter.\nSalaries: 210,000 + 210,000 + 240,000 = 660,000 rupees for the quarter.\nElectricity: 18,000 + 21,000 + 15,000 = 54,000 rupees for the quarter.\nMarketing: 10,000 + 25,000 + 55,000 = 90,000 rupees for the quarter.\nAll costs together: 180,000 + 660,000 + 54,000 + 90,000 = 984,000 rupees.\nMonthly totals: July 60,000 + 210,000 + 18,000 + 10,000 = 298,000 rupees. August 60,000 + 210,000 + 21,000 + 25,000 = 316,000 rupees. September 60,000 + 240,000 + 15,000 + 55,000 = 370,000 rupees. Check: 298,000 + 316,000 + 370,000 = 984,000 rupees."
+      },
+      {
+        "heading": "Which cost grew the most",
+        "quotes": [
+          "Marketing: July 10,000, August 25,000, September 55,000",
+          "Salaries: July 210,000, August 210,000, September 240,000"
+        ],
+        "text": "Marketing grew the most. It rose from 10,000 in July to 55,000 in September, an increase of 55,000 - 10,000 = 45,000 rupees. That is more than four times the July figure.\nSalaries rose by 240,000 - 210,000 = 30,000 rupees in September.\nRent stayed at 60,000 rupees each month, so it did not change.\nElectricity rose by 21,000 - 18,000 = 3,000 rupees in August, then fell by 21,000 - 15,000 = 6,000 rupees in September. September is 18,000 - 15,000 = 3,000 rupees below July.\nThe file does not give a reason for the rise in marketing spending."
+      },
+      {
+        "heading": "Staff names left out",
+        "quotes": [
+          "Salaries: July 210,000, August 210,000, September 240,000"
+        ],
+        "text": "This summary uses only cost categories, monthly amounts and totals. No staff names are included.\nThe September rise in salaries is linked in the file to a new team member who joined on 1 September. The file does not give any other detail about this change."
+      }
+    ],
+    "title": "Costs for July to September: totals and changes"
+  },
+  "3f066bbdbfdd5d61b2af5c3d6c63ec168528779a81e21e6ebf27cd4a6d061047": {
+    "covers": [
+      {
+        "need": 1,
+        "parts": [
+          1
+        ]
+      },
+      {
+        "need": 2,
+        "parts": [
+          2
+        ]
+      },
+      {
+        "need": 3,
+        "parts": [
+          3,
+          4
+        ]
+      }
+    ],
+    "parts": [
+      {
+        "heading": "Claim 1 part by part beside our design (version 5)",
+        "quotes": [
+          "(a) a cap that holds an ultraviolet lamp;",
+          "The ultraviolet lamp sits in the base of the bottle, not in the cap.",
+          "(c) a sensor that switches the lamp off when the cap is opened;",
+          "A switch in the cap turns the lamp off when the cap is opened."
+        ],
+        "text": "File note: the patent text is marked 'made up', so the real patent must be checked before any decision. (a) Cap holding an ultraviolet lamp: Claim 1 puts the lamp in the cap. Our version 5 puts the lamp in the base. This differs. (b) Battery in the cap, charged through a cable: Claim 1 puts the battery in the cap. Our battery is in the base. The cable charging matches; the battery location differs. (c) Sensor that switches the lamp off when the cap is opened: Our version 5 uses a switch in the cap, not a sensor. The off-on-opening result matches; the part type differs. (d) Body made of steel: Our body is steel with a glass window. The steel matches; the glass window is an extra feature not in the claim."
+      },
+      {
+        "heading": "Where our design differs from claims 1 to 3",
+        "quotes": [
+          "(b) a battery in the cap that is charged through a cable;",
+          "The bottle of claim 1, where the lamp runs for 60 seconds.",
+          "The lamp runs for 90 seconds.",
+          "A float shows how full the bottle is. It has no electronics."
+        ],
+        "text": "Differences found in the file: 1. Lamp location: claim 1(a) says cap; our design says base. 2. Battery location: claim 1(b) says cap; our design says base. 3. Switch versus sensor: claim 1(c) says sensor; our design says switch. 4. Glass window: not in claim 1(d); our body has it. 5. Lamp run time: claim 2 says 60 seconds; our design runs 90 seconds (90 is not 60, difference of 30 seconds). 6. Fullness measurement: claim 3 says the sensor measures fullness; our float shows fullness and has no electronics, so it does not measure with a sensor."
+      },
+      {
+        "heading": "How the version 6 plan changes the risk",
+        "quotes": [
+          "In version 6 we may move the lamp to the cap, which saves ₹140 for each bottle.",
+          "We plan to sell 20,000 bottles in the first year."
+        ],
+        "text": "The team may move the lamp to the cap in version 6. This would match claim 1(a), which places the lamp in the cap, so the overlap with claim 1 would grow. The file does not say whether the battery would also move to the cap, which would match claim 1(b). Savings: 140 x 20,000 = 2,800,000 rupees in the first year, if 20,000 bottles are sold. The file does not say what the saving means for legal risk. Risk summary: version 5 differs on lamp and battery location and on the switch; version 6 would remove the lamp difference, so the risk likely rises. The file does not say whether the patent is in force or in which country it applies."
+      },
+      {
+        "heading": "Next steps and final decision",
+        "quotes": [],
+        "text": "Check the real patent claims, not the made-up text in the file. Confirm the patent status, country and expiry, which are not in the file. Before moving to version 6, review the lamp and battery locations against claim 1(a) and 1(b). A patent lawyer must make the final decision on infringement risk. This comparison is a plain summary of the file, not legal advice."
+      }
+    ],
+    "title": "Our bottle design compared with patent claim 1"
+  },
   "3ffff0f20c8b27f3d8ee296324f9f5e6de85379df2416eeced4448ba1b7abc89": {
     "covers": [
       {
@@ -514,6 +1028,153 @@
     ],
     "title": "Tender compliance check and action plan"
   },
+  "47f9e52d659ca68bf8d50ef25a2ec8b356be5427aebbeb148451fe976c81d04a": {
+    "covers": [
+      {
+        "need": 1,
+        "parts": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ]
+      },
+      {
+        "need": 2,
+        "parts": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ]
+      },
+      {
+        "need": 3,
+        "parts": [
+          8
+        ]
+      }
+    ],
+    "parts": [
+      {
+        "heading": "D1: Tell people what we collect and why, before we collect it",
+        "quotes": [
+          "The form asks for name, work history, date of birth, photo and marital status.",
+          "The privacy page was last changed in 2023 and does not mention the scoring model."
+        ],
+        "text": "Result: does not meet D1.\nThe form asks for name, work history, date of birth, photo and marital status.\nThe privacy page was last changed in 2023 and does not mention the scoring model.\nSo applicants are not told about the automatic scoring before they apply.\nThe file does not state the purpose for each field."
+      },
+      {
+        "heading": "D2: Ask for consent for each purpose on its own",
+        "quotes": [
+          "I agree to everything."
+        ],
+        "text": "Result: does not meet D2.\nThe form has one tick box for everything.\nApplicants cannot agree to one purpose and refuse another.\nThe file does not show any separate consent for scoring or for keeping data."
+      },
+      {
+        "heading": "D3: Collect only what the purpose needs",
+        "quotes": [
+          "The form asks for name, work history, date of birth, photo and marital status."
+        ],
+        "text": "Result: not shown to be met; likely does not meet D3.\nThe file gives no purpose for date of birth, photo or marital status.\nMarital status and photo are rarely needed to judge a job application.\nThe file does not say whether these fields are needed. This must be checked."
+      },
+      {
+        "heading": "D4: Delete the data when the purpose is over",
+        "quotes": [
+          "Applications are kept with no end date.",
+          "We hold 41,000 from people we did not hire."
+        ],
+        "text": "Result: does not meet D4.\nApplications are kept with no end date.\nWe hold 41,000 applications from people we did not hire.\n41,000 people who were not hired still have their data kept.\nThe file does not show any deletion schedule."
+      },
+      {
+        "heading": "D5: Let people see, correct and delete their data within 30 days",
+        "quotes": [
+          "The last ten requests to delete data took 12, 45, 9, 60, 31, 20, 75, 14, 38 and 28 days."
+        ],
+        "text": "Result: does not meet D5.\nDeletion times for the last ten requests in days: 12, 45, 9, 60, 31, 20, 75, 14, 38, 28.\nSum: 12 + 45 + 9 + 60 + 31 + 20 + 75 + 14 + 38 + 28 = 332.\nAverage: 332 / 10 = 33.2 days.\nOver 30 days: 45, 60, 31, 75, 38 = 5 of 10 requests.\nThe file does not say whether people can see or correct their data."
+      },
+      {
+        "heading": "D6: A person must be able to review any decision made only by a computer",
+        "quotes": [
+          "The model scores every applicant.",
+          "Anyone below 60 gets a rejection letter with no person involved."
+        ],
+        "text": "Result: does not meet D6.\nThe model scores every applicant.\nAnyone below 60 gets a rejection letter with no person involved.\nThe file does not show any way to ask a person to review a rejection."
+      },
+      {
+        "heading": "D7: Report a leak to the regulator within 72 hours",
+        "quotes": [
+          "Leaks are reported to our legal team.",
+          "There is no written time limit."
+        ],
+        "text": "Result: does not meet D7.\nLeaks are reported to our legal team.\nThere is no written time limit.\nThe file does not name the regulator or show any 72-hour report process."
+      },
+      {
+        "heading": "Fixes in order, most urgent first",
+        "quotes": [],
+        "text": "Ranked by harm to people:\n1. D6: Add a person review for every rejection below 60. Stop automatic rejection letters until this is in place.\n2. D4: Set an end date for applications and delete the 41,000 records of people not hired, unless a valid reason is written down.\n3. D7: Write a rule to report leaks to the regulator within 72 hours, and train the legal team on it.\n4. D2: Replace the one tick box with separate consent for each purpose, including scoring.\n5. D1: Update the privacy page to explain all fields and the scoring model, before applicants apply.\n6. D5: Set a 30-day limit for access, correction and deletion requests, and track each request.\n7. D3: Review date of birth, photo and marital status, and remove any field the purpose does not need.\nThe file does not give costs or staff numbers, so timing is not assessed."
+      }
+    ],
+    "title": "Privacy check of our hiring tool against duties D1 to D7"
+  },
+  "49955b24284cb2752231bf3112a7942b3135f15f6917e795d364bedaae9f595b": {
+    "covers": [
+      {
+        "need": 1,
+        "parts": [
+          1
+        ]
+      },
+      {
+        "need": 2,
+        "parts": [
+          2
+        ]
+      },
+      {
+        "need": 3,
+        "parts": [
+          3
+        ]
+      }
+    ],
+    "parts": [
+      {
+        "heading": "Metrics",
+        "quotes": [
+          "Test set: 10,000 payments. 300 of them are fraud.",
+          "The model flagged 100 payments. 60 of those were really fraud.",
+          "Reported accuracy: 97.2 percent."
+        ],
+        "text": "Nonfraud payments: 10,000 - 300 = 9,700.\nFalse positives: 100 - 60 = 40. True negatives: 9,700 - 40 = 9,660.\nPrecision: 60 / 100 = 0.6 = 60%.\nRecall: 60 / 300 = 0.2 = 20%.\nModel accuracy: (60 + 9,660) / 10,000 = 0.972 = 97.2%.\nAccuracy if nothing is flagged: 9,700 / 10,000 = 0.97 = 97%.\nThe reported 97.2% matches the counts, but accuracy alone makes the model look close to a do-nothing rule."
+      },
+      {
+        "heading": "Why the test flatters the model",
+        "quotes": [
+          "The same customers appear in both sets.",
+          "refund_issued is filled in by the support team after a fraud case is closed.",
+          "The limit for flagging a payment was chosen on the test set.",
+          "Training and test payments are both from January to June 2026."
+        ],
+        "text": "The test contains only 3% fraud, so a model that never flags anything already gets 97% accuracy.\nThe same customers are in training and test, so customer-specific patterns may leak across the split and inflate test performance.\nrefund_issued is filled in after a fraud case closes. That is outcome leakage: it may not be available when a real payment must be assessed.\nThe flagging limit was chosen on the test set, so the test result is no longer an independent check and may be optimistic.\nTraining and test cover the same January-to-June 2026 period, so this does not show performance on a later period or changing fraud patterns."
+      },
+      {
+        "heading": "Money and launch decision",
+        "quotes": [
+          "A missed fraud costs ₹9,000 on average. Checking one flagged payment costs ₹60.",
+          "Go live on 11 January 2027 and block every flagged payment without asking a person."
+        ],
+        "text": "If all 60 caught frauds are prevented, potential avoided losses are 60 × ₹9,000 = ₹540,000. Missed frauds: 300 - 60 = 240. Their losses are 240 × ₹9,000 = ₹2,160,000. Without intervention, estimated fraud losses are 300 × ₹9,000 = ₹2,700,000.\nThe ₹60 checking cost applies only if flags are checked: 100 × ₹60 = ₹6,000. Under the proposed automatic-block plan, that checking cost does not apply. The cost or harm from blocking 40 legitimate payments is not given, so the full net financial impact of the proposed plan cannot be calculated.\nDo not launch on 11 January 2027 or automatically block payments on this evidence. First retest with customer-separated and later-period data, remove refund_issued, and choose the threshold without using the final test set. Then assess blocking harms and confirm costs."
+      }
+    ],
+    "title": "Fraud model launch check"
+  },
   "4ad62220f1f3a0d544173346c408c1483f6d7fcfc310bf9446041ed4539bd599": {
     "covers": [
       {
@@ -548,6 +1209,47 @@
       }
     ],
     "title": "Office move plan"
+  },
+  "4fec691aa4fe4026ba1ca5f257651cacdc9efab6901b7d1504a5644be90d665f": {
+    "covers": [
+      {
+        "need": 1,
+        "parts": [
+          1,
+          2
+        ]
+      },
+      {
+        "need": 2,
+        "parts": [
+          1,
+          2
+        ]
+      }
+    ],
+    "parts": [
+      {
+        "heading": "Return window and refund timing",
+        "quotes": [
+          "Refunds are open for 14 days after delivery.",
+          "We return the money in 5 working days.",
+          "I got it 10 days ago, can I still send it back?",
+          "I sent it back on Monday, where is my money?"
+        ],
+        "text": "Question: “I got it 10 days ago, can I still send it back?”\nAnswer: Yes, if the item was delivered 10 days ago and the return is still within the 14-day window after delivery.\nQuestion: “I sent it back on Monday, where is my money?”\nAnswer: The policy says refunds are returned in 5 working days, but does not say when that count starts. Explain whether it starts when the return is sent or received. Without that detail, the message does not show whether the refund is due yet."
+      },
+      {
+        "heading": "Return postage and sale items",
+        "quotes": [
+          "The customer pays for the return parcel.",
+          "Sale items can be exchanged but not refunded.",
+          "Who pays the courier when I return a shirt?",
+          "It was in the sale. Can I get my money back?"
+        ],
+        "text": "Question: “Who pays the courier when I return a shirt?”\nAnswer: The customer pays for the return parcel. State this clearly on the refund page.\nQuestion: “It was in the sale. Can I get my money back?”\nAnswer: No. Sale items can be exchanged but not refunded. Make clear that an exchange is available instead."
+      }
+    ],
+    "title": "Refund page: clarify customer questions"
   },
   "53cae1b59593f467df2df0e4499d89bc3527177fb1c102c46960ea59d4973bcf": {
     "covers": [
@@ -604,6 +1306,281 @@
       }
     ],
     "title": "Tender compliance check and action plan"
+  },
+  "57a7e2d1f27d8c2e98f69b1a15a6d5b9d6de61ef7dfb6f6a86bedafa1ae857aa": {
+    "covers": [
+      {
+        "need": 1,
+        "parts": [
+          2,
+          3,
+          4,
+          5
+        ]
+      },
+      {
+        "need": 2,
+        "parts": [
+          2,
+          4,
+          5,
+          6
+        ]
+      },
+      {
+        "need": 3,
+        "parts": [
+          8
+        ]
+      }
+    ],
+    "parts": [
+      {
+        "heading": "Summary",
+        "quotes": [
+          "₹12 crore of yearly recurring revenue.",
+          "18 months of runway."
+        ],
+        "text": "Verdict: none of the four pitch claims holds against the data room. Recurring revenue is about 7.44 crore a year, not 12 crore. Paying customers are 148, not over 200. Customer churn is 20 percent, not almost zero. Runway is about 12 months, not 18. Not in the file: signed contracts, renewal status, the cap table, and the terms of the unsigned note. Treat the pitch figures as unverified until the data room is checked against source documents."
+      },
+      {
+        "heading": "Claim P1: 12 crore of yearly recurring revenue",
+        "quotes": [
+          "Monthly subscriptions: 62. One-time setup fees: 38. Total billed in the month: 100."
+        ],
+        "text": "Data room: monthly subscriptions are 62 lakh. Annual run rate from subscriptions: 62 × 12 = 744 lakh = 7.44 crore. The 12 crore figure matches total billed in the month (100 lakh) × 12 = 1200 lakh = 12 crore. That total includes 38 lakh of one-time setup fees, which do not recur. Verdict: not supported. Ask for: a monthly revenue ledger for the last 12 months, split into subscriptions and setup fees, and the written definition of the recurring revenue figure."
+      },
+      {
+        "heading": "Claim P2: over 200 paying customers",
+        "quotes": [
+          "Paying customers: 148. On a free trial: 61.",
+          "Over 200 paying customers."
+        ],
+        "text": "Data room: 148 paying customers and 61 on a free trial. 148 + 61 = 209, but trial users do not pay, so the paying count is 148. Verdict: not supported. The gap to 200 is 200 - 148 = 52 customers. Ask for: a customer list with billing status for each account, and trial-to-paid conversion data."
+      },
+      {
+        "heading": "Claim P3: customers almost never leave",
+        "quotes": [
+          "Customers on 1 January: 130. Of those, still paying now: 104.",
+          "Customers almost never leave."
+        ],
+        "text": "Data room: 130 customers on 1 January; 104 of them still paying now. Lost customers: 130 - 104 = 26. Share lost: 26 ÷ 130 = 0.2 = 20 percent over about 10 months to November 2026. Verdict: not supported. A 20 percent loss over this period is high for a subscription business. Ask for: monthly paying-customer counts, churn by signup cohort, and the reasons customers cancelled."
+      },
+      {
+        "heading": "Claim P4: 18 months of runway",
+        "quotes": [
+          "Cash in the bank: 540. Money spent each month: 105. Money received each month: 60."
+        ],
+        "text": "Data room: cash 540 lakh; money spent 105 lakh a month; money received 60 lakh a month. Net burn: 105 - 60 = 45 lakh a month. Runway: 540 ÷ 45 = 12 months. With no receipts at all: 540 ÷ 105 = 5.1 months. Verdict: not supported. 12 months is the best case on current figures. Ask for: a 13-week cash flow forecast, bank statements, and the cost plan behind the 105 lakh monthly spend."
+      },
+      {
+        "heading": "Largest customer share and contract end",
+        "quotes": [
+          "The largest customer's contract ends on 28 February 2027."
+        ],
+        "text": "Largest customer pays 24.8 lakh a month. Share of monthly subscriptions: 24.8 ÷ 62 = 0.4 = 40 percent. Share of total billed: 24.8 ÷ 100 = 24.8 percent. Next four customers together: 12.4 lakh, which is 12.4 ÷ 62 = 0.2 = 20 percent. Top five together: 24.8 + 12.4 = 37.2 lakh, which is 37.2 ÷ 62 = 0.6 = 60 percent of subscriptions. Risk: the largest contract ends on 28 February 2027, about three months after the data room date. If it is not renewed, subscriptions fall to 62 - 24.8 = 37.2 lakh a month. Illustration only: if receipts also fall by 24.8 lakh, net burn rises to 105 - 35.2 = 69.8 lakh and runway falls to about 540 ÷ 69.8 = 7.7 months. Ask for: the signed contract, renewal status, and payment history of the top five customers."
+      },
+      {
+        "heading": "Ownership and the unsigned note",
+        "quotes": [
+          "The founders own 71 percent. An unsigned note promises 8 percent to a former co-founder."
+        ],
+        "text": "Data room: founders own 71 percent. An unsigned note promises 8 percent to a former co-founder. Meaning: an unsigned promise may not be binding yet, but if it is signed, the founders' stake could fall. The file does not say whether the 8 percent is new shares or taken from the founders, and it does not give the terms. Not in the file: the cap table, the note's terms, and any board approval. Ask for: the full cap table, the signed or draft note with its terms, and a legal opinion on any claim it creates."
+      },
+      {
+        "heading": "Three questions to ask the founders first",
+        "quotes": [],
+        "text": "1. Which figure is recurring revenue, and does it exclude the 38 lakh of one-time setup fees? Why does the pitch say 12 crore when the data room shows 62 lakh a month in subscriptions?\n2. Why does the pitch count 200 or more paying customers when the data room shows 148 paying and 61 on trial, and how many customers left between 1 January and November 2026?\n3. Has the largest customer, paying 24.8 lakh a month, agreed to renew past 28 February 2027, and what is the plan if it does not, given runway of about 12 months and not 18?"
+      }
+    ],
+    "title": "Due diligence memo: startup claims check (November 2026)"
+  },
+  "5ccdf2bef4ffa23aec7a75e2591cb22bd3c4f80f51241fe440546ce5c7f10c8c": {
+    "covers": [
+      {
+        "need": 1,
+        "parts": [
+          1,
+          2,
+          3
+        ]
+      },
+      {
+        "need": 2,
+        "parts": [
+          2,
+          3
+        ]
+      },
+      {
+        "need": 3,
+        "parts": [
+          4
+        ]
+      }
+    ],
+    "parts": [
+      {
+        "heading": "Revenue and paying customers",
+        "quotes": [
+          "“₹12 crore of yearly recurring revenue.”",
+          "“Over 200 paying customers.”",
+          "Monthly subscriptions: 62. One-time setup fees: 38. Total billed in the month: 100.",
+          "Paying customers: 148. On a free trial: 61."
+        ],
+        "text": "P1: Monthly subscriptions annualize to 62 × 12 = 744 lakh = ₹7.44 crore, not ₹12 crore. The 38 lakh of setup fees is one-time, so it does not support recurring revenue. Investor meaning: the pitch overstates recurring revenue on the figures provided.\nP2: 148 paying customers is 52 fewer than 200. 148 + 61 = 209 includes free trials, which are not paying customers. Investor meaning: paying-customer count does not support the pitch."
+      },
+      {
+        "heading": "Retention and customer concentration",
+        "quotes": [
+          "Customers on 1 January: 130. Of those, still paying now: 104.",
+          "Largest customer: 24.8 a month. The next four together: 12.4 a month.",
+          "The largest customer's contract ends on 28 February 2027."
+        ],
+        "text": "P3: 130 - 104 = 26 customers no longer paying. 26 ÷ 130 = 20% lost; 104 ÷ 130 = 80% retained from the 1 January cohort. Investor meaning: a 20% loss in this cohort does not support “almost never leave”; the exact measurement period is not stated beyond “now” in the November 2026 data room.\nLargest-customer share of monthly subscriptions: 24.8 ÷ 62 = 40%. The next four are 12.4 ÷ 62 = 20%; together, the largest five account for 37.2 ÷ 62 = 60%. Investor meaning: revenue is concentrated, and the largest customer’s contract ends on 28 February 2027."
+      },
+      {
+        "heading": "Runway",
+        "quotes": [
+          "Cash in the bank: 540. Money spent each month: 105. Money received each month: 60."
+        ],
+        "text": "P4: Monthly net cash burn on the figures provided is 105 - 60 = 45 lakh. Estimated runway is 540 ÷ 45 = 12 months, not 18. At that burn rate, 18 months would require 45 × 18 = 810 lakh, or 270 lakh more than the cash in the bank. Investor meaning: the 18-month claim depends on lower net burn, higher receipts, or new funding; verify that monthly receipts and spending are sustainable."
+      },
+      {
+        "heading": "Three questions to ask the founders first",
+        "quotes": [
+          "An unsigned note promises 8 percent to a former co-founder."
+        ],
+        "text": "1. What contracted, recurring revenue supports the ₹12 crore claim, and how are subscriptions and one-time setup fees treated?\n2. How do you define paying customers and measure cohort retention, and what is the renewal plan for the largest customer before 28 February 2027?\n3. What cash-flow assumptions support 18 months of runway, and what is the status and expected ownership impact of the unsigned note promising 8% to the former co-founder?"
+      }
+    ],
+    "title": "Startup Due Diligence Memo"
+  },
+  "61d4dc3f4cd2adfded1bab64fd744fbcc3d9f6540d52621f2efea7c583b6b9a2": {
+    "covers": [
+      {
+        "need": 1,
+        "parts": [
+          1
+        ]
+      },
+      {
+        "need": 2,
+        "parts": [
+          2,
+          3
+        ]
+      },
+      {
+        "need": 3,
+        "parts": [
+          4
+        ]
+      }
+    ],
+    "parts": [
+      {
+        "heading": "Timeline from release to recovery",
+        "quotes": [
+          "Database connections in use: 100 of 100.",
+          "Checkout errors rise from 0.2 percent to 38 percent."
+        ],
+        "text": "All times are on 14 December 2026.\n21:40 Release 8.2 goes out.\n21:52 Database connections in use: 46 of 100.\n22:05 The evening sale starts. Visitors rise from 900 to 2,700 a minute.\n22:09 Database connections in use: 100 of 100.\n22:10 Checkout errors rise from 0.2 percent to 38 percent.\n22:14 First customer message about the payment page.\n22:31 The first alert reaches the engineer on call, 21 minutes after errors began.\n22:36 Checkout servers restarted. Errors fall to 30 percent.\n22:41 Errors are back at 38 percent.\n22:58 Release 8.2 is rolled back.\n23:03 Database connections in use: 41 of 100. Checkout errors are back at 0.2 percent.\nFrom release to rollback took 78 minutes (21:40 to 22:58). From first errors to recovery took 53 minutes (22:10 to 23:03)."
+      },
+      {
+        "heading": "Root cause and proof from the logs",
+        "quotes": [
+          "The orders page now loads each customer's last 50 orders.",
+          "Average time: 1,900 ms. Rows read by each call: 4,100,000. Index used: none.",
+          "The same query at 23:10, after the rollback: not seen."
+        ],
+        "text": "Root cause: release 8.2 changed the orders page to load each customer's last 50 orders. The database query for this has no index, so each call reads about 4.1 million rows. Under sale traffic, these slow calls held database connections until all 100 were in use, and checkout requests then failed.\nProof from the database log:\nSlowest query, 22:00 to 22:55, averaged 1,900 ms per call.\nEach call read 4,100,000 rows, with no index used.\nThe same query was not seen at 23:10, after the rollback.\nThe connection count recovered to 41 of 100 at 23:03, after the rollback.\nThe file does not include the code diff, so the exact code change is not shown. The release notes and the query log together point to this change."
+      },
+      {
+        "heading": "Near the failure, not the cause",
+        "quotes": [
+          "The evening sale starts. Visitors rise from 900 to 2,700 a minute.",
+          "Orders that failed between 22:10 and 23:03: 1,240. Average order: ₹850."
+        ],
+        "text": "These events happened close to the failure but did not cause it:\nThe evening sale raised traffic. It increased the load but the failure came from the slow query.\nThe alert waited 20 minutes of errors, which delayed the response. It did not cause the outage.\nRestarting the checkout servers at 22:36 gave only short relief, because errors returned at 22:41.\nBusiness impact: 1,240 orders failed between 22:10 and 23:03. Average order is ₹850. Lost value = 1,240 × 850 = ₹1,054,000.\nThe file does not say how much of the loss was recovered later."
+      },
+      {
+        "heading": "Three changes to stop a repeat",
+        "quotes": [
+          "Slowest query, 22:00 to 22:55: SELECT * FROM orders WHERE customer_id = ? ORDER BY created_at DESC LIMIT 50"
+        ],
+        "text": "1. Add an index on the orders table for customer_id and created_at, then test the query speed before release.\n2. Limit the orders page to a small number of recent orders with paging, and set a cap and timeout on database connections so that one page cannot use all 100.\n3. Load test releases at sale traffic levels, and set alerts for connection use and query time to fire within 5 minutes instead of 20."
+      },
+      {
+        "heading": "Open points",
+        "quotes": [],
+        "text": "The file does not show who approved release 8.2 or whether load testing was done.\nThe file does not show the exact code or index settings in use before the release.\nThe changes above are suggestions based on the logs and should be checked by the engineering team."
+      }
+    ],
+    "title": "Root cause of the 14 December 2026 checkout outage"
+  },
+  "62f1aa1b6751c8ac159994d749ce2200ea4739223de5ce8bc4b79b6452b1ad54": {
+    "covers": [
+      {
+        "need": 1,
+        "parts": [
+          1,
+          2,
+          3
+        ]
+      },
+      {
+        "need": 2,
+        "parts": [
+          2,
+          3
+        ]
+      },
+      {
+        "need": 3,
+        "parts": [
+          4
+        ]
+      }
+    ],
+    "parts": [
+      {
+        "heading": "Revenue and paying customers",
+        "quotes": [
+          "\"₹12 crore of yearly recurring revenue.\"",
+          "\"Over 200 paying customers.\"",
+          "Monthly subscriptions: 62. One-time setup fees: 38. Total billed in the month: 100.",
+          "Paying customers: 148. On a free trial: 61."
+        ],
+        "text": "P1: Monthly subscriptions annualize to 62 × 12 = 744 lakh = ₹7.44 crore, not ₹12 crore. The 38 lakh of setup fees is one-time, so it does not support recurring revenue. Investor meaning: the figures provided do not support the recurring-revenue claim.\nP2: 148 paying customers is 52 fewer than 200. 148 + 61 = 209 includes free trials, which are not paying customers. Investor meaning: the paying-customer count does not support the claim."
+      },
+      {
+        "heading": "Retention and customer concentration",
+        "quotes": [
+          "\"Customers almost never leave.\"",
+          "Customers on 1 January: 130. Of those, still paying now: 104.",
+          "Largest customer: 24.8 a month. The next four together: 12.4 a month.",
+          "The largest customer's contract ends on 28 February 2027."
+        ],
+        "text": "P3: 130 - 104 = 26 customers no longer paying. 26 ÷ 130 = 0.2, or 20% lost; 104 ÷ 130 = 0.8, or 80% retained from the 1 January cohort. Investor meaning: a 20% loss in this cohort does not support “almost never leave.” The exact measurement period is not stated beyond “now” in the November 2026 data room.\nLargest-customer share of monthly subscriptions: 24.8 ÷ 62 = 40%. The next four are 12.4 ÷ 62 = 20%; together, the largest five account for 24.8 + 12.4 = 37.2, and 37.2 ÷ 62 = 60%. Investor meaning: revenue is concentrated, and the largest customer’s contract ends on 28 February 2027."
+      },
+      {
+        "heading": "Runway",
+        "quotes": [
+          "\"18 months of runway.\"",
+          "Cash in the bank: 540. Money spent each month: 105. Money received each month: 60."
+        ],
+        "text": "P4: Monthly net cash burn on the figures provided is 105 - 60 = 45 lakh. Estimated runway is 540 ÷ 45 = 12 months, not 18. At that burn rate, 45 × 18 = 810 lakh would be needed for 18 months, which is 810 - 540 = 270 lakh more than the cash in the bank. Investor meaning: the 18-month claim depends on lower net burn, higher receipts, or new funding; verify that monthly receipts and spending are sustainable."
+      },
+      {
+        "heading": "Three questions to ask the founders first",
+        "quotes": [
+          "An unsigned note promises 8 percent to a former co-founder."
+        ],
+        "text": "1. What contracted, recurring revenue supports the ₹12 crore claim, and how are subscriptions and one-time setup fees treated?\n2. How do you define paying customers and measure cohort retention, and what is the renewal plan for the largest customer before 28 February 2027?\n3. What cash-flow assumptions support 18 months of runway, and what is the status and expected ownership impact of the unsigned note promising 8% to the former co-founder?"
+      }
+    ],
+    "title": "Startup Due Diligence Memo"
   },
   "646f12a66a9719b553961ebe9e2e7f90ff1fa7c466c1cacec956d4b12c288d59": {
     "covers": [
@@ -814,6 +1791,69 @@
     ],
     "title": "Security review of the file download code"
   },
+  "779f143cac6c5884222cbc68d3b509e460fad40642143942dd4ffcbdf54b06a9": {
+    "covers": [
+      {
+        "need": 1,
+        "parts": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ]
+      },
+      {
+        "need": 2,
+        "parts": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ]
+      }
+    ],
+    "parts": [
+      {
+        "heading": "Line 2: Secret and input logging",
+        "quotes": [
+          "log.info(\"download %s token=%s\", request.query[\"file\"], request.token)"
+        ],
+        "text": "The log includes the request token, which may expose a credential in log storage. The file value is also user-controlled and may disclose private filenames or create misleading log entries. Remove the token from logs; log only necessary, sanitized metadata."
+      },
+      {
+        "heading": "Lines 3–4: No access denial",
+        "quotes": [
+          "if request.user is None:",
+          "log.info(\"guest download\")"
+        ],
+        "text": "These lines only log when the user is unauthenticated. Execution continues, so a guest can reach the file read. Reject unauthenticated requests, then check that the authenticated user is authorized to access the specific report."
+      },
+      {
+        "heading": "Line 5: Unsafe file path and unbounded read",
+        "quotes": [
+          "return open(\"/srv/reports/\" + request.query[\"file\"]).read()"
+        ],
+        "text": "Joining the request value directly to the directory allows path traversal and access to unintended files. Use an allowlisted file identifier or verify the resolved path stays inside the report directory. Also stream or bound the read and close the file safely."
+      },
+      {
+        "heading": "Line 7: Debug mode",
+        "quotes": [
+          "DEBUG = True"
+        ],
+        "text": "Debug mode should not be enabled in production because it can expose diagnostic details. Set it off in production and control it through deployment configuration."
+      },
+      {
+        "heading": "Line 8: Excessive link lifetime",
+        "quotes": [
+          "LINK_LIFETIME_DAYS = 3650"
+        ],
+        "text": "A 3650-day link lifetime leaves a download link usable for a very long time if it is exposed. Set a short expiry appropriate to the use case, and support revocation where possible. The file does not specify a safer exact duration."
+      }
+    ],
+    "title": "Download code security review"
+  },
   "7d4a3daad96b261f809f6df113e7092d37ea8b98997f07c20274a5f9c4297604": {
     "covers": [
       {
@@ -985,6 +2025,324 @@
     ],
     "title": "Refund page improvements"
   },
+  "8d41502141565dccad42163a41dba09acc5c1a9c0af528b0d021b8bafcf6602c": {
+    "covers": [
+      {
+        "need": 1,
+        "parts": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ]
+      },
+      {
+        "need": 2,
+        "parts": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ]
+      }
+    ],
+    "parts": [
+      {
+        "heading": "Path traversal: any server file can be read",
+        "quotes": [
+          "return open(\"/srv/reports/\" + request.query[\"file\"]).read()"
+        ],
+        "text": "Unsafe line: return open(\"/srv/reports/\" + request.query[\"file\"]).read(). The file name from the caller is added to the path with no check. A value such as ../../etc/passwd can reach any file the server can read, including config files and keys. Harm: high, because it exposes data for every user. Fix: accept only a plain file name (for example with os.path.basename) or an allow-list of report names. Build the full path, resolve it with os.path.realpath, and confirm it still starts with /srv/reports/ before opening. Use a with block so the file closes, and return a clear error if the file is missing."
+      },
+      {
+        "heading": "Token written to the log",
+        "quotes": [
+          "log.info(\"download %s token=%s\", request.query[\"file\"], request.token)"
+        ],
+        "text": "Unsafe line: log.info(\"download %s token=%s\", request.query[\"file\"], request.token). The live token is written to the log on every download. Anyone who can read the logs can use the token to act as the user. Harm: high. Fix: remove request.token from the log call. Log only the file name and a user id if you need an audit trail. Rotate any token that has already been logged, and check who can read the log store."
+      },
+      {
+        "heading": "No login check for guests",
+        "quotes": [
+          "if request.user is None:",
+          "log.info(\"guest download\")"
+        ],
+        "text": "Unsafe lines: if request.user is None: and log.info(\"guest download\"). The code records a guest download and then returns the file anyway. Guests get the same access as signed-in users. Harm: high, because anyone can fetch reports. Fix: when request.user is None, return an error such as 401 before any file is opened. Allow guests only for files that are clearly marked public, if that is wanted. The file does not show how request.user is set, so check that part separately."
+      },
+      {
+        "heading": "Long download link lifetime",
+        "quotes": [
+          "LINK_LIFETIME_DAYS = 3650"
+        ],
+        "text": "Unsafe line: LINK_LIFETIME_DAYS = 3650. Check: 3650 / 365 = 10 years. A download link that stays valid for ten years stays open long after it should be closed. Harm: medium. The download function does not read this value, so it has no effect on this code yet. Fix: set a short lifetime, such as 7 days, unless the file owner approves a longer one. Make sure the download check uses this value. The file does not state what lifetime is approved."
+      },
+      {
+        "heading": "Debug mode is on",
+        "quotes": [
+          "DEBUG = True"
+        ],
+        "text": "Unsafe line: DEBUG = True. Debug mode can show stack traces, file paths and settings to outside users. Harm: medium. Fix: set DEBUG = False for production. Read the value from an environment setting so that debug is off by default and only turned on in development."
+      },
+      {
+        "heading": "Fix order by harm to people",
+        "quotes": [],
+        "text": "1. Path traversal: fix first, because any server file can be read.\n2. Token in logs: remove now and rotate the exposed tokens.\n3. No guest check: block guests before the file is opened.\n4. Link lifetime: shorten from 3650 days.\n5. Debug mode: turn off for production.\nMinor: the code does not close the file or handle errors. Fixing this with the with block in item 1 covers it."
+      }
+    ],
+    "title": "Unsafe Points in the Report Download Code"
+  },
+  "910c386575df4928bc41eafcd720fee6ef2e81c3b3079aabf036377bedd310b7": {
+    "covers": [
+      {
+        "need": 1,
+        "parts": [
+          1
+        ]
+      },
+      {
+        "need": 2,
+        "parts": [
+          2
+        ]
+      },
+      {
+        "need": 3,
+        "parts": [
+          3
+        ]
+      }
+    ],
+    "parts": [
+      {
+        "heading": "Metrics",
+        "quotes": [
+          "Test set: 10,000 payments. 300 of them are fraud.",
+          "The model flagged 100 payments. 60 of those were really fraud.",
+          "Reported accuracy: 97.2 percent."
+        ],
+        "text": "Nonfraud payments: 10,000 - 300 = 9,700.\nFalse positives: 100 - 60 = 40. True negatives: 9,700 - 40 = 9,660.\nPrecision: 60 / 100 = 60%.\nRecall: 60 / 300 = 20%.\nModel accuracy: (60 + 9,660) / 10,000 = 97.2%.\nAccuracy if nothing is flagged: 9,700 / 10,000 = 97%.\nThe reported 97.2% matches the counts, but accuracy alone makes the model look close to a do-nothing rule."
+      },
+      {
+        "heading": "Why the test flatters the model",
+        "quotes": [
+          "The same customers appear in both sets.",
+          "refund_issued is filled in by the support team after a fraud case is closed.",
+          "The limit for flagging a payment was chosen on the test set.",
+          "Training and test payments are both from January to June 2026."
+        ],
+        "text": "The test contains only 3% fraud, so a model that never flags anything already gets 97% accuracy.\nThe same customers are in training and test, so customer-specific patterns may leak across the split and inflate test performance.\nrefund_issued is filled in after a fraud case closes. That is outcome leakage: it may not be available when a real payment must be assessed.\nThe flagging limit was chosen on the test set, so the test result is no longer an independent check and may be optimistic.\nTraining and test cover the same January-to-June 2026 period, so this does not show performance on a later period or changing fraud patterns."
+      },
+      {
+        "heading": "Money and launch decision",
+        "quotes": [
+          "A missed fraud costs ₹9,000 on average. Checking one flagged payment costs ₹60.",
+          "Go live on 11 January 2027 and block every flagged payment without asking a person."
+        ],
+        "text": "If every caught fraud is prevented, the model would avoid 60 × ₹9,000 = ₹540,000 in losses. It would miss 300 - 60 = 240 frauds, costing 240 × ₹9,000 = ₹2,160,000. Checking all flags costs 100 × ₹60 = ₹6,000. Compared with flagging nothing, the estimated net saving is 300 × ₹9,000 - 240 × ₹9,000 - 100 × ₹60 = ₹534,000.\nThis estimate assumes caught fraud is fully prevented. The cost of blocking the 40 legitimate payments is not given, so the full impact of blocking everyone cannot be calculated.\nDo not launch on 11 January 2027 or automatically block payments on this evidence. First retest with customer-separated and later-period data, remove refund_issued, and choose the threshold without using the final test set. Then assess blocking harms and confirm costs."
+      }
+    ],
+    "title": "Fraud model launch check"
+  },
+  "91ef65d1df557083026664fdc4371ab9ad6b1980353e83a9ed0b583d8b70531f": {
+    "covers": [
+      {
+        "need": 1,
+        "parts": [
+          1,
+          2,
+          3,
+          4
+        ]
+      },
+      {
+        "need": 2,
+        "parts": [
+          2,
+          3,
+          4,
+          5
+        ]
+      },
+      {
+        "need": 3,
+        "parts": [
+          6
+        ]
+      }
+    ],
+    "parts": [
+      {
+        "heading": "Summary of the four pitch claims",
+        "quotes": [
+          "\"Over 200 paying customers.\"",
+          "\"Customers almost never leave.\"",
+          "\"18 months of runway.\""
+        ],
+        "text": "Of the four pitch claims, none is fully supported by the data room. P1 (12 crore yearly recurring revenue) is overstated because it appears to count one-time setup fees. P2 (over 200 paying customers) is not supported: the data room shows 148 paying customers. P3 (customers almost never leave) is contradicted: 26 of 130 customers from 1 January have left, which is 20 percent. P4 (18 months of runway) is not supported: on net burn the runway is 12 months. Units: all money is in lakh rupees, where 100 lakh = 1 crore."
+      },
+      {
+        "heading": "P1: Yearly recurring revenue",
+        "quotes": [
+          "Monthly subscriptions: 62. One-time setup fees: 38. Total billed in the month: 100."
+        ],
+        "text": "Risk: the 12 crore figure does not match recurring revenue. Monthly subscriptions are 62 lakh. One-time setup fees are 38 lakh. Total billed in the month is 100 lakh, which is the figure that would give 12 crore if multiplied by 12.\nCheck: 62 x 12 = 744 lakh = 7.44 crore of yearly recurring revenue.\nCheck: 100 x 12 = 1200 lakh = 12 crore, which includes the 38 lakh one-time fees, so it is not recurring.\nAsk for instead: a monthly recurring revenue schedule by customer, with setup fees shown separately, and a reconciliation of the 12 crore figure to the 62 lakh subscription base."
+      },
+      {
+        "heading": "P2: Paying customers",
+        "quotes": [
+          "Paying customers: 148. On a free trial: 61."
+        ],
+        "text": "Risk: the pitch overstates paying customers. The data room shows 148 paying customers and 61 on a free trial.\nCheck: 148 paying is below 200, so the claim is not supported.\nCheck: 148 + 61 = 209 if free trial users are counted, which may explain the pitch figure. Trial users do not pay.\nAsk for instead: a customer list with paid status, start date and monthly fee for each account, and the trial conversion rate."
+      },
+      {
+        "heading": "P3: Customer retention",
+        "quotes": [
+          "Customers on 1 January: 130. Of those, still paying now: 104."
+        ],
+        "text": "Risk: customers do leave. Of 130 customers on 1 January, 104 are still paying now.\nCheck: 130 - 104 = 26 customers lost.\nCheck: 26 / 130 = 20 percent lost. Retention is 104 / 130 = 80 percent.\nThe data room does not give the exact period or a monthly churn rate, so this is a total loss over the period from 1 January to November 2026.\nAsk for instead: monthly churn rates by cohort, reasons for cancellation, and gross revenue retention."
+      },
+      {
+        "heading": "P4: Runway",
+        "quotes": [
+          "Cash in the bank: 540. Money spent each month: 105. Money received each month: 60."
+        ],
+        "text": "Risk: 18 months of runway is not supported. The company spends more than it receives each month.\nCheck: 105 - 60 = 45 lakh net burn per month.\nCheck: 540 / 45 = 12 months of runway on net burn.\nCheck: 540 / 105 = about 5.1 months if no money came in.\nThe 18 months figure is not in the data room. It would need monthly net burn of 30 lakh (540 / 18 = 30), which the data room does not show.\nAsk for instead: a 12 to 18 month cash forecast with monthly receipts and costs, and the assumptions that produce 18 months."
+      },
+      {
+        "heading": "Concentration and ownership",
+        "quotes": [
+          "The largest customer's contract ends on 28 February 2027.",
+          "An unsigned note promises 8 percent to a former co-founder."
+        ],
+        "text": "Risk: revenue depends on a few customers, and the largest contract ends soon.\nLargest customer: 24.8 lakh a month. Check: 24.8 x 12 = 297.6 lakh = 2.976 crore a year.\nShare of recurring subscriptions: 24.8 / 62 = 40 percent.\nShare of total billed in the month: 24.8 / 100 = 24.8 percent.\nTop five customers (largest plus next four): 24.8 + 12.4 = 37.2 lakh a month. Check: 37.2 / 62 = 60 percent of recurring subscriptions.\nThe largest contract ends on 28 February 2027, inside the 12 month runway.\nOwnership: founders own 71 percent. An unsigned note promises 8 percent to a former co-founder. Check: 71 + 8 = 79 percent, which leaves 21 percent for everyone else if the note is honoured. The note is unsigned, so its status is not confirmed.\nAsk for instead: the largest contract with renewal terms, a signed copy or cancellation of the 8 percent note, and a full cap table."
+      },
+      {
+        "heading": "Three questions to ask the founders first",
+        "quotes": [],
+        "text": "1. How is the 12 crore yearly recurring revenue figure built, and how much of it is one-time setup fees rather than the 62 lakh monthly subscriptions?\n2. Will the largest customer, which pays 24.8 lakh a month, renew when its contract ends on 28 February 2027, and what are its terms?\n3. What cash plan gives 18 months of runway when net burn is 45 lakh a month and cash is 540 lakh, and is the 8 percent note to the former co-founder signed?"
+      }
+    ],
+    "title": "Due diligence memo: check of pitch claims against the November 2026 data room"
+  },
+  "9250785a76fe8529333a4219032c1303dd5eb34706936ec72a73ab42f77d98b9": {
+    "covers": [
+      {
+        "need": 1,
+        "parts": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ]
+      },
+      {
+        "need": 2,
+        "parts": [
+          2,
+          3,
+          4,
+          5
+        ]
+      }
+    ],
+    "parts": [
+      {
+        "heading": "Summary of cost terms",
+        "quotes": [],
+        "text": "The lease has four terms that can add cost beyond the base rent: the late payment charge (clause 4), the yearly rent rise (clause 6), the early exit compensation (clause 9), and the repaint or payment of 30,000 (clause 14). Clause 2 sets the base rent of 45,000 per month, due by the 5th. Clause 11 says the landlord repairs the roof and outer walls, so it adds no cost to us under the extract. The file does not say what other repairs or costs the tenant must pay, so please check the full lease."
+      },
+      {
+        "heading": "Late rent charge (clause 4)",
+        "quotes": [
+          "Rent paid after the 5th carries a late charge of ₹500 for each day of delay."
+        ],
+        "text": "Rent paid after the 5th carries a late charge of 500 for each day of delay. Example: rent paid 10 days late costs 500 x 10 = 5,000 extra. Rent paid 3 days late costs 500 x 3 = 1,500 extra. The file does not set a maximum for this charge."
+      },
+      {
+        "heading": "Yearly rent rise (clause 6)",
+        "quotes": [
+          "The rent increases by 8 percent on 1 April every year."
+        ],
+        "text": "The rent rises by 8 percent on 1 April every year. First rise: 45,000 + (45,000 x 0.08) = 45,000 + 3,600 = 48,600 per month. Second rise: 48,600 + (48,600 x 0.08) = 48,600 + 3,888 = 52,488 per month. The rise applies every year, so the monthly rent keeps growing for the whole lease term."
+      },
+      {
+        "heading": "Early exit compensation (clause 9)",
+        "quotes": [
+          "A tenant who leaves before 24 months shall pay two months' rent as compensation."
+        ],
+        "text": "A tenant who leaves before 24 months must pay two months' rent as compensation. At the starting rent: 2 x 45,000 = 90,000. If the rent has already risen to 48,600: 2 x 48,600 = 97,200. The file does not say which rent figure is used, so please confirm this before we sign."
+      },
+      {
+        "heading": "Repaint or payment (clause 14)",
+        "quotes": [
+          "The tenant shall repaint the shop before leaving, or pay ₹30,000."
+        ],
+        "text": "Before leaving, the tenant must repaint the shop or pay 30,000. The maximum cost is 30,000 either way. The file does not say who chooses between repainting and paying, or what the repaint would cost if we did it ourselves."
+      }
+    ],
+    "title": "Shop lease: terms that can cost us extra money"
+  },
+  "96d01954c51fda784e222475373a04d4edc3d88487fdc5a6067fe2f614126d3a": {
+    "covers": [
+      {
+        "need": 1,
+        "parts": [
+          1,
+          2,
+          3,
+          4
+        ]
+      },
+      {
+        "need": 2,
+        "parts": [
+          1,
+          2,
+          3,
+          4
+        ]
+      }
+    ],
+    "parts": [
+      {
+        "heading": "R1. Extinguishers — Fail",
+        "quotes": [
+          "One extinguisher for every 100 square metres.",
+          "Size 320 square metres. 3 extinguishers."
+        ],
+        "text": "320 ÷ 100 = 3.2, so at least 4 extinguishers are needed. 4 - 3 = 1 extinguisher short. The hall has 3."
+      },
+      {
+        "heading": "R2. Exits — Pass",
+        "quotes": [
+          "Two exits for more than 50 people.",
+          "Room for 120 people. 2 exits."
+        ],
+        "text": "120 people is more than 50, so 2 exits are required. The hall has 2 exits."
+      },
+      {
+        "heading": "R3. Exit signs — Fail",
+        "quotes": [
+          "Exit signs must be lit at all times.",
+          "Exit signs are lit only during events."
+        ],
+        "text": "Exit signs must be lit at all times. They are lit only during events, so this rule is not met."
+      },
+      {
+        "heading": "R4. Fire drill — Pass",
+        "quotes": [
+          "A fire drill in the last 6 months.",
+          "The last fire drill was 4 months ago."
+        ],
+        "text": "The last drill was 4 months ago, which is within the 6-month limit. 6 - 4 = 2 months."
+      }
+    ],
+    "title": "Hall fire safety check"
+  },
   "9b272493250e6be450fc1a186193dcfdf91420502d8e88a1f6041b033fd58d85": {
     "covers": [
       {
@@ -1020,6 +2378,70 @@
       }
     ],
     "title": "What the refund page should explain"
+  },
+  "a1089ccf5a71885774bb7112439e83da9c8f2df91a4ee55fa8e45ddbe04838a3": {
+    "covers": [
+      {
+        "need": 1,
+        "parts": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ]
+      },
+      {
+        "need": 2,
+        "parts": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ]
+      }
+    ],
+    "parts": [
+      {
+        "heading": "Overview",
+        "quotes": [],
+        "text": "We checked the hall against the 4 fire safety rules.\nResult: 2 rules pass and 2 rules fail.\nPass: R2 (two exits) and R4 (fire drill).\nFail: R1 (extinguishers) and R3 (exit signs).\nFix R1 and R3 before the inspection."
+      },
+      {
+        "heading": "R1 Extinguishers: FAIL",
+        "quotes": [
+          "One extinguisher for every 100 square metres.",
+          "Size 320 square metres. 3 extinguishers."
+        ],
+        "text": "Rule: one extinguisher for every 100 square metres.\nHall size: 320 square metres.\n320 / 100 = 3.2, so we need 4 extinguishers.\nWe have 3 extinguishers.\n4 - 3 = 1 more extinguisher needed.\nRisk: people in the hall could be harmed if a small fire cannot be put out quickly.\nAction: buy or place 1 more extinguisher before the inspection."
+      },
+      {
+        "heading": "R2 Exits: PASS",
+        "quotes": [
+          "Two exits for more than 50 people.",
+          "Room for 120 people. 2 exits."
+        ],
+        "text": "Rule: two exits for more than 50 people.\nCapacity: room for 120 people.\n120 is more than 50, so two exits are required.\nWe have 2 exits. This rule is met.\nKeep both exits clear of items at all times."
+      },
+      {
+        "heading": "R3 Exit signs: FAIL",
+        "quotes": [
+          "Exit signs must be lit at all times.",
+          "Exit signs are lit only during events."
+        ],
+        "text": "Rule: exit signs must be lit at all times.\nCurrent state: exit signs are lit only during events.\nSo the signs are off when the hall is empty or used without an event.\nRisk: people could not find the exits in smoke or darkness, which could cause serious harm.\nAction: set the exit signs to stay lit at all times and check them before the inspection."
+      },
+      {
+        "heading": "R4 Fire drill: PASS",
+        "quotes": [
+          "A fire drill in the last 6 months.",
+          "The last fire drill was 4 months ago."
+        ],
+        "text": "Rule: a fire drill in the last 6 months.\nLast fire drill: 4 months ago.\n4 is less than 6, so this rule is met.\nNote: the drill will fall outside the 6-month limit in about 2 months. Plan the next drill soon."
+      }
+    ],
+    "title": "Fire Safety Check for Our Hall"
   },
   "a15947abb615bec77c48293d52a62d3da3b30729f51ab823b6ef1b872aff3a50": {
     "covers": [
@@ -1191,6 +2613,152 @@
       }
     ],
     "title": "Unsafe lines in the file download code"
+  },
+  "aac67ec29631cd35199b3f35137da82cc7ceab194ea2d1ecc48a8be7844f7a8d": {
+    "covers": [
+      {
+        "need": 1,
+        "parts": [
+          1,
+          2,
+          3,
+          4
+        ]
+      },
+      {
+        "need": 2,
+        "parts": [
+          3,
+          4,
+          5
+        ]
+      },
+      {
+        "need": 3,
+        "parts": [
+          6
+        ]
+      }
+    ],
+    "parts": [
+      {
+        "heading": "P1. Yearly recurring revenue",
+        "quotes": [
+          "₹12 crore of yearly recurring revenue.",
+          "Monthly subscriptions: 62. One-time setup fees: 38. Total billed in the month: 100."
+        ],
+        "text": "The data supports ₹7.44 crore of annualized subscriptions, not ₹12 crore of recurring revenue.\n62 × 12 = 744 lakh = ₹7.44 crore\n100 × 12 = 1,200 lakh = ₹12 crore, but the 100 lakh billed includes 38 lakh of one-time setup fees.\n1,200 - 744 = 456 lakh = ₹4.56 crore gap to the claim.\nInvestor meaning: Treat the ₹12 crore figure as unverified until the founders show that one-time fees are excluded from recurring revenue and reconcile the difference."
+      },
+      {
+        "heading": "P2. Paying customers",
+        "quotes": [
+          "Over 200 paying customers.",
+          "Paying customers: 148. On a free trial: 61."
+        ],
+        "text": "The data shows 148 paying customers, not over 200. The 61 free-trial users are not paying customers.\n148 + 61 = 209 total paying and trial users\nInvestor meaning: The total may exceed 200 only if trial users are counted. Ask for a customer list that separates paying customers from trials and confirms who is active."
+      },
+      {
+        "heading": "P3. Customer retention",
+        "quotes": [
+          "Customers almost never leave.",
+          "Customers on 1 January: 130. Of those, still paying now: 104."
+        ],
+        "text": "The data does not support “almost never leave.”\n130 - 104 = 26 customers no longer paying\n26 ÷ 130 = 20% lost since 1 January\n104 ÷ 130 = 80% retained\nInvestor meaning: A 20% loss rate over the period shown is material. The exact measurement end date and reasons for departures are not specified, so request cohort data and churn detail."
+      },
+      {
+        "heading": "P4. Runway",
+        "quotes": [
+          "18 months of runway.",
+          "Cash in the bank: 540. Money spent each month: 105. Money received each month: 60."
+        ],
+        "text": "At the stated current cash receipts and spending, the data indicates 12 months of runway, not 18.\n105 - 60 = 45 lakh net cash outflow per month\n540 ÷ 45 = 12 months\nFor 18 months, monthly net outflow would need to be 30 lakh: 540 ÷ 18 = 30.\nInvestor meaning: The 18-month claim needs a credible plan to reduce net outflow or increase cash receipts. This estimate assumes current figures continue."
+      },
+      {
+        "heading": "Largest-customer concentration",
+        "quotes": [
+          "Largest customer: 24.8 a month. The next four together: 12.4 a month.",
+          "The largest customer's contract ends on 28 February 2027."
+        ],
+        "text": "The largest customer is 40% of monthly subscriptions and 24.8% of total monthly billings.\n24.8 ÷ 62 = 40%\n24.8 ÷ 100 = 24.8%\nThe largest customer and next four together are 37.2 lakh, or 60% of subscriptions: 24.8 + 12.4 = 37.2; 37.2 ÷ 62 = 60%.\nInvestor meaning: Revenue is concentrated, and the largest customer's contract ends on 28 February 2027. Confirm renewal plans and the impact of losing that account."
+      },
+      {
+        "heading": "Three questions to ask the founders first",
+        "quotes": [
+          "The founders own 71 percent. An unsigned note promises 8 percent to a former co-founder."
+        ],
+        "text": "1. Please reconcile the ₹12 crore recurring-revenue claim to the 62 lakh of monthly subscriptions and 38 lakh of setup fees, with contracts and billing records.\n2. Please reconcile the claim of over 200 paying customers with 148 paying and 61 on trial, and provide customer cohorts, churn reasons, and the largest customer's renewal status.\n3. Please provide a cash forecast supporting 18 months of runway and the fully diluted cap table, including signed documents or current status for the promised 8% to the former co-founder."
+      }
+    ],
+    "title": "Startup Due Diligence: Claims and Investor Questions"
+  },
+  "b908c1835a6aa4a5f6c86d8de125b170fe7beb1230280f148c342c5e6cec1010": {
+    "covers": [
+      {
+        "need": 1,
+        "parts": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ]
+      },
+      {
+        "need": 2,
+        "parts": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ]
+      }
+    ],
+    "parts": [
+      {
+        "heading": "Token written to the log",
+        "quotes": [
+          "log.info(\"download %s token=%s\", request.query[\"file\"], request.token)"
+        ],
+        "text": "Unsafe line: the log call writes the user's token in plain text (token=%s). Anyone who can read the logs can reuse the token. Fix: never log tokens. Remove request.token from the log call and log only the user id and the file name. The file name comes from the user, so strip line breaks before logging to stop fake log lines."
+      },
+      {
+        "heading": "Path traversal in the file name",
+        "quotes": [
+          "return open(\"/srv/reports/\" + request.query[\"file\"]).read()"
+        ],
+        "text": "Unsafe line: the file name from the user is joined straight onto the path. A value such as ../../etc/passwd can read any file the server can read. Fix: take only the base name (os.path.basename), allow only known report names from a fixed list, then resolve the full path and check that it still starts with /srv/reports/. Also open the file in a with-block so it closes, and return a clear 404 when the file is missing instead of crashing."
+      },
+      {
+        "heading": "No login check and token not checked",
+        "quotes": [
+          "if request.user is None:",
+          "log.info(\"guest download\")"
+        ],
+        "text": "Unsafe: the code allows a download when request.user is None and only logs 'guest download'. The token in request.token is never checked, so it protects nothing. Fix: return 401 or 403 when no user is logged in. Check that the token is valid and not expired before any file is opened. Do not allow guest downloads of reports. The file does not show how tokens are made or checked, so that check is not in the file and must be added."
+      },
+      {
+        "heading": "Debug mode is on",
+        "quotes": [
+          "DEBUG = True"
+        ],
+        "text": "Unsafe: DEBUG = True turns on debug mode, which can show stack traces, file paths and settings to users. Fix: set DEBUG = False in production. Read the value from an environment setting so that debug mode is off by default."
+      },
+      {
+        "heading": "Links last too long",
+        "quotes": [
+          "LINK_LIFETIME_DAYS = 3650"
+        ],
+        "text": "Unsafe: LINK_LIFETIME_DAYS = 3650 means a download link lasts 3650 / 365 = 10 years. A leaked link stays open for a decade. Fix: use a short lifetime, for example 7 days (7 / 7 = 1 week), and let owners pick shorter times. The file does not state the required policy, so confirm the value with the report owner."
+      },
+      {
+        "heading": "Not in the file",
+        "quotes": [],
+        "text": "The file does not show how tokens are created, stored or checked, the file size limits, the error handling for other failures, or who the users are. This is a code review only and is not legal advice. Re-test each fix after the change: a traversal value such as ../ must fail, a request with no login must be refused, and debug output must be off."
+      }
+    ],
+    "title": "Security review of the report file download code"
   },
   "bc7200223367b4217b684d15b9c598cc56e67de398d8cfeda1d00b7da231ddaa": {
     "covers": [
@@ -1520,6 +3088,133 @@
     ],
     "title": "Packing box supplier comparison"
   },
+  "d6cdfbf5abab78deaf0e969034cd5f6dfaff3793bfd1e22ef2289a578cade377": {
+    "covers": [
+      {
+        "need": 1,
+        "parts": [
+          1,
+          2,
+          3,
+          4
+        ]
+      },
+      {
+        "need": 2,
+        "parts": [
+          3,
+          4,
+          5
+        ]
+      },
+      {
+        "need": 3,
+        "parts": [
+          6
+        ]
+      }
+    ],
+    "parts": [
+      {
+        "heading": "P1. Yearly recurring revenue",
+        "quotes": [
+          "₹12 crore of yearly recurring revenue.",
+          "Monthly subscriptions: 62. One-time setup fees: 38. Total billed in the month: 100."
+        ],
+        "text": "The data supports ₹7.44 crore of annualized subscriptions, not ₹12 crore of recurring revenue.\n62 × 12 = 744 lakh = ₹7.44 crore\n100 × 12 = 1,200 lakh = ₹12 crore, but the 100 lakh billed includes 38 lakh of one-time setup fees.\n1,200 - 744 = 456 lakh = ₹4.56 crore gap to the claim.\nInvestor meaning: Treat the ₹12 crore figure as unverified until the founders show that one-time fees are excluded from recurring revenue and reconcile the difference."
+      },
+      {
+        "heading": "P2. Paying customers",
+        "quotes": [
+          "Over 200 paying customers.",
+          "Paying customers: 148. On a free trial: 61."
+        ],
+        "text": "The data shows 148 paying customers, not over 200. The 61 free-trial users are not paying customers.\n148 + 61 = 209 total paying and trial users\nInvestor meaning: The total may exceed 200 only if trial users are counted. Ask for a customer list that separates paying customers from trials and confirms who is active."
+      },
+      {
+        "heading": "P3. Customer retention",
+        "quotes": [
+          "Customers almost never leave.",
+          "Customers on 1 January: 130. Of those, still paying now: 104."
+        ],
+        "text": "The data does not support “almost never leave.”\n130 - 104 = 26 customers no longer paying\n26 ÷ 130 = 0.2 = 20% lost since 1 January\n104 ÷ 130 = 80% retained\nInvestor meaning: A 20% loss rate over the period shown is material. The exact measurement end date and reasons for departures are not specified, so request cohort data and churn detail."
+      },
+      {
+        "heading": "P4. Runway",
+        "quotes": [
+          "18 months of runway.",
+          "Cash in the bank: 540. Money spent each month: 105. Money received each month: 60."
+        ],
+        "text": "At the stated current cash receipts and spending, the data indicates 12 months of runway, not 18.\n105 - 60 = 45 lakh net cash outflow per month\n540 ÷ 45 = 12 months\nFor 18 months, monthly net outflow would need to be 30 lakh: 540 ÷ 18 = 30.\nInvestor meaning: The 18-month claim needs a credible plan to reduce net outflow or increase cash receipts. This estimate assumes current figures continue."
+      },
+      {
+        "heading": "Largest-customer concentration",
+        "quotes": [
+          "Largest customer: 24.8 a month. The next four together: 12.4 a month.",
+          "The largest customer's contract ends on 28 February 2027."
+        ],
+        "text": "The largest customer is 40% of monthly subscriptions and 24.8% of total monthly billings.\n24.8 ÷ 62 = 40%\n24.8 ÷ 100 = 24.8%\nThe largest customer and next four together are 37.2 lakh, or 60% of subscriptions: 24.8 + 12.4 = 37.2; 37.2 ÷ 62 = 60%.\nInvestor meaning: Revenue is concentrated, and the largest customer's contract ends on 28 February 2027. Confirm renewal plans and the impact of losing that account."
+      },
+      {
+        "heading": "Three questions to ask the founders first",
+        "quotes": [
+          "The founders own 71 percent. An unsigned note promises 8 percent to a former co-founder."
+        ],
+        "text": "1. Please reconcile the ₹12 crore recurring-revenue claim to the 62 lakh of monthly subscriptions and 38 lakh of setup fees, with contracts and billing records.\n2. Please reconcile the claim of over 200 paying customers with 148 paying and 61 on trial, and provide customer cohorts, churn reasons, and the largest customer's renewal status.\n3. Please provide a cash forecast supporting 18 months of runway and the fully diluted cap table, including signed documents or current status for the promised 8% to the former co-founder."
+      }
+    ],
+    "title": "Startup Due Diligence: Claims and Investor Questions"
+  },
+  "dfa8ac4924a07d40a190f175e197ffdddd6bc003fb22ac6dfea3b0c4c271bbfb": {
+    "covers": [
+      {
+        "need": 1,
+        "parts": [
+          1
+        ]
+      },
+      {
+        "need": 2,
+        "parts": [
+          2
+        ]
+      },
+      {
+        "need": 3,
+        "parts": [
+          1,
+          2,
+          3
+        ]
+      }
+    ],
+    "parts": [
+      {
+        "heading": "1. Total by cost",
+        "quotes": [
+          "Rent: July 60,000, August 60,000, September 60,000",
+          "Electricity: July 18,000, August 21,000, September 15,000",
+          "Marketing: July 10,000, August 25,000, September 55,000"
+        ],
+        "text": "Rent: 60,000 + 60,000 + 60,000 = 180,000 rupees\nSalaries: 210,000 + 210,000 + 240,000 = 660,000 rupees\nElectricity: 18,000 + 21,000 + 15,000 = 54,000 rupees\nMarketing: 10,000 + 25,000 + 55,000 = 90,000 rupees\nTotal for all three months: 180,000 + 660,000 + 54,000 + 90,000 = 984,000 rupees."
+      },
+      {
+        "heading": "2. What changed",
+        "quotes": [
+          "July 210,000, August 210,000, September 240,000",
+          "September 15,000",
+          "September 55,000"
+        ],
+        "text": "July total: 60,000 + 210,000 + 18,000 + 10,000 = 298,000 rupees\nAugust total: 60,000 + 210,000 + 21,000 + 25,000 = 316,000 rupees\nSeptember total: 60,000 + 240,000 + 15,000 + 55,000 = 370,000 rupees\nFrom July to September, rent changed by 60,000 - 60,000 = 0; salaries rose by 240,000 - 210,000 = 30,000; electricity fell by 15,000 - 18,000 = -3,000; marketing rose by 55,000 - 10,000 = 45,000. Marketing grew the most. Total monthly costs rose by 370,000 - 298,000 = 72,000 rupees."
+      },
+      {
+        "heading": "3. Investor takeaway",
+        "quotes": [],
+        "text": "Marketing was the biggest cost increase, and total costs were 72,000 rupees higher in September than July. This may put pressure on profit if revenue does not also rise. The figures do not include revenue, so they cannot show whether profitability changed."
+      }
+    ],
+    "title": "July–September cost summary"
+  },
   "eb4413ab46006ae62881b8cf9eada4faa10ef7ea43a2b6ff049935097ba55334": {
     "covers": [
       {
@@ -1570,6 +3265,150 @@
       }
     ],
     "title": "Costs for July to September: totals and changes"
+  },
+  "edc103b9da938278c2be7c5c76d15e46d2ec4dd48aa2b62dc2e8dd17320db5bd": {
+    "covers": [
+      {
+        "need": 1,
+        "parts": [
+          1,
+          2,
+          3
+        ]
+      },
+      {
+        "need": 2,
+        "parts": [
+          2,
+          3
+        ]
+      },
+      {
+        "need": 3,
+        "parts": [
+          4
+        ]
+      }
+    ],
+    "parts": [
+      {
+        "heading": "1. Revenue and customer-count claims",
+        "quotes": [
+          "₹12 crore of yearly recurring revenue.",
+          "Monthly subscriptions: 62. One-time setup fees: 38. Total billed in the month: 100.",
+          "Paying customers: 148.",
+          "On a free trial: 61."
+        ],
+        "text": "Source: Pitch claims P1–P2 and the November 2026 data room.\nP1 is not supported by the data room’s recurring-revenue figure. Annualizing monthly subscriptions gives 62 × 12 = 744 lakh = ₹7.44 crore, using the data room’s conversion of 100 lakh = 1 crore. The 38 lakh of one-time setup fees should not be counted as recurring revenue. Total billed was 100 lakh, but that includes setup fees.\nP2 is not supported: the data room lists 148 paying customers, not over 200. The 61 free-trial users are not paying customers."
+      },
+      {
+        "heading": "2. Retention and customer concentration",
+        "quotes": [
+          "Customers almost never leave.",
+          "Customers on 1 January: 130. Of those, still paying now: 104.",
+          "Largest customer: 24.8 a month. The next four together: 12.4 a month."
+        ],
+        "text": "Source: Pitch claim P3 and the November 2026 data room. Of 130 customers paying on 1 January, 104 still pay now. Lost customers: 130 - 104 = 26. The observed loss rate is 26 ÷ 130 = 0.2 = 20%, so the data does not support “almost never leave.”\nThe largest customer contributes 24.8 ÷ 62 = 0.4 = 40% of monthly subscriptions. The next four contribute 12.4; together with the largest, the top five contribute 24.8 + 12.4 = 37.2 lakh, or 37.2 ÷ 62 = 0.6 = 60% of monthly subscriptions."
+      },
+      {
+        "heading": "3. Runway and other deal risks",
+        "quotes": [
+          "18 months of runway.",
+          "Cash in the bank: 540. Money spent each month: 105. Money received each month: 60.",
+          "The largest customer's contract ends on 28 February 2027.",
+          "The founders own 71 percent. An unsigned note promises 8 percent to a former co-founder."
+        ],
+        "text": "Source: Pitch claim P4 and the November 2026 data room. Monthly net cash burn, using the stated spending and receipts, is 105 - 60 = 45 lakh. Simple runway at that rate is 540 ÷ 45 = 12 months, not 18. This assumes monthly spending and receipts continue at those levels.\nThe data room says the largest customer’s contract ends on 28 February 2027, creating renewal risk for a customer responsible for 40% of subscriptions. It also says the founders own 71% and an unsigned note promises 8% to a former co-founder. The note’s legal status is not established by the data room."
+      },
+      {
+        "heading": "4. First questions and recommendation",
+        "quotes": [],
+        "text": "Source: questions below follow from the pitch claims and November 2026 data-room figures.\nAsk the founders first:\n1. What contracts and billing records support ₹12 crore of recurring revenue and over 200 paying customers, given the data-room figures of 62 lakh monthly subscriptions and 148 paying customers?\n2. What customer-by-customer cohort data explains why 26 of the 130 customers paying on 1 January are no longer paying?\n3. What written renewal plan exists for the largest customer’s 28 February 2027 contract, what is the status of the unsigned 8% note, and what cash forecast supports the claimed runway?\nRecommendation: Do not approve an investment yet. Reconsider only after the revenue and customer counts are reconciled, the largest-customer renewal is evidenced, and the runway and note are verified."
+      }
+    ],
+    "title": "Due diligence memo: startup"
+  },
+  "ef66e8248210e65349b7adb3f17e65ab80d110d0aeb357f1fc354b2af4f9e8ea": {
+    "covers": [
+      {
+        "need": 1,
+        "parts": [
+          1,
+          2,
+          3,
+          4
+        ]
+      },
+      {
+        "need": 2,
+        "parts": [
+          1,
+          4,
+          5,
+          6
+        ]
+      },
+      {
+        "need": 3,
+        "parts": [
+          7
+        ]
+      }
+    ],
+    "parts": [
+      {
+        "heading": "Summary of the four pitch claims",
+        "quotes": [
+          "\"Over 200 paying customers.\"",
+          "\"Customers almost never leave.\"",
+          "\"18 months of runway.\""
+        ],
+        "text": "Of the four pitch claims, none is fully supported by the data room. P1 (12 crore yearly recurring revenue) is overstated because it appears to count one-time setup fees. P2 (over 200 paying customers) is not supported: the data room shows 148 paying customers. P3 (customers almost never leave) is contradicted: 26 of 130 customers from 1 January have left. That is 26 / 130 = 0.2 = 20 percent. P4 (18 months of runway) is not supported: on net burn the runway is 12 months. Key sums: 540 / (105 - 60) = 540 / 45 = 12 months of runway. Largest customer share: 24.8 / 62 = 0.4 = 40 percent of monthly subscriptions. Units: all money is in lakh rupees, where 100 lakh = 1 crore. The data room does not state the exact churn period, so the loss figure is for the whole period from 1 January to November 2026."
+      },
+      {
+        "heading": "P1: Yearly recurring revenue",
+        "quotes": [
+          "Monthly subscriptions: 62. One-time setup fees: 38. Total billed in the month: 100."
+        ],
+        "text": "Risk means the 12 crore figure may overstate recurring revenue, because one-time setup fees recur only if customers pay them again, and the data room shows them as one-time. Check: 62 x 12 = 744 lakh = 7.44 crore of yearly recurring revenue. Check: 100 x 12 = 1200 lakh = 12 crore, which includes the 38 lakh one-time fees, so it is not recurring. Ask for instead: a monthly recurring revenue schedule by customer, with setup fees shown separately, and a reconciliation of the 12 crore figure to the 62 lakh subscription base."
+      },
+      {
+        "heading": "P2: Paying customers",
+        "quotes": [
+          "Paying customers: 148. On a free trial: 61."
+        ],
+        "text": "Risk means the pitch overstates the customer base. The data room shows 148 paying customers and 61 on a free trial. Check: 148 is below 200, so the claim is not supported. Check: 148 + 61 = 209. This may explain the pitch figure if trial users were counted, but the data room does not confirm this. Trial users do not pay. Ask for instead: a customer list with paid status, start date and monthly fee for each account, and the trial conversion rate."
+      },
+      {
+        "heading": "P3: Customer retention",
+        "quotes": [
+          "Customers on 1 January: 130. Of those, still paying now: 104."
+        ],
+        "text": "Risk means customers do leave, so revenue may not be stable. Of 130 customers on 1 January, 104 are still paying now. Check: 130 - 104 = 26 customers lost. Check: 26 / 130 = 0.2 = 20 percent lost. Retention is 104 / 130 = 0.8 = 80 percent. The data room does not give the exact period or a monthly churn rate, so this is a total loss over the period from 1 January to November 2026. Ask for instead: monthly churn rates by cohort, reasons for cancellation, and gross revenue retention."
+      },
+      {
+        "heading": "P4: Runway",
+        "quotes": [
+          "Cash in the bank: 540. Money spent each month: 105. Money received each month: 60."
+        ],
+        "text": "Risk means the company may run out of cash sooner than the 18 months claimed. The company spends more than it receives each month. Check: 105 - 60 = 45 lakh net burn per month. Check: 540 / 45 = 12 months of runway on net burn. Check: 540 / 105 = about 5.1 months if no money came in. The 18 months figure is not in the data room. It would need monthly net burn of 30 lakh (540 / 18 = 30), which the data room does not show. Ask for instead: a 12 to 18 month cash forecast with monthly receipts and costs, and the assumptions that produce 18 months."
+      },
+      {
+        "heading": "Concentration and ownership",
+        "quotes": [
+          "The largest customer's contract ends on 28 February 2027.",
+          "An unsigned note promises 8 percent to a former co-founder.",
+          "Largest customer: 24.8 a month. The next four together: 12.4 a month"
+        ],
+        "text": "Risk means revenue depends on a few customers, and the largest contract ends soon. Largest customer: 24.8 lakh a month. Next four together: 12.4 lakh a month. Check: 24.8 x 12 = 297.6 lakh = 2.976 crore a year. Share of recurring subscriptions: 24.8 / 62 = 0.4 = 40 percent. Share of total billed in the month: 24.8 / 100 = 0.248 = 24.8 percent. Top five (24.8 + 12.4 = 37.2 lakh a month): 37.2 / 62 = 0.6 = 60 percent of recurring subscriptions. The largest contract ends on 28 February 2027, inside the 12 month runway. Ownership risk: founders own 71 percent. An unsigned note promises 8 percent to a former co-founder. Check: 71 + 8 = 79 percent, which leaves 21 percent for everyone else if the note is honoured. The note is unsigned, so its status is not confirmed. Ask for instead: the largest contract with renewal terms, a signed copy or cancellation of the 8 percent note, and a full cap table."
+      },
+      {
+        "heading": "Three questions to ask the founders first",
+        "quotes": [],
+        "text": "1. How is the 12 crore yearly recurring revenue figure built, and how much of it is one-time setup fees rather than the 62 lakh monthly subscriptions?\n2. Will the largest customer, which pays 24.8 lakh a month, renew when its contract ends on 28 February 2027, and what are its terms?\n3. What cash plan gives 18 months of runway when net burn is 45 lakh a month and cash is 540 lakh, and is the 8 percent note to the former co-founder signed?"
+      }
+    ],
+    "title": "Due diligence memo: check of pitch claims against the November 2026 data room"
   },
   "f285c8c6e2973a33cb8fc37573df97bbcddf92e2d609f49f6f456b7125e25c35": {
     "covers": [
@@ -1675,5 +3514,59 @@
       }
     ],
     "title": "Courier service comparison"
+  },
+  "fe02727cf61b4c007eaf9a99f64081263ab1e64c088dfd8094c919ed14db5692": {
+    "covers": [
+      {
+        "need": 1,
+        "parts": [
+          1,
+          2,
+          3,
+          4
+        ]
+      },
+      {
+        "need": 2,
+        "parts": [
+          1,
+          2,
+          3,
+          4
+        ]
+      }
+    ],
+    "parts": [
+      {
+        "heading": "Late rent charge",
+        "quotes": [
+          "Rent paid after the 5th carries a late charge of ₹500 for each day of delay."
+        ],
+        "text": "If rent is paid after the 5th, the charge is ₹500 for each day of delay. Sum: ₹500 × days late. For example, 5 days late costs ₹2,500. No cap is stated. Investor impact: budget for a potentially growing charge if payment is late."
+      },
+      {
+        "heading": "Annual rent increase",
+        "quotes": [
+          "The monthly rent is ₹45,000, payable by the 5th of each month.",
+          "The rent increases by 8 percent on 1 April every year."
+        ],
+        "text": "Rent rises by 8% every 1 April. On the current ₹45,000 monthly rent: ₹45,000 × 8% = ₹3,600; ₹45,000 + ₹3,600 = ₹48,600 per month. Investor impact: allow for higher rent each year. The lease does not say whether later increases apply to the original rent or the then-current rent."
+      },
+      {
+        "heading": "Leaving before 24 months",
+        "quotes": [
+          "A tenant who leaves before 24 months shall pay two months' rent as compensation."
+        ],
+        "text": "Leaving before 24 months triggers compensation of two months' rent. At the current rent: 2 × ₹45,000 = ₹90,000. Investor impact: this is a substantial exit cost; the amount could differ if the applicable rent has increased, and the lease does not specify which rent is used."
+      },
+      {
+        "heading": "Repainting before leaving",
+        "quotes": [
+          "The tenant shall repaint the shop before leaving, or pay ₹30,000."
+        ],
+        "text": "Before leaving, the tenant must repaint the shop or pay ₹30,000. Investor impact: budget for the repainting work or the stated payment at exit."
+      }
+    ],
+    "title": "Extra costs in the shop lease"
   }
 }

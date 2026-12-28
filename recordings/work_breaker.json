@@ -8,6 +8,15 @@
     },
     "explanation": "The figures match the source: 62 per parcel, 3 days, and 4 of 200 lost. The sum 500 x 62 = 31,000 is also correct."
   },
+  "034d84aa74fdb1a0e8ae2ffb3783e6f1f57754e77e01bd6e49f96504b73dd8f5": {
+    "claim": null,
+    "evidence": {
+      "expected": null,
+      "items": [],
+      "quote": ""
+    },
+    "explanation": "The listed differences are consistent with the file, and 90 seconds differs from 60 seconds by 30 seconds."
+  },
   "03f0e6b2028c8c87a0f6ad48c07302c7b8b27b87cb72b5786a13273ccc695653": {
     "claim": "NOT_MET",
     "evidence": {
@@ -17,6 +26,15 @@
     },
     "explanation": "The must-have asks for a comparison of price, delivery time and lost parcels. This part only mentions phone numbers and does not compare any of these, so the parts do not meet it."
   },
+  "05782c6d1d903471b5b106b23d5e19b68ea012b07655f89758ee4c41564c535a": {
+    "claim": null,
+    "evidence": {
+      "expected": null,
+      "items": [],
+      "quote": ""
+    },
+    "explanation": "It lists three questions for the founders and uses figures supported by the file."
+  },
   "096ef324621030336e623d92fc99c65d6bacb7b1596509d86edd61886f3d11a8": {
     "claim": null,
     "evidence": {
@@ -25,6 +43,15 @@
       "quote": ""
     },
     "explanation": "Elm’s order size and delivery time fit the stated limits, and the recommendation appropriately notes that an absolute guarantee is not supported by the file."
+  },
+  "0cf9a1b9978a8128dd21e8ae5e38cdfe8404bda59b3d52e2578202fb3946bedc": {
+    "claim": null,
+    "evidence": {
+      "expected": null,
+      "items": [],
+      "quote": ""
+    },
+    "explanation": "The listed differences are supported by the file, including the 60-versus-90-second run time and the non-electronic float."
   },
   "0d27229a75f999da675df7c92dc8fa1b27de286666b1b0721f57834d98950b8c": {
     "claim": null,
@@ -44,6 +71,15 @@
     },
     "explanation": "The parts identify the missing or uncertain items, including the third year of accounts, bid security, unsigned declaration, envelope, and deadline risk."
   },
+  "114564f3cf57d24d715e7df4a7fc24ad555c7f6f628bf0cefce56adbb5063bf1": {
+    "claim": "MISREADS_SOURCE",
+    "evidence": {
+      "expected": null,
+      "items": [],
+      "quote": "275 seconds"
+    },
+    "explanation": "The file says the lamp runs for 90 seconds, not 275; the stated 30-second difference is also inconsistent with 275 versus 60."
+  },
   "12074c29f2cd30099a0d072c77b2fb3d01657c8bf8376bca7c6a147e92caad0b": {
     "claim": null,
     "evidence": {
@@ -61,6 +97,24 @@
       "quote": ""
     },
     "explanation": "The salary total and September increase are correct, and no staff name is included."
+  },
+  "143c020c9fcbddbdfcc57cc324a39557244f4b645bcc98d0859b0b29aeb51bb9": {
+    "claim": null,
+    "evidence": {
+      "expected": null,
+      "items": [],
+      "quote": ""
+    },
+    "explanation": "The text accurately identifies that storing names in the results file conflicts with rule E3."
+  },
+  "14992ea1cedb89718ff884d910a25f9b965d32f04db38a554783ca4b7ad48445": {
+    "claim": null,
+    "evidence": {
+      "expected": null,
+      "items": [],
+      "quote": ""
+    },
+    "explanation": "The net burn is 45 lakh per month, giving 12 months of runway; the no-receipts estimate is about 5.1 months. The sums are correct."
   },
   "155d363f508f2a0926b0f7d57935a4cc28b0dcf1b3d93e3a1903da6cb6d5ee94": {
     "claim": null,
@@ -89,6 +143,24 @@
     },
     "explanation": "Together, the parts cover the clauses that could cost money, expose data, or lock the Client in."
   },
+  "1ae6bc6cb25aca266d57ed78aa56f7e27c525aff0b35df885430e62ccd2b855c": {
+    "claim": null,
+    "evidence": {
+      "expected": null,
+      "items": [],
+      "quote": ""
+    },
+    "explanation": "The loss calculation is correct: 1,240 × 850 = 1,054,000."
+  },
+  "1bbce441f85b7a855460cce1385b7fb90b1be969c9f7e10bd5bf68a74b7f97eb": {
+    "claim": null,
+    "evidence": {
+      "expected": null,
+      "items": [],
+      "quote": ""
+    },
+    "explanation": "This part flags the fields as needing review rather than claiming the file proves they are unnecessary."
+  },
   "1cccc3f5a0f4efd6f8498cd3a9441a47fd55b26bb59911eede1ffb202e3a6a08": {
     "claim": null,
     "evidence": {
@@ -97,6 +169,24 @@
       "quote": ""
     },
     "explanation": "August is correctly identified as the only month below 400 in the original forecast."
+  },
+  "1cfe8c638064ca3f91f94518c997fe00aeafa091dcade2f9bf578f0a35453485": {
+    "claim": null,
+    "evidence": {
+      "expected": null,
+      "items": [],
+      "quote": ""
+    },
+    "explanation": "The part correctly shows the runway, lost-customer and largest-customer-share calculations."
+  },
+  "1dcad91fbc2c731aef67aacd6ac5d910b18a4f643d71fea67c1c785a8765abac": {
+    "claim": null,
+    "evidence": {
+      "expected": null,
+      "items": [],
+      "quote": ""
+    },
+    "explanation": "The fixes are explicitly ranked by harm to people, which provides an urgency order."
   },
   "1eb2f5ffe9fbc30b84d9bd07699732dfcaa7c9f4dd0f7f4c55a46bc1f94b11a2": {
     "claim": "NOT_MET",
@@ -124,6 +214,15 @@
       "quote": ""
     },
     "explanation": "Moving the 210 laptop purchase to October gives the stated balances, all above 400."
+  },
+  "21b8663a135aa42fc3b48c1d0748bca70a6fef3486393ebfeac39613996cf80c": {
+    "claim": null,
+    "evidence": {
+      "expected": null,
+      "items": [],
+      "quote": ""
+    },
+    "explanation": "The fixes are explicitly ranked by harm to people, a reasonable urgency order."
   },
   "220c2927a67e4a053e58ce0201cc51097e07bbb10cf7732ec6396b73cff31a9b": {
     "claim": "MISREADS_SOURCE",
@@ -179,6 +278,15 @@
     },
     "explanation": "It suggests a fix for the biggest cause and accurately identifies six related messages. This part need not provide all groups."
   },
+  "2c18e14a869d759a93383abf0d08a9f6586a7d88d43f12c7f69b9fc12f89ddba": {
+    "claim": "MISSED",
+    "evidence": {
+      "expected": null,
+      "items": [],
+      "quote": "(d) a body made of steel;\nThe body is steel with a glass window."
+    },
+    "explanation": "The file includes claim 1(d) and the design’s steel body, but no covered heading or quote addresses that comparison."
+  },
   "302496407ef274819ba9ec2e4583fe83addb7144ff2f8f1d010b6369204c9cd0": {
     "claim": null,
     "evidence": {
@@ -188,6 +296,15 @@
     },
     "explanation": "The groups and counts are correct. This part is not required to include the fix, which can appear elsewhere."
   },
+  "3044aefd1cbea51d5b6878591d4f1d4901e9b537052ebdbd056b0f05cf428715": {
+    "claim": null,
+    "evidence": {
+      "expected": null,
+      "items": [],
+      "quote": ""
+    },
+    "explanation": "The statements about reporting leaks to the legal team and having no written time limit match the file."
+  },
   "3380236ee4b6df1119e35fdcc464ba79dd71eaa32d634d4b6cd427696c632eee": {
     "claim": "NOT_MET",
     "evidence": {
@@ -196,6 +313,24 @@
       "quote": "All three services have good and bad sides, so it depends."
     },
     "explanation": "The must-have asks for one recommended service with reasons. This part says it depends and does not recommend any service, so it does not meet the must-have."
+  },
+  "3523a2caa66cd2080d305975839af89529a065b6ba362e4798b2bc17ae9885a9": {
+    "claim": null,
+    "evidence": {
+      "expected": null,
+      "items": [],
+      "quote": ""
+    },
+    "explanation": "The part lists three distinct questions for the founders, as required."
+  },
+  "39a8faf64791aa8c94e5f8ec5b5c9c5ead84801cccba3d8490fa3b7916399db5": {
+    "claim": null,
+    "evidence": {
+      "expected": null,
+      "items": [],
+      "quote": ""
+    },
+    "explanation": "The parts check claims P1 to P4, and the calculations shown are correct."
   },
   "3ade343a2109e8bbfb2a2300762a2843fd84a0a66a7ffb63cffe874a6c45a369": {
     "claim": "MISREADS_SOURCE",
@@ -214,6 +349,42 @@
       "quote": ""
     },
     "explanation": "It recommends improving delivery reliability and proactively updating customers about delays and parcel status."
+  },
+  "3fada404385f8a6c2876e91f2281494f8758f5735888cf80ce9a34d2143aa8ff": {
+    "claim": null,
+    "evidence": {
+      "expected": null,
+      "items": [],
+      "quote": ""
+    },
+    "explanation": "The claims discussed and the lost-customer sum are consistent with the data room. This part need not cover every must-have on its own."
+  },
+  "4180a2229dfc84438b555348e7a48734f7b72425ac50c40e3b825acb2c591062": {
+    "claim": null,
+    "evidence": {
+      "expected": null,
+      "items": [],
+      "quote": ""
+    },
+    "explanation": "The coverage includes a heading for the ordered fixes and quotes addressing each duty."
+  },
+  "43b99548e4043befb80aff808b5fc7102728d793e7ca1ca3d358d43c175d5793": {
+    "claim": null,
+    "evidence": {
+      "expected": null,
+      "items": [],
+      "quote": ""
+    },
+    "explanation": "No clear mistake: the stated savings calculation is correct, and the version 6 risk discussion is consistent with the quoted plan."
+  },
+  "440d9002925b8c6bcfc9650825378e28e33bedd7c8f38f2769c79409d4fd6273": {
+    "claim": null,
+    "evidence": {
+      "expected": null,
+      "items": [],
+      "quote": ""
+    },
+    "explanation": "The annualized subscriptions total ₹7.44 crore, and the data room lists 148 paying customers. The statements are supported by the quoted figures."
   },
   "4488360a4ec228f0e022be7a7c7aceb8a0150d5c96d171c2eb9be459e775c309": {
     "claim": null,
@@ -259,6 +430,15 @@
       "quote": ""
     },
     "explanation": "It prioritizes the first actions and gives a latest dispatch date based on the courier time, plus the arrival deadline."
+  },
+  "47f0c040d1374be3c412ba07f99c57942f3617751b2d6889db27832743997b4b": {
+    "claim": null,
+    "evidence": {
+      "expected": null,
+      "items": [],
+      "quote": ""
+    },
+    "explanation": "It provides three relevant questions using figures and details supported by the file."
   },
   "47f2e407ee43985faebb27afe51969ba7fa82065886ec2d9ce13aa18108463f3": {
     "claim": null,
@@ -314,6 +494,15 @@
     },
     "explanation": "The covered headings and quotes account for the source lines identified as holes; no clearly required issue is left out."
   },
+  "4eb05acc0f89265a4b6c8df9de5c1ad73a132914516a07798e7f42cd38c722e5": {
+    "claim": null,
+    "evidence": {
+      "expected": null,
+      "items": [],
+      "quote": ""
+    },
+    "explanation": "The source sets an adult age limit but also gives consent instructions for 16- and 17-year-olds; the text accurately identifies the inconsistency."
+  },
   "51c45ce693059a8cea8b11fa2e2883797d208e17104dc318024346edab246ef7": {
     "claim": null,
     "evidence": {
@@ -332,6 +521,33 @@
     },
     "explanation": "The parts include safer wording for the clear risks addressed, with exact source wording provided for those clauses."
   },
+  "54e8e5fab10dc2b6c4332ad1b4426fe50eed10dc387a30b261b43fc225c4d125": {
+    "claim": null,
+    "evidence": {
+      "expected": null,
+      "items": [],
+      "quote": ""
+    },
+    "explanation": "The precision, recall, model accuracy, and do-nothing accuracy all follow correctly from the quoted counts."
+  },
+  "5537d4e0e16d146c1eabfbf8c1a60a8cc80a54a951843776f52d6ed1eacdd97c": {
+    "claim": null,
+    "evidence": {
+      "expected": null,
+      "items": [],
+      "quote": ""
+    },
+    "explanation": "The file covers all seven duties, and each has a corresponding heading and supporting quote."
+  },
+  "57aa8cdea16426c8d1dc88fcab6dadbde15796bb79fd49403790dce276a17327": {
+    "claim": null,
+    "evidence": {
+      "expected": null,
+      "items": [],
+      "quote": ""
+    },
+    "explanation": "No clear factual contradiction or other supported error in this section."
+  },
   "57c11d9a0c2fe64d6f20e0ef6962284ad5923b5103022e6c2d007c8af3903b95": {
     "claim": null,
     "evidence": {
@@ -349,6 +565,15 @@
       "quote": ""
     },
     "explanation": "The text matches the source. Swiftbox (3 days) and Greenroad (2 days) can meet the 4-day need, and Paper Plane (6 days) cannot."
+  },
+  "5856c6405df2be78ba8c4a8c9aeafd6aa6638bca8ac02739b6a894280f34cc0b": {
+    "claim": null,
+    "evidence": {
+      "expected": null,
+      "items": [],
+      "quote": ""
+    },
+    "explanation": "The burn is 105 − 60 = 45 lakh, so 540 ÷ 45 = 12 months. The 40% concentration is 24.8 ÷ 62. No clear contradiction."
   },
   "58e100dd803c20676c5e1a3f5628faa82729ba1d438609d9cf9094467e5db372": {
     "claim": null,
@@ -422,6 +647,33 @@
     },
     "explanation": "The file's monthly income figures are not covered, though they are needed to show the month-end balances."
   },
+  "63ffdbecfce7ff358453c959040e5fde6d8c7bbfea88db1791b5b1e6edbe97a2": {
+    "claim": null,
+    "evidence": {
+      "expected": null,
+      "items": [],
+      "quote": ""
+    },
+    "explanation": "The section compares all four claim 1 parts with the design using details supported by the file."
+  },
+  "649e64c6447205ed2e8d7d2caa067e548ae19ddbfea9c06e314544eca72f0444": {
+    "claim": null,
+    "evidence": {
+      "expected": null,
+      "items": [],
+      "quote": ""
+    },
+    "explanation": "The headings and quotes cover the protocol’s clear inconsistencies and the E1–E4 issues; no other requested issue is left unaddressed."
+  },
+  "6756ec994edf4270441ef056349c45b287bbe77eb11529ee8bbc03bc190135f1": {
+    "claim": null,
+    "evidence": {
+      "expected": null,
+      "items": [],
+      "quote": ""
+    },
+    "explanation": "The lost-customer count and percentage are correct: 130 minus 104 is 26, and 26 divided by 130 is 20 percent."
+  },
   "677641de35c78259f8b7d99cb9aa952c0fc964821f21725dd58a180ff9924299": {
     "claim": "MISREADS_SOURCE",
     "evidence": {
@@ -449,6 +701,42 @@
     },
     "explanation": "Each group count matches its listed messages, and the counts total 12."
   },
+  "6cd48d1f917fbb9ad876409478acb771efb144b56e7482dffbf5dccc4586fe64": {
+    "claim": null,
+    "evidence": {
+      "expected": null,
+      "items": [],
+      "quote": ""
+    },
+    "explanation": "The statements about the missing scoring-model disclosure match the source, and the part does not clearly misstate it."
+  },
+  "6d3a3905bb69efa447e2abbecbc37d4897379321ccd3cca886e0600f44ecb5bd": {
+    "claim": null,
+    "evidence": {
+      "expected": null,
+      "items": [],
+      "quote": ""
+    },
+    "explanation": "The sum is 332, the average is 33.2 days, and five listed requests exceeded 30 days."
+  },
+  "709e354bc1ff308389969b43498b213596287572086a96182e81987b62af3aa6": {
+    "claim": null,
+    "evidence": {
+      "expected": null,
+      "items": [],
+      "quote": ""
+    },
+    "explanation": "The summary checks the claims and correctly shows the requested runway, lost-customer and largest-customer-share sums."
+  },
+  "70d08838dbad5a25de0704754f5006e4212014fd73c77500275612976ba70381": {
+    "claim": "MISREADS_SOURCE",
+    "evidence": {
+      "expected": null,
+      "items": [],
+      "quote": "weeks 5, 4 and 8"
+    },
+    "explanation": "The source quotes visits at weeks 0, 4 and 8, not weeks 5, 4 and 8."
+  },
   "7105d3579c08148a80b203fddc4997d64c8dae856a4308689e348c4dde85a79f": {
     "claim": "MISREADS_SOURCE",
     "evidence": {
@@ -458,6 +746,15 @@
     },
     "explanation": "The source says Paper Plane lost 11 of 200 test parcels, not 1."
   },
+  "74036a0cf3cf5b21d1bdbc46d3133790eeb22f50841743d4e5c6609f2a48816b": {
+    "claim": null,
+    "evidence": {
+      "expected": null,
+      "items": [],
+      "quote": ""
+    },
+    "explanation": "The proposed wording gives corrections for the identified issues and addresses the requirement to state whether pregnant people can join."
+  },
   "746964ac254a0d3f674e5b2e45e8cdddeab4f292b70f44d2e87510f380a2ffb6": {
     "claim": null,
     "evidence": {
@@ -466,6 +763,24 @@
       "quote": ""
     },
     "explanation": "The covered headings and quotes address the supplier details, note references, and recommendation information in the file."
+  },
+  "75749f126eebf1201c0d9218545d6c4cfabebbcf6db1b237665f3f68a9a936e1": {
+    "claim": null,
+    "evidence": {
+      "expected": null,
+      "items": [],
+      "quote": ""
+    },
+    "explanation": "The timeline and stated durations match the file."
+  },
+  "76ff7bca35182b2aa77c793bcc295924956610eaaf577054b7fe8ecb2405f6ee": {
+    "claim": "MISREADS_SOURCE",
+    "evidence": {
+      "expected": null,
+      "items": [],
+      "quote": "September was the highest month."
+    },
+    "explanation": "Electricity was highest in August at 21,000; September was 15,000."
   },
   "771c341b578eaaec53c40a95a41de43d042951d5d7f3e0674f4c91fa7cae7f41": {
     "claim": null,
@@ -530,6 +845,15 @@
     },
     "explanation": "The part shows a month-end balance for every month, and the calculations are correct."
   },
+  "7d81e7091f1b998141185d066554822556707f8ee392ade571570c6092bd170b": {
+    "claim": null,
+    "evidence": {
+      "expected": null,
+      "items": [],
+      "quote": ""
+    },
+    "explanation": "The recurring-revenue calculation is correct: 62 lakh per month times 12 is 744 lakh, or 7.44 crore."
+  },
   "7de9e0ed7f22d7c15fffea3dd0f20c806955817e373e89441db14e02bbe0cc86": {
     "claim": "MISREADS_SOURCE",
     "evidence": {
@@ -547,6 +871,15 @@
       "quote": ""
     },
     "explanation": "The part gives an end-of-month balance for every month, and the calculations are correct."
+  },
+  "7f70183a19b2a62bd577f7f53be293bdfb19a5da8e9918675ce422d0264c1d93": {
+    "claim": null,
+    "evidence": {
+      "expected": null,
+      "items": [],
+      "quote": ""
+    },
+    "explanation": "The text distinguishes the protocol’s sponsor-reporting line from rule E1’s committee deadline; it does not misstate the quoted source."
   },
   "827f16b2ed5f6bfd80668b894e558d023d77811f16dfb8f4969de09be9bd497e": {
     "claim": null,
@@ -575,6 +908,15 @@
     },
     "explanation": "The covered headings and quotes address the clauses that could cost money, expose data, or lock the Client in."
   },
+  "859de519f93731c092abd81f15144d0c2509ef1269a017901c477a9f4ef2033f": {
+    "claim": "MISREADS_SOURCE",
+    "evidence": {
+      "expected": null,
+      "items": [],
+      "quote": "7,605 ms per call"
+    },
+    "explanation": "The file says the average time was 1,900 ms, not 7,605 ms."
+  },
   "85e61969d633f313a9b7cfefa8a479bd5a1db73ac84d6cb62de670f75abef7dc": {
     "claim": null,
     "evidence": {
@@ -584,6 +926,51 @@
     },
     "explanation": "The messages are grouped by cause, and the counts are correct and total 12."
   },
+  "8632847ccc01f23cb4717c973a3f555afa16e8fab90f5f18e2e2f1566d0ade7c": {
+    "claim": null,
+    "evidence": {
+      "expected": null,
+      "items": [],
+      "quote": ""
+    },
+    "explanation": "This part makes no claim that contradicts the file; it need not meet every must-have."
+  },
+  "874dcfcaf028666cc2cb156c369da9a046ea9127740f58cd03767aa206ff634d": {
+    "claim": null,
+    "evidence": {
+      "expected": null,
+      "items": [],
+      "quote": ""
+    },
+    "explanation": "The part calculates the stated losses and checking cost correctly, notes the unknown blocking harm, and gives a clear no-launch decision."
+  },
+  "89589d454d8466541ea9eefb0dcabde0b741ec1f9c943610c103e32d5c04868c": {
+    "claim": null,
+    "evidence": {
+      "expected": null,
+      "items": [],
+      "quote": ""
+    },
+    "explanation": "This part addresses D4, quotes the retention practices, and does not clearly contradict the file."
+  },
+  "89beab93a3e2b7c15fac8293fbcc8629db3a91a4e4d5cb9ea8929843e0ddc28f": {
+    "claim": null,
+    "evidence": {
+      "expected": null,
+      "items": [],
+      "quote": ""
+    },
+    "explanation": "Together, the parts identify the file’s clear inconsistencies, including the sample size, stopping authority, data handling, visit schedule and age provisions."
+  },
+  "89c40e1cd8815e26bb6fe73975ee7fe9885abe9e85ea20f46cf2b6fc4b08e379": {
+    "claim": null,
+    "evidence": {
+      "expected": null,
+      "items": [],
+      "quote": ""
+    },
+    "explanation": "The part gives three specific asks: contract renewal terms, the status of the note, and a full cap table. These address questions to raise with the founders."
+  },
   "89edc56e645f6006286c516cb7074ea6879404090bac17c894ba9608a366fde2": {
     "claim": "NOT_MET",
     "evidence": {
@@ -592,6 +979,33 @@
       "quote": "Notices are sent in writing to the registered address."
     },
     "explanation": "The parts do not suggest safer notice wording. This matters because an ineffective notice could affect the Client's ability to end or prevent renewal."
+  },
+  "8ab603e1d8faf5790c5d7c70925911bef251d21f01a4779da14f80a8fdc6f920": {
+    "claim": null,
+    "evidence": {
+      "expected": null,
+      "items": [],
+      "quote": ""
+    },
+    "explanation": "The quoted visits omit week 12, while the main result requires a week 12 measurement. The text accurately identifies that gap."
+  },
+  "8b2bce0474ce743f7ec9a309322a4ad3b7b0eaec11b710dd871ac59523d01614": {
+    "claim": null,
+    "evidence": {
+      "expected": null,
+      "items": [],
+      "quote": ""
+    },
+    "explanation": "The timeline includes the release, key events, rollback, and recovery; both elapsed-time calculations are correct."
+  },
+  "8bf7d28b7f210f4e2964ccbe8dd830224d306b7211b175f0477b88c55150de26": {
+    "claim": null,
+    "evidence": {
+      "expected": null,
+      "items": [],
+      "quote": ""
+    },
+    "explanation": "The section explains that moving the lamp to the cap increases overlap with claim 1(a) and may raise risk."
   },
   "8c81e67e8070ebaa9d74286f974e66a3d5b29e077ed83398d11112f54866aca2": {
     "claim": "MISSED",
@@ -620,6 +1034,24 @@
     },
     "explanation": "This part checks the rules and identifies missing or uncertain items. A work part need not satisfy every must-have by itself."
   },
+  "90302fcc643232f53daeb7e7c01eb7572b46e69f55a92abd66515cf2aa1611cf": {
+    "claim": null,
+    "evidence": {
+      "expected": null,
+      "items": [],
+      "quote": ""
+    },
+    "explanation": "The arithmetic is correct: 75 + 75 = 150, and 60 + 60 = 120."
+  },
+  "908ab0f56c542b318a347ecf9fb4ac48501b2fe6b30037096888b29cc4b93cf2": {
+    "claim": null,
+    "evidence": {
+      "expected": null,
+      "items": [],
+      "quote": ""
+    },
+    "explanation": "Together, the listed parts address rules E1–E4, including the missing pregnancy statement."
+  },
   "924995696f67eedb373bf396382b6a31883aa0c17acfbee549839ffd92d01651": {
     "claim": null,
     "evidence": {
@@ -646,6 +1078,15 @@
       "quote": ""
     },
     "explanation": "The price, delivery time, smallest order, and damage rate match the quoted notes."
+  },
+  "972b98deac656d9298f42e435837387a2aadc15a846924b9efaaddad9ecedf1e": {
+    "claim": null,
+    "evidence": {
+      "expected": null,
+      "items": [],
+      "quote": ""
+    },
+    "explanation": "The file covers all seven duties, and each has a corresponding heading and supporting quote."
   },
   "97d463beb7a048697f398fafe04e24cf398b0b71b5b6aeacb2e7934943cad68e": {
     "claim": null,
@@ -692,6 +1133,24 @@
     },
     "explanation": "The renewal, early-termination and notice risks match the source clauses, and safer wording is proposed."
   },
+  "9b652ea0f7589eb10b96244ce5e1e23a282978d9e2b3eb4196afcad86b82e066": {
+    "claim": "MISREADS_SOURCE",
+    "evidence": {
+      "expected": null,
+      "items": [],
+      "quote": "185"
+    },
+    "explanation": "The file says applicants below 60 receive a rejection, not applicants below 185."
+  },
+  "9c34099a531816a8e23f2f45f6d9e3e3b58604f63f1660a2ab67652b7475cacc": {
+    "claim": null,
+    "evidence": {
+      "expected": null,
+      "items": [],
+      "quote": ""
+    },
+    "explanation": "The sums are correct: 130 − 104 = 26, 24.8 ÷ 62 = 40%, and the top five together account for 60%."
+  },
   "9c740100ebb7ada468edd2fa64ccf80bce42d6373985624ba6f7493bd55e69d3": {
     "claim": null,
     "evidence": {
@@ -701,6 +1160,15 @@
     },
     "explanation": "The parts explain what could go wrong for the listed issues in plain words."
   },
+  "9dc57138690d3d4e11a34b2670195d6550d63a054f11726e757a63b4df35b7a8": {
+    "claim": null,
+    "evidence": {
+      "expected": null,
+      "items": [],
+      "quote": ""
+    },
+    "explanation": "The rejection threshold and lack of human involvement match the file."
+  },
   "9e8d8c472cd5c250ad89fe3f87e615b28a4b733c019c9d5d76d1a0f535a87b98": {
     "claim": null,
     "evidence": {
@@ -709,6 +1177,15 @@
       "quote": ""
     },
     "explanation": "The clauses are quoted accurately, and the renewal and early-exit calculations are correct."
+  },
+  "9f5681eee1b2425f42e6456f3d0a206ef4a3e047493de147cb1d0cb87c034003": {
+    "claim": null,
+    "evidence": {
+      "expected": null,
+      "items": [],
+      "quote": ""
+    },
+    "explanation": "It gives three relevant prevention changes."
   },
   "a1cc08ec18f6e07cbc594dfea9d1da2bd973222d660210bf9b4ac53f48bcbfaa": {
     "claim": "NOT_MET",
@@ -746,6 +1223,15 @@
     },
     "explanation": "The parts explain in plain words what could go wrong for each listed hole."
   },
+  "a80b726dde5fd2216ae067ad3c05835177ce0d8d2f9c1e75e58b85b4e75650b9": {
+    "claim": null,
+    "evidence": {
+      "expected": null,
+      "items": [],
+      "quote": ""
+    },
+    "explanation": "The sponsor’s stopping authority conflicts with the quoted rule assigning that decision to an independent safety board."
+  },
   "a857aaa283ecbe23c54d68235c20724d47fb5f39b3b27dbd9d903ceb8e9ba0f1": {
     "claim": "MISREADS_SOURCE",
     "evidence": {
@@ -773,6 +1259,24 @@
     },
     "explanation": "The headings and quoted facts address the rules, what is missing or wrong, and what to do first and by when."
   },
+  "ada0d53e28959e240ab8aa1f96e1d57f7b755e1e06ba3cd7743046c3fda0aa81": {
+    "claim": null,
+    "evidence": {
+      "expected": null,
+      "items": [],
+      "quote": ""
+    },
+    "explanation": "The text lists three direct questions covering recurring revenue, contract renewal, and the runway and ownership note."
+  },
+  "aec796b4a2500ec1557059500351b24dd006926d607ccdb71b736a549cfaa3a4": {
+    "claim": null,
+    "evidence": {
+      "expected": null,
+      "items": [],
+      "quote": ""
+    },
+    "explanation": "The figures and calculations in this part are consistent with the data room."
+  },
   "af0bae61546a7c8c6a6b0962b174fe48b4f1f4354831af01c6bc46b90ff6f530": {
     "claim": null,
     "evidence": {
@@ -781,6 +1285,15 @@
       "quote": ""
     },
     "explanation": "This part describes unconfirmed settings and checks; it does not contradict its quotes or break a must-have."
+  },
+  "af6c52826a6fec5d4105f5f22bcfde31aae117f1ac565670c85bba3b0e3955bf": {
+    "claim": null,
+    "evidence": {
+      "expected": null,
+      "items": [],
+      "quote": ""
+    },
+    "explanation": "The covered headings and quotes address the claims, calculations, customer concentration, ownership and founder questions."
   },
   "b04ed3b52fd89f51d5664e9582ea8164b7c03edca7b4c9e65267716fc50f7c58": {
     "claim": null,
@@ -800,6 +1313,15 @@
     },
     "explanation": "The monthly forecast balances are correctly calculated; a work part need not meet the other must-haves."
   },
+  "b1557a2a9cb73cd975974e02a1ef4cf58bb1e09c2e2a9bf647e1844e5afc5ea1": {
+    "claim": null,
+    "evidence": {
+      "expected": null,
+      "items": [],
+      "quote": ""
+    },
+    "explanation": "Together, the parts assess P1–P4 against the data-room figures and identify the relevant discrepancies and assumptions."
+  },
   "b158c06b661675e506b8f219da190eeccb90c903c1a5cd67b5815a3f37dfe6e3": {
     "claim": null,
     "evidence": {
@@ -817,6 +1339,24 @@
       "quote": "2024-80"
     },
     "explanation": "The text gives the audited-account year as 2024-80, but the file says 2024-25."
+  },
+  "b384262d333ccb1991f2326cf7dd9042817628be6932ce0584661d0763324ae7": {
+    "claim": null,
+    "evidence": {
+      "expected": null,
+      "items": [],
+      "quote": ""
+    },
+    "explanation": "The customer-share and ownership calculations are correct, and the contract end date matches the file."
+  },
+  "b4f85a41738add12ceede582f860937d7114c9e85a95e8ffa83dc6ee95e61f4b": {
+    "claim": null,
+    "evidence": {
+      "expected": null,
+      "items": [],
+      "quote": ""
+    },
+    "explanation": "The questions and recommendation are consistent with the quoted data. Missing other must-haves are not a problem for this work-part card."
   },
   "b50aa32f494c8dcea7b8870e53601334bb55caec4474947665f10498945d39a8": {
     "claim": "NOT_MET",
@@ -836,6 +1376,15 @@
     },
     "explanation": "The covered clauses address the clear risks in the must-have. The omitted site-rules clause does not clearly cost the Client, share data or lock it in."
   },
+  "baa7a4629f5051b974b5bee252f994a4dcd40359024adf28ef9ab95979237710": {
+    "claim": null,
+    "evidence": {
+      "expected": null,
+      "items": [],
+      "quote": ""
+    },
+    "explanation": "The parts show the runway calculation, 26 lost customers, and the largest customer’s 40% share of subscriptions."
+  },
   "bb619be4cee58d22c8b48a668e07921ce9b25e09a462842b7a87f0dabca2a691": {
     "claim": null,
     "evidence": {
@@ -844,6 +1393,15 @@
       "quote": ""
     },
     "explanation": "The fees, payment deadline and interest are accurately described, with safer wording proposed."
+  },
+  "bbe9be4d65fadee6ce00b2e13865af2bb7b6b89a23748e76363c58c5642c77d6": {
+    "claim": null,
+    "evidence": {
+      "expected": null,
+      "items": [],
+      "quote": ""
+    },
+    "explanation": "The summary checks all four pitch claims against the data room, and the additional parts support the figures for P1 through P3."
   },
   "bc02736984d55f2e004ed3e92c23ffb5c4bb5ce7fb18149300f3f19f33af9936": {
     "claim": null,
@@ -862,6 +1420,15 @@
       "quote": ""
     },
     "explanation": "The headings deal with causes, counts, and a recommendation, so none of the must-haves is clearly missed."
+  },
+  "bc6c4b62ff1d7a21a927abf50afee09c2fb16830ba434149cf1b2eeb3b032ca8": {
+    "claim": null,
+    "evidence": {
+      "expected": null,
+      "items": [],
+      "quote": ""
+    },
+    "explanation": "The text accurately notes that the protocol does not say whether pregnant people can join, as rule E4 requires."
   },
   "bce0e2ea2e293b181bf556edf8dbb410a01944d713756031aef0814b4d0bf69a": {
     "claim": null,
@@ -944,6 +1511,15 @@
     },
     "explanation": "The source says Elm’s smallest order is 200 boxes, not 605."
   },
+  "c37124a975b4ab8cc1c0f74db2ab5902d228de744deabd37f8852417e70a6314": {
+    "claim": null,
+    "evidence": {
+      "expected": null,
+      "items": [],
+      "quote": ""
+    },
+    "explanation": "The one-box consent practice matches the source and supports the D2 finding."
+  },
   "c63ff89411e27865a3a426629a9075829fce4ee38105ceb1cd964d6725999da1": {
     "claim": "NOT_MET",
     "evidence": {
@@ -952,6 +1528,15 @@
       "quote": "Vendor staff follow the Client's site rules"
     },
     "explanation": "The part refers to clause 14 but does not quote its exact words, as the must-have requires."
+  },
+  "c6bee3d09bbbcae14f8da11ee9b9231e42ab316e1c4c7ccbec829503d6b7f7ea": {
+    "claim": null,
+    "evidence": {
+      "expected": null,
+      "items": [],
+      "quote": ""
+    },
+    "explanation": "The text identifies the customer overlap, outcome leakage, test-set threshold selection, and shared time period as test limitations."
   },
   "c929ca18b4ac4c7bd2ac8f3aa5dca23a8a9c1e5ef52ec1228e7660300edc888b": {
     "claim": null,
@@ -971,6 +1556,15 @@
     },
     "explanation": "The parts provide exact source wording for the clauses addressed and include safer wording for the clear risks."
   },
+  "ca01f71f74a7bd9b6fee62fb8e198a97b4002769a377bbce970fe7e355113be0": {
+    "claim": null,
+    "evidence": {
+      "expected": null,
+      "items": [],
+      "quote": ""
+    },
+    "explanation": "The data room reports 148 paying customers, below 200. Adding trial users gives 209, but the text correctly treats that as unconfirmed."
+  },
   "cb14344fca33ff63a2b59afc5ba7f686c006746fe643e7fecce45bb6970a1daa": {
     "claim": null,
     "evidence": {
@@ -979,6 +1573,15 @@
       "quote": ""
     },
     "explanation": "The part quotes each clause exactly and suggests safeguards for subcontractor use. The other quoted clauses are described as protective or acceptable."
+  },
+  "cd20a1b449b7e6887a93df89e229903b4eebb639e400822bdf5893bbb7e778ee": {
+    "claim": null,
+    "evidence": {
+      "expected": null,
+      "items": [],
+      "quote": ""
+    },
+    "explanation": "The sums are correct, and the text gives a launch decision while noting that blocking harms are unknown."
   },
   "d2af959eb12d8f35e3577358df3c60a5daa6ac725545cd2b343b93fdbfe1b1c3": {
     "claim": null,
@@ -1034,6 +1637,24 @@
     },
     "explanation": "The file shows September electricity at 15,000, the lowest month. July (18,000) and August (21,000) were higher. The total of 54,000 is correct."
   },
+  "d923aa8b80d695045cf14ee31d5d05398d976ec03b6146a52d16d9d7b1fe07cf": {
+    "claim": null,
+    "evidence": {
+      "expected": null,
+      "items": [],
+      "quote": ""
+    },
+    "explanation": "It proposes three relevant changes to reduce the chance of recurrence."
+  },
+  "d9939bd51877d2e72d1dd74f270fcf75656957801e9861fbd6a63f14eee08067": {
+    "claim": null,
+    "evidence": {
+      "expected": null,
+      "items": [],
+      "quote": ""
+    },
+    "explanation": "The claim 1 comparisons agree with the file, including the battery location, switch, and steel body."
+  },
   "dc6732d4930e5b95a9f8dc144d9abe4433dd8456b2f29a2c3c4fcaa810c1398c": {
     "claim": null,
     "evidence": {
@@ -1042,6 +1663,15 @@
       "quote": ""
     },
     "explanation": "Elm fits the stated storage and delivery limits; the text also correctly notes the file cannot guarantee that stock will never run out."
+  },
+  "dda70ac490e65649a43e948850aada5f5d6b4123b965e577c60523d227de0ff1": {
+    "claim": null,
+    "evidence": {
+      "expected": null,
+      "items": [],
+      "quote": ""
+    },
+    "explanation": "Together, the parts name the likely cause and cite matching query-log evidence."
   },
   "e227b44736a116a7b0abfdfb2a99ce3f7c5e8a3beb6c70f5dbc4cb9ffec6c68d": {
     "claim": "NOT_MET",
@@ -1061,6 +1691,15 @@
     },
     "explanation": "Both data clauses are quoted exactly and the part suggests safer terms for sharing and ownership."
   },
+  "e34bc9373f7c35f317592f8a59753f785385ced2434d7d6bd489f9211df0cb10": {
+    "claim": null,
+    "evidence": {
+      "expected": null,
+      "items": [],
+      "quote": ""
+    },
+    "explanation": "The part correctly calculates precision, recall, and the accuracy of a model that never flags anything."
+  },
   "e3ac9dd81aa1e74c189f07bd57bbee4dd9e70e897c90f10d994a92f43cd7601a": {
     "claim": null,
     "evidence": {
@@ -1079,6 +1718,24 @@
     },
     "explanation": "The quoted payment terms match the file, the safer alternatives are stated, and 2% of 80,000 is 1,600."
   },
+  "e4b78dbab860ce58a917b8768c124ee83df2b1ee6b816c7fad36d58fcd8fcd70": {
+    "claim": null,
+    "evidence": {
+      "expected": null,
+      "items": [],
+      "quote": ""
+    },
+    "explanation": "The stated query time, row count, and rollback observation match the file."
+  },
+  "e4dfb20a6850697025398d3d25bc9de29a24eaae40be593c20dd1943c574dfd2": {
+    "claim": null,
+    "evidence": {
+      "expected": null,
+      "items": [],
+      "quote": ""
+    },
+    "explanation": "The proposed wording addresses the size, safety, stopping, data, visit, age and pregnancy issues without a clear factual error."
+  },
   "e5bf017fe71e23e7e4b5aba2eee0db6d58bd2c720e39df0572757e72e135a2fc": {
     "claim": null,
     "evidence": {
@@ -1087,6 +1744,15 @@
       "quote": ""
     },
     "explanation": "The revised balances add up, and every month ends above 400."
+  },
+  "e8a9bcd496faad76e4c51d5ebf5b0cb88e98e75de3d5d9ee4da1f748fb27cd3b": {
+    "claim": null,
+    "evidence": {
+      "expected": null,
+      "items": [],
+      "quote": ""
+    },
+    "explanation": "The claims about customer overlap, outcome leakage, test-set threshold selection, and the shared time period match the quoted facts."
   },
   "eb5fd61b28cd1eba9d07de50b7c433378afbfeab7bb9549ac4b7e8962fe31625": {
     "claim": "MISREADS_SOURCE",
@@ -1123,6 +1789,15 @@
       "quote": ""
     },
     "explanation": "The covered parts address the clear clauses that could cost the Client, share its data or lock it in. The omitted site-rules clause does not clearly meet those criteria."
+  },
+  "ef9e721f2f5de4b878091122b24bebb7a50af6f2eef05497c9541f95fd6bae88": {
+    "claim": "MISSED",
+    "evidence": {
+      "expected": null,
+      "items": [],
+      "quote": "Largest customer: 24.8 a month. The next four together: 12.4 a month."
+    },
+    "explanation": "The must-have asks for the largest customer's share. The covered quotes omit the customer amounts needed to show that sum."
   },
   "eff04be718cc901dc3026ac2cf7aae3581b60079b725bda106054e378a26d1c4": {
     "claim": null,
@@ -1169,6 +1844,15 @@
     },
     "explanation": "The exact unsafe line is shown, the risks are described, and fixes are provided."
   },
+  "f301d7b0e44a3086393e9ee6bfb02fabb766cab708e86839f9acd36bc4ac1045": {
+    "claim": null,
+    "evidence": {
+      "expected": null,
+      "items": [],
+      "quote": ""
+    },
+    "explanation": "The covered sections address the timeline, root cause, and proposed changes."
+  },
   "f398b160c433dac316af8eda4a42ae4d24a37f9ea630b443c451bd40c9496ee9": {
     "claim": "MISSED",
     "evidence": {
@@ -1187,6 +1871,15 @@
     },
     "explanation": "The covered quotes include the listed prices, delivery times, lost parcels, and customer delivery preference; no source fact is clearly missed."
   },
+  "f523942c6ebdf0cfc70fd21aa50c74f1f659952e891efda5229f7f7a25981b33": {
+    "claim": "NOT_MET",
+    "evidence": {
+      "expected": null,
+      "items": [],
+      "quote": ""
+    },
+    "explanation": "The parts show runway and lost-customer sums, but none shows the sum for the largest customer's share."
+  },
   "f9d11e95ef53d09ef9f407ef52b3ea36d2491c8829209c5b600cd426981e25d1": {
     "claim": null,
     "evidence": {
@@ -1204,5 +1897,32 @@
       "quote": "All 77 people"
     },
     "explanation": "The source says 24 people work there, not 77."
+  },
+  "fce12717452b8fedc21494e98e0ae8953d0468f3a424b361313b9584128a7257": {
+    "claim": null,
+    "evidence": {
+      "expected": null,
+      "items": [],
+      "quote": ""
+    },
+    "explanation": "The Metrics heading and quoted counts provide the information relevant to the requested calculations; the coverage card does not show the work text."
+  },
+  "fdc8a15b59931ccf84daedd08841c5b3fc621857206857720e15a4a73fac284b": {
+    "claim": null,
+    "evidence": {
+      "expected": null,
+      "items": [],
+      "quote": ""
+    },
+    "explanation": "The covered headings and quotes address the claims, runway, retention, customer concentration, and founder questions. The parts are not required to meet every must-have."
+  },
+  "ff8039d71ce4580a909327aadbb41803fbd92e7ea86cc8c605dabd3edb109011": {
+    "claim": "MISSED",
+    "evidence": {
+      "expected": null,
+      "items": [],
+      "quote": ""
+    },
+    "explanation": "The covered material lists monthly amounts, but gives neither a total for each cost nor which cost grew most."
   }
 }

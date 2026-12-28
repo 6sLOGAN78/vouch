@@ -318,7 +318,10 @@ def _sample_talk(c: sqlite3.Connection, ctx: Context) -> None:
         if not one(c, "SELECT 1 AS x FROM users WHERE id = ?", user_id):
             _person(c, ctx, user_id)
             c.execute("UPDATE users SET name = ? WHERE id = ?", (name, user_id))
-    for job in rows(c, "SELECT id, requester_id, input FROM jobs WHERE type='task' AND is_test=0 AND state='ACCEPTED'"):
+    # Only the made-up people: a real visitor may ask for an example too, and nobody writes in their name.
+    asked = """SELECT j.id, j.requester_id, j.input FROM jobs j JOIN users u ON u.id = j.requester_id
+               WHERE j.type='task' AND j.is_test=0 AND j.state='ACCEPTED' AND u.email = u.id || '@demo.invalid'"""
+    for job in rows(c, asked):
         said = _SAID.get(json.loads(job["input"])["brief"]["ask"])
         if not said or one(c, "SELECT 1 AS x FROM posts WHERE user_id = ?", job["requester_id"]):
             continue
