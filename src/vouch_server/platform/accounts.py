@@ -176,7 +176,7 @@ def guest(request: Request, response: Response) -> User:
     """
     check_origin(request)
     address = request.client.host if request.client else "unknown"
-    rate_limit(request, ("guest:" + address,), 5)
+    rate_limit(request, ("guest:" + address,), 30)
     ctx = get_context(request)
     with ctx.db.tx() as c:
         number = 100_000 + secrets.randbelow(900_000)

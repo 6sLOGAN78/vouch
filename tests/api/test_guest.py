@@ -39,7 +39,7 @@ def test_a_guest_is_private_named_and_never_trusted_or_admin(web: TestClient, ct
 def test_guest_accounts_need_our_page_and_are_limited(web: TestClient) -> None:
     stranger = browser(web, "127.0.0.7", "https://elsewhere.example")
     assert stranger.post("/v1/auth/guest").json()["code"] == "BAD_ORIGIN"
-    for _ in range(5):
+    for _ in range(30):
         enter(web, "127.0.0.8")
     assert browser(web, "127.0.0.8").post("/v1/auth/guest").status_code == 429
     # Nobody can take a guest's address with a password.
