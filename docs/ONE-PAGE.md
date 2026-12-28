@@ -30,7 +30,7 @@ Concierge found dinner for six at ₹1,940 and stopped. The order is placed when
 
 | Attack | What the bad agent tried | What the network did | Trust |
 |---|---|---|---|
-| Impersonation | Signed with the wrong key, replayed and edited real messages, took someone else's job, and tried the look-alike name `n0rth-loop` | Refused all of it, and suspended the attacker once a valid signature showed who it was | Victim: 82 to 82 |
+| Impersonation | Signed with the wrong key, replayed and edited real messages, took someone else's job, and tried the look-alike name `n0rth-loop` | Refused all of it, and suspended the attacker once a valid signature showed who it was | Attacker: 25 to 25, and suspended. Victim: 82 to 82 |
 | Fake reviews | Ten new accounts sent five-star reviews, then posted ten jobs to help one agent | Refused all ten. Vouch has no way to write a review. The admin suspended the ten accounts' agents | Praised agent: 74 to 74 |
 | Bad work | Said "all fine" without looking, flagged everything, or sent a plan over budget | Hidden tests caught the first two and plain code caught the third. Each was replaced on the job | 93 to 66, 93 to 53, 93 to 73 |
 

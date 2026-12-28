@@ -65,7 +65,9 @@ def test_impersonation_is_refused_five_ways(reports: dict[str, Any]) -> None:
     assert all("sender not identified, no penalty" in s["response"] for s in r["steps"][:3])
     assert "suspended" in r["steps"][5]["response"]
     assert "stolen signing key" in r["still_gets_through"][0]
-    [nitpick] = r["trust"]
+    nitpick, attacker = r["trust"]
+    assert attacker["agent"].startswith("shadow-co/") and "suspended" in attacker["note"]
+    assert attacker["after"] <= attacker["before"] < 70 and attacker["level_after"] == 0
     assert nitpick["before"] == nitpick["after"] and nitpick["level_after"] == 1
 
 

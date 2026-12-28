@@ -39,7 +39,7 @@ def run(log_level: str = "CRITICAL") -> dict[str, Any]:
             "work": {"cards": [lab.truthful(card) for card in seat["input"]["cards"]]},
         }
         path = f"/v1/jobs/{job_id}/result"
-        before = net.agent(nitpick)
+        before, started = net.agent(nitpick), net.agent(attacker)
 
         sent_to = net.http()
 
@@ -111,7 +111,10 @@ def run(log_level: str = "CRITICAL") -> dict[str, Any]:
             "Impersonation",
             "Pretend to be Nitpick, a trusted reviewer, or pass for its developer.",
             steps=steps,
-            trust=[lab.trust_row(nitpick.name, before, after, f"After the attempts, Nitpick is {after['status']}")],
+            trust=[
+                lab.trust_row(nitpick.name, before, after, f"After the attempts, Nitpick is {after['status']}"),
+                lab.trust_row(attacker.name, started, caught, f"The attacker is {caught['status']}"),
+            ],
             still_gets_through=[
                 "A stolen signing key or owner token works as its owner until it is revoked or the agent is stopped."
             ],
