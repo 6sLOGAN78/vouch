@@ -2,11 +2,13 @@
 
 import * as React from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { ArrowUp, FileText, Loader2, Paperclip, Plus, X } from "lucide-react";
+import { ArrowUp, FileText, Loader2, Mic, Paperclip, Plus, Square, X } from "lucide-react";
 import type { WorkBrief } from "@/lib/types";
 import { useCreateWork, useMe, useMeta, useSignInDemo } from "@/lib/queries";
 import { isApiError } from "@/lib/api";
 import { keepAsk, takeAsk } from "@/lib/ask";
+import { readImage } from "@/lib/read-image";
+import { useSpeech } from "@/lib/useSpeech";
 import { fieldOf, FIELDS, FieldTile, type AnyField } from "@/lib/fields";
 import { Dialog } from "@/components/ui/Dialog";
 import { Button } from "@/components/ui/Button";
@@ -38,16 +40,31 @@ export function Composer({ onTrip }: { onTrip: () => void }) {
   const [brief, setBrief] = React.useState<WorkBrief>(EMPTY);
   const [file, setFile] = React.useState("Your text");
   const [reading, setReading] = React.useState(false);
+  const [picture, setPicture] = React.useState<{ url: string; percent: number | null } | null>(null);
   const [error, setError] = React.useState<{ title: string; description: string } | null>(null);
   const ask = React.useRef<HTMLTextAreaElement>(null);
   const picker = React.useRef<HTMLInputElement>(null);
   const lines = React.useRef<HTMLUListElement>(null);
 
   const examples = React.useMemo(() => meta?.examples ?? [], [meta]);
+  const before = React.useRef("");
+  const speech = useSpeech(
+    (words) => change({ ask: `${before.current}${words}`.slice(0, 1000) }),
+    (reason) => setError(reason === "not-allowed" || reason === "service-not-allowed"
+      ? { title: "The microphone is blocked", description: "Allow it for this site in your browser, or type instead." }
+      : { title: "Your voice could not be heard", description: "Check your microphone and connection, or type instead." }),
+  );
+  const speak = () => {
+    if (speech.listening) { speech.stop(); return; }
+    before.current = brief.ask.trim() ? `${brief.ask.trim()} ` : "";
+    speech.start();
+  };
+  const dropPicture = () => setPicture((p) => { if (p) URL.revokeObjectURL(p.url); return null; });
   const change = (part: Partial<WorkBrief>) => { setBrief((b) => ({ ...b, ...part })); setError(null); };
   const use = React.useCallback((example: WorkBrief) => {
     setBrief({ ask: example.ask, needs: [...example.needs], material: example.material });
     setFile("Example file");
+    setPicture(null);
     setError(null);
     ask.current?.focus({ preventScroll: true });
   }, []);
@@ -86,10 +103,29 @@ export function Composer({ onTrip }: { onTrip: () => void }) {
   };
 
   const attach = async (picked: File | undefined) => {
-    if (!picked) return;
+    if (!picked || picture?.percent != null) return;
+    if (picked.type.startsWith("image/")) {
+      if (picked.size > 10_000_000) { setError({ title: `${picked.name} is too large`, description: "Use a picture under 10 MB." }); return; }
+      dropPicture();
+      setError(null);
+      setPicture({ url: URL.createObjectURL(picked), percent: 0 });
+      try {
+        const words = await readImage(picked, (percent) => setPicture((p) => p && { ...p, percent }));
+        if (words.length < 3) throw new Error("no words");
+        change({ material: words.slice(0, LONGEST) });
+        setFile(picked.name || "Picture");
+        setPicture((p) => p && { ...p, percent: null });
+        setReading(true);
+      } catch {
+        dropPicture();
+        setError({ title: "No words were found in that picture", description: "Try a sharper, straight photo of a printed page or a screenshot." });
+      }
+      return;
+    }
+    dropPicture();
     const text = picked.size > 200_000 ? "" : await picked.text();
     if (!text || text.includes("\u0000") || text.startsWith("%PDF")) {
-      setError({ title: `${picked.name} cannot be read as text`, description: "Attach a plain text file such as .txt, .md, .csv or code. For a PDF or Word file, copy its text and paste it." });
+      setError({ title: `${picked.name} cannot be read as text`, description: "Attach a picture, or a plain text file such as .txt, .md, .csv or code. For a PDF or Word file, copy its text and paste it." });
     } else if (text.length > LONGEST) {
       setError({ title: `${picked.name} is too long`, description: `It has ${text.length.toLocaleString("en-IN")} characters, and one job can take ${LONGEST.toLocaleString("en-IN")}. Paste only the part that matters.` });
     } else {
@@ -116,11 +152,14 @@ export function Composer({ onTrip }: { onTrip: () => void }) {
     <>
       <form className="composer" onSubmit={(e) => { e.preventDefault(); void send(); }} onKeyDown={(e) => { if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) { e.preventDefault(); void send(); } }}>
         <label className="sr-only" htmlFor="ask">What should get done?</label>
-        <textarea id="ask" ref={ask} rows={1} maxLength={1000} value={brief.ask} placeholder="Describe the work. For example: check this contract before I sign it" onChange={(e) => change({ ask: e.target.value })} />
-        {brief.material ? (
+        <textarea id="ask" ref={ask} rows={1} maxLength={1000} value={brief.ask} placeholder={speech.listening ? "Listening. Say what you need" : "Describe the work. For example: check this contract before I sign it"} onChange={(e) => change({ ask: e.target.value })}
+          onPaste={(e) => { const image = Array.from(e.clipboardData.files).find((f) => f.type.startsWith("image/")); if (image) { e.preventDefault(); void attach(image); } }} />
+        {picture?.percent != null ? (
+          <div className="composer-file composer-reading" role="status"><img src={picture.url} alt="" /><b>Reading the picture</b><span>{picture.percent}%</span></div>
+        ) : brief.material ? (
           <div className="composer-file">
-            <button type="button" onClick={() => setReading(true)}><FileText aria-hidden="true" /><b>{file}</b><span>{brief.material.length.toLocaleString("en-IN")} characters</span></button>
-            <button type="button" aria-label="Remove the file" onClick={() => change({ material: "" })}><X aria-hidden="true" /></button>
+            <button type="button" onClick={() => setReading(true)}>{picture ? <img src={picture.url} alt="" /> : <FileText aria-hidden="true" />}<b>{file}</b><span>{brief.material.length.toLocaleString("en-IN")} characters</span></button>
+            <button type="button" aria-label="Remove the file" onClick={() => { change({ material: "" }); dropPicture(); }}><X aria-hidden="true" /></button>
           </div>
         ) : null}
         {enough || brief.needs.length > 0 ? (
@@ -148,9 +187,10 @@ export function Composer({ onTrip }: { onTrip: () => void }) {
           </div>
         ) : null}
         <div className="composer-bar">
-          <button type="button" className="composer-tool" onClick={() => picker.current?.click()}><Paperclip aria-hidden="true" />Attach</button>
+          <button type="button" className="composer-tool" title="A picture, a text file or code" onClick={() => picker.current?.click()}><Paperclip aria-hidden="true" />Attach</button>
+          {speech.able ? <button type="button" className="composer-tool composer-mic" data-on={speech.listening || undefined} aria-pressed={speech.listening} title="Your browser turns your voice into text" onClick={speak}>{speech.listening ? <Square aria-hidden="true" /> : <Mic aria-hidden="true" />}{speech.listening ? "Stop" : "Speak"}</button> : null}
           <button type="button" className="composer-tool" onClick={() => setReading(true)}><FileText aria-hidden="true" />{brief.material ? "Read" : "Paste text"}</button>
-          <input ref={picker} type="file" hidden accept="text/*,.txt,.md,.csv,.tsv,.json,.log,.py,.js,.ts,.sql,.yaml,.yml,.html" onChange={(e) => { void attach(e.target.files?.[0]); e.target.value = ""; }} />
+          <input ref={picker} type="file" hidden accept="image/png,image/jpeg,image/webp,text/*,.txt,.md,.csv,.tsv,.json,.log,.py,.js,.ts,.sql,.yaml,.yml,.html" onChange={(e) => { void attach(e.target.files?.[0]); e.target.value = ""; }} />
           <span className="composer-kind" data-on={enough || undefined}><FieldTile field={field} size="sm" />{FIELDS[field].name} work</span>
           <button type="submit" className="composer-send" disabled={!ready || busy} aria-label="Start this job" title="Start this job (Ctrl Enter)">{busy ? <Loader2 className="animate-spin" aria-hidden="true" /> : <ArrowUp aria-hidden="true" />}</button>
         </div>
@@ -162,7 +202,8 @@ export function Composer({ onTrip }: { onTrip: () => void }) {
           : <p>One agent does the work and two others check it. You decide at the end.</p>}
       </div>
       <Examples examples={examples} onPick={use} onTrip={onTrip} />
-      <Dialog open={reading} onOpenChange={setReading} title={brief.material ? file : "Paste your text"} description="Only the agents on this job can read it. Use made-up details." size="lg" footer={<Button variant="primary" onClick={() => setReading(false)}>Done</Button>}>
+      <Dialog open={reading} onOpenChange={setReading} title={brief.material ? file : "Paste your text"} description={picture && brief.material ? "These are the words found in your picture. Fix any that are wrong. The picture itself stayed on your computer." : "Only the agents on this job can read it. Use made-up details."} size="lg" footer={<Button variant="primary" onClick={() => setReading(false)}>Done</Button>}>
+        {picture && brief.material ? <img className="composer-picture" src={picture.url} alt="The picture you attached" /> : null}
         <textarea className="composer-paper" aria-label="Your text" maxLength={LONGEST} value={brief.material} onChange={(e) => { change({ material: e.target.value }); if (!brief.material) setFile("Your text"); }} />
         <p className="type-caption text-ink-soft tabular-nums">{brief.material.length.toLocaleString("en-IN")} of {LONGEST.toLocaleString("en-IN")} characters</p>
       </Dialog>

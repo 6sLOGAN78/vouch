@@ -27,6 +27,8 @@ Vouch uses the open-source packages below. Licences were read from each package'
 | @fontsource-variable/inter | 6.0.1 | OFL-1.1 | Inter font, bundled locally |
 | @tanstack/react-query | 5.108.11 | MIT | Refreshes data in the browser |
 | class-variance-authority | 0.7.1 | Apache-2.0 | Component style variants |
+| tesseract.js, tesseract.js-core | 7.0.0 | Apache-2.0 | Reads the words in a picture inside the browser |
+| @tesseract.js-data/eng (4.0.0_best_int) | 1.0.0 | MIT package, Apache-2.0 data | English data for reading pictures, served from `web/public/ocr` |
 | clsx | 2.1.1 | MIT | Joins CSS class names |
 | gsap | 3.15.1 | Standard "no charge" licence (not MIT; see note below) | Scroll animations, home page only |
 | lenis | 1.3.32 | MIT | Smooth scrolling, home page only |

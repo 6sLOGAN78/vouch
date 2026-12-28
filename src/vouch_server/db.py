@@ -25,7 +25,7 @@ class Database:
         self._c.row_factory = sqlite3.Row
         self._closed = False
         try:
-            for pragma in ("busy_timeout=3000", "journal_mode=WAL", "synchronous=NORMAL"):
+            for pragma in ("busy_timeout=15000", "journal_mode=WAL", "synchronous=NORMAL"):
                 self._c.execute(f"PRAGMA {pragma}")
             migrate(self._c)
         except BaseException:

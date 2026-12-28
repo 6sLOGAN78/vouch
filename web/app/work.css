@@ -14,6 +14,11 @@
 .composer-file { display: flex; align-items: center; width: fit-content; max-width: 100%; margin: 12px 0 0 2px; border: 1px solid var(--edge); border-radius: 9px; background: rgba(255, 255, 255, 0.03); animation: rise 240ms var(--ease-out); }
 .composer-file button { display: flex; align-items: center; gap: 8px; min-height: 36px; min-width: 0; padding: 0 10px; border-radius: 8px; cursor: pointer; }
 .composer-file svg { flex: none; width: 15px; height: 15px; color: var(--ink-soft); } .composer-file b { overflow: hidden; font-weight: 510; text-overflow: ellipsis; white-space: nowrap; } .composer-file span { color: var(--ink-soft); font-size: 0.75rem; white-space: nowrap; }
+.composer-file img { flex: none; width: 24px; height: 24px; border-radius: 5px; object-fit: cover; }
+.composer-reading { gap: 9px; min-height: 38px; padding: 0 12px 0 7px; } .composer-reading span { font-variant-numeric: tabular-nums; }
+.composer-mic svg { transition: color 140ms; } .composer-mic[data-on] { background: rgba(94, 106, 210, 0.2); color: var(--ink); } .composer-mic[data-on] svg { color: var(--red); animation: listening 1.4s ease-in-out infinite; }
+@keyframes listening { 50% { opacity: 0.35; } } @media (prefers-reduced-motion: reduce) { .composer-mic[data-on] svg { animation: none; } }
+.composer-picture { display: block; max-width: 100%; max-height: 220px; margin-bottom: 12px; border: 1px solid var(--edge); border-radius: 10px; }
 .composer-needs { margin: 14px 0 2px; padding: 12px 4px 0; border-top: 1px solid rgba(255, 255, 255, 0.07); animation: rise 260ms var(--ease-out); }
 .composer-needs p { margin-bottom: 4px; color: var(--ink-soft); font-size: 0.75rem; }
 .composer-needs li { display: flex; align-items: center; gap: 10px; min-height: 34px; animation: rise 200ms var(--ease-out); }

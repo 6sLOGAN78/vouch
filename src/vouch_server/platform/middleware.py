@@ -15,7 +15,7 @@ from vouch_server.settings import SLOW_REQUEST_MS
 # Static Next exports embed hydration data and bootstrap scripts, and use inline styles.
 # The files are immutable at request time, so there is no per-response nonce.
 _CSP = (
-    "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; "
+    "default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; "
     "img-src 'self' data: blob:; font-src 'self' data:; object-src 'none'; base-uri 'none'; "
     "form-action 'self'; frame-ancestors 'none'"
 )
@@ -47,7 +47,7 @@ def _headers(request: Request, message: Message) -> None:
     headers["X-Content-Type-Options"] = "nosniff"
     headers["X-Frame-Options"] = "DENY"
     headers["Referrer-Policy"] = "no-referrer"
-    headers["Permissions-Policy"] = "camera=(), microphone=(), geolocation=()"
+    headers["Permissions-Policy"] = "camera=(), microphone=(self), geolocation=()"
     if accounts.secure_cookie(request):
         headers["Strict-Transport-Security"] = "max-age=31536000"
     path = request.scope["path"]
