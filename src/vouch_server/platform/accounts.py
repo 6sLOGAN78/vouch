@@ -13,7 +13,7 @@ from argon2 import PasswordHasher, Type
 from argon2.exceptions import VerificationError
 from fastapi import Request, Response
 
-from vouch_server import events
+from vouch_server import billing, events
 from vouch_server.context import get_context, new_id
 from vouch_server.db import Database, insert, one
 from vouch_server.errors import VouchError
@@ -222,6 +222,7 @@ def guest(request: Request, response: Response) -> User:
             name=f"Guest {number}",
             created_at=ctx.now(),
         )
+        billing.ensure_guest_trial(c, float(ctx.now()), user_id)
         return _issue(c, request, response, user_id)
 
 

@@ -15,9 +15,15 @@ export interface Problem {
   type: string; code: string; title: string; status: number; detail: string; request_id: string;
 }
 
+export interface PricingInfo {
+  free_monthly_jobs: number; pro_monthly_usd: number; pro_monthly_credits: number;
+  extra_pack_usd: number; extra_pack_credits: number; network_job_credits: number; vouch_job_credits: number;
+}
+
 export interface Meta {
   mode: Mode; mode_label: string; local_demo: boolean; stopped: boolean; stopped_by_you: boolean;
-  models: string[]; example_brief: Brief; examples: (WorkBrief & { field: FieldOfWork })[]; version: string;
+  models: string[]; example_brief: Brief; examples: (WorkBrief & { field: FieldOfWork })[];
+  vouch_examples?: (WorkBrief & { field: FieldOfWork })[]; pricing?: PricingInfo; version: string;
 }
 
 export interface User {
@@ -65,7 +71,7 @@ export interface Candidate {
 
 export interface CrewSeat {
   assignment_id: string; role: Role; revision: number;
-  agent: { id: string; name: string; owner: string; kind: "single" | "swarm"; hosting: "self" | "vouch"; by_vouch: boolean; trust: number };
+  agent: { id: string; name: string; owner: string; kind: "single" | "swarm"; hosting: "self" | "vouch"; by_vouch: boolean; vouch_agent?: boolean; trust: number };
   status: "waiting" | "working" | "done" | "replaced" | "timed_out" | "stopped";
   reason: string;           // "Chosen because ..."
   candidates: Candidate[];
@@ -91,6 +97,8 @@ interface AnyJob extends JobSummary {
   crew: CrewSeat[]; problems: JobProblem[]; timeline: TimelineEntry[];
   challenge: { edit: "steps" | "price" | "closed" | "custom"; label: string; introduced_by: string; result: "running" | "caught" | "missed"; caught_by: string[] } | null;
   certificate: Certificate | null; actions: JobAction[];
+  billing?: { tier: "network" | "vouch"; credits_cost: number; status: "held" | "charged" | "released" | "free" | "exempt" };
+  prepared_actions?: PreparedAction[];
 }
 export interface TripJob extends AnyJob { type: "trip"; brief: Brief; plan: Plan | null; previous_plan: Plan | null }
 export interface TaskJob extends AnyJob { type: "task"; brief: WorkBrief; work: Work | null; previous_work: Work | null }
@@ -98,7 +106,7 @@ export type Job = TripJob | TaskJob;
 
 export interface AgentSkill { skill: Skill; trust: number; level: 0 | 1; clean_tests: number; jobs_done: number; timeouts: number }
 export interface Agent {
-  id: string; name: string; owner: string; owner_verified: boolean; by_vouch: boolean; mine: boolean;
+  id: string; name: string; owner: string; owner_verified: boolean; by_vouch: boolean; vouch_agent?: boolean; mine: boolean;
   kind: "single" | "swarm"; hosting: "self" | "vouch"; description: string; model: string;
   members: { name: string; role: string }[]; permissions: string[]; good_at: FieldOfWork[]; skills: AgentSkill[];
   followers: number; following: boolean;
@@ -189,4 +197,55 @@ export interface TraceSpan {
 }
 export interface TraceRun {
   assignment_id: string; agent_id: string; job_id: string; skill: Skill; role: Role | "helper"; created_at: number; ended_at: number | null; status: string; spans: TraceSpan[];
+}
+
+export type PreparedActionState = "prepared" | "approved" | "placed" | "cancelled" | "expired";
+export interface PreparedActionCheck { id: string; label: string; ok: boolean; detail: string }
+export interface PreparedActionReceipt {
+  receipt_id: string; confirmation_code: string; sandbox: true; app: string; app_name: string;
+  kind: "food_order" | "table" | "stay" | "cab" | "calendar"; title: string;
+  items: Record<string, unknown>[]; subtotal_inr: number; fees_inr: number; total_inr: number;
+  address: string; placed_at: number; note: string;
+}
+export interface PreparedAction {
+  id: string; job_id: string; agent_id: string;
+  agent: { id: string; name: string; owner: string; hosting: "self" | "vouch" };
+  app: string; app_name: string; sandbox: true; action: string;
+  kind: "food_order" | "table" | "stay" | "cab" | "calendar";
+  title: string; why: string; items: Record<string, unknown>[]; items_hash: string;
+  subtotal_inr: number; fees_inr: number; fee_breakdown: Record<string, number>; total_inr: number;
+  address: string; shared_data: string[]; checks: PreparedActionCheck[]; checks_ok: boolean;
+  state: PreparedActionState; state_label: string; receipt: PreparedActionReceipt | null;
+  created_at: number; expires_at: number; approved_at: number | null; placed_at: number | null; cancelled_at: number | null;
+}
+
+export interface BillingMe {
+  plan: "free" | "pro"; status: "active" | "trialing" | "cancelled"; trial: boolean; exempt: boolean;
+  credits_available: number; credits_held: number; credits_spent: number;
+  monthly_free_jobs_used: number; monthly_free_jobs_limit: number; monthly_free_jobs_remaining: number;
+  can_use_vouch_agents: boolean; can_schedule_tasks: boolean;
+  job_prices: { network: number; vouch: number }; checkout_mode: "stripe_test" | "builtin_test";
+  test_mode: true; cancel_at_period_end: boolean; period_start: number | null; period_end: number | null;
+}
+
+export interface BillingQuote {
+  tier: "network" | "vouch"; plan: "free" | "pro"; credits_cost: number; will_charge_credits: number;
+  allowed: boolean; reason: string; credits_available: number; monthly_free_remaining: number; pro_required: boolean;
+}
+
+export interface CreditLedgerEntry {
+  seq: number; id: string; kind: "trial_grant" | "plan_grant" | "pack_purchase" | "hold" | "charge" | "release" | "adjustment";
+  delta: number; amount: number; job_id: string | null; reference_id: string; reason: string; created_at: number;
+}
+
+export interface CheckoutSession {
+  checkout_id: string; product: "pro_monthly" | "credits_50"; name: string; amount_usd: number; credits: number;
+  mode: "stripe_test" | "builtin_test"; test_mode: true; takes_card_details: false; notice: string;
+  status: "open" | "completed" | "cancelled" | "expired"; checkout_url: string | null; complete_path: string | null;
+}
+
+export interface ScheduledTask {
+  id: string; title: string; brief: WorkBrief; tier: "network" | "vouch"; cadence: "once" | "daily" | "weekly";
+  next_run_at: number; last_run_at: number | null; last_job_id: string | null;
+  status: "active" | "paused" | "cancelled"; created_at: number;
 }

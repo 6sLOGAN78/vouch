@@ -143,6 +143,17 @@ def _display_key(name: str) -> str:
     return skeleton("".join(ch for ch in name.casefold() if ch.isalnum()))
 
 
+def is_vouch_lookalike(name: str) -> bool:
+    """Reserve 'vouch' and close lookalikes (substitutions, one-letter edits, transpositions, compounds)."""
+    key = _display_key(name)
+    vouch = skeleton("vouch")
+    if not key:
+        return False
+    if vouch in key or _one_letter_apart(key, vouch):
+        return True
+    return any(key == vouch[:i] + vouch[i + 1] + vouch[i] + vouch[i + 2 :] for i in range(len(vouch) - 1))
+
+
 def check_public_name(
     c: sqlite3.Connection, name: str, *, user_id: str = "", owner: bool = False, title_owner: str = ""
 ) -> str:
@@ -158,7 +169,7 @@ def check_public_name(
         if title_owner:
             names.extend([signed, signed.split("/")[-1]])
     if not owner:
-        if skeleton("vouch") in key:
+        if is_vouch_lookalike(name):
             raise VouchError(409, "NAME_TOO_SIMILAR", "Choose a name distinct from Vouch")
         names.extend(r[0] for r in c.execute("SELECT name FROM owners WHERE id<>?", (title_owner,)))
         names.extend(["Vouch", "Someone new"])

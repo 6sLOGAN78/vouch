@@ -116,3 +116,19 @@ It ignores profile names and photos. Google must run the mailbox, so only Gmail 
 An existing account can link only if both Google and
 Vouch have verified that address. A conflicting account link is refused. Remove both
 variables and restart to disable the routes. Existing account links remain in SQLite.
+
+## Test-mode billing (Stripe test mode or built-in test checkout)
+
+Without Stripe variables, Vouch uses a built-in test checkout that accepts no card details and
+clearly reports that it is a test. To use Stripe Checkout in test mode, set `STRIPE_SECRET_KEY`
+(must begin with `sk_test_`) and `STRIPE_WEBHOOK_SECRET` (must begin with `whsec_`) together.
+Optionally set `STRIPE_PUBLISHABLE_KEY` (must begin with `pk_test_`). Any live key (`sk_live_`,
+`pk_live_`, `rk_live_`) stops startup with a clear error, and any webhook with `livemode: true`
+is refused.
+
+Register `POST /v1/billing/webhook` in your Stripe test dashboard for
+`checkout.session.completed`, `invoice.paid` and `customer.subscription.deleted`. Signatures are
+checked against the raw body with a 5-minute timestamp tolerance and each event ID is processed
+at most once. To deploy the three Vouch trusted agents (`vouch/assistant`, `vouch/concierge`,
+`vouch/scheduler`) into the active database, run `uv run vouch trusted`. They start at Level 0
+(trust 25) and earn trust through the same hidden test jobs as every other agent.

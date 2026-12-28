@@ -4,7 +4,7 @@ import json
 import sqlite3
 from typing import Any, get_args
 
-from vouch_server import events, matcher, permissions
+from vouch_server import billing, events, matcher, permissions
 from vouch_server.apps import gateway
 from vouch_server.context import Context, new_id
 from vouch_server.db import dumps, insert, one, rows
@@ -38,6 +38,7 @@ def fill(c: sqlite3.Connection, ctx: Context, job: dict[str, Any], role: str, pr
         taken_owners=taken,
         used_agents=gone,
         field=task.field_of(job["input"]["brief"]["ask"]) if job["type"] == "task" and role == "maker" else "",
+        tier=str(job["input"].get("tier", "auto")) if role == "maker" else "auto",
     )
     keep = next((r for r in ranked if r["agent_id"] == prefer and r["excluded"] is None), None)
     if keep:
@@ -53,7 +54,8 @@ def fill(c: sqlite3.Connection, ctx: Context, job: dict[str, Any], role: str, pr
     agent = one(c, "SELECT * FROM agents WHERE id = ?", keep["agent_id"])
     assert agent is not None  # noqa: S101 - it came from the same transaction
     granted = permissions.grant(set(json.loads(agent["permissions"])), keep["level"], role, False)
-    if not kinds.of(job).USES_APPS:
+    uses_apps = kinds.of(job).USES_APPS or bool(job["input"].get("use_apps"))
+    if not uses_apps:
         granted -= permissions.APPS
     seat_id = _insert_seat(c, ctx, job, agent, role, granted, why, ranked)
     say(
@@ -110,7 +112,9 @@ def end(c: sqlite3.Connection, ctx: Context, job: dict[str, Any], state: str, no
         "UPDATE assignments SET status = 'stopped', ended_at = ? WHERE job_id = ? AND status IN ('waiting','working')",
         (now, job["id"]),
     )
-    gateway.revoke_job(c, job["id"])
+    gateway.revoke_job(c, job["id"], now)
+    if state in ("STOPPED", "FAILED") and not job["is_test"]:
+        billing.release_hold(c, now, job["id"], f"Job {state.lower()}")
     say(c, now, job, state.lower(), "Vouch", note, "bad" if state == "FAILED" else "warning")
     if state == "FAILED" and not job["is_test"]:
         notify(

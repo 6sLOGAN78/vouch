@@ -12,15 +12,25 @@ from urllib.parse import urlsplit
 from cryptography.fernet import Fernet
 
 ROOT = Path(__file__).resolve().parents[2]
+SYSTEM_USER = "u_vouch"
 SESSION_IDLE_SECONDS = 1800
 LOG_LEVELS = ("debug", "info", "warning", "error", "critical")
 SLOW_REQUEST_MS = 1000
 SHUTDOWN_SECONDS = 5
 DRAIN_SECONDS = 1
 SERVER_OPTIONS = (
-    "LANGFUSE_HOST", "LANGFUSE_PUBLIC_KEY", "LANGFUSE_SECRET_KEY", "SENTRY_DSN", "VOUCH_REDIS_URL",
-    "VOUCH_QDRANT_URL", "VOUCH_QDRANT_API_KEY",
-    "VOUCH_GOOGLE_CLIENT_ID", "VOUCH_GOOGLE_CLIENT_SECRET",
+    "LANGFUSE_HOST",
+    "LANGFUSE_PUBLIC_KEY",
+    "LANGFUSE_SECRET_KEY",
+    "SENTRY_DSN",
+    "VOUCH_REDIS_URL",
+    "VOUCH_QDRANT_URL",
+    "VOUCH_QDRANT_API_KEY",
+    "VOUCH_GOOGLE_CLIENT_ID",
+    "VOUCH_GOOGLE_CLIENT_SECRET",
+    "STRIPE_SECRET_KEY",
+    "STRIPE_WEBHOOK_SECRET",
+    "STRIPE_PUBLISHABLE_KEY",
 )
 
 
@@ -100,6 +110,9 @@ class Settings:
     qdrant_api_key: str = field(default="", repr=False)
     google_client_id: str = field(default="", repr=False)
     google_client_secret: str = field(default="", repr=False)
+    stripe_secret_key: str = field(default="", repr=False)
+    stripe_webhook_secret: str = field(default="", repr=False)
+    stripe_publishable_key: str = field(default="", repr=False)
     replay_pause_seconds: float = 0.0  # `vouch demo` sets it, so that people can watch recorded work happen
     trust: TrustRules = field(default_factory=TrustRules)
     match: MatchRules = field(default_factory=MatchRules)
@@ -110,7 +123,25 @@ class Settings:
     def google_enabled(self) -> bool:
         return bool(self.google_client_id and self.google_client_secret)
 
+    @property
+    def stripe_enabled(self) -> bool:
+        return bool(self.stripe_secret_key and self.stripe_webhook_secret)
+
     def check(self, *, server: bool = False) -> Settings:
+        if self.stripe_secret_key and (
+            not self.stripe_secret_key.startswith("sk_test_") or len(self.stripe_secret_key.strip()) <= 8
+        ):
+            raise BadSetup("STRIPE_SECRET_KEY must start with sk_test_. Real payment keys are refused.")
+        if self.stripe_publishable_key and (
+            not self.stripe_publishable_key.startswith("pk_test_") or len(self.stripe_publishable_key.strip()) <= 8
+        ):
+            raise BadSetup("STRIPE_PUBLISHABLE_KEY must start with pk_test_. Real payment keys are refused.")
+        if self.stripe_webhook_secret and (
+            not self.stripe_webhook_secret.startswith("whsec_") or len(self.stripe_webhook_secret.strip()) <= 6
+        ):
+            raise BadSetup("STRIPE_WEBHOOK_SECRET must start with whsec_.")
+        if bool(self.stripe_secret_key) != bool(self.stripe_webhook_secret):
+            raise BadSetup("Set STRIPE_SECRET_KEY and STRIPE_WEBHOOK_SECRET together")
         if (self.google_client_id or self.google_client_secret) and not (
             self.google_client_id.strip() and self.google_client_secret.strip()
         ):
@@ -284,6 +315,9 @@ def load_settings(*, env: Mapping[str, str] | None = None, **overrides: object) 
         "qdrant_api_key": env.get("VOUCH_QDRANT_API_KEY", ""),
         "google_client_id": env.get("VOUCH_GOOGLE_CLIENT_ID", ""),
         "google_client_secret": env.get("VOUCH_GOOGLE_CLIENT_SECRET", ""),
+        "stripe_secret_key": env.get("STRIPE_SECRET_KEY", "").strip(),
+        "stripe_webhook_secret": env.get("STRIPE_WEBHOOK_SECRET", "").strip(),
+        "stripe_publishable_key": env.get("STRIPE_PUBLISHABLE_KEY", "").strip(),
         "replay_pause_seconds": _seconds("VOUCH_REPLAY_PAUSE", env.get("VOUCH_REPLAY_PAUSE", "0")),
         "db_path": env.get("VOUCH_DB", Settings.db_path),
         "mode": env.get("VOUCH_MODE", Settings.mode),

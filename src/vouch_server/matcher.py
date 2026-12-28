@@ -8,7 +8,7 @@ from typing import Any
 
 from vouch_server import permissions
 from vouch_server.db import rows
-from vouch_server.settings import Settings
+from vouch_server.settings import SYSTEM_USER, Settings
 from vouch_server.trust import shown
 
 OPEN = ("waiting", "working")
@@ -24,6 +24,7 @@ def candidates(
     taken_owners: set[str],
     used_agents: set[str],
     field: str = "",
+    tier: str = "auto",
 ) -> list[dict[str, Any]]:
     """Every agent with the skill, best first. The formula never sees the owner's name."""
     role = permissions.ROLE_OF[skill]
@@ -39,7 +40,7 @@ def candidates(
     )
     out = []
     for a in found:
-        why_not = _excluded(a, now, s, role, requester_id, taken_owners, used_agents)
+        why_not = _excluded(a, now, s, role, requester_id, taken_owners, used_agents, tier)
         trust = 100 * a["good"] / (a["good"] + a["bad"])
         rank = s.match.trust_weight * trust / 100 + s.match.capacity_weight * (1 - a["open_jobs"] / a["max_jobs"])
         knows = field if field and field in json.loads(a["good_at"]) else ""
@@ -68,7 +69,14 @@ def candidates(
 
 
 def _excluded(
-    a: dict[str, Any], now: float, s: Settings, role: str, requester_id: str, taken: set[str], used: set[str]
+    a: dict[str, Any],
+    now: float,
+    s: Settings,
+    role: str,
+    requester_id: str,
+    taken: set[str],
+    used: set[str],
+    tier: str = "auto",
 ) -> str | None:
     if a["status"] != "active" or a["owner_status"] != "active":
         return "Stopped"
@@ -78,6 +86,10 @@ def _excluded(
         return "Belongs to the person who asked"
     if a["owner_id"] in taken:
         return "Its owner already has a seat on this job"
+    if tier == "network" and a["owner_user"] == SYSTEM_USER:
+        return "Requires a Vouch agent job (Vouch Pro)"
+    if tier == "vouch" and a["owner_user"] != SYSTEM_USER:
+        return "Only Vouch agents can take a Vouch agent job"
     if a["level"] < 1:
         return "Not trusted yet: still doing test jobs"
     if lacking := permissions.missing(set(json.loads(a["permissions"])), a["level"], role, False):

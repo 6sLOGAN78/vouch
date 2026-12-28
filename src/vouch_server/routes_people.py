@@ -4,16 +4,16 @@ from __future__ import annotations
 
 from typing import Annotated, Any, Literal
 
-from fastapi import APIRouter, Depends, Request
+from fastapi import APIRouter, Depends, Header, Request
 from pydantic import BaseModel, ConfigDict, Field
 
-from vouch_server import events, feed, identity, jobs, packs, registry, routes_feed, seats
+from vouch_server import billing, events, feed, identity, jobs, packs, registry, routes_feed, seats
 from vouch_server.apps import gateway
 from vouch_server.context import Context, get_context
 from vouch_server.db import dumps, one, rows
 from vouch_server.errors import VouchError, not_found
 from vouch_server.jobtypes import task, trip
-from vouch_server.jobtypes.examples import EXAMPLES, is_example
+from vouch_server.jobtypes.examples import EXAMPLES, VOUCH_EXAMPLES, is_example, is_vouch_example
 from vouch_server.platform.accounts import User, check_origin, current_user
 from vouch_server.states import get, network_stopped
 from vouch_server.views import AGENTS, agent_view, history, job_view, own_job, summary
@@ -33,10 +33,13 @@ class Body(BaseModel):
 class NewJob(Body):
     brief: trip.Brief
     challenge: Literal["steps"] | None = None
+    tier: Literal["network", "vouch"] | None = None
 
 
 class NewWork(Body):
     brief: task.Brief
+    tier: Literal["network", "vouch"] | None = None
+    use_apps: bool | None = None
 
 
 class Dismissal(Body):
@@ -79,6 +82,8 @@ def meta(request: Request) -> dict[str, Any]:
         "local_demo": s.local_demo, "stopped": stopped, "stopped_by_you": by_you, "models": list(s.model.allowed),
         "example_brief": trip.EXAMPLE.model_dump(mode="json"), "version": VERSION,
         "examples": [{**b.model_dump(mode="json"), "field": task.field_of(b.ask)} for b in EXAMPLES],
+        "vouch_examples": [{**b.model_dump(mode="json"), "field": task.field_of(b.ask)} for b in VOUCH_EXAMPLES],
+        "pricing": billing.pricing_summary(),
     }  # fmt: skip
 
 
@@ -93,15 +98,29 @@ def list_jobs(request: Request, user: SignedIn) -> dict[str, Any]:
 
 
 @router.post("/jobs", status_code=201, dependencies=CHANGES)
-def new_job(request: Request, body: NewJob, user: SignedIn) -> dict[str, Any]:
+def new_job(
+    request: Request,
+    body: NewJob,
+    user: SignedIn,
+    idempotency_key: str | None = Header(default=None, alias="Idempotency-Key", max_length=120),
+) -> dict[str, Any]:
     ctx = get_context(request)
     with ctx.db.tx() as c:
-        _not_too_many(c, user.id)
-        return job_view(c, jobs.create(c, ctx, user.id, body.brief, body.challenge))
+        if not billing.lookup_idempotency(c, user.id, idempotency_key):
+            _not_too_many(c, user.id)
+        return job_view(
+            c,
+            jobs.create(c, ctx, user.id, body.brief, body.challenge, tier=body.tier, idempotency_key=idempotency_key),
+        )
 
 
 @router.post("/work", status_code=201, dependencies=CHANGES)
-def new_work(request: Request, body: NewWork, user: SignedIn) -> dict[str, Any]:
+def new_work(
+    request: Request,
+    body: NewWork,
+    user: SignedIn,
+    idempotency_key: str | None = Header(default=None, alias="Idempotency-Key", max_length=120),
+) -> dict[str, Any]:
     """Any kind of work. Without live AI only the prepared examples have answers, and we say so at once."""
     ctx = get_context(request)
     if ctx.settings.mode != "live" and not is_example(body.brief):
@@ -111,9 +130,23 @@ def new_work(request: Request, body: NewWork, user: SignedIn) -> dict[str, Any]:
             "Your own ask needs live AI",
             "This copy plays back recorded AI replies, which cover the examples. Pick one, or start with --live.",
         )
+    use_apps = body.use_apps if body.use_apps is not None else is_vouch_example(body.brief)
     with ctx.db.tx() as c:
-        _not_too_many(c, user.id)
-        return job_view(c, jobs.create(c, ctx, user.id, body.brief, type_="task"))
+        if not billing.lookup_idempotency(c, user.id, idempotency_key):
+            _not_too_many(c, user.id)
+        return job_view(
+            c,
+            jobs.create(
+                c,
+                ctx,
+                user.id,
+                body.brief,
+                type_="task",
+                tier=body.tier,
+                use_apps=use_apps,
+                idempotency_key=idempotency_key,
+            ),
+        )
 
 
 def _not_too_many(c: Any, user_id: str) -> None:

@@ -8,7 +8,7 @@ from typing import Any, Literal
 
 from pydantic import Field, ValidationError
 
-from vouch_server import release, trust
+from vouch_server import billing, release, trust
 from vouch_server.apps import gateway
 from vouch_server.challenge import EDITS, apply_edit
 from vouch_server.context import Context, new_id
@@ -50,11 +50,28 @@ class JudgeCard(trip.Strict):
 
 
 def create(
-    c: sqlite3.Connection, ctx: Context, user_id: str, brief: Any, challenge: str | None = None, type_: str = "trip"
+    c: sqlite3.Connection,
+    ctx: Context,
+    user_id: str,
+    brief: Any,
+    challenge: str | None = None,
+    type_: str = "trip",
+    *,
+    tier: str | None = None,
+    use_apps: bool = False,
+    idempotency_key: str | None = None,
 ) -> dict[str, Any]:
     refuse_if_stopped(c, user_id)
+    if existing_id := billing.lookup_idempotency(c, user_id, idempotency_key):
+        return get(c, existing_id)
     now, job_id = ctx.now(), new_id("job")
     logs.bind(job_id=job_id)
+    effective_tier = billing.resolve_job_tier(c, now, user_id, tier)
+    job_input: dict[str, Any] = {"brief": brief.model_dump(mode="json")}
+    if effective_tier != "auto":
+        job_input["tier"] = effective_tier
+    if use_apps:
+        job_input["use_apps"] = True
     edit: dict[str, Any] | None = (
         {
             "edit": challenge,
@@ -73,13 +90,15 @@ def create(
         id=job_id,
         type=type_,
         requester_id=user_id,
-        input=dumps({"brief": brief.model_dump(mode="json")}),
+        input=dumps(job_input),
         revision=1,
         challenge=dumps(edit) if edit else None,
         state="CREATED",
         created_at=now,
         updated_at=now,
     )
+    billing.check_and_hold(c, now, user_id, job_id, effective_tier)
+    billing.save_idempotency(c, now, user_id, idempotency_key, job_id)
     job = get(c, job_id)
     say(c, now, job, "job_created", "You", "You confirmed the brief.", "you")
     move(c, now, job, "MATCHING")
@@ -599,16 +618,19 @@ def accept(c: sqlite3.Connection, ctx: Context, job: dict[str, Any]) -> None:
     )
     c.execute("UPDATE jobs SET certificate = ? WHERE id = ?", (dumps(cert), job["id"]))
     move(c, now, job, "ACCEPTED")
+    billing.charge_hold(c, now, job["id"])
     say(c, now, job, "accepted", "You", f"You accepted version {job['revision']}: {kind.headline(job['plan'])}.", "you")
 
 
 def reject(c: sqlite3.Connection, ctx: Context, job: dict[str, Any]) -> None:
     _waiting(job)
-    move(c, ctx.now(), job, "REJECTED")
-    gateway.revoke_job(c, job["id"])
+    now = ctx.now()
+    move(c, now, job, "REJECTED")
+    gateway.revoke_job(c, job["id"], now)
+    billing.release_hold(c, now, job["id"], "Job rejected")
     say(
         c,
-        ctx.now(),
+        now,
         job,
         "rejected",
         "You",

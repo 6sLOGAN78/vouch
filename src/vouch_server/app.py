@@ -16,7 +16,19 @@ from fastapi import FastAPI
 from fastapi.staticfiles import StaticFiles
 from starlette.types import Receive, Scope, Send
 
-from vouch_server import errors, identity, packs, routes_agents, routes_attacks, routes_people, routes_traces, seats
+from vouch_server import (
+    errors,
+    identity,
+    packs,
+    prepared,
+    routes_agents,
+    routes_attacks,
+    routes_billing,
+    routes_people,
+    routes_traces,
+    schedules,
+    seats,
+)
 from vouch_server.context import Context
 from vouch_server.db import Database, one
 from vouch_server.feed_store import Replica
@@ -112,7 +124,7 @@ def create_app(settings: Settings, clock: Callable[[], float] = time.time) -> Fa
     app.state.ctx = ctx
     errors.install(app)
     middleware.install(app)
-    for router in (routes_agents.router, routes_people.router, platform_routes.router):
+    for router in (routes_agents.router, routes_people.router, routes_billing.router, platform_routes.router):
         app.include_router(router)
     app.include_router(routes_traces.router)
     app.include_router(routes_attacks.router)
@@ -152,6 +164,8 @@ def tidy(ctx: Context) -> None:
     metrics.snapshot(ctx, audit=False)
     with ctx.db.tx() as c:
         seats.sweep(c, ctx)
+        prepared.expire_due(c, ctx.now())
+        schedules.run_due(c, ctx)
         identity.forget_old_nonces(c, ctx.now(), ctx.settings.job)
     exports.dispatch(ctx.db, ctx.exports)
     if ctx.replica:

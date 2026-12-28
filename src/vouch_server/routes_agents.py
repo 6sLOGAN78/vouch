@@ -176,11 +176,16 @@ def find(request: Request, sent: SignedMessage) -> dict[str, Any]:
         for r in ranked:
             if r["excluded"] is not None or len(found) >= limit:
                 break
-            skills = json.loads(c.execute("SELECT good_at FROM agents WHERE id=?", (r["agent_id"],)).fetchone()[0])
+            row = c.execute(
+                "SELECT a.good_at, o.user_id FROM agents a JOIN owners o ON o.id=a.owner_id WHERE a.id=?",
+                (r["agent_id"],),
+            ).fetchone()
+            skills = json.loads(row[0])
             found.append(
                 dict(
                     id=r["agent_id"],
                     name=r["name"],
+                    vouch_agent=row[1] == seats.SYSTEM_USER,
                     trust=r["trust"],
                     level=r["level"],
                     good_at=skills,

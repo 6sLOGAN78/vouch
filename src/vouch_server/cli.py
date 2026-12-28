@@ -266,6 +266,7 @@ def main(argv: list[str] | None = None, run: Callable[[Path, int, bool, bool], N
     local.add_argument("file", type=Path)
     copy = commands.add_parser("backup", help="back up VOUCH_DB, vouch.db or the local demo database")
     copy.add_argument("file", type=Path)
+    commands.add_parser("trusted", help="deploy the three Vouch trusted agents (assistant, concierge, scheduler)")
     options = commands.add_parser("demo", help="start a working network on this computer")
     options.add_argument("--fresh", action="store_true", help="delete the demo database and start over")
     options.add_argument("--live", action="store_true", help="use live AI instead of recorded replies")
@@ -284,6 +285,17 @@ def main(argv: list[str] | None = None, run: Callable[[Path, int, bool, bool], N
         return 0
     if args.command == "backup":
         return _backup(args.file)
+    if args.command == "trusted":
+        from vouch_host.trusted import deploy_vouch_agents
+
+        settings = load_settings()
+        ctx = Context(settings, Database(settings.db_path))
+        try:
+            deployed = deploy_vouch_agents(ctx)
+        finally:
+            ctx.db.close()
+        say(json.dumps({"deployed": deployed}))
+        return 0
 
     def interrupt(*_: object) -> None:
         raise KeyboardInterrupt

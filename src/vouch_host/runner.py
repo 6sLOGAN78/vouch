@@ -18,6 +18,7 @@ import httpx
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
 
 from vouch_host.planner import make_plan
+from vouch_host.trusted import VOUCH_AGENT_NAMES, build_vouch_agent
 from vouch_host.writer import write
 from vouch_llm.breaker import CircuitBreaker
 from vouch_llm.budget import Budget
@@ -90,6 +91,8 @@ class Metered:
 
 def build_agent(profile: dict[str, Any], services: Services, http: httpx.Client | None = None) -> Agent:
     """One hosted file becomes one agent. Raises if the file is not in the agreed form."""
+    if profile.get("name") in VOUCH_AGENT_NAMES:
+        return build_vouch_agent(profile, mode=services.settings.mode, api_key=services.api_key, http=http)
     agent = Agent(
         profile["name"],
         skills=profile["skills"],

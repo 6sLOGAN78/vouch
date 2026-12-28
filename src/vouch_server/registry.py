@@ -62,7 +62,7 @@ def create_owner(c: sqlite3.Connection, now: float, user_id: str, verified_user:
     if one(c, "SELECT 1 AS x FROM owners WHERE user_id = ?", user_id):
         raise VouchError(409, "ALREADY_AN_OWNER", "You already have a developer name")
     skeleton = identity.check_owner_name(c, name)
-    if user_id != SYSTEM_USER and identity.skeleton("vouch") in skeleton.replace("-", ""):
+    if user_id != SYSTEM_USER and identity.is_vouch_lookalike(name):
         raise VouchError(409, "NAME_TOO_SIMILAR", "This name could be mistaken for Vouch", "Choose another name.")
     token, token_hash = identity.new_owner_token()
     owner_id = new_id("own")

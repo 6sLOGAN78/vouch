@@ -105,3 +105,4 @@ These Claude Code skills helped build Vouch. None of their code ships in Vouch.
 | [Qdrant client](https://github.com/qdrant/qdrant-client) and [Qdrant](https://github.com/qdrant/qdrant) | qdrant-client 1.21.0 | Apache-2.0 | Agent-specific lesson storage and cosine search |
 | [PyJWT](https://github.com/jpadilla/pyjwt) | 2.15.1 with crypto | MIT | Verifies Google ID tokens using the existing cryptography dependency |
 | [Google OpenID Connect](https://developers.google.com/identity/openid-connect/openid-connect) | OAuth 2.0 and OIDC | [Google APIs Terms of Service](https://developers.google.com/terms) | Optional browser sign-in through Google's service |
+| [Stripe Checkout & Webhooks API](https://docs.stripe.com/api) | REST API v1 (test mode only, via `httpx` and HMAC-SHA256) | [Stripe Services Agreement](https://stripe.com/legal/ssa) | Optional test-mode checkout and subscription webhooks (`sk_test_` keys only; real keys refused at startup) |

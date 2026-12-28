@@ -15,9 +15,8 @@ from vouch_server.db import dumps, insert, one, prune, rows
 from vouch_server.jobtypes import kinds
 from vouch_server.lead import end, replace
 from vouch_server.platform import logs
+from vouch_server.settings import SYSTEM_USER
 from vouch_server.states import UNFINISHED, get, move, network_stopped, say, stop_flag
-
-SYSTEM_USER = "u_vouch"
 
 
 def brief_of(job: dict[str, Any]) -> Any:
