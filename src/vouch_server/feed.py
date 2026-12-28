@@ -61,7 +61,7 @@ _CREW = """
                    AND y.role=x.role AND y.status='done')"""
 
 _ELIGIBLE = f"""
-    SELECT j.id AS job_id, j.type, j.input, j.plan, j.problems, j.revision, a.name,
+    SELECT j.id AS job_id, j.updated_at, j.type, j.input, j.plan, j.problems, j.revision, a.name,
            seat.role, seat.skill, seat.score, ({_CREW}) AS crew
     FROM jobs j JOIN assignments seat ON seat.job_id=j.id AND seat.revision=j.revision
     JOIN agents a ON a.id=seat.agent_id
@@ -229,7 +229,7 @@ def publish(
             field=info["field"],
             text=text,
             facts=dumps(info["facts"]) if text else None,
-            created_at=now,
+            created_at=row["updated_at"],  # when the work was approved, so late posts do not jump the feed
         )
     )
     return {"id": post_id} if text else {}

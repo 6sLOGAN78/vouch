@@ -228,6 +228,7 @@ def run_demo(data: Path, port: int, fresh: bool, live: bool) -> None:
 
         if not demo.is_ready(ctx):
             demo.fill(ctx, pause, 120 if live else 20, say)
+        demo.add_newcomers(ctx, say)
         if not Path(ctx.settings.web_dir).is_dir():
             say("The web pages are not built (web/out is missing), so only the API will answer.")
         ai = "Live AI" if live else "Recorded AI replies"

@@ -166,6 +166,9 @@ def test_start_up_reuses_the_network_and_keeps_tokens_to_their_owners(tmp_path: 
     def fill(ctx: Context, *_: object) -> None:
         filled.append(True)
         with ctx.db.tx() as c:
+            demo.packs.sync(c, ctx.now())
+            demo._person(c, ctx, demo.SYSTEM_USER)
+            demo._owner(c, ctx, "vouch")
             c.execute("INSERT INTO flags (name, value) VALUES ('demo_ready', '1')")
 
     def ctrl_c(self: cli.Children) -> None:
@@ -185,6 +188,9 @@ def test_start_up_reuses_the_network_and_keeps_tokens_to_their_owners(tmp_path: 
             cli.run_demo(tmp_path, 8000, fresh=False, live=False)
 
     assert filled == [True]
+    with sqlite3.connect(tmp_path / "demo.db") as c:  # a network without Vouch's own agents gets them, and only once
+        joined = [x[0] for x in c.execute("SELECT name FROM agents ORDER BY name")]
+    assert joined == ["vouch/assistant", "vouch/concierge", "vouch/scheduler"]
     tokens = [env.get("VOUCH_OWNER_TOKEN") for name, env in started if name.startswith("agents.")]
     assert len(set(tokens)) == 4 and all(t and t.startswith("vouch_owner_") for t in tokens)
     others = [env for name, env in started if not name.startswith("agents.")]

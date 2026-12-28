@@ -412,6 +412,13 @@ def fill(ctx: Context, pause: Callable[[], None], stall_seconds: float, say: Cal
         c.execute("INSERT OR REPLACE INTO flags (name, value) VALUES ('demo_ready', '1')")
 
 
+def add_newcomers(ctx: Context, say: Callable[[str], None]) -> None:
+    """A network made by an older version gets the agents Vouch added since. They take test jobs while it is open."""
+    if not all(trust_of(ctx, name, skill)[0] for name, skill in TRUSTED.items()):
+        deploy_vouch_agents(ctx)
+        say("Vouch's own assistant, concierge and scheduler joined. They can be hired after their test jobs.")
+
+
 def _deploy(ctx: Context, agents: dict[str, str]) -> None:
     """Hosted agents only: self-hosted ones register themselves through the developer package."""
     with ctx.db.tx() as c:
