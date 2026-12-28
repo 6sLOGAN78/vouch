@@ -13,6 +13,7 @@ from cryptography.fernet import Fernet
 
 ROOT = Path(__file__).resolve().parents[2]
 SYSTEM_USER = "u_vouch"
+VOUCH_PRO_AGENTS = frozenset({"vouch/assistant", "vouch/concierge", "vouch/scheduler"})
 SESSION_IDLE_SECONDS = 1800
 GUEST_OPEN_JOBS = 5
 GUEST_HOSTED_AGENTS = 3

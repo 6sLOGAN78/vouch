@@ -12,7 +12,7 @@ from vouch_server.context import Context, get_context
 from vouch_server.db import one, rows
 from vouch_server.jobtypes import task
 from vouch_server.jobtypes.examples import VOUCH_EXAMPLES
-from vouch_server.platform.accounts import User, check_origin, current_user
+from vouch_server.platform.accounts import User, check_origin, current_user, source_hash
 from vouch_server.routes_feed import Visitor
 from vouch_server.seats import SYSTEM_USER
 from vouch_server.views import AGENTS, agent_view
@@ -150,7 +150,8 @@ def list_schedules(ctx: Ctx, user: SignedIn) -> dict[str, Any]:
 
 
 @router.post("/schedules", status_code=201, dependencies=CHANGES)
-def create_schedule(body: NewScheduleBody, ctx: Ctx, user: SignedIn) -> dict[str, Any]:
+def create_schedule(request: Request, body: NewScheduleBody, ctx: Ctx, user: SignedIn) -> dict[str, Any]:
+    source = source_hash(request) if user.guest else ""
     with ctx.db.tx() as c:
         return schedules.create(
             c,
@@ -161,6 +162,7 @@ def create_schedule(body: NewScheduleBody, ctx: Ctx, user: SignedIn) -> dict[str
             cadence=body.cadence,
             next_run_at=body.next_run_at,
             tier=body.tier,
+            source_hash=source,
         )
 
 
@@ -171,9 +173,12 @@ def cancel_schedule(schedule_id: str, ctx: Ctx, user: SignedIn, body: StrictBody
 
 
 @router.post("/schedules/{schedule_id}/run", dependencies=CHANGES)
-def run_schedule(schedule_id: str, ctx: Ctx, user: SignedIn, body: StrictBody | None = None) -> dict[str, Any]:
+def run_schedule(
+    request: Request, schedule_id: str, ctx: Ctx, user: SignedIn, body: StrictBody | None = None
+) -> dict[str, Any]:
+    source = source_hash(request) if user.guest else ""
     with ctx.db.tx() as c:
-        return schedules.run_now(c, ctx, user.id, schedule_id)
+        return schedules.run_now(c, ctx, user.id, schedule_id, source_hash=source)
 
 
 # ---------------------------------------------------------------- Vouch trusted agents catalog

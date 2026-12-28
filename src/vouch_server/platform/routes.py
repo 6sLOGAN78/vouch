@@ -71,6 +71,11 @@ def signout(request: Request, response: Response) -> None:
     accounts.signout(request, response)
 
 
+@router.delete("/v1/auth/me", status_code=204, dependencies=Origin)
+def delete_me(request: Request, response: Response, user: SignedIn) -> None:
+    accounts.delete_account(request, response, user)
+
+
 @router.get("/v1/apps")
 def catalog() -> dict[str, Any]:
     return {

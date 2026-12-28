@@ -365,6 +365,26 @@ def cancel_for_job(c: sqlite3.Connection, now: float, job_id: str, reason: str =
     return len(open_items)
 
 
+def cancel_for_stop(c: sqlite3.Connection, now: float, by: str, user_id: str = "") -> int:
+    open_items = rows(
+        c,
+        "SELECT id, job_id FROM prepared_actions WHERE state='prepared' AND (?='' OR user_id=?)",
+        user_id,
+        user_id,
+    )
+    reason = "You stopped all your work" if user_id else "The whole network was stopped"
+    for item in open_items:
+        updated = c.execute(
+            "UPDATE prepared_actions SET state='cancelled', cancelled_at=? WHERE id=? AND state='prepared'",
+            (now, item["id"]),
+        )
+        if updated.rowcount == 1:
+            events.record(
+                c, now, "PREPARED_ACTION_CANCELLED", by, item["job_id"], prepared_action_id=item["id"], why=reason
+            )
+    return len(open_items)
+
+
 def cancel_for_app(c: sqlite3.Connection, now: float, user_id: str, app: str) -> int:
     open_items = rows(
         c,
@@ -549,6 +569,7 @@ def approve_and_place(
         row = one(c, "SELECT * FROM prepared_actions WHERE id=? AND user_id=?", prepared_id, user_id)
         if row is None:
             raise not_found("prepared action")
+        refuse_if_stopped(c, user_id)
         if row["state"] == "expired" or (row["state"] == "prepared" and row["expires_at"] <= now):
             if row["state"] == "prepared":
                 c.execute("UPDATE prepared_actions SET state='expired' WHERE id=?", (prepared_id,))
@@ -559,7 +580,6 @@ def approve_and_place(
         if row["state"] != "prepared":
             raise VouchError(409, "PREPARED_ACTION_CLOSED", "This prepared action is no longer open")
 
-        refuse_if_stopped(c, user_id)
         if row["snapshot_hash"] != _digest(row):
             raise VouchError(
                 409, "PREPARED_ACTION_CHANGED", "The prepared action changed", "Ask the agent to prepare it again."
