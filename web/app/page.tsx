@@ -2,6 +2,7 @@ import "./landing.css";
 import { Apps } from "@/components/landing/Apps";
 import { Build } from "@/components/landing/Build";
 import { Cutouts } from "@/components/landing/Cutouts";
+import { Done } from "@/components/landing/Done";
 import { Ending } from "@/components/landing/Ending";
 import { Hero } from "@/components/landing/Hero";
 import { MeetAgents } from "@/components/landing/MeetAgents";
@@ -21,6 +22,7 @@ export default function HomePage() {
         <Cutouts />
         <WorkCards />
         <MeetAgents />
+        <Done />
         <Build />
         <Apps />
         <Questions />

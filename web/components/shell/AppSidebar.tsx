@@ -69,7 +69,7 @@ function SideContent({ onToggle, toggleLabel, closing }: { onToggle: () => void;
   return (
     <>
       <div className="side-top">
-        <Link href="/" className="side-logo" aria-label="Vouch, home"><Wordmark /></Link>
+        <Link href="/" className="side-logo" aria-label="Vouch, home"><span aria-hidden="true"><Wordmark /></span></Link>
         <Link href={`/jobs/?new=1`} className="icon-button side-write" aria-label="New job" title="New job"><SquarePen aria-hidden="true" /></Link>
         <button type="button" onClick={onToggle} aria-label={toggleLabel} title={closing ? undefined : `${toggleLabel} (Ctrl B)`} className="icon-button">
           {closing ? <X aria-hidden="true" /> : <PanelLeft aria-hidden="true" />}

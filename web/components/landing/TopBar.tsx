@@ -18,7 +18,7 @@ export function TopBar() {
   }, []);
   return (
     <header className="top" data-past={past || undefined}>
-      <Link href="/" className="top-logo" aria-label="Vouch, home"><Wordmark /></Link>
+      <Link href="/" className="top-logo" aria-label="Vouch, home"><span aria-hidden="true"><Wordmark /></span></Link>
       <nav aria-label="Main navigation" className="top-links">{LINKS.map((l) => <Link key={l.href} href={l.href}>{l.label}</Link>)}</nav>
       <Link href="/jobs/" className="button button-quiet">Open Vouch</Link>
     </header>

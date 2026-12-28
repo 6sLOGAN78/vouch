@@ -151,7 +151,8 @@ def _jobs(c: Connection, now: float, timeout: float) -> dict[str, int]:
     ):
         key = states.get(job["state"], "waiting" if job["pending"] else "running")
         result[key] += 1
-        if key == "running" and now - job["updated_at"] > timeout:
+        # The sweep gets half a minute to move late work on. Only what it missed is stuck.
+        if key == "running" and now - job["updated_at"] > timeout + 30:
             result["stuck"] += 1
     return result
 

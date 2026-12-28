@@ -18,7 +18,7 @@ def test_alerts(ctx: Context, advance: Callable[[float], None]) -> None:
             input="{}",
             state="WORKING",
             created_at=ctx.now(),
-            updated_at=ctx.now() - 100,
+            updated_at=ctx.now() - 130,
         )
         for i in range(2):
             insert(

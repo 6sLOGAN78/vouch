@@ -122,7 +122,8 @@ def _issue(c: Connection, request: Request, response: Response, user_id: str) ->
         last_seen=now,
     )
     response.set_cookie(_COOKIE, token, httponly=True, secure=secure_cookie(request), samesite="lax", max_age=_ABSOLUTE)
-    notify(c, now, user.id, "sign_in", "You signed in to Vouch.", "/", new_id("signin"))
+    if user.email != _DEMO:  # a shared account has no owner to warn
+        notify(c, now, user.id, "sign_in", "You signed in to Vouch.", "/", new_id("signin"))
     events.record(c, now, "SIGNED_IN", user.id)
     logs.log("signed_in", user_id=user.id)
     return user

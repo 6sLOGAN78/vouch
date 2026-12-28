@@ -28,5 +28,5 @@ const WORDS: Record<string, string> = {
   maker: "Did the work", breaker: "Looked for problems", judge: "Gave a second opinion", helper: "Helped", completion: "AI call",
   needs: "Must-haves answered", source: "Quotes match the file", sums: "Sums are right", safe: "No unknown links", finished: "Nothing left out",
 };
-export const nameSpan = (s: TraceSpan): string => WORDS[s.name] ?? (s.name.charAt(0).toUpperCase() + s.name.slice(1)).replace(/[_.-]+/g, " ");
+export const nameSpan = (s: TraceSpan): string => (Object.hasOwn(WORDS, s.name) ? WORDS[s.name] : undefined) ?? (s.name.charAt(0).toUpperCase() + s.name.slice(1)).replace(/[_.-]+/g, " ");
 export const shortTime = (seconds: number): string => (seconds < 0.001 ? "0 ms" : seconds < 1 ? `${Math.round(seconds * 1000)} ms` : seconds < 60 ? `${seconds.toFixed(1)} s` : `${Math.floor(seconds / 60)} min ${Math.round(seconds % 60)} s`);

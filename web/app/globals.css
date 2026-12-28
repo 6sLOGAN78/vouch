@@ -520,6 +520,7 @@ body {
 /* The wordmark: its o is an eye */
 .wordmark { display: inline-flex; align-items: baseline; font: 650 1.5rem/1 var(--font-display); letter-spacing: -0.045em; }
 .wordmark-eye { position: relative; width: 0.56em; height: 0.56em; margin: 0 0.045em 0.105em 0.02em; border-radius: 50%; border: 0.105em solid currentColor; align-self: flex-end; }
+.wordmark-eye b { font-size: 0; }
 .wordmark-eye i { position: absolute; inset: 24%; border-radius: 50%; background: var(--accent); transition: transform 200ms var(--ease-out); }
 @media (hover: hover) { a:hover > .wordmark .wordmark-eye i { transform: translate(28%, -24%); } }
 

@@ -2,7 +2,7 @@
 export function Wordmark() {
   return (
     <span className="wordmark" aria-hidden="true">
-      v<span className="wordmark-eye"><i /></span>uch
+      v<span className="wordmark-eye"><i /><b>o</b></span>uch
     </span>
   );
 }

@@ -77,7 +77,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             {isAdmin ? <Button variant="secondary" size="sm" loading={resumeAll.isPending} onClick={() => resumeAll.mutate()}>Resume</Button> : null}
           </div>
         ) : null}
-        <main ref={page} id="main-content" tabIndex={-1} className="shell-main">{ready ? children : null}</main>
+        <main ref={page} id="main-content" tabIndex={0} className="shell-main">{ready ? children : null}</main>
       </div>
     </div>
   );

@@ -69,7 +69,7 @@ export function AccountMenu({ user, meta }: { user: User | null | undefined; met
       className="w-72 p-2"
       side="top"
       trigger={
-        <button type="button" aria-label={`Account menu for ${user.email}`} className="side-link min-w-0 flex-1 cursor-pointer">
+        <button type="button" aria-label={`${user.email.split("@")[0]}, account menu`} className="side-link min-w-0 flex-1 cursor-pointer">
           <Face name={user.email} size={28} />
           <span className="truncate">{user.email.split("@")[0]}</span>
         </button>

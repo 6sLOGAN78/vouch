@@ -173,6 +173,9 @@ def _start_test(c: sqlite3.Connection, ctx: Context, agent: dict[str, Any]) -> d
     )
     if sum(trust.day_of(x["created_at"]) == today for x in tests) >= t.test_jobs_per_owner_per_day:
         return None
+    # With recorded replies, a new agent that Vouch runs has no answer to play. It tries once, then waits for live AI.
+    if ctx.settings.mode == "replay" and agent["hosting"] == "vouch" and skill["timeouts"]:
+        return None
     role, type_ = permissions.ROLE_OF[skill["skill"]], kinds.of_skill(skill["skill"])
     job_id = new_id("job")
     rng = _dice(c, ctx, {"type": type_, "is_test": 1}, agent, role)

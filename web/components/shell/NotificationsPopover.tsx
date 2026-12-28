@@ -37,12 +37,12 @@ export function NotificationsPopover({ enabled }: { enabled: boolean }) {
       trigger={
         <button
           type="button"
-          aria-label={unread > 0 ? `Notifications, ${unread} unread` : "Notifications"}
+          aria-label={unread > 0 ? `Notifications, ${unread > 9 ? "9+" : unread} unread` : "Notifications"}
           className="vouch-pressable relative inline-flex h-11 w-11 items-center justify-center rounded-lg text-ink-soft hover:bg-surface-subtle hover:text-ink cursor-pointer"
         >
           <Bell className="h-5 w-5" aria-hidden="true" />
           {unread > 0 ? (
-            <span className="tabular-nums absolute top-1.5 right-1.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-warn px-1 text-[0.6875rem] font-semibold leading-none text-on-fill">
+            <span aria-hidden="true" className="tabular-nums absolute top-1.5 right-1.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-warn px-1 text-[0.6875rem] font-semibold leading-none text-on-fill">
               {unread > 9 ? "9+" : unread}
             </span>
           ) : null}

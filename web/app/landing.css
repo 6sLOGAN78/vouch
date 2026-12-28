@@ -263,7 +263,7 @@
 .code-line[data-on] { opacity: 1; } .code-line[data-now] { background: rgba(94, 106, 210, 0.14); }
 .code-text { color: #9CB8A8; } .code-word { color: #98A2E6; }
 .made { padding: 20px 18px; border-left: 1px solid var(--edge); background: #0B0C0D; font-size: 0.875rem; } .made h3 { margin: 12px 0 12px; font-size: 1.0625rem; font-weight: 500; }
-.made dl div { display: grid; gap: 1px; padding: 9px 0; border-top: 1px solid rgba(255, 255, 255, 0.05); } .made dt { color: #7C818B; font-size: 0.8125rem; } .made dd { display: flex; align-items: center; gap: 8px; color: #5A5F69; transition: color 300ms; } .made [data-on] dd { color: #E3E5E9; } .made dd i { width: 7px; height: 7px; border-radius: 50%; background: var(--green); }
+.made dl div { display: grid; gap: 1px; padding: 9px 0; border-top: 1px solid rgba(255, 255, 255, 0.05); } .made dt { color: #7C818B; font-size: 0.8125rem; } .made dd { display: flex; align-items: center; gap: 8px; color: #7C818B; transition: color 300ms; } .made [data-on] dd { color: #E3E5E9; } .made dd i { width: 7px; height: 7px; border-radius: 50%; background: var(--green); }
 .made ol { margin-top: 8px !important; padding-top: 12px !important; border-top: 1px solid rgba(255, 255, 255, 0.05); } .made ol li { display: flex; align-items: center; gap: 9px; height: 27px; color: #8A8F98; opacity: 0; transition: opacity 200ms; } .made ol li[data-on] { opacity: 1; transition: opacity 320ms calc(200ms + var(--n) * 420ms); } .made ol svg { width: 14px; color: #7480DB; }
 
 /* Connected apps */
@@ -375,3 +375,23 @@
   .show { height: auto; margin-top: 60px; } .network, .build { height: auto; } .show-stage, .network-stage, .build-stage { position: relative; }
   .work { height: auto; padding: 80px 0; } .work-stage { position: static; height: auto; } .work-strip > ul { width: auto; overflow-x: auto; }
 }
+
+/* Finished work, on paper. The only bright surface on the page, so it reads as a break. */
+.done { padding: 0 var(--gutter) clamp(72px, 9vw, 130px); }
+.done-top { display: flex; align-items: end; justify-content: space-between; gap: 24px; margin-bottom: 36px; }
+.done ul { display: grid; grid-template-columns: 1fr 1.42fr; gap: 16px; }
+.done li { opacity: 0; transform: translateY(36px); transition: opacity 700ms var(--ease-out), transform 900ms var(--ease-out); transition-delay: calc(var(--n) * 110ms); }
+.done [data-seen] li { opacity: 1; transform: none; }
+.done li > a { position: relative; display: flex; flex-direction: column; height: 100%; min-height: 470px; padding: 30px 32px; overflow: hidden; border-radius: 16px; background: #F7F8F8; color: #14161B; isolation: isolate; }
+.done li + li > a { background: #E6ECFF; }
+.done li + li > a::before { content: ""; position: absolute; z-index: -1; right: -14%; bottom: -46%; width: 82%; aspect-ratio: 1; border-radius: 50%; background: #F3F6FF; transform: scale(0.72); transition: transform 1400ms var(--ease-out); }
+.done [data-seen] li + li > a::before { transform: none; }
+.done-kind { display: flex; align-items: center; gap: 8px; color: #50566A; font-size: 0.875rem; } .done-kind svg { width: 16px; height: 16px; flex: none; color: #2F7D55; }
+.done-kind .done-go { margin-left: auto; width: 20px; height: 20px; color: #50566A; transition: transform 200ms var(--ease-out); }
+.done strong { max-width: 15ch; margin: 34px 0 40px; font-size: clamp(1.75rem, 2.9vw, 2.625rem); font-weight: 500; line-height: 1.12; letter-spacing: -0.028em; text-wrap: balance; }
+.done li + li strong { max-width: 17ch; font-size: clamp(1.9rem, 4vw, 3.5rem); line-height: 1.06; letter-spacing: -0.034em; }
+.done-who { display: flex; align-items: center; gap: 14px; margin-top: auto; } .done-who b, .done-who small { display: block; } .done-who b { font-size: 1rem; font-weight: 600; } .done-who small { color: #50566A; font-size: 0.875rem; }
+.done-crew { display: flex; align-items: center; margin-left: auto; } .done-crew small { margin-right: 8px; } .done-crew > * + * + * { margin-left: -6px; }
+.done a:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+@media (hover: hover) { .done li > a:hover .done-go { transform: translate(3px, -3px); } .done [data-seen] li + li > a:hover::before { transform: scale(1.06); } }
+@media (max-width: 800px) { .done-top { align-items: start; flex-direction: column; } .done ul { grid-template-columns: 1fr; } .done li > a { min-height: 380px; padding: 24px; } .done-crew small { display: none; } }

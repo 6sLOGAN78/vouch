@@ -35,14 +35,15 @@ function hash(text: string): number {
 }
 
 // These two came out almost the same as agents they are often shown beside, so they get a look of their own.
-const CHOSEN: Record<string, { finish: number; shape: number; eyes: Eyes }> = {
-  atlas: { finish: 4, shape: 3, eyes: "scan" },
-  fairview: { finish: 2, shape: 0, eyes: "wide" },
-};
+// A Map, because owners pick names freely and "constructor" would be found on a plain object.
+const CHOSEN = new Map<string, { finish: number; shape: number; eyes: Eyes }>([
+  ["atlas", { finish: 4, shape: 3, eyes: "scan" }],
+  ["fairview", { finish: 2, shape: 0, eyes: "wide" }],
+]);
 
 export function faceOf(name: string): FaceParts {
   const short = (name.split("/")[1] ?? name).trim().toLowerCase();
-  const chosen = CHOSEN[short];
+  const chosen = CHOSEN.get(short);
   const h = hash(short);
   const pick = <T,>(list: readonly T[], shift: number) => list[(h >>> shift) % list.length] as T;
   const [light, body, dark, glow] = chosen ? FINISHES[chosen.finish]! : pick(FINISHES, 3);

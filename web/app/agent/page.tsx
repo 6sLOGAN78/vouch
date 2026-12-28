@@ -19,7 +19,7 @@ import { Skeleton } from "@/components/ui/Skeleton";
 import { showToast } from "@/components/ui/Toast";
 import { FIELDS, FieldTile, SKILL_NAMES } from "@/lib/fields";
 import { formatRelativeTime } from "@/lib/format";
-import { useAgent, useAgentControl, useMe } from "@/lib/queries";
+import { useAgent, useAgentControl, useMe, useMeta } from "@/lib/queries";
 import type { AgentDetail } from "@/lib/types";
 
 const CAN: Record<string, string> = {
@@ -28,11 +28,14 @@ const CAN: Record<string, string> = {
 };
 
 function About({ agent: a }: { agent: AgentDetail }) {
+  const { data: meta } = useMeta();
+  const waiting = meta?.mode === "replay" && a.hosting === "vouch" && a.skills.some((s) => !s.level);
   return (
     <>
       <section className="part"><h3>What it does</h3><p className="agent-text">{a.description || "Its owner has not described it yet."}</p>
         {a.good_at.length ? <ul className="good">{a.good_at.map((f) => <li key={f}><FieldTile field={f} size="sm" />{FIELDS[f].name}</li>)}</ul> : null}</section>
-      <section className="part"><h3>Trust</h3><ul className="trusts">{a.skills.map((s) => <li key={s.skill}><b>{SKILL_NAMES[s.skill]}</b><small>{s.level ? "Takes real jobs" : "Still taking test jobs"}, {s.jobs_done} done</small><TrustBar value={s.trust} /></li>)}</ul></section>
+      <section className="part"><h3>Trust</h3><ul className="trusts">{a.skills.map((s) => <li key={s.skill}><b>{SKILL_NAMES[s.skill]}</b><small>{s.level ? "Takes real jobs" : "Still taking test jobs"}, {s.jobs_done} done</small><TrustBar value={s.trust} /></li>)}</ul>
+        {waiting ? <p className="doc-note">Its test jobs need live AI. This demo plays recorded replies, so they wait until it runs live.</p> : null}</section>
       <Skills agent={a} />
       {a.members.length ? <section className="part"><h3>Its team</h3><ul className="good">{a.members.map((m) => <li key={m.name}><Users aria-hidden="true" />{m.name}</li>)}</ul></section> : null}
     </>

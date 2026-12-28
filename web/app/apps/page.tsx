@@ -64,7 +64,7 @@ export default function AppsScreen() {
       {kinds.map((kind) => (
         <section key={kind} aria-labelledby={`apps-${kind}`}><h2 id={`apps-${kind}`} className="group-name">{kind}</h2>
           <ul className="app-cards">{apps.filter((a) => a.category === kind).map((a) => (
-            <li key={a.app}><button type="button" onClick={() => setOpen(a.app)} aria-label={`${plain(a.name)}, ${a.connected ? "connected" : "not connected"}`}>
+            <li key={a.app}><button type="button" onClick={() => setOpen(a.app)}>
               <span className="app-top"><AppTile app={a.app} /><b>{plain(a.name)}</b><em data-on={a.connected || undefined}>{a.connected ? "Connected" : "Connect"}</em></span>
               <span className="app-about">{a.description}</span>
               <span className="app-can"><span><Eye aria-hidden="true" />{a.scopes.some((s) => s.kind === "read") ? "Looks" : "Cannot look"}</span>{a.scopes.some((s) => s.kind === "change") ? <span><PenLine aria-hidden="true" />Prepares</span> : null}<span><Ban aria-hidden="true" />Never {a.never[0]?.toLowerCase()}</span></span>

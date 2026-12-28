@@ -148,7 +148,7 @@ def test_stuck_job_after_deadline_then_human_wait(ctx: Context, advance: Callabl
             updated_at=ctx.now(),
             created_at=ctx.now(),
         )
-    advance(ctx.settings.job.assignment_seconds)
+    advance(ctx.settings.job.assignment_seconds + 30)  # late work gets this long to be moved on
     assert not _alerts(ctx)
     advance(0.1)
     assert _alerts(ctx) == {"Stuck jobs"}
