@@ -25,6 +25,7 @@ def test_auth(client: TestClient, ctx: Context, capsys: pytest.CaptureFixture[st
         "role": "user",
         "verified": False,
         "owner": None,
+        "guest": False,
         "id": user["id"],
     }
     assert client.get(AUTH + "me").json() == user

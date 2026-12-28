@@ -57,12 +57,21 @@ def say(
     events.record(c, now, type_, actor, job["id"], text=text, tone=tone, **data)
 
 
-def network_stopped(c: sqlite3.Connection) -> bool:
-    return one(c, "SELECT 1 AS x FROM flags WHERE name = 'stopped' AND value = '1'") is not None
+def stop_flag(user_id: str = "") -> str:
+    """An admin stops the whole network. Everyone else stops only their own work."""
+    return f"stopped:{user_id}" if user_id else "stopped"
 
 
-def refuse_if_stopped(c: sqlite3.Connection) -> None:
+def network_stopped(c: sqlite3.Connection, user_id: str = "") -> bool:
+    return one(c, "SELECT 1 AS x FROM flags WHERE name = ? AND value = '1'", stop_flag(user_id)) is not None
+
+
+def refuse_if_stopped(c: sqlite3.Connection, user_id: str = "") -> None:
     if network_stopped(c):
         raise VouchError(
             503, "NETWORK_STOPPED", "The network is stopped", "An admin has to resume it before new work can start."
+        )
+    if user_id and network_stopped(c, user_id):
+        raise VouchError(
+            409, "YOU_STOPPED", "You stopped all your work", "Press Resume before you start something new."
         )

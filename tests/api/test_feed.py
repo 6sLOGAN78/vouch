@@ -39,6 +39,7 @@ COUNTS = {
     "problems_found": 1,
     "problems_fixed": 1,
     "versions": 2,
+    "caught": [],
     "trust_before": 74,
     "trust_after": 82,
 }

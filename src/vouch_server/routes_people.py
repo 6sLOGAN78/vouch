@@ -14,7 +14,7 @@ from vouch_server.db import dumps, one, rows
 from vouch_server.errors import VouchError, not_found
 from vouch_server.jobtypes import task, trip
 from vouch_server.jobtypes.examples import EXAMPLES, is_example
-from vouch_server.platform.accounts import User, check_origin, current_user, require_admin
+from vouch_server.platform.accounts import User, check_origin, current_user
 from vouch_server.states import get, network_stopped
 from vouch_server.views import AGENTS, agent_view, history, job_view, own_job, summary
 
@@ -23,7 +23,6 @@ router.include_router(routes_feed.router)
 router.include_router(packs.router)
 CHANGES = [Depends(check_origin)]
 SignedIn = Annotated[User, Depends(current_user)]
-Admin = Annotated[User, Depends(require_admin)]
 VERSION = "0.1.0"
 
 
@@ -67,12 +66,16 @@ class NewHostedAgent(Body):
 @router.get("/meta")
 def meta(request: Request) -> dict[str, Any]:
     ctx = get_context(request)
+    try:
+        viewer = current_user(request).id
+    except VouchError:
+        viewer = ""
     with ctx.db.tx() as c:
-        stopped = network_stopped(c)
+        stopped, by_you = network_stopped(c), bool(viewer) and network_stopped(c, viewer)
     s = ctx.settings
     return {
         "mode": s.mode, "mode_label": "Live AI" if s.mode == "live" else "Recorded AI replies",
-        "local_demo": s.local_demo, "stopped": stopped, "models": list(s.model.allowed),
+        "local_demo": s.local_demo, "stopped": stopped, "stopped_by_you": by_you, "models": list(s.model.allowed),
         "example_brief": trip.EXAMPLE.model_dump(mode="json"), "version": VERSION,
         "examples": [{**b.model_dump(mode="json"), "field": task.field_of(b.ask)} for b in EXAMPLES],
     }  # fmt: skip
@@ -335,15 +338,16 @@ def new_hosted_agent(request: Request, body: NewHostedAgent, user: SignedIn) -> 
 
 
 @router.post("/stop-all", dependencies=CHANGES)
-def stop_all(request: Request, _: Admin) -> dict[str, int]:
-    ctx = get_context(request)
+def stop_all(request: Request, user: SignedIn) -> dict[str, int]:
+    """An admin stops the whole network. Anyone else stops all of their own work."""
+    ctx, only = get_context(request), "" if user.role == "admin" else user.id
     with ctx.db.tx() as c:
-        return {"stopped": seats.stop_everything(c, ctx, "an admin")}
+        return {"stopped": seats.stop_everything(c, ctx, user.id if only else "an admin", only)}
 
 
 @router.post("/resume-all", dependencies=CHANGES)
-def resume_all(request: Request, _: Admin) -> dict[str, int]:
-    ctx = get_context(request)
+def resume_all(request: Request, user: SignedIn) -> dict[str, int]:
+    ctx, only = get_context(request), "" if user.role == "admin" else user.id
     with ctx.db.tx() as c:
-        seats.resume_everything(c, ctx, "an admin")
+        seats.resume_everything(c, ctx, user.id if only else "an admin", only)
         return {"stopped": 0}

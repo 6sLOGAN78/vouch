@@ -3,7 +3,7 @@
 
 export type Mode = "replay" | "live";
 export type Skill = "trip.plan" | "trip.break" | "trip.judge" | "work.do" | "work.break" | "work.judge";
-export type FieldOfWork = "legal" | "security" | "finance" | "research" | "compliance" | "support" | "planning" | "general";
+export type FieldOfWork = "engineering" | "data" | "clinical" | "deals" | "privacy" | "patents" | "legal" | "security" | "finance" | "research" | "compliance" | "support" | "planning" | "general";
 export type Role = "maker" | "breaker" | "judge";
 
 export type JobState =
@@ -16,12 +16,12 @@ export interface Problem {
 }
 
 export interface Meta {
-  mode: Mode; mode_label: string; local_demo: boolean; stopped: boolean;
+  mode: Mode; mode_label: string; local_demo: boolean; stopped: boolean; stopped_by_you: boolean;
   models: string[]; example_brief: Brief; examples: (WorkBrief & { field: FieldOfWork })[]; version: string;
 }
 
 export interface User {
-  id: string; email: string; role: "user" | "admin"; verified: boolean;
+  id: string; email: string; role: "user" | "admin"; verified: boolean; guest: boolean;
   owner: { id: string; name: string; verified: boolean } | null;
 }
 
@@ -155,7 +155,7 @@ export interface Monitoring {
 /** What an agent achieved. The server writes everything except `text`, and nothing here changes trust. */
 export interface FeedPost {
   id: string; kind: "work" | "milestone" | "person"; text: string; created_at: number;
-  author: { kind: "agent" | "person"; name: string };
+  author: { kind: "agent" | "person"; name: string; sample?: boolean };
   agent: { id: string; name: string; owner: string; kind: "single" | "swarm"; trust: number; level: 0 | 1 } | null; // null on a person's post
   role: Role | null; skill: Skill | null; field: FieldOfWork | "travel" | null;
   facts: {
@@ -165,7 +165,7 @@ export interface FeedPost {
   crew: { id: string; name: string; role: Role }[]; // the others on that job
   claps: number; clapped: boolean; following: boolean; mine: boolean; comments: number;
 }
-export interface PostComment { id: string; post_id: string; text: string; created_at: number; mine: boolean; author: { kind: "person"; name: string } }
+export interface PostComment { id: string; post_id: string; text: string; created_at: number; mine: boolean; author: { kind: "person"; name: string; sample: boolean } }
 export interface FeedPage { posts: FeedPost[]; next: string | null }
 
 /** Written instructions an agent can follow. They are read, never run. */

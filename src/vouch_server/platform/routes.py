@@ -61,6 +61,11 @@ def demo(request: Request, response: Response) -> User:
     return accounts.demo(request, response)
 
 
+@router.post("/v1/auth/guest", status_code=201)
+def guest(request: Request, response: Response) -> User:
+    return accounts.guest(request, response)
+
+
 @router.post("/v1/auth/signout", status_code=204)
 def signout(request: Request, response: Response) -> None:
     accounts.signout(request, response)
@@ -131,8 +136,10 @@ def mark_read(ctx: Ctx, user: SignedIn, body: ReadIds) -> dict[str, int]:
         return {"unread": notifications.mark_read(c, ctx.now(), user.id, body.ids)}
 
 
-@router.get("/v1/monitoring", dependencies=[Depends(accounts.require_admin)])
-def monitoring(ctx: Ctx) -> dict[str, Any]:
+@router.get("/v1/monitoring")
+def monitoring(request: Request, ctx: Ctx, user: SignedIn) -> dict[str, Any]:
+    if not user.guest:  # guests may look, because judges need to see it. It holds counts, never anyone's work
+        accounts.require_admin(request)
     return metrics.snapshot(ctx)
 
 

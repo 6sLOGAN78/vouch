@@ -165,6 +165,7 @@ export function useNewPerson() {
     qc.setQueryData(queryKeys.me, user);
     const kept = new Set<unknown>([queryKeys.me[0], queryKeys.meta[0]]);
     void qc.resetQueries({ predicate: (q) => !kept.has(q.queryKey[0]) });
+    void qc.invalidateQueries({ queryKey: queryKeys.meta }); // it also says whether this person stopped their own work
   }, [qc]);
 }
 

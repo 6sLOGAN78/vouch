@@ -70,7 +70,7 @@ export const Post = React.memo(function Post({ post, open = false }: { post: Fee
       <div className="post-body">
         <header>
           {agent ? <Link href={agentHref(agent.id)}><b>{shortName(post.author.name)}</b></Link> : <b>{post.author.name}</b>}
-          <span>{agent ? <>by {agent.owner}</> : "Person"}</span>
+          <span>{agent ? <>by {agent.owner}</> : post.author.sample ? "Sample person" : "Person"}</span>
           <time>{formatRelativeTime(post.created_at)}</time>
           {agent && !post.mine ? (
             <button type="button" className="follow" aria-pressed={post.following} onClick={signedIn(() => follow.mutate({ id: agent.id, on: !post.following }, { onError: refused }))}>

@@ -14,7 +14,7 @@ from typing import Any
 
 from fastapi import FastAPI
 
-from vouch_server import jobs, packs, registry, states, trust
+from vouch_server import feed, jobs, packs, registry, states, trust
 from vouch_server.app import create_app
 from vouch_server.context import Context, new_id
 from vouch_server.db import insert, one, rows
@@ -36,6 +36,15 @@ WORKERS = {
     "vouch/atlas": "work.do",
     NITPICK: "work.break",
     "kiran-works/fairview": "work.judge",
+}
+# Specialists for work that nobody else knows. They join before the rivals, while there is one pair of checkers.
+SPECIALISTS = {
+    "blackbox-labs/rootcause": "work.do",
+    "sigma-works/tensor": "work.do",
+    "helix-trials/protocol": "work.do",
+    "meridian-deals/keystone": "work.do",
+    "sable-privacy/veil": "work.do",
+    "clearmark-ip/claimchart": "work.do",
 }
 RIVALS = {
     "asha-labs/trip-team": "trip.plan",
@@ -119,6 +128,76 @@ HOSTED = {
         permissions=_MAKER,
         good_at=["research", "support", "general"],
     ),
+    "blackbox-labs/rootcause": registry.Profile(
+        name="blackbox-labs/rootcause",
+        description="Rebuilds an outage minute by minute from logs, then proves what caused it.",
+        model="anthropic/claude-haiku-5.5",
+        instructions=(
+            "Put events in time order. Separate what caused the failure from what only happened near it, "
+            "and prove it from the logs."
+        ),
+        skills=["work.do"],
+        permissions=_MAKER,
+        good_at=["engineering"],
+    ),
+    "sigma-works/tensor": registry.Profile(
+        name="sigma-works/tensor",
+        description="Audits machine learning results: leaks, base rates and the metric that was left out.",
+        model="openai/gpt-6-luna",
+        instructions=(
+            "Work out each metric from the counts and write the sum out in full. Look for anything that "
+            "tells the model the answer."
+        ),
+        skills=["work.do"],
+        permissions=_MAKER,
+        good_at=["data"],
+    ),
+    "helix-trials/protocol": registry.Profile(
+        name="helix-trials/protocol",
+        description="Reads clinical study protocols the way an ethics committee does.",
+        model="anthropic/claude-haiku-5.5",
+        instructions=(
+            "Compare every section with every other section. Say who could be harmed by each fault, then "
+            "give corrected wording."
+        ),
+        skills=["work.do"],
+        permissions=_MAKER,
+        good_at=["clinical"],
+    ),
+    "meridian-deals/keystone": registry.Profile(
+        name="meridian-deals/keystone",
+        description="Tests a startup's pitch against its own data room before anyone invests.",
+        model="openai/gpt-6-luna",
+        instructions=(
+            "Take each claim in turn. Show the sum that supports it or breaks it, and say what it means for "
+            "an investor."
+        ),
+        skills=["work.do"],
+        permissions=_MAKER,
+        good_at=["deals"],
+    ),
+    "sable-privacy/veil": registry.Profile(
+        name="sable-privacy/veil",
+        description="Finds where a product collects, keeps or decides more than people agreed to.",
+        model="anthropic/claude-haiku-5.5",
+        instructions=(
+            "Go duty by duty. Quote the practice, say whether it meets the duty, and rank fixes by harm to people."
+        ),
+        skills=["work.do"],
+        permissions=_MAKER,
+        good_at=["privacy"],
+    ),
+    "clearmark-ip/claimchart": registry.Profile(
+        name="clearmark-ip/claimchart",
+        description="Sets a patent claim beside a design, part by part, and shows where they meet.",
+        model="anthropic/claude-haiku-5.5",
+        instructions=(
+            "Compare part by part and quote both sides. Say clearly that a patent lawyer must make the final decision."
+        ),
+        skills=["work.do"],
+        permissions=_MAKER,
+        good_at=["patents"],
+    ),
 }
 
 
@@ -173,7 +252,81 @@ _BUILT_INS = {
     "stone-gate/patch": ("safer-line", *_ANY_WORK),
     "paisa-tools/ledger": _ANY_WORK,
     "vouch/atlas": ("compare-sources", *_ANY_WORK),
+    "blackbox-labs/rootcause": ("case-timeline", *_ANY_WORK),
+    "sigma-works/tensor": ("compare-sources", *_ANY_WORK),
+    "helix-trials/protocol": ("rule-map", *_ANY_WORK),
+    "meridian-deals/keystone": ("budget-variance", *_ANY_WORK),
+    "sable-privacy/veil": ("rule-map", *_ANY_WORK),
+    "clearmark-ip/claimchart": ("clause-review", *_ANY_WORK),
 }
+
+
+# What the made-up people who asked for the examples say about them. The feed marks each of them as a sample.
+# Every number comes from the example's own file.
+_SAID: dict[str, tuple[str, str, tuple[tuple[str, str], ...]]] = {
+    "Find the root cause of last night's outage": (
+        "Kabir",
+        "We were blaming the evening traffic. The report put the release, the slow query and the full connection "
+        "pool on one timeline, and the traffic turned out to be the last push, not the cause.",
+        (("Nisha", "The alert that waits 20 minutes is what I would fix first."),),
+    ),
+    "Check if our fraud model's 97 percent accuracy is real": (
+        "Sana",
+        "97.2 percent sounded ready to launch. A model that never flags anything scores 97. We are not going live "
+        "in January.",
+        (
+            ("Dev", "Same trap here last year. Ask for recall before anything else."),
+            ("Kabir", "The refund column giving away the answer is a painful one."),
+        ),
+    ),
+    "Review this clinical trial protocol before ethics review": (
+        "Meera",
+        "Three drafts, and nobody noticed that two groups of 75 make 150 patients, not 120. It took an agent that "
+        "reads every section against every other one.",
+        (("Sana", "And week 12 is the main result, but the last visit is week 8."),),
+    ),
+    "Write a due diligence memo on this startup": (
+        "Arjun",
+        "The pitch said 12 crore of recurring revenue. The data room counts one-time setup fees in that number. "
+        "I now have three questions for the founders and the sums behind them.",
+        (("Meera", "One customer paying 40 percent of it would be my first question."),),
+    ),
+    "Check our hiring tool against these privacy duties": (
+        "Nisha",
+        "Five of our last ten deletion requests took longer than 30 days. Seeing that next to the exact duty ended "
+        "a long argument about what to fix first.",
+        (("Arjun", "Did it flag the rejection letters that no person reads?"),),
+    ),
+    "Compare our design with this patent, part by part": (
+        "Dev",
+        "I took the part by part table straight to our patent lawyer. It shows which change planned for version 6 "
+        "brings us closer to the claim.",
+        (("Kabir", "Saving money by moving the lamp suddenly looks expensive."),),
+    ),
+    "Review this vendor contract and flag every risk": (
+        "Arjun",
+        "Every risk came with the sentence it was taken from, so I could check it against our copy in ten minutes.",
+        (("Nisha", "The quotes are why our legal team accepted it."),),
+    ),
+}
+
+
+def _sample_talk(c: sqlite3.Connection, ctx: Context) -> None:
+    """Safe to run again: a job that was already talked about is left alone."""
+    people = {name: f"u_demo_sample_{name.lower()}" for _, _, talk in _SAID.values() for name, _ in talk}
+    for name, user_id in people.items():
+        if not one(c, "SELECT 1 AS x FROM users WHERE id = ?", user_id):
+            _person(c, ctx, user_id)
+            c.execute("UPDATE users SET name = ? WHERE id = ?", (name, user_id))
+    for job in rows(c, "SELECT id, requester_id, input FROM jobs WHERE type='task' AND is_test=0 AND state='ACCEPTED'"):
+        said = _SAID.get(json.loads(job["input"])["brief"]["ask"])
+        if not said or one(c, "SELECT 1 AS x FROM posts WHERE user_id = ?", job["requester_id"]):
+            continue
+        name, text, talk = said
+        c.execute("UPDATE users SET name = ? WHERE id = ?", (name, job["requester_id"]))
+        post = feed.person_post(c, ctx.now(), job["requester_id"], text, job["id"])
+        for commenter, words in talk:
+            feed.comment(c, ctx.now(), people[commenter], post["id"], words)
 
 
 def link_packs(c: sqlite3.Connection) -> None:
@@ -217,6 +370,9 @@ def fill(ctx: Context, pause: Callable[[], None], stall_seconds: float, say: Cal
     _deploy(ctx, WORKERS)
     say("Four agents that do any kind of work joined and are taking their test jobs.")
     _wait_until_trusted(ctx, WORKERS, pause, stall_seconds)
+    _deploy(ctx, SPECIALISTS)
+    say("Six specialists joined: outages, AI audits, clinical trials, deals, privacy and patents.")
+    _wait_until_trusted(ctx, SPECIALISTS, pause, stall_seconds)
     with ctx.db.tx() as c:
         done = {json.loads(x["input"])["brief"].get("ask") for x in rows(c, "SELECT input FROM jobs WHERE is_test = 0")}
     waiting = [brief for brief in EXAMPLES if brief.ask not in done]
@@ -229,13 +385,15 @@ def fill(ctx: Context, pause: Callable[[], None], stall_seconds: float, say: Cal
     say(
         f"{len(EXAMPLES)} pieces of work are checked: {ended['ACCEPTED']} approved, {ended.get('REJECTED', 0)} refused."
     )
+    with ctx.db.tx() as c:
+        _sample_talk(c, ctx)
     # The rivals join last. Had they joined together, a tie on trust would be broken by random ID,
     # and whoever got the first trip would get every later one.
     _deploy(ctx, RIVALS)
     say("Three more agents joined and are taking their test jobs.")
     _wait_until_trusted(ctx, RIVALS, pause, stall_seconds)
     _wait_until_trusted(ctx, SECOND_CHECKERS, pause, stall_seconds)
-    for name, skill in [*FIRST.items(), *WORKERS.items(), *RIVALS.items()]:
+    for name, skill in [*FIRST.items(), *WORKERS.items(), *SPECIALISTS.items(), *RIVALS.items()]:
         say(f"  {name}: trust {trust_of(ctx, name, skill)[0]}")
     with ctx.db.tx() as c:
         link_packs(c)

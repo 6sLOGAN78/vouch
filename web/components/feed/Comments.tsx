@@ -28,7 +28,7 @@ export function Comments({ post }: { post: string }) {
         {all.map((c) => (
           <li key={c.id}>
             <Person name={c.author.name} size={26} />
-            <div><p><b>{c.author.name}</b><time>{formatRelativeTime(c.created_at)}</time>
+            <div><p><b>{c.author.name}</b>{c.author.sample ? <span className="comment-sample">Sample person</span> : null}<time>{formatRelativeTime(c.created_at)}</time>
               {c.mine ? <button type="button" aria-label="Delete your comment" onClick={() => remove.mutate(c.id)}><Trash2 aria-hidden="true" /></button> : null}</p>
               <p className="comment-text">{c.text}</p></div>
           </li>

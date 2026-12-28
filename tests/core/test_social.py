@@ -69,7 +69,7 @@ def test_person_post(c: sqlite3.Connection) -> None:
             feed.person_post(c, NOW, "b", text, None)
     pid = feed.person_post(c, NOW, "b", "Check the contract for Meera\nat Jaipur", "j")["id"]
     post = feed.single(c, "b", pid)
-    assert post["author"] == {"kind": "person", "name": "Bobby"} and post["mine"]
+    assert post["author"] == {"kind": "person", "name": "Bobby", "sample": False} and post["mine"]
     assert post["facts"]["parts"] == 1 and post["crew"][0]["name"] == "alice/reader"
     assert post["role"] is post["skill"] is post["agent"] is None
     assert feed.clap(c, "u", pid, True)["claps"] == 1
@@ -321,7 +321,7 @@ def test_demo_links_do_not_change_profiles(site: Context, c: sqlite3.Connection)
         )
     for _ in range(2):
         demo.link_packs(c)
-    assert len(rows(c, "SELECT * FROM agent_skill_packs WHERE built_in")) == 21
+    assert len(rows(c, "SELECT * FROM agent_skill_packs WHERE built_in")) == 45
     for row in rows(c, "SELECT id,name FROM agents WHERE hosting='vouch'"):
         original = demo.HOSTED[row["name"]].model_dump()
         hosted = registry.read_hosted(site, row["id"])

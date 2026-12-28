@@ -157,7 +157,9 @@ def test_general_work_never_gets_permission_for_connected_apps(net: Net, crew: d
 
 def test_the_examples_are_valid_and_go_to_the_right_agents():
     fields = [task.field_of(b.ask) for b in EXAMPLES]
-    assert fields == ["legal", "security", "finance", "research", "compliance", "support", "planning"]
+    assert fields == ["legal", "security", "finance", "research", "compliance", "support", "planning"] + [
+        "engineering", "data", "clinical", "deals", "privacy", "patents",
+    ]  # fmt: skip
     assert all(is_example(task.Brief(**b.model_dump())) for b in EXAMPLES)
     assert not is_example(BRIEF)
 

@@ -65,7 +65,7 @@ function SideContent({ onToggle, toggleLabel, closing }: { onToggle: () => void;
   const pathname = usePathname() ?? "/";
   const { data: meta } = useMeta();
   const { data: user } = useMe();
-  const places = user?.role === "admin" ? [...PLACES, { href: "/monitoring/", label: "Monitoring", Icon: Activity, also: null }] : PLACES;
+  const places = user?.role === "admin" || user?.guest ? [...PLACES, { href: "/monitoring/", label: "Monitoring", Icon: Activity, also: null }] : PLACES;
   return (
     <>
       <div className="side-top">

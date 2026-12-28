@@ -19,6 +19,8 @@ export function takeAsk(): string {
 }
 
 const KINDS: [Tool, RegExp][] = [
+  ["plan", /outage|root cause|post-?mortem|downtime|incident/i],
+  ["money", /due diligence|startup/i],
   ["legal", /contract|legal|law|clause|agreement|nda|notice|court|lease|policy|privacy|gdpr|dpdp/i],
   ["code", /code|bug|api|script|python|java|security|login|server|sql|deploy/i],
   ["money", /budget|money|tax|cash|invoice|forecast|price|cost|loan|salary|expense|audit|account/i],

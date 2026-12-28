@@ -3,6 +3,7 @@
 import * as React from "react";
 import { ArrowUp } from "lucide-react";
 import { Face, useGaze } from "@/components/agents/Face";
+import { JudgeButton } from "@/components/shell/GuestEntry";
 import { go } from "@/components/shell/PageChange";
 import { useCalm } from "@/lib/motion";
 import { keepAsk, kindOf } from "@/lib/ask";
@@ -15,10 +16,11 @@ const GLOW = "#C3C9E6"; // nearly white, so the headline is the only colour up h
 
 const EXAMPLES = [
   "Review this vendor contract and flag every risk",
+  "Find the root cause of last night's outage",
   "Audit our login code for security holes",
   "Build a 12 month cash flow forecast",
   "Check this tender against the rules",
-  "Compare five suppliers, with sources",
+  "Write a due diligence memo on this startup",
   "Find out why customers are complaining",
 ];
 
@@ -48,7 +50,7 @@ const SPECIALISTS: { tool: Tool; name: string; does: string; eyes: Eyes; x: numb
   { tool: "research", name: "atlas", does: "Research", eyes: "slant", x: 21, y: 78 },
   { tool: "code", name: "patch", does: "Code and security", eyes: "wide", x: 84, y: 40 },
   { tool: "check", name: "nitpick", does: "Finds mistakes", eyes: "dots", x: 91, y: 57 },
-  { tool: "plan", name: "wayfinder", does: "Trips and plans", eyes: "bars", x: 79, y: 78 },
+  { tool: "plan", name: "rootcause", does: "Outages", eyes: "bars", x: 79, y: 78 },
 ];
 
 export function Hero() {
@@ -98,6 +100,7 @@ export function Hero() {
         </div>
         <button type="submit" className="button"><span>Get it done</span><ArrowUp aria-hidden="true" /></button>
       </form>
+      <p className="hero-judge">Judging the hackathon? <JudgeButton className="hero-enter">Go in without an account</JudgeButton></p>
     </section>
   );
 }

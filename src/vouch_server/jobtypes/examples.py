@@ -1,4 +1,4 @@
-"""Seven asks that anyone can try, also with recorded AI replies. All names, numbers and files are made up."""
+"""Thirteen asks that anyone can try, also with recorded AI replies. All names, numbers and files are made up."""
 
 from __future__ import annotations
 
@@ -104,6 +104,112 @@ The servers must be off for 8 hours to be moved.
 The movers work on Saturdays and Sundays. One weekend is enough for all desks.
 Helpers: Admin team (boxes, movers), IT team (internet, servers, desks setup), Team leads (tell their people)."""
 
+_OUTAGE = """TIMELINE OF 14 DECEMBER 2026
+21:40 Release 8.2 goes out. Its notes say: "The orders page now loads each customer's last 50 orders."
+21:52 Database connections in use: 46 of 100.
+22:05 The evening sale starts. Visitors rise from 900 to 2,700 a minute.
+22:09 Database connections in use: 100 of 100.
+22:10 Checkout errors rise from 0.2 percent to 38 percent.
+22:14 First customer message: "The payment page keeps spinning."
+22:31 The first alert reaches the engineer on call. The alert rule waits for 20 minutes of errors.
+22:36 The engineer restarts the checkout servers. Errors fall to 30 percent.
+22:41 Errors are back at 38 percent.
+22:58 Release 8.2 is rolled back.
+23:03 Database connections in use: 41 of 100. Checkout errors are back at 0.2 percent.
+DATABASE LOG
+Slowest query, 22:00 to 22:55: SELECT * FROM orders WHERE customer_id = ? ORDER BY created_at DESC LIMIT 50
+Average time: 1,900 ms. Rows read by each call: 4,100,000. Index used: none.
+The same query at 23:10, after the rollback: not seen.
+BUSINESS
+Orders that failed between 22:10 and 23:03: 1,240. Average order: ₹850."""
+
+_ACCURACY = """FRAUD MODEL, TEST REPORT
+Test set: 10,000 payments. 300 of them are fraud.
+The model flagged 100 payments. 60 of those were really fraud.
+Reported accuracy: 97.2 percent.
+HOW IT WAS BUILT
+Payments were split at random, 80 percent for training and 20 percent for testing.
+The same customers appear in both sets.
+Inputs: amount, hour, city, card age, days since the last payment, refund_issued.
+refund_issued is filled in by the support team after a fraud case is closed.
+The limit for flagging a payment was chosen on the test set.
+Training and test payments are both from January to June 2026.
+COSTS
+A missed fraud costs ₹9,000 on average. Checking one flagged payment costs ₹60.
+PLAN
+Go live on 11 January 2027 and block every flagged payment without asking a person."""
+
+_PROTOCOL = """STUDY PROTOCOL, DRAFT 3 (a made-up study)
+1. Aim: find out if tablet HX-12 lowers blood pressure more than a placebo after 12 weeks.
+2. Design: two groups, chosen at random. Neither patients nor doctors know who gets which tablet.
+3. Size: 75 patients in each group, 120 patients in total.
+4. Who can join: adults aged 18 to 65 with high blood pressure.
+5. Who cannot join: people with kidney disease.
+6. Visits: weeks 0, 4 and 8. Blood pressure is measured at each visit.
+7. Main result: the change in blood pressure from week 0 to week 12.
+8. Safety: serious side effects are reported to the sponsor within 7 days.
+9. Dose: 10 mg once a day. From week 4 the doctor may raise it to 20 mg.
+10. Consent: patients aged 16 and 17 sign together with a parent.
+11. Stopping: the study stops early if the sponsor decides so.
+12. Data: names and phone numbers are kept in the results file.
+RULES OF THE ETHICS COMMITTEE
+E1. Serious side effects reach the committee within 24 hours.
+E2. An independent safety board decides about stopping early.
+E3. Results files carry a code, never a name.
+E4. The protocol says whether pregnant people can join."""
+
+_DATA_ROOM = """CLAIMS IN THE PITCH
+P1. "₹12 crore of yearly recurring revenue."
+P2. "Over 200 paying customers."
+P3. "Customers almost never leave."
+P4. "18 months of runway."
+DATA ROOM, NOVEMBER 2026 (money in lakh rupees, 100 lakh = 1 crore)
+Monthly subscriptions: 62. One-time setup fees: 38. Total billed in the month: 100.
+Paying customers: 148. On a free trial: 61.
+Largest customer: 24.8 a month. The next four together: 12.4 a month.
+Customers on 1 January: 130. Of those, still paying now: 104.
+Cash in the bank: 540. Money spent each month: 105. Money received each month: 60.
+The largest customer's contract ends on 28 February 2027.
+The founders own 71 percent. An unsigned note promises 8 percent to a former co-founder."""
+
+_PRIVACY = """PRIVACY DUTIES (a made-up summary)
+D1. Tell people what you collect and why, before you collect it.
+D2. Ask for consent for each purpose on its own.
+D3. Collect only what the purpose needs.
+D4. Delete the data when the purpose is over.
+D5. Let people see, correct and delete their data within 30 days.
+D6. A person must be able to review any decision made only by a computer.
+D7. Report a leak to the regulator within 72 hours.
+HOW OUR HIRING TOOL WORKS
+The form asks for name, work history, date of birth, photo and marital status.
+One tick box says: "I agree to everything."
+The privacy page was last changed in 2023 and does not mention the scoring model.
+The model scores every applicant. Anyone below 60 gets a rejection letter with no person involved.
+Applications are kept with no end date. We hold 41,000 from people we did not hire.
+The last ten requests to delete data took 12, 45, 9, 60, 31, 20, 75, 14, 38 and 28 days.
+Leaks are reported to our legal team. There is no written time limit."""
+
+_PATENT = """PATENT, CLAIM 1 (made up)
+A bottle that cleans water, comprising:
+(a) a cap that holds an ultraviolet lamp;
+(b) a battery in the cap that is charged through a cable;
+(c) a sensor that switches the lamp off when the cap is opened;
+(d) a body made of steel.
+CLAIM 2
+The bottle of claim 1, where the lamp runs for 60 seconds.
+CLAIM 3
+The bottle of claim 1, where the sensor also measures how full the bottle is.
+OUR DESIGN, VERSION 5
+The ultraviolet lamp sits in the base of the bottle, not in the cap.
+The battery is in the base. It is charged through a cable.
+A switch in the cap turns the lamp off when the cap is opened.
+The body is steel with a glass window.
+The lamp runs for 90 seconds.
+A float shows how full the bottle is. It has no electronics.
+NOTES FROM THE TEAM
+In version 6 we may move the lamp to the cap, which saves ₹140 for each bottle.
+We plan to sell 20,000 bottles in the first year."""
+
 EXAMPLES: tuple[Brief, ...] = (
     Brief(
         ask="Review this vendor contract and flag every risk",
@@ -163,6 +269,60 @@ EXAMPLES: tuple[Brief, ...] = (
         ask="Plan an office move with no lost working days",
         needs=["Give every step a date", "Nobody loses a working day", "Say who does each step"],
         material=_MOVE,
+    ),
+    Brief(
+        ask="Find the root cause of last night's outage",
+        needs=[
+            "Give a timeline from the release to the recovery",
+            "Name the root cause and prove it with lines from the logs",
+            "Suggest three changes that stop it from happening again",
+        ],
+        material=_OUTAGE,
+    ),
+    Brief(
+        ask="Check if our fraud model's 97 percent accuracy is real",
+        needs=[
+            "Work out precision, recall and the accuracy of a model that never flags anything",
+            "Find every way the test flatters the model",
+            "Say whether to launch, with the money at stake",
+        ],
+        material=_ACCURACY,
+    ),
+    Brief(
+        ask="Review this clinical trial protocol before ethics review",
+        needs=[
+            "Find every place where the protocol contradicts itself",
+            "Check it against rules E1 to E4",
+            "Suggest corrected wording for each problem",
+        ],
+        material=_PROTOCOL,
+    ),
+    Brief(
+        ask="Write a due diligence memo on this startup",
+        needs=[
+            "Check claims P1 to P4 against the data room",
+            "Show the sums for runway, lost customers and the share of the largest customer",
+            "List the three questions to ask the founders first",
+        ],
+        material=_DATA_ROOM,
+    ),
+    Brief(
+        ask="Check our hiring tool against these privacy duties",
+        needs=[
+            "Go through every duty from D1 to D7",
+            "Quote the practice that breaks each one",
+            "Put the fixes in order, most urgent first",
+        ],
+        material=_PRIVACY,
+    ),
+    Brief(
+        ask="Compare our design with this patent, part by part",
+        needs=[
+            "Set each part of claim 1 beside our design",
+            "Say which parts differ and quote both sides",
+            "Say how the plan for version 6 changes the risk",
+        ],
+        material=_PATENT,
     ),
 )
 

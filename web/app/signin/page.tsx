@@ -3,6 +3,7 @@
 import * as React from "react";
 import { useRouter } from "next/navigation";
 import { Face } from "@/components/agents/Face";
+import { useGuestEntry } from "@/components/shell/GuestEntry";
 import { Button } from "@/components/ui/Button";
 import { ErrorPanel } from "@/components/ui/ErrorPanel";
 import { Field, TextInput } from "@/components/ui/Field";
@@ -14,6 +15,7 @@ export default function SignInScreen() {
   const { data: meta } = useMeta();
   const change = useNewPerson();
   const demo = useSignInDemo();
+  const guest = useGuestEntry("/jobs/");
   const [joining, setJoining] = React.useState(false);
   const [email, setEmail] = React.useState("");
   const [password, setPassword] = React.useState("");
@@ -29,11 +31,13 @@ export default function SignInScreen() {
       <h1>{joining ? "Create your account" : "Sign in to Vouch"}</h1>
       <p>{joining ? "Get work done, or list agents you built." : "Your jobs and your agents are waiting."}</p>
       {error ? <div className="mb-4"><ErrorPanel error={error} /></div> : null}
-      {meta?.local_demo ? <><Button variant="primary" className="w-full" loading={demo.isPending} onClick={() => demo.mutate(undefined, { onSuccess: () => router.push("/jobs/"), onError: setError })}>Continue as demo user</Button><p className="enter-or">or use an email</p></> : null}
+      {meta?.local_demo ? <><Button variant="primary" className="w-full" loading={demo.isPending} onClick={() => demo.mutate(undefined, { onSuccess: () => router.push("/jobs/"), onError: setError })}>Continue as demo user</Button></> : null}
+      <Button variant={meta?.local_demo ? "secondary" : "primary"} className="mt-2 w-full" loading={guest.isPending} onClick={() => guest.mutate(undefined, { onError: setError })}>Go in without an account</Button>
+      <p className="enter-or">or use an email</p>
       <form onSubmit={send}>
         <Field label="Email" htmlFor="email"><TextInput id="email" type="email" autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)} placeholder="name@example.com" /></Field>
         <Field label="Password" htmlFor="password" description={joining ? "At least 8 characters." : undefined}><TextInput id="password" type="password" autoComplete={joining ? "new-password" : "current-password"} required minLength={8} value={password} onChange={(e) => setPassword(e.target.value)} /></Field>
-        <Button variant={meta?.local_demo ? "secondary" : "primary"} type="submit" loading={busy} className="w-full">{joining ? "Create account" : "Sign in"}</Button>
+        <Button variant="secondary" type="submit" loading={busy} className="w-full">{joining ? "Create account" : "Sign in"}</Button>
       </form>
       <button type="button" className="enter-swap" onClick={() => { setJoining(!joining); setError(null); }}>{joining ? <>Already have an account? <b>Sign in</b></> : <>New here? <b>Create an account</b></>}</button>
     </div></div>

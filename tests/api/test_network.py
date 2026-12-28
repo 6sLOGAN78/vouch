@@ -253,7 +253,7 @@ def test_an_admin_can_lock_an_agent_its_owner_already_stopped(web: TestClient, s
 def test_any_work_runs_from_the_examples_without_live_ai(web: TestClient, sign_in: SignIn):
     asha = sign_in("asha")
     [first, *rest] = asha.get("/v1/meta").json()["examples"]
-    assert first["field"] == "legal" and len(rest) == 6
+    assert first["field"] == "legal" and len(rest) == 12
     brief = {k: first[k] for k in ("ask", "needs", "material")}
     job = asha.post("/v1/work", json={"brief": brief}).json()
     assert (job["type"], job["title"], job["plan"], job["work"]) == ("task", first["ask"], None, None)

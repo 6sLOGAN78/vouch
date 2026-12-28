@@ -23,6 +23,7 @@ from vouch_server.settings import SESSION_IDLE_SECONDS, is_loopback
 
 _COOKIE = "vouch_session"
 _DEMO = "demo@example.com"
+_GUEST = "@guest.invalid"  # .invalid can never be a real address
 _ABSOLUTE = 86400
 _HASHER = PasswordHasher(type=Type.ID, memory_cost=19456, time_cost=2, parallelism=1)
 _DUMMY = _HASHER.hash(secrets.token_bytes())
@@ -37,6 +38,7 @@ class User:
     role: str
     verified: bool
     owner: dict[str, object] | None = None
+    guest: bool = False
 
 
 def check_origin(request: Request) -> None:
@@ -74,7 +76,7 @@ def _user(c: Connection, user_id: str) -> User:
     owner = one(c, "SELECT id,name,verified FROM owners WHERE user_id=?", user_id)
     if owner:
         owner["verified"] = bool(owner["verified"])
-    return User(user_id, user["email"], user["role"], bool(user["verified"]), owner)
+    return User(user_id, user["email"], user["role"], bool(user["verified"]), owner, user["email"].endswith(_GUEST))
 
 
 def _unauthenticated() -> VouchError:
@@ -144,7 +146,7 @@ def signup(request: Request, response: Response, email: str, password: str) -> U
     hashed = _HASHER.hash(password)
     ctx = get_context(request)
     with ctx.db.tx() as c:
-        if email == _DEMO or one(c, "SELECT id FROM users WHERE email=?", email):
+        if email == _DEMO or email.endswith(_GUEST) or one(c, "SELECT id FROM users WHERE email=?", email):
             raise VouchError(409, "ACCOUNT_EXISTS", "Try signing in or use another email")
         user_id = new_id("usr")
         insert(c, "users", id=user_id, email=email, password_hash=hashed, created_at=ctx.now())
@@ -163,6 +165,32 @@ def demo(request: Request, response: Response) -> User:
         user_id = row["id"] if row else new_id("usr")
         if not row:
             insert(c, "users", id=user_id, email=_DEMO, role="admin", verified=1, created_at=ctx.now())
+        return _issue(c, request, response, user_id)
+
+
+def guest(request: Request, response: Response) -> User:
+    """A private account for one visitor, without an email or password.
+
+    It is never verified: only verified people raise an agent's trust, or anyone could make a hundred
+    guests and buy a reputation. It is never an admin either, so one visitor cannot stop the site for the rest.
+    """
+    check_origin(request)
+    address = request.client.host if request.client else "unknown"
+    rate_limit(request, ("guest:" + address,), 5)
+    ctx = get_context(request)
+    with ctx.db.tx() as c:
+        number = 100_000 + secrets.randbelow(900_000)
+        while one(c, "SELECT 1 AS x FROM users WHERE email=?", f"guest-{number}{_GUEST}"):
+            number = 100_000 + secrets.randbelow(900_000)
+        user_id = new_id("usr")
+        insert(
+            c,
+            "users",
+            id=user_id,
+            email=f"guest-{number}{_GUEST}",
+            name=f"Guest {number}",
+            created_at=ctx.now(),
+        )
         return _issue(c, request, response, user_id)
 
 

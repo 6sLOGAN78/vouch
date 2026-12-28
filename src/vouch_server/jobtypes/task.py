@@ -35,8 +35,18 @@ TITLES = {
     "DOUBTED": "One checker is not convinced",
 }
 
-Field_ = Literal["legal", "security", "finance", "research", "compliance", "support", "planning", "general"]
+Field_ = Literal[
+    "engineering", "data", "clinical", "deals", "privacy", "patents",
+    "legal", "security", "finance", "research", "compliance", "support", "planning", "general",
+]  # fmt: skip
 _FIELD_WORDS: tuple[tuple[Field_, str], ...] = (
+    # The narrow fields come first, so that "privacy duties" does not go to an agent that only knows contracts.
+    ("patents", r"patent|prior art|invention"),
+    ("clinical", r"clinical|trial protocol|patients?\b|ethics review"),
+    ("privacy", r"privacy|personal data|gdpr|dpdp"),
+    ("deals", r"due diligence|startup|data room|acquisition|term sheet"),
+    ("engineering", r"outage|root cause|post-?mortem|downtime|incident"),
+    ("data", r"accuracy|dataset|machine learning|a/b test"),
     ("compliance", r"tender|complian|regulat|certificat|checklist|against the rules"),
     ("security", r"secur|vulnerab|login|code|bug|script|api\b|python|server"),
     ("legal", r"contract|legal|law|clause|agreement|nda|lease|notice|policy|terms"),

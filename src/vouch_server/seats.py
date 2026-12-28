@@ -15,7 +15,7 @@ from vouch_server.db import dumps, insert, one, prune, rows
 from vouch_server.jobtypes import kinds
 from vouch_server.lead import end, replace
 from vouch_server.platform import logs
-from vouch_server.states import UNFINISHED, get, move, network_stopped, say
+from vouch_server.states import UNFINISHED, get, move, network_stopped, say, stop_flag
 
 SYSTEM_USER = "u_vouch"
 
@@ -369,18 +369,25 @@ def resume_agent(c: sqlite3.Connection, ctx: Context, agent_id: str, by: str) ->
     events.record(c, ctx.now(), "agent_resumed", by, None, agent_id=agent_id)
 
 
-def stop_everything(c: sqlite3.Connection, ctx: Context, by: str) -> int:
-    c.execute("INSERT OR REPLACE INTO flags (name, value) VALUES ('stopped', '1')")
+def stop_everything(c: sqlite3.Connection, ctx: Context, by: str, user_id: str = "") -> int:
+    """With a user_id, only that person's work stops and only they are refused new work."""
+    c.execute("INSERT OR REPLACE INTO flags (name, value) VALUES (?, '1')", (stop_flag(user_id),))
     open_jobs = rows(
-        c, "SELECT id FROM jobs WHERE state IN ('CREATED','MATCHING','WORKING','CHECKING','AWAITING_HUMAN')"
+        c,
+        """SELECT id FROM jobs WHERE state IN ('CREATED','MATCHING','WORKING','CHECKING','AWAITING_HUMAN')
+           AND (? = '' OR requester_id = ?)""",
+        user_id,
+        user_id,
     )
+    what = "You stopped all your work" if user_id else "The whole network was stopped"
     for x in open_jobs:
-        end(c, ctx, get(c, x["id"]), "STOPPED", "The whole network was stopped. No certificate was made.")
-    events.record(c, ctx.now(), "network_stopped", by, None, jobs=len(open_jobs))
-    logs.log("network_stopped", level="warning", jobs=len(open_jobs))
+        end(c, ctx, get(c, x["id"]), "STOPPED", f"{what}. No certificate was made.")
+    event = "own_work_stopped" if user_id else "network_stopped"
+    events.record(c, ctx.now(), event, by, None, jobs=len(open_jobs))
+    logs.log(event, level="info" if user_id else "warning", jobs=len(open_jobs))
     return len(open_jobs)
 
 
-def resume_everything(c: sqlite3.Connection, ctx: Context, by: str) -> None:
-    c.execute("DELETE FROM flags WHERE name = 'stopped'")
-    events.record(c, ctx.now(), "network_resumed", by)
+def resume_everything(c: sqlite3.Connection, ctx: Context, by: str, user_id: str = "") -> None:
+    c.execute("DELETE FROM flags WHERE name = ?", (stop_flag(user_id),))
+    events.record(c, ctx.now(), "own_work_resumed" if user_id else "network_resumed", by)

@@ -52,7 +52,7 @@ class JudgeCard(trip.Strict):
 def create(
     c: sqlite3.Connection, ctx: Context, user_id: str, brief: Any, challenge: str | None = None, type_: str = "trip"
 ) -> dict[str, Any]:
-    refuse_if_stopped(c)
+    refuse_if_stopped(c, user_id)
     now, job_id = ctx.now(), new_id("job")
     logs.bind(job_id=job_id)
     edit: dict[str, Any] | None = (
@@ -554,7 +554,7 @@ def _waiting(job: dict[str, Any]) -> list[dict[str, Any]]:
 
 
 def request_fix(c: sqlite3.Connection, ctx: Context, job: dict[str, Any]) -> None:
-    refuse_if_stopped(c)
+    refuse_if_stopped(c, job["requester_id"])
     if not _waiting(job):
         raise VouchError(409, "NOTHING_TO_FIX", "There is no open problem to fix")
     now, maker = ctx.now(), _last_agent(c, job, "maker")
@@ -619,7 +619,7 @@ def reject(c: sqlite3.Connection, ctx: Context, job: dict[str, Any]) -> None:
 
 def sabotage(c: sqlite3.Connection, ctx: Context, parent: dict[str, Any], edit: str, text: str) -> dict[str, Any]:
     """ "Try to fool us": copy a finished plan, damage it, and let the network look for the damage."""
-    refuse_if_stopped(c)
+    refuse_if_stopped(c, parent["requester_id"])
     if parent["type"] != "trip":
         raise VouchError(409, "NOT_READY", "Only a trip can be changed on purpose")
     if parent["plan"] is None or parent["state"] not in ("AWAITING_HUMAN", "ACCEPTED", "DONE"):

@@ -76,7 +76,7 @@ export function AccountMenu({ user, meta }: { user: User | null | undefined; met
       }
     >
       <div className="px-2.5 py-2 border-b border-edge">
-        <p className="type-small font-medium text-ink truncate">{user.email}</p>
+        <p className="type-small font-medium text-ink truncate">{user.guest ? "Your own guest account" : user.email}</p>
         <div className="mt-1 flex flex-wrap items-center gap-2 type-caption text-ink-soft">
           {user.role === "admin" ? (
             <span className="inline-flex items-center gap-1 text-accent-text font-medium">
@@ -84,7 +84,7 @@ export function AccountMenu({ user, meta }: { user: User | null | undefined; met
               Admin
             </span>
           ) : (
-            <span>Member</span>
+            <span>{user.guest ? "No email or password. It ends when you sign out." : "Member"}</span>
           )}
           {user.owner ? <span>Owner: {user.owner.name}</span> : null}
         </div>

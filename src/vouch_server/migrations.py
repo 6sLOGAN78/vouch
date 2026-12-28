@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import re
 import sqlite3
 
 from vouch_server.settings import BadSetup
@@ -290,7 +291,21 @@ def _social(c: sqlite3.Connection) -> None:
     c.execute("INSERT INTO outbox(item,id) SELECT 'post',id FROM posts WHERE text IS NOT NULL")
 
 
-MIGRATIONS = (_base, _feed, _traces, _social)
+def _more_fields(c: sqlite3.Connection) -> None:
+    """Six more fields of work. Dropping a table also drops its indexes and triggers, so they are made again."""
+    listed = "SELECT sql FROM sqlite_master WHERE tbl_name='posts' AND sql IS NOT NULL AND type"
+    table = c.execute(f"{listed}='table'").fetchone()[0]
+    rest = [r[0] for r in c.execute(f"{listed} IN ('index','trigger')")]
+    wider = "'engineering','data','clinical','deals','privacy','patents','general','travel'"
+    c.execute(re.sub(r'^CREATE TABLE "?posts"?', "CREATE TABLE new_posts", table).replace("'general','travel'", wider))
+    c.execute("INSERT INTO new_posts SELECT * FROM posts")
+    c.execute("DROP TABLE posts")
+    c.execute("ALTER TABLE new_posts RENAME TO posts")
+    for sql in rest:
+        c.execute(sql)
+
+
+MIGRATIONS = (_base, _feed, _traces, _social, _more_fields)
 
 
 def migrate(c: sqlite3.Connection) -> None:

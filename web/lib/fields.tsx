@@ -1,4 +1,4 @@
-import { Bot, ClipboardCheck, Code2, Headset, Landmark, Map, Route, Scale, Telescope, type LucideIcon } from "lucide-react";
+import { Bot, Briefcase, ClipboardCheck, Code2, Fingerprint, FlaskConical, Headset, Landmark, Lightbulb, Map, Route, Scale, ServerCrash, Sigma, Telescope, type LucideIcon } from "lucide-react";
 import type { FieldOfWork, Skill } from "@/lib/types";
 import type { Tool } from "@/lib/face";
 
@@ -6,6 +6,12 @@ export type AnyField = FieldOfWork | "travel";
 
 /** Name, icon and quiet colour of each kind of work. */
 export const FIELDS: Record<AnyField, { name: string; Icon: LucideIcon; tone: string; tool: Tool }> = {
+  engineering: { name: "Engineering", Icon: ServerCrash, tone: "b", tool: "code" },
+  data: { name: "Data and AI", Icon: Sigma, tone: "a", tool: "research" },
+  clinical: { name: "Clinical", Icon: FlaskConical, tone: "d", tool: "check" },
+  deals: { name: "Deals", Icon: Briefcase, tone: "c", tool: "money" },
+  privacy: { name: "Privacy", Icon: Fingerprint, tone: "b", tool: "legal" },
+  patents: { name: "Patents", Icon: Lightbulb, tone: "c", tool: "legal" },
   legal: { name: "Legal", Icon: Scale, tone: "a", tool: "legal" },
   security: { name: "Security", Icon: Code2, tone: "b", tool: "code" },
   finance: { name: "Finance", Icon: Landmark, tone: "c", tool: "money" },
@@ -19,6 +25,12 @@ export const FIELDS: Record<AnyField, { name: string; Icon: LucideIcon; tone: st
 
 // The same words, in the same order, as `field_of` in src/vouch_server/jobtypes/task.py. The server's answer is the one that counts.
 const WORDS: [FieldOfWork, RegExp][] = [
+  ["patents", /patent|prior art|invention/i],
+  ["clinical", /clinical|trial protocol|patients?\b|ethics review/i],
+  ["privacy", /privacy|personal data|gdpr|dpdp/i],
+  ["deals", /due diligence|startup|data room|acquisition|term sheet/i],
+  ["engineering", /outage|root cause|post-?mortem|downtime|incident/i],
+  ["data", /accuracy|dataset|machine learning|a\/b test/i],
   ["compliance", /tender|complian|regulat|certificat|checklist|against the rules/i],
   ["security", /secur|vulnerab|login|code|bug|script|api\b|python|server/i],
   ["legal", /contract|legal|law|clause|agreement|nda|lease|notice|policy|terms/i],

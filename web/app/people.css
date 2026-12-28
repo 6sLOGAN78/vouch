@@ -75,3 +75,14 @@ small.signed { display: inline; color: var(--ink-soft); font-size: 0.86em; font-
 /* Sign in */
 .enter { display: grid; place-items: center; min-height: 100%; padding: 40px 20px; background: radial-gradient(60% 46% at 50% 0, rgba(120, 132, 214, 0.1), transparent); } .enter > div { width: min(100%, 372px); } .enter-faces { display: flex; justify-content: center; margin-bottom: 22px; } .enter-faces svg + svg { margin-left: -10px; } .enter h1 { font-size: 1.25rem; font-weight: 590; letter-spacing: -0.022em; text-align: center; } .enter h1 + p { margin: 6px 0 26px; color: var(--ink-soft); text-align: center; } .enter form { display: grid; gap: 15px; } .enter-or { display: flex; align-items: center; gap: 12px; margin: 20px 0; color: #7C818B; font-size: 0.75rem; } .enter-or::before, .enter-or::after { content: ""; flex: 1; height: 1px; background: rgba(255, 255, 255, 0.09); } .enter-swap { display: block; margin: 22px auto 0; min-height: 32px; color: var(--ink-soft); font-size: 0.8125rem; cursor: pointer; } .enter-swap b { color: var(--accent-text); font-weight: 510; }
 @media (max-width: 600px) { .attack-top { grid-template-columns: 20px minmax(0, 1fr); } .attack-top > button { grid-column: 2; justify-self: start; margin-top: 12px; } .report { padding-left: 0; } .report-steps li { grid-template-columns: 17px minmax(0, 1fr); } .report-steps li > span { grid-column: 2; } .traffic > div { gap: 1px; } }
+
+/* For the hackathon: the way in, and what to try */
+.tour-in { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 24px; margin-bottom: 28px; padding: 16px 18px; border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 10px; background: rgba(255, 255, 255, 0.03); }
+.tour-in p { flex: 1 1 260px; color: var(--ink-soft); font-size: 0.875rem; line-height: 1.5; } .tour-in b { color: var(--ink); font-weight: 510; }
+.tour h2, .tour-title { font-size: 0.9375rem; font-weight: 510; color: var(--ink); } .tour-title { margin: 40px 0 12px; }
+.tour ul { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 28px; margin-top: 10px; }
+.tour li > * { display: grid; grid-template-columns: 18px minmax(0, 1fr) 16px; gap: 12px; height: 100%; padding: 13px 0; border-top: 1px solid rgba(255, 255, 255, 0.07); color: var(--ink-soft); }
+.tour svg { width: 16px; height: 16px; margin-top: 2px; } .tour li span { font-size: 0.8125rem; line-height: 1.5; } .tour li b { display: block; color: var(--ink); font-size: 0.875rem; font-weight: 510; }
+.tour a > svg:last-child { opacity: 0.5; transition: transform 160ms var(--ease-out), opacity 160ms; }
+@media (hover: hover) { .tour a:hover > svg:last-child { opacity: 1; transform: translateX(3px); } }
+@media (max-width: 700px) { .tour ul { grid-template-columns: minmax(0, 1fr); } }

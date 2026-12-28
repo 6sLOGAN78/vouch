@@ -35,3 +35,5 @@
 @media (hover: none) { .post footer button, .follow, .comments li button, .comments form button { min-width: 44px; min-height: 44px; } }
 @media (max-width: 1180px) { .feed { grid-template-columns: minmax(0, 1fr); } }
 @media (max-width: 600px) { .feed-main { width: calc(100% - 32px); padding-top: 18px; } .post { gap: 11px; } .record-crew { display: none; } }
+
+.comment-sample { margin-left: 6px; color: var(--ink-soft); font-size: 0.75rem; }

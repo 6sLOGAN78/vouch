@@ -189,6 +189,7 @@ export const api = {
   signIn: (body: { email: string; password: string }) =>
     request<User>("/v1/auth/signin", { method: "POST", body }),
   signInDemo: () => request<User>("/v1/auth/demo", { method: "POST" }),
+  signInGuest: () => request<User>("/v1/auth/guest", { method: "POST" }),
   signOut: () => request<void>("/v1/auth/signout", { method: "POST" }),
   createOwner: (body: { name: string }) =>
     request<{ owner: NonNullable<User["owner"]>; token: string }>("/v1/owners", {

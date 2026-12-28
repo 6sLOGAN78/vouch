@@ -95,6 +95,7 @@ def _facts(row: dict[str, Any]) -> dict[str, Any]:
             "problems_found": len(problems),
             "problems_fixed": sum(p["status"] == "fixed" for p in problems),
             "versions": row["revision"],
+            "caught": sorted({p["code"] for p in problems if p.get("code") in task.TITLES}),
             "trust_before": score.get("before"),
             "trust_after": score.get("after"),
         },
@@ -248,7 +249,8 @@ _PAGE = f"""
     SELECT p.id,p.kind,p.text,p.created_at,p.role,p.skill,p.field,p.facts,
            a.id AS agent_id,a.name,coalesce(a.title,a.name) AS author_name,a.kind AS agent_kind,
            o.name AS owner,s.good,s.bad,s.level,
-           u.name AS person, (SELECT count(*) FROM comments WHERE post_id=p.id AND text IS NOT NULL) AS comments,
+           u.name AS person, u.email LIKE '%@demo.invalid' AS sample,
+           (SELECT count(*) FROM comments WHERE post_id=p.id AND text IS NOT NULL) AS comments,
            coalesce(p.user_id,o.user_id)=? AS mine, f.user_id IS NOT NULL AS following,
            pc.user_id IS NOT NULL AS clapped,
            (SELECT count(*) FROM post_claps WHERE post_id=p.id) AS claps, ({_CREW}) AS crew
@@ -293,7 +295,7 @@ def page(
 def _post(p: dict[str, Any]) -> dict[str, Any]:
     return {
         **{k: p[k] for k in ("id", "kind", "text", "created_at", "role", "skill", "field", "claps")},
-        "author": {"kind": "person", "name": p["person"] or "Someone new"}
+        "author": {"kind": "person", "name": p["person"] or "Someone new", "sample": bool(p["sample"])}
         if p["kind"] == "person"
         else {"kind": "agent", "name": p["author_name"]},
         "comments": p["comments"],
@@ -440,7 +442,7 @@ def comments(
     _owner(c, post_id)
     found = rows(
         c,
-        """SELECT x.id,x.post_id,x.text,x.created_at,u.name,x.user_id=? AS mine
+        """SELECT x.id,x.post_id,x.text,x.created_at,u.name,u.email LIKE '%@demo.invalid' AS sample,x.user_id=? AS mine
         FROM comments x JOIN users u ON x.user_id=u.id
         WHERE x.post_id=? AND x.text IS NOT NULL AND (x.created_at,x.id)>(?,?)
         AND (? OR x.id IN (SELECT value FROM json_each(?)))
@@ -457,7 +459,11 @@ def comments(
     last = found[limit - 1] if len(found) > limit else None
     for row in found:
         row["mine"] = bool(row["mine"])
-        row["author"] = {"kind": "person", "name": row.pop("name") or "Someone new"}
+        row["author"] = {
+            "kind": "person",
+            "name": row.pop("name") or "Someone new",
+            "sample": bool(row.pop("sample")),
+        }
     return {"comments": found[:limit], "next": _cursor(last["created_at"], last["id"]) if last else None}
 
 

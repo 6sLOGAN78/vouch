@@ -83,7 +83,7 @@ def test_the_first_run_earns_every_trust_number(tmp_path: Path, monkeypatch: pyt
     said: list[str] = []
     demo.fill(ctx, pause, 5, said.append)
 
-    # In the recordings the checkers still found something missing in two of the seven, so those two were refused.
+    # In the recordings the checkers still found something missing in two of the thirteen, so those two were refused.
     approved = 5 if recorded else 7
     everyone = {**demo.FIRST, **demo.RIVALS}
     trust = {name: demo.trust_of(ctx, name, skill) for name, skill in everyone.items()}
@@ -302,7 +302,9 @@ def test_a_public_address_turns_off_sign_in_without_a_password(tmp_path: Path, m
         new = {"email": "visitor@example.com", "password": "made-up-words"}
         joined = web.post("/v1/auth/signup", headers=own, json=new)
         assert joined.is_success and "secure" in joined.headers["set-cookie"].lower()
-        assert web.post("/v1/stop-all", headers=own).status_code == 403
+        # Not the network: only their own work, of which there is none.
+        assert web.post("/v1/stop-all", headers=own).json() == {"stopped": 0}
+        assert web.get("/v1/meta").json()["stopped"] is False
 
 
 @pytest.mark.parametrize("url", ["http://vouch.example", "https://vouch.example/path", "https://localhost", "vouch"])

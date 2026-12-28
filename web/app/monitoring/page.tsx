@@ -31,7 +31,7 @@ const Facts = ({ title, rows }: { title: string; rows: [string, string | number]
 
 export default function MonitoringScreen() {
   const { data: user, isLoading } = useMe();
-  const admin = user?.role === "admin";
+  const admin = user?.role === "admin" || Boolean(user?.guest); // guests may look, and change nothing
   const { data: m, error, refetch } = useMonitoring(admin);
   if (!isLoading && !admin) return <div className="wide"><Empty title="Only admins can see this page" description="It shows the health of the whole network." /></div>;
   return (

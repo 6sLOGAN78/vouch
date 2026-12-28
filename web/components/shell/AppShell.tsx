@@ -66,15 +66,15 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           <CommandBar />
           <div className="bar-end">
             {meta ? <span className="bar-mode" data-live={meta.mode === "live" ? "" : undefined}>{meta.mode_label}</span> : null}
-            {isAdmin ? <StopAllControl stopped={Boolean(meta?.stopped)} /> : null}
+            {user ? <StopAllControl admin={isAdmin} stopped={Boolean(isAdmin ? meta?.stopped : meta?.stopped_by_you)} /> : null}
             <NotificationsPopover enabled={Boolean(user)} />
           </div>
         </header>
-        {meta?.stopped ? (
+        {meta?.stopped || meta?.stopped_by_you ? (
           <div role="status" className="stopped">
             <OctagonX aria-hidden="true" />
-            <p>All work is stopped. New jobs and results are refused until an admin starts the network again.</p>
-            {isAdmin ? <Button variant="secondary" size="sm" loading={resumeAll.isPending} onClick={() => resumeAll.mutate()}>Resume</Button> : null}
+            <p>{meta.stopped ? "All work is stopped. New jobs and results are refused until an admin starts the network again." : "You stopped all your work. Nothing new starts for you until you press Resume."}</p>
+            {isAdmin || !meta.stopped ? <Button variant="secondary" size="sm" loading={resumeAll.isPending} onClick={() => resumeAll.mutate()}>Resume</Button> : null}
           </div>
         ) : null}
         <main ref={page} id="main-content" tabIndex={0} className="shell-main">{ready ? children : null}</main>
