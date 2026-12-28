@@ -19,7 +19,7 @@ from vouch_server.jobs.seats import brief_of, stop_agent
 from vouch_server.jobs.states import get, move, refuse_if_stopped, say
 from vouch_server.jobs.types import kinds, trip
 from vouch_server.platform import logs, metrics
-from vouch_server.platform.notifications import notify
+from vouch_server.platform.notifications import finished, notify
 from vouch_server.trust import score as trust
 from vouch_server.trust.challenge import EDITS, apply_edit
 
@@ -487,6 +487,8 @@ def _conclude(c: sqlite3.Connection, ctx: Context, job: dict[str, Any], brief: A
         f"/job/?id={job['id']}",
         f"review:{job['id']}:{job['revision']}",
         needs_you=True,
+        ctx=ctx,
+        job_id=job["id"],
     )
 
 
@@ -632,6 +634,7 @@ def accept(c: sqlite3.Connection, ctx: Context, job: dict[str, Any]) -> None:
     )
     c.execute("UPDATE jobs SET certificate = ? WHERE id = ?", (dumps(cert), job["id"]))
     move(c, now, job, "ACCEPTED")
+    finished(c, ctx, job)
     billing.charge_hold(c, now, job["id"])
     say(c, now, job, "accepted", "You", f"You accepted version {job['revision']}: {kind.headline(job['plan'])}.", "you")
 
@@ -640,6 +643,7 @@ def reject(c: sqlite3.Connection, ctx: Context, job: dict[str, Any]) -> None:
     _waiting(job)
     now = ctx.now()
     move(c, now, job, "REJECTED")
+    finished(c, ctx, job)
     gateway.revoke_job(c, job["id"], now)
     billing.release_hold(c, now, job["id"], "Job rejected")
     say(

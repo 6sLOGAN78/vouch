@@ -499,6 +499,8 @@ def create_from_gateway(
         "/job?" + urlencode({"id": job_id}),
         pa_id,
         True,
+        ctx=ctx,
+        job_id=job_id,
     )
     events.record(
         c,

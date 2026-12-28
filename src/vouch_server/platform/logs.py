@@ -1,20 +1,24 @@
 """Structured application logs. Never stringify arbitrary objects or exceptions."""
 
-import json
 import logging
 import re
 import sys
 import traceback
 import unicodedata
 from contextvars import ContextVar, Token
-from datetime import UTC, datetime
+from itertools import count
 from logging.handlers import RotatingFileHandler
 from typing import Any
 from urllib.parse import unquote
 
+import structlog
+from structlog.typing import EventDict
+
 from vouch_server.core.settings import LOG_LEVELS, BadSetup, Settings
 
 _minimum = 1
+_sample_every = Settings.log_sample_every
+_polls = {path: count() for path in ("/v1/jobs/claim", "/v1/jobs/{job_id}", "/v1/notifications")}
 _file: RotatingFileHandler | None = None
 _context: ContextVar[dict[str, Any] | None] = ContextVar("log_fields", default=None)
 _PRIVATE = re.compile(
@@ -24,7 +28,8 @@ _PRIVATE = re.compile(
     re.I,
 )
 _SECRET = re.compile(
-    r"sk-[\w-]+|(?:sk|pk|rk)_(?:test|live)_\w+|whsec_\w+|vouch_owner_|(?:bearer|basic)\s+\S+|@[^\s@]+|-----BEGIN .*KEY|"
+    r"sk-[\w-]+|(?:sk|pk|rk)_(?:test|live)_\w+|whsec_\w+|\bre_[\w-]{8,}|vouch_owner_|"
+    r"(?:bearer|basic)\s+\S+|@[^\s@]+|-----BEGIN .*KEY|"
     r"(?:cookie|pass(?:word|wd)?|pwd|token|secret|api[\s_-]?key|authorization|session|prompt|signature)"
     r"""['"]?\s*[:=]|\b[\w.-]+=\S+|[a-z0-9+/_=-]{28,}""",
     re.I,
@@ -63,9 +68,14 @@ class _Uvicorn(logging.Handler):
 
 
 def configure(
-    level: str, path: str | None = None, max_bytes: int = Settings.log_max_bytes, backups: int = Settings.log_backups
+    level: str,
+    path: str | None = None,
+    max_bytes: int = Settings.log_max_bytes,
+    backups: int = Settings.log_backups,
+    *,
+    sample_every: int = Settings.log_sample_every,
 ) -> None:
-    global _minimum, _file
+    global _minimum, _file, _sample_every
     # The attack lab builds its private app inside a request. It must not redirect the server's logs.
     if request_id() and path is None and _file is not None:
         return
@@ -77,6 +87,8 @@ def configure(
         _file.close()
     _file = handler
     _minimum = LOG_LEVELS.index(level.lower())
+    _sample_every = sample_every
+    _polls.update({path: count() for path in _polls})
     for name in ("uvicorn", "uvicorn.error", "uvicorn.asgi", "uvicorn.access"):
         logger = logging.getLogger(name)
         logger.handlers = [] if name == "uvicorn.access" else [_Uvicorn()]
@@ -127,19 +139,52 @@ def _safe(value: Any) -> Any:
     return _MASK
 
 
+def _filter(logger: object, level: str, data: EventDict) -> EventDict:
+    if LOG_LEVELS.index(level) < _minimum:
+        raise structlog.DropEvent
+    data = {**(_context.get() or {}), **data}
+    # Only sample ordinary successful polling. A claim that found work is never noise.
+    if level == "info" and data["event"] == "http_request" and data.get("status") == 200:
+        route = data.get("route")
+        found_work = route == "/v1/jobs/claim" and "job_id" in data
+        if route in _polls and not found_work and next(_polls[route]) % _sample_every:
+            raise structlog.DropEvent
+    return data
+
+
+def _redact(logger: object, level: str, data: EventDict) -> EventDict:
+    for name, prefix in (("job_id", "job"), ("agent_id", "ag")):
+        value = data.get(name)
+        if not isinstance(value, str) or not re.fullmatch(prefix + r"_[0-9a-f]{1,16}", value):
+            data.pop(name, None)
+    entry: EventDict = _safe(data)
+    rid = request_id()
+    entry["request_id"] = rid if isinstance(rid, str) and safe_request_id(rid) else None
+    return entry
+
+
+_logger = structlog.wrap_logger(
+    structlog.ReturnLogger(),
+    wrapper_class=structlog.BoundLogger,
+    processors=[
+        _filter,
+        _redact,
+        structlog.processors.add_log_level,
+        structlog.processors.TimeStamper(fmt="iso", utc=True, key="ts"),
+        structlog.processors.JSONRenderer(allow_nan=False),
+    ],
+    cache_logger_on_first_use=True,
+)
+
+
 def log(event: str, level: str = "info", **fields: Any) -> None:
     try:
         level = level.lower()
-        if LOG_LEVELS.index(level) < _minimum:
+        if level not in LOG_LEVELS:
             return
-        data = {**(_context.get() or {}), **fields}
-        for name, prefix in (("job_id", "job"), ("agent_id", "ag")):
-            if name in data and not re.fullmatch(prefix + r"_[0-9a-f]{1,16}", data[name]):
-                del data[name]
-        entry = _safe(data)
-        rid = request_id()
-        entry.update(ts=datetime.now(UTC).isoformat(), level=level, event=_safe(event), request_id=rid)
-        line = json.dumps(entry, allow_nan=False)
+        line = getattr(_logger, level)(event, **fields)
+        if line is None:
+            return
         if _file:
             _file.handle(logging.makeLogRecord({"msg": line}))
         else:

@@ -2,8 +2,10 @@
 
 from __future__ import annotations
 
+import base64
 import math
 import os
+import re
 from collections.abc import Mapping
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -37,6 +39,12 @@ SERVER_OPTIONS = (
     "STRIPE_SECRET_KEY",
     "STRIPE_WEBHOOK_SECRET",
     "STRIPE_PUBLISHABLE_KEY",
+    "RESEND_API_KEY",
+    "RESEND_WEBHOOK_SECRET",
+    "VOUCH_MAIL_FROM",
+    "VOUCH_MAIL_DAILY_LIMIT",
+    "VOUCH_BACKUP_KEEP",
+    "VOUCH_LOG_SAMPLE_EVERY",
 )
 
 
@@ -102,6 +110,12 @@ class Settings:
     log_file: str | None = None
     log_max_bytes: int = 5 * 1024 * 1024
     log_backups: int = 3
+    log_sample_every: int = 10
+    backup_keep: int = 7
+    resend_api_key: str = field(default="", repr=False)
+    resend_webhook_secret: str = field(default="", repr=False)
+    mail_from: str = field(default="", repr=False)
+    mail_daily_limit: int = 10
     allowed_origins: tuple[str, ...] = ("http://127.0.0.1:8000", "http://localhost:8000")
     web_dir: str = str(ROOT / "web" / "out")
     recordings_dir: str = str(ROOT / "recordings")
@@ -126,6 +140,10 @@ class Settings:
     match: MatchRules = field(default_factory=MatchRules)
     job: JobRules = field(default_factory=JobRules)
     model: ModelRules = field(default_factory=ModelRules)
+
+    @property
+    def mail_enabled(self) -> bool:
+        return bool(self.resend_api_key.strip() and self.mail_from.strip())
 
     @property
     def google_enabled(self) -> bool:
@@ -169,6 +187,13 @@ class Settings:
             raise BadSetup("VOUCH_LOG_MAX_BYTES must be a positive integer")
         if type(self.log_backups) is not int or not 1 <= self.log_backups <= 10:
             raise BadSetup("VOUCH_LOG_BACKUPS must be between 1 and 10")
+        for name, value in (
+            ("VOUCH_LOG_SAMPLE_EVERY", self.log_sample_every),
+            ("VOUCH_BACKUP_KEEP", self.backup_keep),
+            ("VOUCH_MAIL_DAILY_LIMIT", self.mail_daily_limit),
+        ):
+            if type(value) is not int or value < 1:
+                raise BadSetup(f"{name} must be a positive integer")
         if (server or self.secret_key) and not self.secret_key.strip():
             raise BadSetup("VOUCH_SECRET_KEY is required for the web server")
         if type(self.local_demo) is not bool:
@@ -185,6 +210,19 @@ class Settings:
             raise BadSetup("VOUCH_ALLOWED_ORIGINS needs HTTP or HTTPS origins without paths or credentials")
         if self.google_enabled:
             check_endpoint("The Google return address", self.allowed_origins[0])
+        if self.mail_enabled:
+            check_endpoint("The mail link address", self.allowed_origins[0])
+            if not re.fullmatch(r"(?:[\w .-]+ <[\w.+-]+@[\w.-]+\.\w+>|[\w.+-]+@[\w.-]+\.\w+)", self.mail_from):
+                raise BadSetup("VOUCH_MAIL_FROM needs a sender address, optionally with a name")
+            if not re.fullmatch(r"[!-~]+", self.resend_api_key):
+                raise BadSetup("RESEND_API_KEY must not contain spaces or control characters")
+            if self.resend_webhook_secret:
+                try:
+                    prefix, _, key = self.resend_webhook_secret.partition("_")
+                    if prefix != "whsec" or not base64.b64decode(key, validate=True):
+                        raise ValueError
+                except ValueError:
+                    raise BadSetup("RESEND_WEBHOOK_SECRET needs a valid whsec_ signing secret") from None
         if self.local_demo and not all(is_loopback(o) for o in self.allowed_origins):
             raise BadSetup("VOUCH_LOCAL_DEMO signs people in without a password, so every origin must be this computer")
         if not 0 <= self.replay_pause_seconds <= 10:
@@ -342,6 +380,16 @@ def load_settings(*, env: Mapping[str, str] | None = None, **overrides: object) 
         "stripe_secret_key": env.get("STRIPE_SECRET_KEY", "").strip(),
         "stripe_webhook_secret": env.get("STRIPE_WEBHOOK_SECRET", "").strip(),
         "stripe_publishable_key": env.get("STRIPE_PUBLISHABLE_KEY", "").strip(),
+        "resend_api_key": env.get("RESEND_API_KEY", "").strip(),
+        "resend_webhook_secret": env.get("RESEND_WEBHOOK_SECRET", "").strip(),
+        "mail_from": env.get("VOUCH_MAIL_FROM", "").strip(),
+        "mail_daily_limit": _integer(
+            "VOUCH_MAIL_DAILY_LIMIT", env.get("VOUCH_MAIL_DAILY_LIMIT") or str(Settings.mail_daily_limit)
+        ),
+        "backup_keep": _integer("VOUCH_BACKUP_KEEP", env.get("VOUCH_BACKUP_KEEP") or str(Settings.backup_keep)),
+        "log_sample_every": _integer(
+            "VOUCH_LOG_SAMPLE_EVERY", env.get("VOUCH_LOG_SAMPLE_EVERY") or str(Settings.log_sample_every)
+        ),
         "replay_pause_seconds": _seconds("VOUCH_REPLAY_PAUSE", env.get("VOUCH_REPLAY_PAUSE", "0")),
         "db_path": env.get("VOUCH_DB", Settings.db_path),
         "mode": env.get("VOUCH_MODE", Settings.mode),
