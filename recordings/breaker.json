@@ -155,6 +155,15 @@
     },
     "explanation": "There are enough beds. Visits do not overlap, and each consecutive travel gap meets the minimum for the areas."
   },
+  "37f729cc44385720b8ef8d03ea12e759b8162e1830c14d3be4744dd349268cfa": {
+    "claim": null,
+    "evidence": {
+      "expected": null,
+      "items": [],
+      "quote": ""
+    },
+    "explanation": "Beds (4) cover people (4). No visits overlap. Gaps are 35 min (Bani Park to C-Scheme), 15 min in C-Scheme (meets the 10 min minimum), and 35 min (C-Scheme to Old City). All pass."
+  },
   "38f29a13ed63b5bbb3bf202d34431f60c026846e621a8b2468251cf20be5c461": {
     "claim": "CONFLICTS_WITH_NEED",
     "evidence": {
@@ -371,6 +380,15 @@
     },
     "explanation": "Four items at 2600 each total 10400, not 10000."
   },
+  "79b80fdd7b40c4c1822d22baf6bdda3c750dc174e8d05ab581dbe0c598f26655": {
+    "claim": null,
+    "evidence": {
+      "expected": null,
+      "items": [],
+      "quote": ""
+    },
+    "explanation": "The visit 10:30 to 12:30 is inside the listed hours of 09:30 to 17:00. The listing says the place is on one level, which fits the need of not climbing stairs, so the need is not in conflict."
+  },
   "7a782d0669ac9166e7916b998181de98b10b7079f8a04bb2da04eefcd9e18925": {
     "claim": null,
     "evidence": {
@@ -422,6 +440,15 @@
     },
     "explanation": "The visits do not overlap, travel gaps meet the required minimums, and there are enough beds for everyone."
   },
+  "89d1321adb0c366cde7c4e986992fd358bdb740c337edb4afca718dddc85cb84": {
+    "claim": null,
+    "evidence": {
+      "expected": null,
+      "items": [],
+      "quote": ""
+    },
+    "explanation": "Visits in Sanganer have a 15 minute gap, which meets the 10 minute same-area minimum. The move to Bani Park has a 35 minute gap, which meets the 30 minute minimum. No visits overlap. Beds (4) cover the 4 people."
+  },
   "8f7b895e4b82f53c2d19cd9165917502910a53dbaefc6fc9ca56e1ddeafe4b5b": {
     "claim": "WRONG_TOTAL",
     "evidence": {
@@ -460,6 +487,15 @@
       "quote": "\"beds_tonight\": 2, \"people\": 4"
     },
     "explanation": "The card lists 2 beds for 4 people, so there are fewer beds than people. Visit times do not overlap and gaps meet the travel rules."
+  },
+  "a04dbb265a66d3e6fe5c107071a4421bff90672418ed87ebaa5eb1e2a9c0604a": {
+    "claim": "WRONG_TOTAL",
+    "evidence": {
+      "expected": 10400,
+      "items": [],
+      "quote": "\"stated_subtotal\": 10000"
+    },
+    "explanation": "The only item is 4 at 2600 each, which gives 10400. The stated subtotal of 10000 is therefore wrong."
   },
   "a44394955581c389da986c2032c21baabf5d53e3e78b3481c92a491e2fd351f9": {
     "claim": "WRONG_TOTAL",
@@ -541,6 +577,15 @@
       "quote": ""
     },
     "explanation": "The quantity times unit price is 8400, matching the stated subtotal."
+  },
+  "c14b3428434d7190893cd812582babb3bd5359a9a7a55f4968cd640351e1951f": {
+    "claim": null,
+    "evidence": {
+      "expected": null,
+      "items": [],
+      "quote": ""
+    },
+    "explanation": "The visit 12:00 to 13:00 is inside opening hours 11:30 to 22:00. The listing says seating is at wide tables on the ground floor, so it does not conflict with the no-stairs need."
   },
   "ce0218cce05e33acf16c9966a806e6ab53123b3e471ba914ce4c597f67064834": {
     "claim": null,

@@ -1,0 +1,418 @@
+{
+  "06773c8762aa4fea74442384552c8da381314d54c45197203d396c1eb9e20261": {
+    "reason": "Text matches quote: ₹62, 3 days, 4 of 200 lost. The sum 500 x 62 = 31,000 is correct.",
+    "verdict": "pass"
+  },
+  "08348223ea78dd13c95a784921eeb0fe830b6bde8d93ea8cb3a37a52b1234f4d": {
+    "reason": "The part keeps staff working at the old office, moves desks on the weekend, and has all staff at the new office on Monday Mar 29, so no working day is lost.",
+    "verdict": "pass"
+  },
+  "09bb1a36f912da4102dfa1d8edf01996d649a3f437d6bf3598df6414de2aceea": {
+    "reason": "Headings cover every rule, the missing items, and timing by when; each file item (accounts, declaration, envelope, security, courier, deadline) is dealt with.",
+    "verdict": "pass"
+  },
+  "0c9a7e67ef22e305c6994b0b1bdecb95c4067c3791c4a571205c39eefe646a65": {
+    "reason": "The sum 660,000 is correct. The 30,000 September rise matches the quotes. No staff name appears.",
+    "verdict": "pass"
+  },
+  "115979ebe1e9295790f103a651de20e3cc21134d089744d1dd8632d87d7b0f9c": {
+    "reason": "Gives order of steps and dates; 20 January 2027 minus two courier days equals 18 January 2027 correctly.",
+    "verdict": "pass"
+  },
+  "1225fa9f95567e1408c7ff98d196ccfa9ea1912c5ea9f54ebeecad333288a61f": {
+    "reason": "The Recommendation part picks Elm and shows it fits the 1,200 space and 10-day limit, so it meets the must-have.",
+    "verdict": "pass"
+  },
+  "12c61f33db3a18dbc0e177841ad3e5e4b14d7d65226e5ca06fdb0a572ac62114": {
+    "reason": "₹460, 4 days, 200 boxes, 1 in 100 damage all match the Elm quotes.",
+    "verdict": "pass"
+  },
+  "139e4131d29b04412f272321c7f8b8fe7b466cb57a6015ff07fd732d8eeb5dfd": {
+    "reason": "It groups messages by cause and counts each group; missing a fix is allowed for one part.",
+    "verdict": "pass"
+  },
+  "17022dea4e9f0ecbcece9ffbf9a20e63f1aaa35cb1c47444e65494e909096865": {
+    "reason": "Quotes match clauses 5, 8 and 12; three-year confidentiality and data-sharing points match the file, and safer wording is given.",
+    "verdict": "pass"
+  },
+  "1744d63437a5789f74e996c6f1dd5224501b482c410ba8f5e985c5cde5ef3589": {
+    "reason": "Quote says customers ask for delivery within 4 days, but text says within 6 days. That contradicts its own source quote.",
+    "verdict": "fail"
+  },
+  "18087662f5950e938308348731622a09e72e17e9179ec9f62e4b32d047b123b4": {
+    "reason": "Both parts plainly list what is missing or wrong (T2, T3, T4, T7 not met) and explain each, so the must-have is met.",
+    "verdict": "pass"
+  },
+  "1cd2b58dac6b40e27207a07f4f4dcec95297c00b72daad6cd543267d97cb49d1": {
+    "reason": "The file has Electricity, but no covered heading or quote deals with it; the must-have asks for a total for each cost. No covered item says which cost grew most.",
+    "verdict": "fail"
+  },
+  "1d4d64b82647b21f70f74daea35db656f92a9e106ffb865e66626b788db68eb9": {
+    "reason": "The text says sale items can be refunded, but the quote says they can be exchanged and not refunded.",
+    "verdict": "fail"
+  },
+  "1dfc4e5284ef4ed3086673bdf6a6559434c6d3ad7f3d29b2e01d7501b14bd4b1": {
+    "reason": "Month-end balances for all twelve months are listed and each subtraction is correct.",
+    "verdict": "pass"
+  },
+  "1e72c1ce3f9949fa143757bf032e5abca554949eab0753d656cf5c3d1f2af85f": {
+    "reason": "It suggests a fix for the biggest cause and its 6-of-12 count matches the file.",
+    "verdict": "pass"
+  },
+  "1f8282a44e35d1eabe72cacdb1fbd3e173cf4c382f2190e2dba62fc6c59a0273": {
+    "reason": "Quotes match clauses 9, 15 and 17; 12-month renewal, 90-day notice and three months' fees agree with the file.",
+    "verdict": "pass"
+  },
+  "21837e555b738b2e212ca9b373ce8e9c7c3314844b44964ec1f988a4af4cd4bd": {
+    "reason": "Text mentions only a phone number. It gives no price, delivery time or lost parcels, so it does not compare them.",
+    "verdict": "fail"
+  },
+  "2394b4a213b75b32d874ce9d95d66ee085847cc2caf0f1865135546a6509c8de": {
+    "reason": "The part only says costs move up and down; it never says which cost grew the most, so the must-have is not met.",
+    "verdict": "fail"
+  },
+  "2427875dc77052e96a5eb7f6c259f34874a19e4d9c1051613e215426a6593217": {
+    "reason": "The sum 180,000 is correct. The text matches the unchanged rent figures.",
+    "verdict": "pass"
+  },
+  "2592a705882d0777b09d473eb0401918972918ee1fa61525387a0071c5bcbdfa": {
+    "reason": "Every month's arithmetic checks out (Jan 790, Feb 860, Mar 880, Apr 910, May 920, Jun 710, Jul 440, Aug 390, Sep 410, Oct 580, Nov 770, Dec 890). Figures match the quotes; no wrong sum or misread.",
+    "verdict": "pass"
+  },
+  "26ed06a33e96671c20055a84818daebbff585dda9dc916dc7ab1f4668743fb85": {
+    "reason": "Headings and quotes cover every rule T1-T8, what is missing or wrong, and what to do first and by when, including the courier timing.",
+    "verdict": "pass"
+  },
+  "29981480b3bedec016faeef2de215c325cf5e1261b8af21e7edee01c30bc329f": {
+    "reason": "Quotes match clauses 6 and 13; 30-day backups and 72-hour notice match the file, with safer wording supplied.",
+    "verdict": "pass"
+  },
+  "2a7201d814fc20ecabb76f15cf363a4015357501cc84dabc890d9be377043947": {
+    "reason": "Every number in all five supplier parts and the Recommendation carries a note reference that matches the file.",
+    "verdict": "pass"
+  },
+  "2b8d3b689c42848a98bfe17a285d6e56f73b3b5a0f153c0ed62597ae085637eb": {
+    "reason": "The part gives the policy's answer to all four customer questions.",
+    "verdict": "pass"
+  },
+  "2baa366284a4b2e608beb63d00a39011f691c80570dc46ab1de89385ab5c607f": {
+    "reason": "The eight parts together cover the money, data-sharing and lock-in clauses (fees, renewal, liability, data use, backups, scope, subcontractors, forum).",
+    "verdict": "pass"
+  },
+  "30291edd276556e13a2641d41c76b74d08d8aa5b07efa4ec1208dbf7683cbfb0": {
+    "reason": "₹388, 11 days, 2,000 boxes, 3 in 100 damage all match the Birch quotes.",
+    "verdict": "pass"
+  },
+  "35415e9883a67353707fc1f79199a3f9ec5724728afc7545668c46badf33104f": {
+    "reason": "It suggests a fix for the biggest cause, delivery/communication with 6 of 12 messages.",
+    "verdict": "pass"
+  },
+  "3a0e33def354b26f8c00db5f8b1426906e5313addec7bff2124754890fcae1e4": {
+    "reason": "It suggests a fix (delivery reliability and status updates) for the biggest cause, 6 of 12 messages, matching the file.",
+    "verdict": "pass"
+  },
+  "3ef7d883540cea073be77b0576b9d23e8b9363e7ec7eccde674d0c1cc1377d65": {
+    "reason": "All rules T1 to T8 are addressed: T1, T5, T6 present, T2, T3, T4, T7 not met, and T8 deadline noted.",
+    "verdict": "pass"
+  },
+  "4381fcbf1ae1d06fae267fac2adda3bdb341c07840d393b5838cd4a2b69a33da": {
+    "reason": "The text says there is 1 exit, but the quote says there are 2.",
+    "verdict": "fail"
+  },
+  "449d023d0f1521305f3f82e8d557a75d2c54a6d2847c46a826f98661bb3014f2": {
+    "reason": "Recommends Elm; 200-box order fits 1,200 space and 4-day delivery beats the 10-day limit, matching the quotes.",
+    "verdict": "pass"
+  },
+  "44aecc2390fe5b8fdb51ce83f58eedaea98ea891863eba65552d946b68aba65c": {
+    "reason": "The parts together list what is missing or wrong (T2, T3, T4, T7) and rule-check the rest, so the must-have is met.",
+    "verdict": "pass"
+  },
+  "454e52aa87c9035b6b58165f6e417c291dd6ea61b10af4ab33c73a72de50c9fb": {
+    "reason": "The part says the other rules can wait, so it does not go through every rule.",
+    "verdict": "fail"
+  },
+  "456701d19b279705ffd25416ea9be10a891e46036019a881f01a5aba6e02d0e2": {
+    "reason": "The quote says the 14-day period starts after delivery, but the text says it starts after the order.",
+    "verdict": "fail"
+  },
+  "4883adbbd890d1f7036ace57cb3a573809db667d8d0fb4fd9015f75e4a57c434": {
+    "reason": "The part lists four cause groups with the message numbers in each, which meets the grouping must-have.",
+    "verdict": "pass"
+  },
+  "48b83879f4ef98caa33b3f71b7a26610cba65ecc1c2686100b91b2ebfa79d345": {
+    "reason": "The headings cover grouping/counts and a recommendation, so no required must-have is missed.",
+    "verdict": "pass"
+  },
+  "4a6d9e1ad659afe7186e43bda3877238bcbd6d3b3a365cfec44b359238470418": {
+    "reason": "Groups, message numbers and counts match the file: 6+3+2+1=12.",
+    "verdict": "pass"
+  },
+  "4ae1b0fecf4aa41498a31474d87ca05a999431a1f6cd5ba7c0db7306de0c4dc7": {
+    "reason": "All twelve month-end balances are shown, and every sum checks out (Jan 790 through Dec 890).",
+    "verdict": "pass"
+  },
+  "4d67165f6ebd3e4dcd5e6642d5feeecb1654127cba5efdf188dddf21a3128816": {
+    "reason": "The deferral is one change, its revised monthly balances are all above 400, and each figure adds up.",
+    "verdict": "pass"
+  },
+  "4ea49d63b83499028faed4506f8071409bf971fc8c18e875f85fc20c725fae1d": {
+    "reason": "Steps name Admin, IT, Team leads and Movers for notice, packing, internet, servers, desks and handover, so it says who does each step.",
+    "verdict": "pass"
+  },
+  "4f4ee3967456a6ee09c12a539c534a0513f67a9b9b624a20928d764b2c9c465c": {
+    "reason": "The quotes show August 21,000 and September 15,000. So September is not the highest month; August is.",
+    "verdict": "fail"
+  },
+  "59d481b64f73c0b2de40b3fcf8b083fbce26fc78e2c88bb45a7c9ca5764fe1f0": {
+    "reason": "Quote says the minimum is 400, but the text writes '805 minimum' and 'below 805' twice.",
+    "verdict": "fail"
+  },
+  "5f93989119852c9670d9e0ce6923cfd253751447253483620dff592b9dbf1898": {
+    "reason": "Text only says it depends; it names no service and gives no reason, so it does not recommend one.",
+    "verdict": "fail"
+  },
+  "60dae47ca6d80398ba8c0d1dfa474e6bb846d10cb607c5d4576d75357bc18e95": {
+    "reason": "Steps and dispatch date given; 20 January 2027 minus two courier days equals 18 January 2027 correctly. No quote contradiction.",
+    "verdict": "pass"
+  },
+  "651d091cbb63350f0cb14737f4b94781823d7aa96f182b83744b501639ddd98a": {
+    "reason": "All steps dated, move on weekend with Monday work at new office, roles named; dates and notice weekdays (Mar 1–19 = 15) check out.",
+    "verdict": "pass"
+  },
+  "6631b892ef204ff2c5afe077d07b5c9ca24157952f543bb95e9142ba53878e0c": {
+    "reason": "Text matches its quote (customer pays for return). Extra placement advice is fine; a part need not cover every must-have.",
+    "verdict": "pass"
+  },
+  "700996a704fe6e938c16ac441e5c7785938397e5bcfc236f313f59a9a31c253f": {
+    "reason": "Text matches quote: ₹48, 6 days, 11 of 200 lost. No contradiction. A missing recommendation is allowed for one part.",
+    "verdict": "pass"
+  },
+  "707458b448498b75b76a12d069c9795a70538a80de9c7c179f29dc78a03e81ff": {
+    "reason": "Price ₹412, delivery 6 days, order 500, damage 1 in 100 all match the quotes and note refs.",
+    "verdict": "pass"
+  },
+  "712e9a5245c9e824a5f11b6d09197bc998402e42412b15605c792aca91423c6e": {
+    "reason": "All three must-haves have a matching heading: the forecast (monthly money in, starting cash), months below 400, and the one change. No file item the must-haves ask for is left without a heading or quote.",
+    "verdict": "pass"
+  },
+  "781719ae6fef61ab511b6704541a18d141701a7b3352d692c141842770ea3bc0": {
+    "reason": "Deferring the 210 July laptop to October works: revised balances run 790...890, all above 400, and sums are correct.",
+    "verdict": "pass"
+  },
+  "799cb6dced0c075f7eeb0befea0a536d98ad8375677fd6bdadb4ec2d8287548a": {
+    "reason": "Each part's quotes reproduce the file's clauses (2-3, 9/15/17, 7/16, 5/8/12, 6/13, 1/4/10, 11, 18) exactly.",
+    "verdict": "pass"
+  },
+  "79bc45626de6ab8a5c5b45f6bf28ed845f9df52e607a9f1e103ebdbe57583a12": {
+    "reason": "Headings cover monthly balances, months below 400, and a fix; no file item required by the must-haves is left out.",
+    "verdict": "pass"
+  },
+  "7f251b382c77240e59f53de7028878206ea49bc197e391e2aead88bd720b9afa": {
+    "reason": "Alder, Birch, Cedar, Elm and Fir each give price, delivery time and smallest order, covering all suppliers in the file.",
+    "verdict": "pass"
+  },
+  "7fb9b743db105ceb931d3ae314d03259f05d4e019b63057d64385e2cdc3f3965": {
+    "reason": "Years 2024-25 and 2025-26 match the file, bid security 2,00,000 matches, and each gap is clearly explained.",
+    "verdict": "pass"
+  },
+  "80b5c641dfabc9a049f81e8fbe1df30c4602039f270dc921f5867a33b2b1363c": {
+    "reason": "All five suppliers plus the Recommendation are covered, dealing with every item the must-haves ask for.",
+    "verdict": "pass"
+  },
+  "8312fcf127a09ce71a0208484092724ad0e59b9b57ffa8ca1b022f5627446b99": {
+    "reason": "₹397, 14 days, 1,000 boxes, 1 in 100 damage all match the Fir quotes.",
+    "verdict": "pass"
+  },
+  "844f999702b40aa6958a1157178e6e858600c1c0458629fcb7e9fe8e2628c96d": {
+    "reason": "T1, T5, T6 status matches the quotes; T2, T3, T4, T7 correctly marked not met and T8 deadline noted.",
+    "verdict": "pass"
+  },
+  "862a04b0ebc28754baf0a3692810e9c1a4c64bdd469fb8122143aeddbd69519d": {
+    "reason": "Quotes match clauses 2-3 exactly; fee and 15-day/2% figures agree with the file, and safer wording is given.",
+    "verdict": "pass"
+  },
+  "862a7fc4798a6cd0499d5d5a6b3463c979d7ed904ae6f39c11da3d09045da3be": {
+    "reason": "The must-have is to find every customer question, but the part lists none, only a remark about customers writing in the evening.",
+    "verdict": "fail"
+  },
+  "8880010cd819d14737930a78c265f5b079e367df0ec305028f88bf035b6e4d6e": {
+    "reason": "The part lists the ending balance for all twelve months, so it plainly does what the must-have asks. No missing month.",
+    "verdict": "pass"
+  },
+  "89b18fba9e4d04d9da64329c10e14968db46062d42d14ca12ee9d944c8859f95": {
+    "reason": "Totals are right: rent 180,000, salaries 660,000, electricity 54,000, marketing 90,000.",
+    "verdict": "pass"
+  },
+  "89c1733899af6dea7fc6a8cf91df25f33cbd6b690af288842e9bfef6f22a821b": {
+    "reason": "₹405, 9 days, 1,000 boxes, 1 in 100 damage all match the Cedar quotes.",
+    "verdict": "pass"
+  },
+  "8c4e66d71cad070a88deadd663805edaa2af95bd7558a591a032887b9df7fb99": {
+    "reason": "Move runs Sat Mar 27–Sun Mar 28 and staff work Mon Mar 29; staff keep working at old office Mar 22, so no working day is lost.",
+    "verdict": "pass"
+  },
+  "8cfec018f9341c6dd98b2cdfcc1266218d20125719926b09b3bd743443737462": {
+    "reason": "The text says the shop pays, but the quoted policy says the customer pays.",
+    "verdict": "fail"
+  },
+  "95daf166036b46cac94949b336e25ca3dc49965aa7351fc65bc9d475da8d065e": {
+    "reason": "Quotes match clauses 7 and 16; unlimited client liability and the one-month vendor cap are stated correctly.",
+    "verdict": "pass"
+  },
+  "980e5e3461e13da6048e6092ec5510c1b80865608ece10f45d76bc131ca346c5": {
+    "reason": "The text matches the quoted 14-day policy and correctly states that day 10 leaves 4 days.",
+    "verdict": "pass"
+  },
+  "9a13e02b4d4c7349e79eafdcbbe3bf58350af5d8a57db6aa9cf5ca960ef98019": {
+    "reason": "Steps name Admin, IT, Team leads and Movers for the work each does, so each step says who does it.",
+    "verdict": "pass"
+  },
+  "9f1ef01f04a8564cf52d44baa7a4662c9267d955b3140f8a5991902c05f76619": {
+    "reason": "It groups all messages by cause and gives correct counts per group.",
+    "verdict": "pass"
+  },
+  "a48f83f3c06faf74cd9714de7f2c7c98b56e20d1080a4d80b46aac79db251592": {
+    "reason": "The covered headings and quotes address all four customer questions and state the policy's answer to each.",
+    "verdict": "pass"
+  },
+  "a84d9cce3f2a6ff41d5abee755c018c51637676856d0b1912d4e78bc0609b093": {
+    "reason": "All stated facts (T1, T5, T6 present; T2, T3, T4, T7 not met; T8 date) match the quotes from the file.",
+    "verdict": "pass"
+  },
+  "aaa6734cf931a1100e5fe5f4fe75a7677061fdaf6843ada46e011b588585379f": {
+    "reason": "Text says 'All 53 people work from the new office' but its own quote states 24 people work here, contradicting the number.",
+    "verdict": "fail"
+  },
+  "b3a374d84f3c2db82a5374ea80bf15ad23e62197ab54e550a75451a28eae9aa2": {
+    "reason": "Text writes the year as 2024-55, which contradicts its own quote 'Audited accounts for 2024-25 and 2025-26.'",
+    "verdict": "fail"
+  },
+  "b3d50fae5748d9029e5f47b78c6eb06bf80142f27b008b6e54ee920b716a1743": {
+    "reason": "The part gives counts for each cause group and the counts add to 12.",
+    "verdict": "pass"
+  },
+  "b4d2574b4958d8455790fdeb4f09a45bfed93bb212bf61da1f4120649b721511": {
+    "reason": "Quote matches clause 11 exactly, and the text adds safer wording without contradicting the quoted clause.",
+    "verdict": "pass"
+  },
+  "b5fd1429d0ac258934006ba9f9db42a0b107bc9d63759010737bb1449c3100e3": {
+    "reason": "The part does not give the policy's answers; it only says the team should write them later.",
+    "verdict": "fail"
+  },
+  "bc2116fc98108ebc19bed800ec89d3d3ae23d1abfbbd00cac291d0b401205328": {
+    "reason": "The part gives a fix for the biggest cause, late delivery and tracking, 6 of the 12 messages.",
+    "verdict": "pass"
+  },
+  "bdbb0ebdcf273eea5b8cfbafa5e923e34aaf40481a7be7db477795d6c489461f": {
+    "reason": "The part does not identify any of the customers' questions.",
+    "verdict": "fail"
+  },
+  "bdbb7981a0d00baeaffe4f1aa9128893ff0e3b5031043891a7bdf3eee1efbee4": {
+    "reason": "File gives helpers (Admin, IT, Team leads) for the must-have 'Say who does each step', but no heading or quote in the covered list deals with who does each step.",
+    "verdict": "fail"
+  },
+  "be68c3700ccbd72e7d03f24fd7e0fab9ed41ce1aef4bbb770be0978d703bff1f": {
+    "reason": "Only August ends below 400 (390); July 440 and September 410 are above. The part names the correct month.",
+    "verdict": "pass"
+  },
+  "c09e242e59829353bfab8bc379258f3ca126366bf9758fd2007a48e6f7c9a003": {
+    "reason": "The covered heading and quotes deal with dates, who does each step, and the working week, so no must-have item is left untouched.",
+    "verdict": "pass"
+  },
+  "c0b2853de02ca495d62c57c70bea81a02646c867b36977bab80caf83bcc7047a": {
+    "reason": "Each numbered step carries a date (Feb 26, Mar 1, Mar 22, Mar 26, Mar 27, Mar 28, Mar 29, Mar 31), meeting the must-have.",
+    "verdict": "pass"
+  },
+  "c1228613d999fb1b4a795244408076b3822f732cf2749ac33f5b1403946fe604": {
+    "reason": "Every part (headings 1-8) includes a \"Safer wording\" suggestion, so the must-have is met.",
+    "verdict": "pass"
+  },
+  "c6742e3507f20b770a6ab960e23539acfc38088a3b721eadc039966b50b9af31": {
+    "reason": "The parts work through all rules T1 to T8, so the must-have asking to go through every rule is met.",
+    "verdict": "pass"
+  },
+  "c7698b5cc3eb56190992754964e02e5687b5549264da49c43715914c5353b0cc": {
+    "reason": "Every cost line in the file is quoted and the headings cover the totals; the staff name is left out as the must-have asks.",
+    "verdict": "pass"
+  },
+  "c991afb8fdce4605be13b73d57078589cacf62a8caac1e3b6549de1b4004e82d": {
+    "reason": "Its quote says sale items are not refunded, but the text says sale items can be refunded for half the price.",
+    "verdict": "fail"
+  },
+  "cbb4afb7ef24861ebe845ee97c77a0a3fe9f1647571015dabc04fecc112947c7": {
+    "reason": "Quote matches clause 18 exactly, and the risk and safer wording do not contradict the quoted clause.",
+    "verdict": "pass"
+  },
+  "cc5eb479189f54d226f96caebd51a9c52995670f8ebff3eb0b53795cdd907dec": {
+    "reason": "The headings and quotes cover all four rules but do not clearly say whether each rule passes or fails.",
+    "verdict": "fail"
+  },
+  "cc8ff3495a8f1612fdc98af61c899bda3b8b870118664a608cc3ace6a06c764d": {
+    "reason": "Correctly says August (390) is the only month below 400, with July 440 and September 410 just above.",
+    "verdict": "pass"
+  },
+  "ce2f090d1662c03c2725e2b074e1ec7deb1897b6610a7985e8439df39caa079a": {
+    "reason": "Step 7 says 'All 53 people work from the new office', but the card's own quote says 24 people work here. The number in the text contradicts its source quote.",
+    "verdict": "fail"
+  },
+  "ce579ea87c6dc72d70d920032a25fb74429b05afc62c88b6b8521f1499102e18": {
+    "reason": "Text says arrival by '5 pm on 45 January 2027', but its own quote says '20 January 2027'. This is a wrong date contradicting the source.",
+    "verdict": "fail"
+  },
+  "d2935a0a3707ac9d4a6d82fae33a0c7d3e9432d2ea951244aa39485bae3c9b9d": {
+    "reason": "All four customer questions get the policy's answers: 14 days, customer pays, sale exchange only, 5 working days.",
+    "verdict": "pass"
+  },
+  "d3ebdcae69faffc8c34aa9c305d1a14580de921143fc7435fe06f2289123de42": {
+    "reason": "The text says the hall is 220 square metres, but the quote says it is 320.",
+    "verdict": "fail"
+  },
+  "d4d407418d4743617d1efe3159f151c5c651e9de7f95049193c621a0e50ddeea": {
+    "reason": "Text says incident notice may take \"149 hours\" and is due \"within 149 hours\", but its own quote says the file states 72 hours.",
+    "verdict": "fail"
+  },
+  "d9187453ec8f24f1d36172f92f7bc21377254b2a297ea591b6925f764e1a1a0d": {
+    "reason": "Three payments of 60,000 equal 180,000, but the text states 160,000, so the sum is wrong.",
+    "verdict": "fail"
+  },
+  "e00b1b28208d3539b17970dbab5c6785603409cdb072c2fab0cc6b23af3d7943": {
+    "reason": "Each of the eight steps carries a date, including the care-dates line, so every step has a date.",
+    "verdict": "pass"
+  },
+  "e14cce43edc676bd15bcdac290b874465b5135f621635b40eac1370547f0f2d5": {
+    "reason": "Text says smallest order 2,005 boxes, but the Cedar quote and note [4] say 1,000 boxes.",
+    "verdict": "fail"
+  },
+  "e28c3946485f6bb4b13ed7e65b9d0aac31e62c5c40be850f15d10e8d50831696": {
+    "reason": "Quotes match clauses 1, 4 and 10 exactly; Schedule A, 9am-6pm support and change approval are stated correctly.",
+    "verdict": "pass"
+  },
+  "e405987d5356c47c486ece81296dc7961a908174f994278949825a6262fc4574": {
+    "reason": "All three must-haves are dealt with: grouping and counts under 'Causes and counts', the fix under 'Recommendation'. No file item asked for by the must-haves is left out.",
+    "verdict": "pass"
+  },
+  "e6a8271bf81c60807b174bbd16f91b150fe10fb5c97d60fc3f2d843a720c061d": {
+    "reason": "It identifies all four customer questions, including refund timing, return costs, sale-item refunds, and money arrival.",
+    "verdict": "pass"
+  },
+  "eadfbded75b9d10682b5ca99983e47f17ecc025f6aca39a13a66c7634e957152": {
+    "reason": "The part only says there were four kinds of cost. It gives no total for any cost, so the must-have is not met.",
+    "verdict": "fail"
+  },
+  "f07af4c7083505555722470acae02d3a180b6701e9c595ad7e61930470435e70": {
+    "reason": "The text correctly says the signs fail because they are lit only during events, not at all times.",
+    "verdict": "pass"
+  },
+  "f48a49c33f5f9b85410e4e478e9484fe243885423a98f9781ecbbd95a22c992e": {
+    "reason": "Headings 1-8 quote the fee, renewal, liability, data, backup, scope, subcontractor and forum clauses; no money/data/lock-in clause is left uncovered.",
+    "verdict": "pass"
+  },
+  "faa5ffecc588a547be938cbfa31cb76a0b3737f7d732645afb10d3ec293f19d6": {
+    "reason": "Every numbered step has a date, each step names who acts, and the move happens on Sat/Sun with staff back at work Mon Mar 29. Dates and weekday counts are correct.",
+    "verdict": "pass"
+  },
+  "ff3dd8e51c3648fa939d607f8d6438db48f2eb4e0dae529e16280a6d0dc3e87d": {
+    "reason": "Counts for each group are given (6, 3, 2, 1), so the must-have to say how many messages are in each group is met.",
+    "verdict": "pass"
+  }
+}

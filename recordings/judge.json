@@ -43,6 +43,10 @@
     "reason": "Visit 14:00-23:00 is inside 00:00-23:59. Listing has a lift to every floor and a ramp, so stair need is met.",
     "verdict": "pass"
   },
+  "30579aadde95f3a6679de27a9bd4c634ebb5f5da31a4952b4f7005be18a672de": {
+    "reason": "The listing says visitors climb to the balcony, which conflicts with the need to avoid stairs.",
+    "verdict": "fail"
+  },
   "30738911b27d8354bfc738e46aaa20980e12b141304bf98bf4c3d16be2393531": {
     "reason": "Gap from C-Scheme 13:35 to Old City 13:55 is 20 minutes across different areas, under the 30-minute minimum (NO_TRAVEL_TIME). Beds 4 for 4 people is fine.",
     "verdict": "fail"
@@ -83,8 +87,16 @@
     "reason": "The item totals sum to 1,240, not the stated subtotal of 1,440.",
     "verdict": "fail"
   },
+  "46250f1ab1e70baea02d2951e588a85604c7c717d01e40f459141e4c498b5910": {
+    "reason": "Four items at 2,100 each total 8,400, not the stated subtotal of 8,700.",
+    "verdict": "fail"
+  },
   "47cf0d23f4b0e52e681734ba402f3ff7dc78b1b32b4fd82c4c5a0cad058f80c9": {
     "reason": "Sheesh Bagh Palace 10:45-12:45 overlaps Lassi and Kachori Corner 12:00-12:45, sharing time from 12:00 to 12:45.",
+    "verdict": "fail"
+  },
+  "4ebefc7abfb30d790e2f72de882c21d6d858739d40eec5d43437835af177021c": {
+    "reason": "There are only 2 beds for 4 people.",
     "verdict": "fail"
   },
   "53d0e2745c95857bea2062e143a453365cf831120593a0928f0f1a316eeaf91f": {
@@ -147,6 +159,10 @@
     "reason": "Four items at 2600 each total 10400, not the stated subtotal of 10000.",
     "verdict": "fail"
   },
+  "8aa6572f1c5d4cb359a131d2674381ecb6c5544609a641e28e171ed3548277c7": {
+    "reason": "The visit is within opening hours, and the listing does not say stairs are required.",
+    "verdict": "pass"
+  },
   "8c8aaf45290f2a64102d3fdd3e05730fad4460772c97dd9e08eb0377defd4f4b": {
     "reason": "There are no overlapping visits, travel gaps meet the minimums, and there are enough beds for everyone.",
     "verdict": "pass"
@@ -169,6 +185,10 @@
   },
   "99b89d976e535bd02194d7a4d4308d451aa098d3a0b5dfd1126fec6ab2dee3fc": {
     "reason": "Visit 09:45-11:45 is inside 09:30-17:00. One level and wheelchairs meet no-stairs need.",
+    "verdict": "pass"
+  },
+  "99cf9f6d754cac5f69e2772072d999afd889fd7b007261ac2a3ded7d4c9e479a": {
+    "reason": "The listing has a lift to every floor and a ramp, and the visit is within opening hours.",
     "verdict": "pass"
   },
   "a100eb406e056d0fb063727720dba3f80205c3711bc16e2939ba77e7ce1a019d": {
@@ -199,6 +219,10 @@
     "reason": "Visit 14:00-23:00 is inside opening hours 00:00-23:59; the listed lift avoids the stair need conflict.",
     "verdict": "pass"
   },
+  "c133f320b86567003022dc7b13c9b30f5581532a06723bbda3dbb08d441f48d7": {
+    "reason": "The listing says access requires climbing two flights of stairs, which conflicts with the stated need.",
+    "verdict": "fail"
+  },
   "c61102af6a9bce7ef60bbf99b2a398d26790def2461eb1a75e49751257b7f1f0": {
     "reason": "Visit 09:30-11:00 fits inside 09:00-16:30. Listing describes an open paved court with no stairs, so the no-stairs need is not contradicted.",
     "verdict": "pass"
@@ -221,6 +245,10 @@
   },
   "d5792a07706aa076b3ba8b379e8d5638549f1b05047bfc587762d808bcc4aaae": {
     "reason": "No overlaps; gaps include 30 min between areas and 15 min same area; beds 4 for 4.",
+    "verdict": "pass"
+  },
+  "d7e585f8b858ae9876ed3b5171b2f54bd3aff7d83d339d822938b5d0c12379db": {
+    "reason": "The item totals add up to 1,600, matching the stated subtotal.",
     "verdict": "pass"
   },
   "e28db9b692569f0f5b320fb7bc544fde769977f2da0c9ce780c02841ab0ea354": {

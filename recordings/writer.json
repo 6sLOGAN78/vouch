@@ -1,0 +1,1355 @@
+{
+  "066650519f04738275469ff045497255abc949e41a70a3813dfcc440c54fc5e2": {
+    "covers": [
+      {
+        "need": 1,
+        "parts": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ]
+      },
+      {
+        "need": 2,
+        "parts": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ]
+      }
+    ],
+    "parts": [
+      {
+        "heading": "Summary of results",
+        "quotes": [],
+        "text": "We check the hall against 4 rules. Result: R1 fails, R2 passes, R3 fails, R4 passes. Two rules must be fixed before the inspection: extinguisher count and exit sign lighting. The file does not say whether the extinguishers are serviced or whether the exits are kept clear, so confirm both."
+      },
+      {
+        "heading": "R1 Extinguishers: FAIL",
+        "quotes": [
+          "One extinguisher for every 100 square metres.",
+          "Size 320 square metres. 3 extinguishers."
+        ],
+        "text": "What it means: the rule needs one extinguisher for every 100 square metres. Our hall is 320 square metres. 320 / 100 = 3.2, so 4 extinguishers are needed. We have 3, which covers only 300 square metres. We are 1 short: 4 - 3 = 1. What to ask for instead: one more extinguisher, placed so the whole hall is covered, and a check that all 4 are in working order."
+      },
+      {
+        "heading": "R2 Exits: PASS",
+        "quotes": [
+          "Two exits for more than 50 people.",
+          "Room for 120 people. 2 exits."
+        ],
+        "text": "What it means: more than 50 people need two exits. Our hall holds 120 people, which is more than 50, so 2 exits are needed. We have 2 exits, so this rule passes. What to ask for instead: confirm that both exits are unlocked and kept clear during every event. The file does not say this."
+      },
+      {
+        "heading": "R3 Exit signs: FAIL",
+        "quotes": [
+          "Exit signs must be lit at all times.",
+          "Exit signs are lit only during events."
+        ],
+        "text": "What it means: exit signs must be lit at all times. Our exit signs are lit only during events. When the hall is empty, the signs are dark, so people may not find the way out in an emergency. What to ask for instead: exit signs wired or set to stay lit at all times, with a check by a qualified electrician. Backup lighting should also be considered. The file does not say whether backup lighting exists."
+      },
+      {
+        "heading": "R4 Fire drill: PASS",
+        "quotes": [
+          "A fire drill in the last 6 months.",
+          "The last fire drill was 4 months ago."
+        ],
+        "text": "What it means: a fire drill must have happened in the last 6 months. The last drill was 4 months ago. 6 - 4 = 2, so the next drill is due within 2 months. This rule passes today. What to ask for instead: book the next drill now, before the 2 months end, and keep a written record of the date and attendance for the inspector."
+      },
+      {
+        "heading": "Actions before the inspection",
+        "quotes": [],
+        "text": "Fix 1: buy and place 1 more extinguisher, so the hall has 4 (4 - 3 = 1). Fix 2: change the exit signs so they are lit at all times. Keep: 2 exits and the fire drill schedule, which already meet the rules. Then recheck R1 and R3 and confirm the result before the inspection."
+      }
+    ],
+    "title": "Fire safety check for our hall before inspection"
+  },
+  "12376fc6e92b341ecaef045e6c8ee4d90dfbb8d6f56e83d2fbf6f078ed5b8d74": {
+    "covers": [
+      {
+        "need": 1,
+        "parts": [
+          1,
+          2,
+          3,
+          4
+        ]
+      },
+      {
+        "need": 2,
+        "parts": [
+          1,
+          2,
+          3,
+          4
+        ]
+      }
+    ],
+    "parts": [
+      {
+        "heading": "Rule 1: Extinguishers — FAIL",
+        "quotes": [
+          "One extinguisher for every 100 square metres.",
+          "Size 320 square metres. 3 extinguishers."
+        ],
+        "text": "320 square metres ÷ 100 = 3.2. Round up to 4 extinguishers needed. The hall has 3, so it is short by 1."
+      },
+      {
+        "heading": "Rule 2: Exits — PASS",
+        "quotes": [
+          "Two exits for more than 50 people.",
+          "Room for 120 people. 2 exits."
+        ],
+        "text": "The hall has room for 120 people, which is more than 50. It has 2 exits, so it meets the rule."
+      },
+      {
+        "heading": "Rule 3: Exit signs — FAIL",
+        "quotes": [
+          "Exit signs must be lit at all times.",
+          "Exit signs are lit only during events."
+        ],
+        "text": "The signs are lit only during events. They must be lit at all times, so keep them lit continuously."
+      },
+      {
+        "heading": "Rule 4: Fire drill — PASS, with care needed",
+        "quotes": [
+          "A fire drill in the last 6 months.",
+          "The last fire drill was 4 months ago."
+        ],
+        "text": "The last drill was 4 months ago, within the 6-month limit. Arrange the next drill before 6 months have passed since that drill—about 2 months remain. No calendar date is provided, so a specific day cannot be named."
+      }
+    ],
+    "title": "Hall fire safety check"
+  },
+  "13062509b9d4e49abccb045ef484d20082924b09492fea8e8cf039fceee16565": {
+    "covers": [
+      {
+        "need": 1,
+        "parts": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8
+        ]
+      },
+      {
+        "need": 2,
+        "parts": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8
+        ]
+      },
+      {
+        "need": 3,
+        "parts": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8
+        ]
+      }
+    ],
+    "parts": [
+      {
+        "heading": "1. Fees and late payment",
+        "quotes": [
+          "The fee is ₹80,000 per month, billed on the first day of each month.",
+          "The Client shall pay each invoice within 15 days. Late amounts carry interest of 2 percent per month."
+        ],
+        "text": "Risk: The monthly fee is payable on a fixed schedule, and 2% monthly interest may make late payment costly. The clause does not limit interest to undisputed amounts or say whether it is simple interest.\nCare dates: Invoice on the first day of each month; payment is due within 15 days.\nSafer wording: “Fees are limited to the amounts in Schedule A. The Client may withhold disputed amounts while the parties resolve the dispute. Interest applies only to undisputed overdue amounts, as simple interest at the lower of 1% per month or the maximum lawful rate.”"
+      },
+      {
+        "heading": "2. Renewal, early termination and notices",
+        "quotes": [
+          "This Agreement renews for twelve months unless either party gives not less than ninety (90) days' written notice.",
+          "If the Client ends this Agreement early, it shall pay three months' fees.",
+          "Notices are sent in writing to the registered address."
+        ],
+        "text": "Risk: The contract renews for another 12 months unless notice is given at least 90 days beforehand. Ending early costs three months’ fees. Notice only goes to the registered address, which creates a risk of missing the deadline.\nCare dates: Track the renewal date and send notice at least 90 days before it. The early-exit charge is three months’ fees.\nSafer wording: “The Client may terminate for convenience on 30 days’ written notice without an early termination fee. The Agreement expires at the end of its term unless both parties renew in writing. Notices may be sent by email to designated contacts and are effective on receipt.”"
+      },
+      {
+        "heading": "3. Liability and events outside control",
+        "quotes": [
+          "The Client's liability under this Agreement is unlimited. The Vendor's liability is limited to one month's fee.",
+          "Neither party is liable for events outside its control."
+        ],
+        "text": "Risk: The Client’s liability is unlimited, while the Vendor’s is capped at one month’s fee. The events-outside-control clause has no stated exclusions, notice duties, mitigation steps or right to terminate if disruption continues.\nSafer wording: “Each party’s aggregate liability is subject to the same cap, based on fees paid or payable in the 12 months before the event. The cap does not apply to confidentiality, data protection, security, indemnity, fraud or wilful misconduct obligations. A party relying on an event outside its control must promptly notify the other, mitigate its effects, and allow termination if the event continues for 30 days.”"
+      },
+      {
+        "heading": "4. Confidentiality, data use and ownership",
+        "quotes": [
+          "Each party keeps the other's confidential information secret for three years.",
+          "The Client owns all data that it uploads.",
+          "The Vendor may share Client data with its partners for any business purpose."
+        ],
+        "text": "Risk: The Vendor may share Client data with partners for any business purpose, with no consent or purpose restriction. Confidentiality lasts only three years, and data ownership does not say what happens to access, copies or deletion after termination.\nSafer wording: “The Vendor may use Client data only to provide the services and may not disclose it to a partner without the Client’s prior written consent. The Vendor must protect it under written confidentiality and security terms, return or securely delete it on request or termination, and confirm deletion. Confidentiality continues while information remains confidential; trade secrets remain protected for as long as they qualify as trade secrets.”"
+      },
+      {
+        "heading": "5. Backups and security incidents",
+        "quotes": [
+          "The Vendor keeps daily backups for 30 days.",
+          "The Vendor tells the Client about a security incident within 72 hours."
+        ],
+        "text": "Risk: Daily backups are retained for only 30 days, with no restoration commitment. The Vendor can take up to 72 hours to report a security incident, and the clause does not require updates or assistance.\nCare periods: Backups are retained for 30 days. Incident notice is due within 72 hours.\nSafer wording: “The Vendor will maintain and test backups at the agreed frequency and retention period, restore data within the Schedule A recovery targets, and provide restoration assistance. The Vendor will notify the Client without undue delay and no later than 24 hours after discovering a security incident, provide regular updates, preserve evidence, and cooperate with investigation and remediation.”"
+      },
+      {
+        "heading": "6. Service scope, support and changes",
+        "quotes": [
+          "The Vendor provides hosting and support as described in Schedule A.",
+          "The Vendor gives support from 9 am to 6 pm on working days.",
+          "Changes to Schedule A need the written agreement of both parties."
+        ],
+        "text": "Risk: The services depend on Schedule A, but its contents are not included here. Support is limited to working days from 9 am to 6 pm, without a time zone, response targets or an after-hours incident commitment. Schedule A changes require both parties’ written agreement, which may delay needed changes.\nSafer wording: “Schedule A will specify services, exclusions, service levels, support time zone, response and resolution targets, and any extra fees. No fee or scope change is effective unless both parties sign it. The Vendor will provide urgent security and service-outage support outside standard hours.”"
+      },
+      {
+        "heading": "7. Subcontractors",
+        "quotes": [
+          "The Vendor may use trained subcontractors and stays responsible for their work."
+        ],
+        "text": "Risk: The Vendor may use trained subcontractors without prior notice or approval. Although it remains responsible for their work, the contract does not expressly require equivalent confidentiality and security protections.\nSafer wording: “The Vendor must give advance written notice of each subcontractor and obtain the Client’s consent before allowing access to Client data. Each subcontractor must be bound by written confidentiality, privacy and security duties at least as protective as this Agreement. The Vendor remains fully liable for subcontractor acts and omissions.”"
+      },
+      {
+        "heading": "8. Dispute forum",
+        "quotes": [
+          "Any dispute shall be heard only by the courts of Singapore."
+        ],
+        "text": "Risk: Requiring all disputes to be heard only in Singapore courts may add travel, legal and enforcement costs, especially if the Client is elsewhere.\nSafer wording: “Disputes will be heard in the courts where the Client is established, and either party may seek urgent interim relief in any competent court.” Alternatively, agree a neutral, clearly specified arbitration process and location."
+      }
+    ],
+    "title": "Vendor contract risk review"
+  },
+  "1594991027f08027eb1e3a58e158f4a49faf7fe82b562edc8560449bcda7afc5": {
+    "covers": [
+      {
+        "need": 1,
+        "parts": [
+          1,
+          2,
+          3,
+          4
+        ]
+      },
+      {
+        "need": 2,
+        "parts": [
+          1,
+          2,
+          3,
+          4
+        ]
+      }
+    ],
+    "parts": [
+      {
+        "heading": "1. Return after 10 days",
+        "quotes": [
+          "Refunds are open for 14 days after delivery.",
+          "The customer pays for the return parcel.",
+          "I got it 10 days ago, can I still send it back?"
+        ],
+        "text": "Answer: Yes, 10 days after delivery is within the 14-day refund window. Explain that the period starts on the delivery date. The customer pays for the return parcel."
+      },
+      {
+        "heading": "2. Return courier cost",
+        "quotes": [
+          "The customer pays for the return parcel.",
+          "Who pays the courier when I return a shirt?"
+        ],
+        "text": "Answer: The customer pays for the return parcel. State this clearly wherever the return process is explained."
+      },
+      {
+        "heading": "3. Sale item",
+        "quotes": [
+          "Sale items can be exchanged but not refunded.",
+          "It was in the sale. Can I get my money back?"
+        ],
+        "text": "Answer: Sale items cannot be refunded, but they can be exchanged. Make the exchange option clear alongside the no-refund rule."
+      },
+      {
+        "heading": "4. Refund timing after return",
+        "quotes": [
+          "We return the money in 5 working days.",
+          "I sent it back on Monday, where is my money?"
+        ],
+        "text": "Answer: The policy says money is returned in 5 working days. Clarify when the 5 working days start, and whether weekends or holidays count. The message mentions Monday; the policy gives no month-specific rule."
+      }
+    ],
+    "title": "Refund page: questions to clarify"
+  },
+  "17d74f63a88ef5cfeb73dabbcbc021361ee32aa33d25264a12c89163f4b1a879": {
+    "covers": [
+      {
+        "need": 1,
+        "parts": [
+          1
+        ]
+      },
+      {
+        "need": 2,
+        "parts": [
+          2
+        ]
+      }
+    ],
+    "parts": [
+      {
+        "heading": "Compare the services",
+        "quotes": [
+          "Swiftbox: ₹62 per parcel up to 1 kg. Delivers in 3 days. 4 of 200 test parcels were lost.",
+          "Paper Plane: ₹48 per parcel up to 1 kg. Delivers in 6 days. 11 of 200 test parcels were lost.",
+          "Greenroad: ₹70 per parcel up to 1 kg. Delivers in 2 days. 1 of 200 test parcels was lost.",
+          "We send about 500 parcels a month and customers ask for delivery within 4 days."
+        ],
+        "text": "For parcels up to 1 kg, monthly cost at about 500 parcels is:\nSwiftbox: ₹62 each; 3 days; 4 of 200 lost (2%). 500 × ₹62 = ₹31,000.\nPaper Plane: ₹48 each; 6 days; 11 of 200 lost (5.5%). 500 × ₹48 = ₹24,000.\nGreenroad: ₹70 each; 2 days; 1 of 200 lost (0.5%). 500 × ₹70 = ₹35,000.\nCustomers ask for delivery within 4 days. Paper Plane’s 6-day delivery misses that target; Swiftbox and Greenroad meet it."
+      },
+      {
+        "heading": "Recommendation",
+        "quotes": [],
+        "text": "Choose Swiftbox for a balance of price, speed and reliability. It meets the 4-day request, costs ₹4,000 less per month than Greenroad, and had 4 losses in the 200-parcel test compared with Greenroad’s 1. Choose Greenroad instead if fastest delivery and the fewest test losses matter more than the extra monthly cost. Avoid Paper Plane if meeting the 4-day request is essential."
+      }
+    ],
+    "title": "Courier service comparison"
+  },
+  "1fbf0203b79f6d65819503fa548da2008b6b909fd5fd292891deaa785bf6688b": {
+    "covers": [
+      {
+        "need": 1,
+        "parts": [
+          1
+        ]
+      },
+      {
+        "need": 2,
+        "parts": [
+          1
+        ]
+      }
+    ],
+    "parts": [
+      {
+        "heading": "Rule-by-rule check",
+        "quotes": [
+          "R1. One extinguisher for every 100 square metres.",
+          "Room for 120 people. 2 exits.",
+          "Exit signs are lit only during events.",
+          "The last fire drill was 4 months ago."
+        ],
+        "text": "R1: FAIL. The rule requires one extinguisher per 100 square metres. At 320 square metres, the hall needs 4; it has 3. Source: R1 and OUR HALL.\nR2: PASS. The hall has room for 120 people, more than 50, and has 2 exits. Source: R2 and OUR HALL.\nR3: FAIL. Exit signs must be lit at all times, but they are lit only during events. Source: R3 and OUR HALL.\nR4: PASS. The last fire drill was 4 months ago, within the last 6 months. Source: R4 and OUR HALL.\nRecommendation: Add 1 extinguisher and keep exit signs lit at all times before the inspection."
+      }
+    ],
+    "title": "Hall fire safety check"
+  },
+  "24aeba288b2b60a071cd4904a3fa9a8580bcfccc73b70626a9d66090e18d2b11": {
+    "covers": [
+      {
+        "need": 1,
+        "parts": [
+          1
+        ]
+      },
+      {
+        "need": 2,
+        "parts": [
+          1
+        ]
+      },
+      {
+        "need": 3,
+        "parts": [
+          1
+        ]
+      }
+    ],
+    "parts": [
+      {
+        "heading": "Dated move schedule",
+        "quotes": [
+          "24 people work here, Monday to Friday.",
+          "The lease on the old office ends on 31 March 2027.",
+          "The internet company needs 15 days' notice and works only on weekdays.",
+          "Helpers: Admin team (boxes, movers), IT team (internet, servers, desks setup), Team leads (tell their people)."
+        ],
+        "text": "1. Fri Feb 26, 2027 — Admin gives the internet company 15 weekdays’ notice and books installation for Mon Mar 22. Mar 1–19 gives 15 weekdays’ notice.\n2. Mon Mar 1 — Admin starts packing nonessential items while staff keep working at the old office.\n3. Mon Mar 22 — IT oversees internet installation and tests the connection. The new office is empty; staff work at the old office.\n4. Mon Mar 22 — Team leads tell their teams to work from the new office on Mon Mar 29. Admin finishes packing and coordinates the movers.\n5. Sat Mar 27 — Movers transfer all desks. Admin supports the movers. IT moves the servers during an 8-hour shutdown and sets up desks and servers at the new office.\n6. Sun Mar 28 — Admin and movers finish any remaining move work. IT checks the servers, internet and desk setup.\n7. Mon Mar 29 — All 24 people work from the new office. The move causes no lost working days.\n8. Tue Mar 30 — Admin completes the old-office handover before the lease ends on Wed Mar 31.\nCare dates: Feb 26 is the planned notice date; Mar 27–28 are the move weekend; Mar 29 is the first workday in the new office; Mar 30 is the planned handover, ahead of the Mar 31 lease end."
+      }
+    ],
+    "title": "Office move plan"
+  },
+  "33718649a266b8b8c9b938a608bbed9121ef71472a127b759a9069dda5f1b5fe": {
+    "covers": [
+      {
+        "need": 1,
+        "parts": [
+          1,
+          2,
+          3,
+          4
+        ]
+      },
+      {
+        "need": 2,
+        "parts": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ]
+      }
+    ],
+    "parts": [
+      {
+        "heading": "1. Return window",
+        "quotes": [
+          "I got it 10 days ago, can I still send it back?",
+          "Refunds are open for 14 days after delivery.",
+          "The item must be unused."
+        ],
+        "text": "Customer question 1 asks if a return is still allowed 10 days after delivery. The policy allows returns for 14 days after delivery, provided the item is unused. Source: customer message 1 and Refunds policy."
+      },
+      {
+        "heading": "2. Return postage",
+        "quotes": [
+          "Who pays the courier when I return a shirt?",
+          "The customer pays for the return parcel."
+        ],
+        "text": "Customer question 2 asks who pays the courier. The policy says the customer pays for the return parcel. Source: customer message 2 and Refunds policy."
+      },
+      {
+        "heading": "3. Sale items",
+        "quotes": [
+          "It was in the sale. Can I get my money back?",
+          "Sale items can be exchanged but not refunded."
+        ],
+        "text": "Customer question 3 asks if a sale item can be refunded. The policy says sale items can be exchanged but not refunded. Source: customer message 3 and Refunds policy."
+      },
+      {
+        "heading": "4. Refund timing",
+        "quotes": [
+          "I sent it back on Monday, where is my money?",
+          "We return the money in 5 working days."
+        ],
+        "text": "Customer question 4 asks where the money is after sending the item back on Monday. The policy says the money is returned in 5 working days, but does not say when those 5 working days start. Source: customer message 4 and Refunds policy."
+      },
+      {
+        "heading": "Recommendation",
+        "quotes": [
+          "We return the money in 5 working days.",
+          "I sent it back on Monday, where is my money?"
+        ],
+        "text": "Clearly state when the 5 working days for returning the money begin. This addresses the timing question without adding a rule that is not in the policy. Source: Refunds policy and customer message 4."
+      }
+    ],
+    "title": "Refund page improvements"
+  },
+  "3ffff0f20c8b27f3d8ee296324f9f5e6de85379df2416eeced4448ba1b7abc89": {
+    "covers": [
+      {
+        "need": 1,
+        "parts": [
+          1,
+          2,
+          3
+        ]
+      },
+      {
+        "need": 2,
+        "parts": [
+          1,
+          2
+        ]
+      },
+      {
+        "need": 3,
+        "parts": [
+          3
+        ]
+      }
+    ],
+    "parts": [
+      {
+        "heading": "Rule check T1 to T8",
+        "quotes": [
+          "Tax certificate for 2025-26.",
+          "Letters from two past clients.",
+          "Board resolution dated 3 December 2026."
+        ],
+        "text": "Each rule was checked against the file. Met on file: T1 tax certificate for 2025-26 is present. T5 two letters from past clients are present, but the file does not say whether they prove similar past work, so check them. T6 board resolution dated 3 December 2026 is present, but the file does not say who it names to sign, so check it. Not met: T2 audited accounts, T3 bid security, T4 signed declaration, T7 separate sealed price envelope. Risk: T8 deadline is 5 pm on 20 January 2027."
+      },
+      {
+        "heading": "What is missing or wrong, and what to ask for",
+        "quotes": [
+          "Audited accounts for 2024-25 and 2025-26.",
+          "A declaration, not signed yet.",
+          "Price offer and papers are together in one envelope.",
+          "Bid security: not arranged."
+        ],
+        "text": "T2 Audited accounts. Meaning: three years are needed, but the file has only two years (2024-25 and 2025-26). Ask for: the audited accounts for the third earlier year, from your accountant or auditor. T3 Bid security of 2,00,000 rupees. Meaning: not arranged, so the bid can be rejected. Ask for: a bid security of 2,00,000 rupees from your bank. The file does not say which form is allowed, so check the tender notice. T4 Declaration. Meaning: not signed, so it is not valid. Ask for: a director to sign it. T7 Sealed envelope. Meaning: the price offer is in the same envelope as the papers, which breaks the rule. Ask for: the price offer put in its own separate sealed envelope."
+      },
+      {
+        "heading": "What to do first and by when",
+        "quotes": [
+          "The courier needs two days.",
+          "Board resolution dated 3 December 2026."
+        ],
+        "text": "First: get a director to sign the declaration (T4). Start the bid security of 2,00,000 rupees (T3) and the third-year audited accounts (T2) at once. Second: split the price offer into its own sealed envelope (T7). Third: confirm the board resolution names the person who may sign (T6). Latest dispatch: 18 January 2027. Check: 20 January 2027 minus 2 days for the courier = 18 January 2027. Arrival must be by 5 pm on 20 January 2027 (T8). Ask the courier to confirm delivery before that time. Today's date is not in the file, so set a finish date for each step."
+      }
+    ],
+    "title": "Tender compliance check and action plan"
+  },
+  "4ad62220f1f3a0d544173346c408c1483f6d7fcfc310bf9446041ed4539bd599": {
+    "covers": [
+      {
+        "need": 1,
+        "parts": [
+          1
+        ]
+      },
+      {
+        "need": 2,
+        "parts": [
+          1
+        ]
+      },
+      {
+        "need": 3,
+        "parts": [
+          1
+        ]
+      }
+    ],
+    "parts": [
+      {
+        "heading": "Move schedule",
+        "quotes": [
+          "24 people work here, Monday to Friday.",
+          "The lease on the old office ends on 31 March 2027.",
+          "The internet company needs 15 days' notice and works only on weekdays.",
+          "The servers must be off for 8 hours to be moved."
+        ],
+        "text": "1. Fri Feb 26, 2027 — Admin gives the internet company notice and books installation for Mon Mar 22. Mar 1–19 provides 15 weekdays’ notice.\n2. Mon Mar 1 — Admin starts packing nonessential items during normal work hours.\n3. Mon Mar 22 — IT oversees internet installation and tests the connection. Staff continue working at the old office.\n4. Fri Mar 26 — Team leads tell their teams to work from the new office on Mon Mar 29. Admin finishes packing and prepares for the weekend move.\n5. Sat Mar 27 — Movers transfer all desks. IT moves the servers with an 8-hour shutdown, then connects them at the new office.\n6. Sun Mar 28 — Admin and movers finish the move. IT checks the servers, internet and desk setup.\n7. Mon Mar 29 — All 24 people work from the new office. This avoids a lost working day.\n8. Wed Mar 31 — Admin completes the old-office handover before the lease ends.\nCare dates: Feb 26 is the latest planned notice date; Mar 27–28 are the move weekend; Mar 29 is the first workday in the new office; Mar 31 is the lease deadline."
+      }
+    ],
+    "title": "Office move plan"
+  },
+  "53cae1b59593f467df2df0e4499d89bc3527177fb1c102c46960ea59d4973bcf": {
+    "covers": [
+      {
+        "need": 1,
+        "parts": [
+          1,
+          2,
+          3
+        ]
+      },
+      {
+        "need": 2,
+        "parts": [
+          1,
+          2
+        ]
+      },
+      {
+        "need": 3,
+        "parts": [
+          3
+        ]
+      }
+    ],
+    "parts": [
+      {
+        "heading": "Rule check T1 to T8",
+        "quotes": [
+          "Tax certificate for 2025-26.",
+          "Letters from two past clients.",
+          "Board resolution dated 3 December 2026.",
+          "Everything must arrive by 5 pm on 20 January 2027."
+        ],
+        "text": "Each rule was checked against the file. Met on file: T1 tax certificate for 2025-26 is present. T5 two letters from past clients are present, but the file does not say whether they prove similar past work, so check them. T6 board resolution dated 3 December 2026 is present, but the file does not say who it names to sign, so check it. Not met: T2 audited accounts, T3 bid security, T4 signed declaration, T7 separate sealed price envelope. T8 arrival: everything must arrive by 5 pm on 20 January 2027. The file does not show that delivery is booked, and the courier needs two days, so this is at risk."
+      },
+      {
+        "heading": "What is missing or wrong, and what to ask for",
+        "quotes": [
+          "Audited accounts for 2024-25 and 2025-26.",
+          "A declaration, not signed yet.",
+          "Price offer and papers are together in one envelope.",
+          "Bid security: not arranged."
+        ],
+        "text": "T2 Audited accounts. Meaning: three years are needed, but the file has only two years (2024-25 and 2025-26). Ask for: the audited accounts for the third earlier year, from your accountant or auditor. T3 Bid security of 2,00,000 rupees. Meaning: not arranged, so the bid can be rejected. Ask for: a bid security of 2,00,000 rupees from your bank. The file does not say which form is allowed, so check the tender notice. T4 Declaration. Meaning: not signed, so it is not valid. Ask for: a director to sign it. T7 Sealed envelope. Meaning: the price offer is in the same envelope as the papers, which breaks the rule. Ask for: the price offer put in its own separate sealed envelope."
+      },
+      {
+        "heading": "What to do first and by when",
+        "quotes": [
+          "The courier needs two days.",
+          "Board resolution dated 3 December 2026."
+        ],
+        "text": "First: get a director to sign the declaration (T4). Start the bid security of 2,00,000 rupees (T3) and the third-year audited accounts (T2) at once. Second: split the price offer into its own sealed envelope (T7). Third: confirm the board resolution names the person who may sign (T6). Latest dispatch: 18 January 2027. Check: 20 January 2027 minus 2 days for the courier = 18 January 2027. Arrival must be by 5 pm on 20 January 2027 (T8). Ask the courier to confirm delivery before that time. Today's date is not in the file, so set a finish date for each step."
+      }
+    ],
+    "title": "Tender compliance check and action plan"
+  },
+  "646f12a66a9719b553961ebe9e2e7f90ff1fa7c466c1cacec956d4b12c288d59": {
+    "covers": [
+      {
+        "need": 1,
+        "parts": [
+          1
+        ]
+      },
+      {
+        "need": 2,
+        "parts": [
+          2
+        ]
+      },
+      {
+        "need": 3,
+        "parts": [
+          3
+        ]
+      }
+    ],
+    "parts": [
+      {
+        "heading": "Forecast before any change",
+        "quotes": [
+          "ALL AMOUNTS IN THOUSAND RUPEES",
+          "Cash in the bank on 1 January: 700"
+        ],
+        "text": "All amounts are thousand rupees. Starting bank balance: 700.\nJan: 700 + 620 - 420 - 110 = 790\nFeb: 790 + 600 - 420 - 110 = 860\nMar: 860 + 640 - 420 - 110 - 90 = 880\nApr: 880 + 560 - 420 - 110 = 910\nMay: 910 + 540 - 420 - 110 = 920\nJun: 920 + 500 - 420 - 110 - 180 = 710\nJul: 710 + 470 - 420 - 110 - 210 = 440\nAug: 440 + 480 - 420 - 110 = 390\nSep: 390 + 640 - 420 - 110 - 90 = 410\nOct: 410 + 700 - 420 - 110 = 580\nNov: 580 + 720 - 420 - 110 = 770\nDec: 770 + 740 - 420 - 110 - 90 = 890"
+      },
+      {
+        "heading": "Months needing care",
+        "quotes": [
+          "We never want to end a month with less than 400 in the bank."
+        ],
+        "text": "August ends at 390, which is 10 below the 400 minimum. It is the only month that ends below 400 in the original forecast. Keep a close eye on July (440) and September (410), as both are near the minimum."
+      },
+      {
+        "heading": "One change to keep every month above 400",
+        "quotes": [
+          "New laptops: 210 in July"
+        ],
+        "text": "Defer the 210 laptop purchase from July until October. The revised month-end balances are:\nJan: 700 + 620 - 420 - 110 = 790\nFeb: 790 + 600 - 420 - 110 = 860\nMar: 860 + 640 - 420 - 110 - 90 = 880\nApr: 880 + 560 - 420 - 110 = 910\nMay: 910 + 540 - 420 - 110 = 920\nJun: 920 + 500 - 420 - 110 - 180 = 710\nJul: 710 + 470 - 420 - 110 = 650\nAug: 650 + 480 - 420 - 110 = 600\nSep: 600 + 640 - 420 - 110 - 90 = 620\nOct: 620 + 700 - 420 - 110 - 210 = 580\nNov: 580 + 720 - 420 - 110 = 770\nDec: 770 + 740 - 420 - 110 - 90 = 890\nEach revised month-end balance is above 400."
+      }
+    ],
+    "title": "12-month cash flow forecast"
+  },
+  "675bfbcb1f5f21f67e53f4fd673405662d549e4e37de22dd3758f3be3637ef45": {
+    "covers": [
+      {
+        "need": 1,
+        "parts": [
+          1
+        ]
+      },
+      {
+        "need": 2,
+        "parts": [
+          1
+        ]
+      },
+      {
+        "need": 3,
+        "parts": [
+          2
+        ]
+      }
+    ],
+    "parts": [
+      {
+        "heading": "Causes and counts",
+        "quotes": [
+          "My order came five days late and nobody told me.",
+          "The box was crushed and the cup inside was broken.",
+          "You charged me twice for one order.",
+          "The colour is not the one in the photo."
+        ],
+        "text": "Delivery delays or tracking and communication problems: 6 messages (1, 4, 5, 7, 9, 11).\nDamaged or faulty items: 3 messages (2, 6, 12).\nBilling or delivery-charge problems: 2 messages (3, 8).\nWrong colour: 1 message (10).\nSource: the numbered customer messages in the supplied material. Counts are based on those message numbers; total: 6 + 3 + 2 + 1 = 12."
+      },
+      {
+        "heading": "Recommendation",
+        "quotes": [
+          "Still waiting. The page has said \"out for delivery\" for three days.",
+          "No one could tell me where my parcel was."
+        ],
+        "text": "Prioritize improving delivery reliability and proactively telling customers about delays and parcel status. This addresses the biggest cause: 6 of the 12 messages concern late delivery, tracking, or communication (messages 1, 4, 5, 7, 9, and 11). Source: the supplied customer messages."
+      }
+    ],
+    "title": "Why customers are complaining"
+  },
+  "69aacde937a05dafd7958e08008787b28678da5e7e41ad6bffe6590cfe3279f3": {
+    "covers": [
+      {
+        "need": 1,
+        "parts": [
+          1
+        ]
+      },
+      {
+        "need": 2,
+        "parts": [
+          2
+        ]
+      },
+      {
+        "need": 3,
+        "parts": [
+          3
+        ]
+      }
+    ],
+    "parts": [
+      {
+        "heading": "Forecast before any change",
+        "quotes": [
+          "ALL AMOUNTS IN THOUSAND RUPEES",
+          "Cash in the bank on 1 January: 700",
+          "Money in, January to June: Jan 620, Feb 600, Mar 640, Apr 560, May 540, Jun 500"
+        ],
+        "text": "All amounts are thousand rupees. Starting bank balance: 700.\nJan: 700 + 620 - 420 - 110 = 790\nFeb: 790 + 600 - 420 - 110 = 860\nMar: 860 + 640 - 420 - 110 - 90 = 880\nApr: 880 + 560 - 420 - 110 = 910\nMay: 910 + 540 - 420 - 110 = 920\nJun: 920 + 500 - 420 - 110 - 180 = 710\nJul: 710 + 470 - 420 - 110 - 210 = 440\nAug: 440 + 480 - 420 - 110 = 390\nSep: 390 + 640 - 420 - 110 - 90 = 410\nOct: 410 + 700 - 420 - 110 = 580\nNov: 580 + 720 - 420 - 110 = 770\nDec: 770 + 740 - 420 - 110 - 90 = 890"
+      },
+      {
+        "heading": "Months needing care",
+        "quotes": [
+          "We never want to end a month with less than 400 in the bank."
+        ],
+        "text": "August ends at 390, which is 10 below the 400 minimum. It is the only month that ends below 400 in the original forecast. Keep a close eye on July (440) and September (410), as both are near the minimum."
+      },
+      {
+        "heading": "One change to keep every month above 400",
+        "quotes": [
+          "New laptops: 210 in July"
+        ],
+        "text": "Defer the 210 laptop purchase from July until October. The revised month-end balances are:\nJan: 700 + 620 - 420 - 110 = 790\nFeb: 790 + 600 - 420 - 110 = 860\nMar: 860 + 640 - 420 - 110 - 90 = 880\nApr: 880 + 560 - 420 - 110 = 910\nMay: 910 + 540 - 420 - 110 = 920\nJun: 920 + 500 - 420 - 110 - 180 = 710\nJul: 710 + 470 - 420 - 110 = 650\nAug: 650 + 480 - 420 - 110 = 600\nSep: 600 + 640 - 420 - 110 - 90 = 620\nOct: 620 + 700 - 420 - 110 - 210 = 580\nNov: 580 + 720 - 420 - 110 = 770\nDec: 770 + 740 - 420 - 110 - 90 = 890\nEach revised month-end balance is above 400."
+      }
+    ],
+    "title": "12-month cash flow forecast"
+  },
+  "720b09336dea3410878765297b2eac713c01f72a89d0a5a32f8e56659f8d7165": {
+    "covers": [
+      {
+        "need": 1,
+        "parts": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ]
+      },
+      {
+        "need": 2,
+        "parts": [
+          2,
+          3,
+          4,
+          5,
+          6
+        ]
+      }
+    ],
+    "parts": [
+      {
+        "heading": "Summary of unsafe lines",
+        "quotes": [],
+        "text": "Six lines or blocks are unsafe: (1) the file name taken straight from the request, (2) the path built by joining that name, (3) the log line that writes the token, (4) the guest branch that lets anonymous users through, (5) the file read with no close and no error handling, and (6) the settings DEBUG and LINK_LIFETIME_DAYS. Each part below shows the exact line, the risk in plain words, and a safer line."
+      },
+      {
+        "heading": "Unchecked file name and path traversal",
+        "quotes": [
+          "name = request.query[\"file\"]",
+          "path = \"/srv/reports/\" + name"
+        ],
+        "text": "Unsafe line: name = request.query[\"file\"] and path = \"/srv/reports/\" + name. Risk: a name such as ../../etc/passwd moves the path out of /srv/reports, so anyone can read any file the server process can read. Safer line: import os; base = os.path.realpath(\"/srv/reports\"); path = os.path.realpath(os.path.join(base, request.query[\"file\"])); if not path.startswith(base + os.sep): return a 403 response. Also allow only known file names if you can."
+      },
+      {
+        "heading": "Token written to the log",
+        "quotes": [
+          "log.info(\"download %s token=%s\", name, request.token)"
+        ],
+        "text": "Unsafe line: log.info(\"download %s token=%s\", name, request.token). Risk: the secret token is saved in plain text in the logs. Anyone who can read the logs can copy the token and use it. Safer line: log.info(\"download %s\", name). Never log tokens, passwords or session data."
+      },
+      {
+        "heading": "Guest downloads allowed",
+        "quotes": [
+          "if request.user is None:",
+          "log.info(\"guest download\")"
+        ],
+        "text": "Unsafe lines: if request.user is None: and log.info(\"guest download\"). Risk: the code only writes a log entry for guests and then serves the file. Anonymous users can download any report. Safer line: if request.user is None: return a 401 response before the file is opened. The file does not say whether guests should ever download, so confirm this rule with the owner."
+      },
+      {
+        "heading": "Unsafe file read",
+        "quotes": [
+          "return open(path).read()"
+        ],
+        "text": "Unsafe line: return open(path).read(). Risk: the file is never closed, so handles can leak under load. The whole file is loaded into memory. A missing file or read error can show internal path details to the user. Safer lines: try: with open(path, \"rb\") as f: return f.read(); except FileNotFoundError: return a 404 response. Check the file size limit separately; the file does not set one."
+      },
+      {
+        "heading": "Debug mode and long link lifetime",
+        "quotes": [
+          "DEBUG = True",
+          "LINK_LIFETIME_DAYS = 3650"
+        ],
+        "text": "Unsafe lines: DEBUG = True and LINK_LIFETIME_DAYS = 3650. Risk 1: debug mode can show stack traces and internal settings to users when the app runs in production. Safer line: DEBUG = False. Risk 2: 3650 days is about 10 years (3650 / 365 = 10), so a link stays valid long after it is needed. The file does not state the required lifetime. A shorter value such as LINK_LIFETIME_DAYS = 7 is a suggestion that the owner should confirm."
+      }
+    ],
+    "title": "Security review of the file download code"
+  },
+  "82c3c6f6a94efc400cf4e6f1789937288f5dfec755f7019ff1fcfe564b7be429": {
+    "covers": [
+      {
+        "need": 1,
+        "parts": [
+          1,
+          2,
+          3,
+          4
+        ]
+      },
+      {
+        "need": 2,
+        "parts": [
+          1,
+          2,
+          3,
+          4
+        ]
+      }
+    ],
+    "parts": [
+      {
+        "heading": "Return window",
+        "quotes": [
+          "Refunds are open for 14 days after delivery.",
+          "The item must be unused.",
+          "I got it 10 days ago, can I still send it back?"
+        ],
+        "text": "Explain that refunds are open for 14 days after delivery and the item must be unused. If delivery was 10 days ago, the message falls within that stated window, provided the item is unused."
+      },
+      {
+        "heading": "Return postage",
+        "quotes": [
+          "The customer pays for the return parcel.",
+          "Who pays the courier when I return a shirt?"
+        ],
+        "text": "State clearly that the customer pays for the return parcel."
+      },
+      {
+        "heading": "Sale items",
+        "quotes": [
+          "Sale items can be exchanged but not refunded.",
+          "It was in the sale. Can I get my money back?"
+        ],
+        "text": "Make clear that sale items can be exchanged but cannot be refunded."
+      },
+      {
+        "heading": "When refunds are returned",
+        "quotes": [
+          "We return the money in 5 working days.",
+          "I sent it back on Monday, where is my money?"
+        ],
+        "text": "Explain that money is returned in 5 working days. Clarify when those 5 working days start, because the policy does not say. No month needs special care; make the working-day timing clear for someone who sent a return on Monday."
+      }
+    ],
+    "title": "Refund page improvements"
+  },
+  "9b272493250e6be450fc1a186193dcfdf91420502d8e88a1f6041b033fd58d85": {
+    "covers": [
+      {
+        "need": 1,
+        "parts": [
+          1
+        ]
+      },
+      {
+        "need": 2,
+        "parts": [
+          1
+        ]
+      }
+    ],
+    "parts": [
+      {
+        "heading": "Customer questions and policy answers",
+        "quotes": [
+          "Refunds are open for 14 days after delivery.",
+          "We return the money in 5 working days.",
+          "Sale items can be exchanged but not refunded.",
+          "The customer pays for the return parcel."
+        ],
+        "text": "There are 4 questions in the MESSAGES.\n1. Can an item received 10 days ago be returned? If “got it” means it was delivered then, yes: the POLICY allows refunds for 14 days after delivery.\n2. Who pays return courier costs? The customer pays for the return parcel.\n3. Can a sale item be refunded? No. Sale items can be exchanged, not refunded.\n4. When will the money arrive after a Monday return? The POLICY says refunds are returned in 5 working days, but does not say what starts that period. The exact timing cannot be determined from the information provided."
+      },
+      {
+        "heading": "Recommendation",
+        "quotes": [
+          "We return the money in 5 working days."
+        ],
+        "text": "Add a short FAQ that clearly states the 14-day window after delivery, that customers pay return postage, and that sale items are exchange-only. Also specify when the 5-working-day refund period starts, such as when the return is received or approved. The POLICY does not currently say which event starts the period."
+      }
+    ],
+    "title": "What the refund page should explain"
+  },
+  "a359f8d47597f071645c83a3cadb03366b00f0e8c1e83ec6a0134d0a674dc4d0": {
+    "covers": [
+      {
+        "need": 1,
+        "parts": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ]
+      },
+      {
+        "need": 2,
+        "parts": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ]
+      }
+    ],
+    "parts": [
+      {
+        "heading": "1. Token written to the log",
+        "quotes": [
+          "log.info(\"download %s token=%s\", request.query[\"file\"], request.token)"
+        ],
+        "text": "Exact unsafe line: log.info(\"download %s token=%s\", request.query[\"file\"], request.token)\nWhat could go wrong: anyone who can read the logs can copy live tokens and use them to act as the user.\nSafer line: log.info(\"download %s\", request.query[\"file\"])\nHow to fix: never log secrets. Log only the file name, or a short token ID that cannot be used to log in."
+      },
+      {
+        "heading": "2. Path traversal in the file name",
+        "quotes": [
+          "return open(\"/srv/reports/\" + request.query[\"file\"]).read()"
+        ],
+        "text": "Exact unsafe line: return open(\"/srv/reports/\" + request.query[\"file\"]).read()\nWhat could go wrong: a file value such as ../../etc/passwd moves outside the reports folder. The app can then read any file it has permission to read.\nSafer line: name = os.path.basename(request.query[\"file\"]), then build the path and check that its resolved form still starts with /srv/reports/. Better still, allow only names from a fixed list of known reports.\nHow to fix: reject any name that is not a known report before opening it."
+      },
+      {
+        "heading": "3. Guest users can download",
+        "quotes": [
+          "if request.user is None:",
+          "log.info(\"guest download\")"
+        ],
+        "text": "Exact unsafe line: if request.user is None: then log.info(\"guest download\") and the code keeps going.\nWhat could go wrong: the code only writes a log entry for anonymous users and then serves the file anyway. Anyone on the internet can download reports without signing in.\nSafer line: if request.user is None: return a 401 or 403 response before the file is opened.\nHow to fix: make the login check stop the request. Logging alone is not access control."
+      },
+      {
+        "heading": "4. Debug mode is on",
+        "quotes": [
+          "DEBUG = True"
+        ],
+        "text": "Exact unsafe line: DEBUG = True\nWhat could go wrong: debug mode can show error pages with code, file paths and settings to any visitor.\nSafer line: DEBUG = False\nHow to fix: turn debug off for the live service. Read the setting from an environment variable so that development and live use different values."
+      },
+      {
+        "heading": "5. Download links last too long",
+        "quotes": [
+          "LINK_LIFETIME_DAYS = 3650"
+        ],
+        "text": "Exact unsafe line: LINK_LIFETIME_DAYS = 3650\nWhat could go wrong: 3650 days is about ten years. A leaked link would keep working for a very long time.\nSafer line: LINK_LIFETIME_DAYS = 7\nHow to fix: use the shortest lifetime the business allows. The file does not say what the right number is, so the owner should confirm it."
+      },
+      {
+        "heading": "6. File is not closed properly",
+        "quotes": [
+          "return open(\"/srv/reports/\" + request.query[\"file\"]).read()"
+        ],
+        "text": "Exact unsafe line: return open(\"/srv/reports/\" + request.query[\"file\"]).read()\nWhat could go wrong: the file handle stays open until Python cleans it up. Many open requests can run out of handles and slow or crash the service.\nSafer line: with open(path) as f: return f.read()\nHow to fix: open files with a with block so they close on return or error."
+      }
+    ],
+    "title": "Unsafe lines in the file download code"
+  },
+  "bf4c8f4fe55b2bec404ba41222f7e808c9f54d9581861cb822ea180381f3e297": {
+    "covers": [
+      {
+        "need": 1,
+        "parts": [
+          1
+        ]
+      },
+      {
+        "need": 2,
+        "parts": [
+          1
+        ]
+      },
+      {
+        "need": 3,
+        "parts": [
+          2
+        ]
+      }
+    ],
+    "parts": [
+      {
+        "heading": "Causes and counts",
+        "quotes": [
+          "My order came five days late and nobody told me.",
+          "The box was crushed and the cup inside was broken.",
+          "Late again. This is the second time this month.",
+          "The colour is not the one in the photo."
+        ],
+        "text": "Delivery delays, tracking, or communication problems: 6 messages (1, 4, 5, 7, 9, 11).\nDamaged or faulty items: 3 messages (2, 6, 12).\nBilling or delivery-charge problems: 2 messages (3, 8).\nWrong colour: 1 message (10).\nSource: the numbered customer messages in the supplied material. Total: 6 + 3 + 2 + 1 = 12 messages."
+      },
+      {
+        "heading": "Recommendation",
+        "quotes": [
+          "Still waiting. The page has said \"out for delivery\" for three days.",
+          "No one could tell me where my parcel was."
+        ],
+        "text": "Prioritize improving delivery reliability and proactively telling customers about delays and parcel status. This addresses the biggest cause: 6 of the 12 messages concern late delivery, tracking, or communication (messages 1, 4, 5, 7, 9, and 11). Source: the numbered customer messages in the supplied material."
+      }
+    ],
+    "title": "Why customers are complaining"
+  },
+  "c5feb99ab7d61b5fdc98dcc8b307cc90672b805b7d2cb6fddfb439ba96b152c2": {
+    "covers": [
+      {
+        "need": 1,
+        "parts": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ]
+      },
+      {
+        "need": 2,
+        "parts": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ]
+      },
+      {
+        "need": 3,
+        "parts": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ]
+      }
+    ],
+    "parts": [
+      {
+        "heading": "Hole 1: SQL injection in find_user",
+        "quotes": [
+          "q = \"SELECT * FROM users WHERE name = '\" + name + \"'\""
+        ],
+        "text": "Exact unsafe line: q = \"SELECT * FROM users WHERE name = '\" + name + \"'\". What could go wrong: the typed name is joined straight into the database command. An attacker can type a name such as ' OR '1'='1 to get every user row, or add commands that read, change or delete data. Fix: stop joining text into the query. Safer line: return db.run(\"SELECT * FROM users WHERE name = ?\", [name]).first(). The ? keeps the name as plain data, the same way the sessions insert already does."
+      },
+      {
+        "heading": "Hole 2: Weak hash for the secret word",
+        "quotes": [
+          "typed = hashlib.md5(request.form[\"word\"].encode()).hexdigest()"
+        ],
+        "text": "Exact unsafe line: typed = hashlib.md5(request.form[\"word\"].encode()).hexdigest(). What could go wrong: MD5 is a very fast hash. If the secret_hash values leak, an attacker can test very many guesses per second and recover weak secret words. The line typed != user.secret_hash also does not compare in constant time, so small timing differences may give clues. Fix: use a slow password hash such as bcrypt, scrypt or argon2. The file does not show which library is used, so bcrypt is one choice. Safer line: if not bcrypt.checkpw(request.form[\"word\"].encode(), user.secret_hash): . Move existing MD5 values to the new hash when each user next signs in."
+      },
+      {
+        "heading": "Hole 3: Predictable session ID",
+        "quotes": [
+          "session = str(random.randint(1, 999999))"
+        ],
+        "text": "Exact unsafe line: session = str(random.randint(1, 999999)). What could go wrong: the random module is not built for security, and there are only about one million possible values. An attacker can guess a valid session value by trying numbers. Fix: use a secure random token. Safer line: session = secrets.token_urlsafe(32). Add import secrets and remove random from the imports if it is no longer used."
+      },
+      {
+        "heading": "Hole 4: Session cookie has no safety flags",
+        "quotes": [
+          "reply.set_cookie(\"session\", session)"
+        ],
+        "text": "Exact unsafe line: reply.set_cookie(\"session\", session). What could go wrong: there is no HttpOnly flag, so page scripts can read the cookie if any cross-site scripting bug exists. There is no Secure flag, so the cookie may be sent over plain HTTP. There is no SameSite setting, so other sites may send the cookie in cross-site requests. Fix: Safer line: reply.set_cookie(\"session\", session, httponly=True, secure=True, samesite=\"Lax\")."
+      },
+      {
+        "heading": "Hole 5: Messages reveal which user names exist",
+        "quotes": [
+          "return \"No such user\", 404",
+          "return \"Wrong secret word\", 401"
+        ],
+        "text": "Exact unsafe lines: return \"No such user\", 404 and return \"Wrong secret word\", 401. What could go wrong: the two different messages tell an attacker which names are real accounts. They can then focus guessing on those accounts. Fix: return the same message and status for both cases. Safer line: return \"Wrong name or secret word\", 401. Also run the hash check even when the user is not found, so response time does not reveal the answer."
+      },
+      {
+        "heading": "Hole 6: Sign out and no limit on wrong tries",
+        "quotes": [
+          "return make_response(\"Bye\")"
+        ],
+        "text": "Exact unsafe line: return make_response(\"Bye\"). What could go wrong: sign out does not delete the row in the sessions table and does not clear the cookie. A copied session value may still work after the user leaves. Also, the file shows no limit on wrong tries in sign_in, so an attacker can keep guessing. Fix: Safer lines: db.run(\"DELETE FROM sessions WHERE id = ?\", [request.cookies.get(\"session\")]) then reply = make_response(\"Bye\") then reply.delete_cookie(\"session\") then return reply. The file does not show the sessions column name, so check it. For tries, count failed sign-ins per name and lock the name for a short time after a set number of failures."
+      },
+      {
+        "heading": "Not shown in the file",
+        "quotes": [],
+        "text": "The file does not show HTTPS settings, session expiry, or protection against cross-site request forgery. These are not in the file, so they cannot be confirmed. Check the app settings and the form handling for each of them before release."
+      }
+    ],
+    "title": "Login code security audit"
+  },
+  "c6cecf2b5812d6bbbbd002351c2cb7a0c0450eb666a4c8fdca744ef1cad87199": {
+    "covers": [
+      {
+        "need": 1,
+        "parts": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ]
+      },
+      {
+        "need": 2,
+        "parts": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ]
+      },
+      {
+        "need": 3,
+        "parts": [
+          6
+        ]
+      }
+    ],
+    "parts": [
+      {
+        "heading": "Alder",
+        "quotes": [
+          "Alder, price list: ₹412. Smallest order 500 boxes.",
+          "Alder, phone call: delivery in 6 days.",
+          "Alder, Cedar, Elm and Fir: 1 in 100."
+        ],
+        "text": "Price: ₹412 per 100 boxes [1].\nDelivery: 6 days [2].\nSmallest order: 500 boxes [1].\nDamaged boxes: 1 in 100 [7]."
+      },
+      {
+        "heading": "Birch",
+        "quotes": [
+          "Birch, email: ₹388, delivery in 11 days, smallest order 2,000 boxes.",
+          "3 in 100 boxes from Birch arrived damaged."
+        ],
+        "text": "Price: ₹388 per 100 boxes [3].\nDelivery: 11 days [3].\nSmallest order: 2,000 boxes [3].\nDamaged boxes: 3 in 100 [7]."
+      },
+      {
+        "heading": "Cedar",
+        "quotes": [
+          "Cedar, price list: ₹405, delivery in 9 days. Smallest order 1,000 boxes.",
+          "Alder, Cedar, Elm and Fir: 1 in 100."
+        ],
+        "text": "Price: ₹405 per 100 boxes [4].\nDelivery: 9 days [4].\nSmallest order: 1,000 boxes [4].\nDamaged boxes: 1 in 100 [7]."
+      },
+      {
+        "heading": "Elm",
+        "quotes": [
+          "Elm, website: ₹460, delivery in 4 days, smallest order 200 boxes.",
+          "Alder, Cedar, Elm and Fir: 1 in 100."
+        ],
+        "text": "Price: ₹460 per 100 boxes [5].\nDelivery: 4 days [5].\nSmallest order: 200 boxes [5].\nDamaged boxes: 1 in 100 [7]."
+      },
+      {
+        "heading": "Fir",
+        "quotes": [
+          "Fir, phone call: ₹397, delivery in 14 days. Smallest order 1,000 boxes.",
+          "Alder, Cedar, Elm and Fir: 1 in 100."
+        ],
+        "text": "Price: ₹397 per 100 boxes [6].\nDelivery: 14 days [6].\nSmallest order: 1,000 boxes [6].\nDamaged boxes: 1 in 100 [7]."
+      },
+      {
+        "heading": "Recommendation",
+        "quotes": [
+          "Our own notes: we use 900 boxes a month, have space for 1,200, and run out if a delivery takes over 10 days.",
+          "Elm, website: ₹460, delivery in 4 days, smallest order 200 boxes.",
+          "Alder, Cedar, Elm and Fir: 1 in 100."
+        ],
+        "text": "Choose Elm. Its 200-box smallest order is within your 1,200-box storage capacity [5, 8], and its 4-day delivery is below the 10-day point at which you run out [5, 8]. Its reported damage rate is 1 in 100 [7]. Reorder early enough to cover the delivery window. The notes do not give current stock or guarantee delivery, so they cannot establish an absolute guarantee of never running out."
+      }
+    ],
+    "title": "Packing box supplier comparison"
+  },
+  "eb4413ab46006ae62881b8cf9eada4faa10ef7ea43a2b6ff049935097ba55334": {
+    "covers": [
+      {
+        "need": 1,
+        "parts": [
+          1,
+          2,
+          3
+        ]
+      },
+      {
+        "need": 2,
+        "parts": [
+          2
+        ]
+      },
+      {
+        "need": 3,
+        "parts": [
+          1,
+          2,
+          3
+        ]
+      }
+    ],
+    "parts": [
+      {
+        "heading": "Totals for each cost",
+        "quotes": [
+          "Rent: July 60,000, August 60,000, September 60,000",
+          "Marketing: July 10,000, August 25,000, September 55,000"
+        ],
+        "text": "All figures are in rupees. Rent: 60,000 + 60,000 + 60,000 = 180,000. Salaries: 210,000 + 210,000 + 240,000 = 660,000. Electricity: 18,000 + 21,000 + 15,000 = 54,000. Marketing: 10,000 + 25,000 + 55,000 = 90,000. All costs together: 180,000 + 660,000 + 54,000 + 90,000 = 984,000."
+      },
+      {
+        "heading": "Which cost grew the most",
+        "quotes": [
+          "Marketing: July 10,000, August 25,000, September 55,000"
+        ],
+        "text": "Marketing grew the most. It rose from 10,000 in July to 55,000 in September, an increase of 55,000 - 10,000 = 45,000. Salaries also rose, from 210,000 in July to 240,000 in September, an increase of 240,000 - 210,000 = 30,000. The rise in salaries came from one new hire who joined on 1 September. Staff names are left out of this summary."
+      },
+      {
+        "heading": "What changed and what is not in the file",
+        "quotes": [
+          "Electricity: July 18,000, August 21,000, September 15,000"
+        ],
+        "text": "Rent stayed at 60,000 each month, so it did not change.\nElectricity rose to 21,000 in August, then fell to 15,000 in September.\nMarketing rose each month.\nSalaries stayed at 210,000 in July and August, then rose to 240,000 in September.\nThe file does not say why marketing spend rose. It also does not give the reason for the August electricity increase."
+      }
+    ],
+    "title": "Costs for July to September: totals and changes"
+  },
+  "f285c8c6e2973a33cb8fc37573df97bbcddf92e2d609f49f6f456b7125e25c35": {
+    "covers": [
+      {
+        "need": 1,
+        "parts": [
+          2,
+          3,
+          4,
+          5
+        ]
+      },
+      {
+        "need": 2,
+        "parts": [
+          2,
+          3,
+          4,
+          5
+        ]
+      }
+    ],
+    "parts": [
+      {
+        "heading": "Summary of results",
+        "quotes": [
+          "Check our hall against the fire safety list before the inspection."
+        ],
+        "text": "We check the hall against 4 rules. Result: R1 fails, R2 passes, R3 fails, R4 passes. Two rules must be fixed before the inspection: extinguisher count and exit sign lighting. The file does not say whether the extinguishers are serviced or whether the exits are kept clear, so confirm both."
+      },
+      {
+        "heading": "R1 Extinguishers: FAIL",
+        "quotes": [
+          "One extinguisher for every 100 square metres.",
+          "Size 320 square metres. 3 extinguishers."
+        ],
+        "text": "What it means: the rule needs one extinguisher for every 100 square metres. Our hall is 320 square metres. 320 / 100 = 3.2, so 4 extinguishers are needed. We have 3, which covers only 300 square metres. We are 1 short: 4 - 3 = 1. What to ask for instead: one more extinguisher, placed so the whole hall is covered, and a check that all 4 are in working order."
+      },
+      {
+        "heading": "R2 Exits: PASS",
+        "quotes": [
+          "Two exits for more than 50 people.",
+          "Room for 120 people. 2 exits."
+        ],
+        "text": "What it means: more than 50 people need two exits. Our hall holds 120 people, which is more than 50, so 2 exits are needed. We have 2 exits, so this rule passes. What to ask for instead: confirm that both exits are unlocked and kept clear during every event. The file does not say this."
+      },
+      {
+        "heading": "R3 Exit signs: FAIL",
+        "quotes": [
+          "Exit signs must be lit at all times.",
+          "Exit signs are lit only during events."
+        ],
+        "text": "What it means: exit signs must be lit at all times. Our exit signs are lit only during events. When the hall is empty, the signs are dark, so people may not find the way out in an emergency. What to ask for instead: exit signs wired or set to stay lit at all times, with a check by a qualified electrician. Backup lighting should also be considered. The file does not say whether backup lighting exists."
+      },
+      {
+        "heading": "R4 Fire drill: PASS",
+        "quotes": [
+          "A fire drill in the last 6 months.",
+          "The last fire drill was 4 months ago."
+        ],
+        "text": "What it means: a fire drill must have happened in the last 6 months. The last drill was 4 months ago. 6 - 4 = 2, so the next drill is due within 2 months. This rule passes today. What to ask for instead: book the next drill now, before the 2 months end, and keep a written record of the date and attendance for the inspector."
+      },
+      {
+        "heading": "Actions before the inspection",
+        "quotes": [],
+        "text": "Fix 1: buy and place 1 more extinguisher, so the hall has 4 (4 - 3 = 1). Fix 2: change the exit signs so they are lit at all times. Keep: 2 exits and the fire drill schedule, which already meet the rules. Then recheck R1 and R3 and confirm the result before the inspection."
+      }
+    ],
+    "title": "Fire safety check for our hall before inspection"
+  },
+  "f61d38b8c56b109f900a66c6575febcfb68b2c422c29a818d15b7ac807526506": {
+    "covers": [
+      {
+        "need": 1,
+        "parts": [
+          1
+        ]
+      },
+      {
+        "need": 2,
+        "parts": [
+          2
+        ]
+      }
+    ],
+    "parts": [
+      {
+        "heading": "Compare the three services",
+        "quotes": [
+          "Swiftbox: ₹62 per parcel up to 1 kg. Delivers in 3 days. 4 of 200 test parcels were lost.",
+          "Paper Plane: ₹48 per parcel up to 1 kg. Delivers in 6 days. 11 of 200 test parcels were lost.",
+          "Greenroad: ₹70 per parcel up to 1 kg. Delivers in 2 days. 1 of 200 test parcels was lost."
+        ],
+        "text": "Source: notes from the three calls.\nSwiftbox: ₹62 per parcel; 3 days; 4 of 200 lost (2%).\nPaper Plane: ₹48 per parcel; 6 days; 11 of 200 lost (5.5%).\nGreenroad: ₹70 per parcel; 2 days; 1 of 200 lost (0.5%).\nPaper Plane is cheapest, but slowest and has the most lost parcels. Greenroad is fastest and has the fewest lost parcels. Swiftbox is between them on price, time and lost parcels."
+      },
+      {
+        "heading": "Recommendation",
+        "quotes": [
+          "Greenroad: ₹70 per parcel up to 1 kg. Delivers in 2 days. 1 of 200 test parcels was lost.",
+          "We send about 500 parcels a month and customers ask for delivery within 4 days."
+        ],
+        "text": "Recommend Greenroad. Source: notes from the three calls say it delivers in 2 days and lost 1 of 200 test parcels, the best results on speed and losses. Customers ask for delivery within 4 days, so its 2-day delivery meets that request. It costs ₹8 more per parcel than Swiftbox; at about 500 parcels a month, that is ₹8 × 500 = ₹4,000 more per month. The better speed and lower loss count make Greenroad the strongest choice if those benefits justify the extra cost."
+      }
+    ],
+    "title": "Courier service comparison"
+  }
+}
