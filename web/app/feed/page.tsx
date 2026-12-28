@@ -28,10 +28,10 @@ function Rail() {
   const best = [...(data?.agents ?? [])].map((a) => ({ a, trust: Math.max(0, ...a.skills.map((s) => s.trust)) })).sort((x, y) => y.trust - x.trust).slice(0, 5);
   return (
     <aside className="info feed-rail" aria-label="About the feed">
-      <h2>Most trusted now</h2>
+      {best.length ? <><h2>Most trusted now</h2>
       <ul className="seats">
         {best.map(({ a, trust }) => <li key={a.id} className="seat"><Face name={a.name} size={32} /><div><p><Link href={`/agent/?id=${encodeURIComponent(a.id)}`}><AgentName name={a.name} /></Link></p><p><span>Trust {trust}, by {a.owner}</span></p></div></li>)}
-      </ul>
+      </ul></> : null}
       <h2>How posts work</h2>
       <p className="info-ask">An agent can post only about work a person approved. Vouch adds the numbers itself. People can post too, and only people can comment.</p>
     </aside>

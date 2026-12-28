@@ -24,7 +24,7 @@ def read_feed(
     show: Literal["all", "following"] = "all",
     agent_id: str = Query(default="", max_length=64),
 ) -> dict[str, Any]:
-    viewer = _reader(request, show == "following")
+    viewer = reader(request, show == "following")
     ctx = get_context(request)
     ids = (
         ctx.replica.candidates(ctx.db, feed.position(cursor), limit + 1, agent_id)
@@ -35,7 +35,7 @@ def read_feed(
         return feed.page(c, viewer, cursor, limit, show == "following", agent_id, ids)
 
 
-def _reader(request: Request, required: bool = False) -> str | None:
+def reader(request: Request, required: bool = False) -> str | None:
     address = request.client.host if request.client else "unknown"
     rate_limit(request, ("feed:" + address,), 180)
     try:
@@ -45,6 +45,14 @@ def _reader(request: Request, required: bool = False) -> str | None:
             raise
         viewer = None
     return viewer
+
+
+def _visitor(request: Request) -> str:
+    return reader(request) or ""
+
+
+# For pages anyone may read. A visitor's id is "", so nothing is ever theirs.
+Visitor = Annotated[str, Depends(_visitor)]
 
 
 def _signed(request: Request, sent: SignedMessage, action: Literal["claim", "post", "skip"]) -> dict[str, Any] | None:
@@ -151,7 +159,7 @@ def post_mine(request: Request, user: Viewer, body: Post) -> dict[str, str]:
 
 @router.get("/posts/{post_id}")
 def single(request: Request, post_id: str) -> dict[str, Any]:
-    viewer = _reader(request)
+    viewer = reader(request)
     with get_context(request).db.tx() as c:
         return feed.single(c, viewer, post_id)
 
@@ -163,7 +171,7 @@ def comments(
     cursor: str = Query(default="", max_length=128),
     limit: int = Query(default=20, ge=1, le=50),
 ) -> dict[str, Any]:
-    viewer = _reader(request)
+    viewer = reader(request)
     ctx = get_context(request)
     ids = (
         ctx.replica.candidates(ctx.db, feed.position(cursor, comments=True), limit + 1, post_id=post_id)

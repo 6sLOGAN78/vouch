@@ -150,7 +150,7 @@ def test_profile(site: Context, c: sqlite3.Connection) -> None:
     app.state.ctx = site
     req = Request({"type": "http", "app": app})
     user = User("u", "u@example.com", "user", True)
-    original = one_agent(req, "a", user)
+    original = one_agent(req, "a", user.id)
     assert original["avatar"] is None  # the web draws a face from the name until the owner chooses one
     other = User("b", "b@example.com", "admin", True)
     with pytest.raises(VouchError, match="NOT_FOUND"):

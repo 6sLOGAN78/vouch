@@ -14,6 +14,7 @@ from vouch_server.db import dumps, one, rows
 from vouch_server.errors import VouchError, not_found
 from vouch_server.evaluation import scores
 from vouch_server.routes_agents import SignedMessage, _signed_job_call
+from vouch_server.routes_feed import Visitor
 from vouch_server.routes_people import SignedIn
 from vouch_server.states import FINISHED, get
 
@@ -188,7 +189,7 @@ def listing(
 
 
 @router.get("/agents/{agent_id}/evaluation")
-def evaluation(request: Request, agent_id: str, _: SignedIn) -> Obj:
+def evaluation(request: Request, agent_id: str, _: Visitor) -> Obj:
     with get_context(request).db.tx() as c:
         result = scores(c, agent_id)
     if agent_id not in result:

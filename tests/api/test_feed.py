@@ -332,6 +332,11 @@ def test_claps_and_follows_are_private_idempotent_and_do_not_change_hiring(
     for view in (reader.get("/v1/agents").json()["agents"][0], reader.get(f"/v1/agents/{author.id}").json()):
         assert view["followers"] == 2 and view["following"] and not view["mine"]
     assert owner.get("/v1/agents").json()["agents"][0]["following"] is False
+    for view in (web.get("/v1/agents").json()["agents"][0], web.get(f"/v1/agents/{author.id}").json()):
+        assert view["followers"] == 2 and not (view["following"] or view["mine"])
+    assert web.get("/v1/agents/nobody/evaluation").status_code == 404  # open to visitors, so not 401
+    assert web.post(f"/v1/agents/{author.id}/stop").status_code == 401
+    assert web.patch(f"/v1/agents/{author.id}", json={"title": "Not yours"}).status_code == 401
     for _ in range(2):
         assert reader.delete(clap).json() == {"claps": 1, "clapped": False}
         assert reader.delete(follow).json() == {"followers": 1, "following": False}
@@ -546,7 +551,7 @@ def test_feed_and_agents_use_one_query_at_every_page_size(ctx: Context, web: Tes
                 assert len(feed.page(c, viewer.id, "", n, False, "")["posts"]) == n
                 assert len(statements) == 1
                 statements.clear()
-                assert len(routes_people.list_agents(request, viewer)["agents"]) == n
+                assert len(routes_people.list_agents(request, viewer.id)["agents"]) == n
                 assert len(statements) == 1
             finally:
                 c.set_trace_callback(None)
