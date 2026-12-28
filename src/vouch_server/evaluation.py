@@ -34,8 +34,10 @@ def scores(c: sqlite3.Connection, agent_id: str = "") -> dict[str, dict[str, Obj
     seats = rows(
         c,
         """SELECT x.*,j.is_test,j.state,j.revision AS final_revision FROM assignments x
-                 JOIN jobs j ON j.id=x.job_id WHERE x.status IN ('done','timed_out','replaced')
-                 AND x.role!='helper' AND j.parent_id IS NULL AND (?='' OR x.agent_id=?)
+                 JOIN jobs j ON j.id=x.job_id JOIN users u ON u.id=j.requester_id
+                 WHERE x.status IN ('done','timed_out','replaced')
+                 AND x.role!='helper' AND j.parent_id IS NULL AND (j.is_test=1 OR u.verified=1)
+                 AND (?='' OR x.agent_id=?)
                  ORDER BY coalesce(x.ended_at,x.scored_at,x.expires_at),x.rowid""",
         agent_id,
         agent_id,

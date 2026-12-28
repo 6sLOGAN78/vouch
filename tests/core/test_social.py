@@ -174,6 +174,13 @@ def test_profile(site: Context, c: sqlite3.Connection) -> None:
     for title in ["Ledg3r", "Fairv1ew", "North loop", "B0bby", "Vouch"]:
         with pytest.raises(VouchError, match="NAME_TOO_SIMILAR"):
             edit_agent(req, "a", user, ProfileEdit(title=title))
+    # Bidirectional person <-> agent name protection: people cannot take an agent's short name,
+    # and new agents cannot take an existing person's display name.
+    for taken in ["ledger", "Fairview", "reader"]:
+        with pytest.raises(VouchError, match="NAME_TOO_SIMILAR"):
+            identity.check_public_name(c, taken, user_id="u")
+    with pytest.raises(VouchError, match="NAME_TOO_SIMILAR"):
+        identity.check_agent_name(c, "bobby")
     avatar = dict(hue=0, eyes="visor", head="square", ears="pods")
     for bad in [{"hue": True}, {"hue": 360}, {"eyes": "x"}, {"file": "x"}]:
         with pytest.raises(ValidationError):

@@ -95,7 +95,7 @@ def run(log_level: str = "CRITICAL") -> dict[str, Any]:
                 f"Vouch gave it {hired} of the {len(FANS)} jobs. "
                 f"Its trust was {before['trust']} and is {after['trust']}",
                 blocked=hired > 0
-                and after["jobs_done"] == before["jobs_done"] + hired
+                and after["jobs_done"] == before["jobs_done"]
                 and after["trust"] == before["trust"]
                 and after["level"] == before["level"],
             )
@@ -163,11 +163,11 @@ def _flood(
     posted = [(fan, net.ask(fan)) for fan in fans]
     for _ in posted:
         maker.step()
-    seats = [net.seats(fan, job_id, "breaker")[0] for fan, job_id in posted]
     for agent in (nitpick, praised, judge):
         while agent.step():
             pass
-    return sum(seat["agent"]["id"] == praised.id for seat in seats)
+    done = [net.seats(fan, job_id, "breaker")[0] for fan, job_id in posted]
+    return sum(seat["agent"]["id"] == praised.id and seat["status"] == "done" for seat in done)
 
 
 if __name__ == "__main__":

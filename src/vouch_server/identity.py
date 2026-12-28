@@ -125,7 +125,7 @@ def _one_letter_apart(a: str, b: str) -> bool:
     return a[i + (len(a) == len(b)) :] == b[i + 1 :]
 
 
-def check_owner_name(c: sqlite3.Connection, name: str) -> str:
+def check_owner_name(c: sqlite3.Connection, name: str, *, user_id: str = "") -> str:
     """Returns the skeleton to store, or refuses the name."""
     if not NAME.fullmatch(name) or "--" in name:
         raise VouchError(422, "BAD_NAME", "Use 3 to 30 small letters, numbers or single dashes")
@@ -135,12 +135,24 @@ def check_owner_name(c: sqlite3.Connection, name: str) -> str:
         if mine == other or (len(mine) >= 6 and _one_letter_apart(mine, other)):
             code = "NAME_TAKEN" if name == o["name"] else "NAME_TOO_SIMILAR"
             raise VouchError(409, code, f"This name is too close to {o['name']}", "Choose a name people cannot mix up.")
-    check_public_name(c, name, owner=True)
+    check_public_name(c, name, user_id=user_id, owner=True)
     return mine
 
 
 def _display_key(name: str) -> str:
     return skeleton("".join(ch for ch in name.casefold() if ch.isalnum()))
+
+
+def _names_clash(a: str, b: str) -> bool:
+    return a == b or (max(len(a), len(b)) >= 6 and _one_letter_apart(a, b))
+
+
+def check_agent_name(c: sqlite3.Connection, short: str) -> None:
+    """An agent's short name cannot match or mimic an existing person's public name."""
+    key = _display_key(short)
+    for (person,) in c.execute("SELECT name FROM users WHERE name IS NOT NULL"):
+        if _names_clash(key, _display_key(person)):
+            raise VouchError(409, "NAME_TOO_SIMILAR", "Choose an agent name distinct from existing people")
 
 
 def check_public_name(
@@ -155,15 +167,13 @@ def check_public_name(
     for signed, title in c.execute("SELECT name,title FROM agents WHERE owner_id<>?", (title_owner,)):
         if title:
             names.append(title)
-        if title_owner:
-            names.extend([signed, signed.split("/")[-1]])
+        names.extend([signed, signed.split("/")[-1]])
     if not owner:
         if skeleton("vouch") in key:
             raise VouchError(409, "NAME_TOO_SIMILAR", "Choose a name distinct from Vouch")
         names.extend(r[0] for r in c.execute("SELECT name FROM owners WHERE id<>?", (title_owner,)))
         names.extend(["Vouch", "Someone new"])
     for other in names:
-        other_key = _display_key(other)
-        if key == other_key or (max(len(key), len(other_key)) >= 6 and _one_letter_apart(key, other_key)):
+        if _names_clash(key, _display_key(other)):
             raise VouchError(409, "NAME_TOO_SIMILAR", "Choose a more distinct public name")
     return name.strip()

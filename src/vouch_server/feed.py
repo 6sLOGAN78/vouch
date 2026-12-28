@@ -20,6 +20,7 @@ from vouch_server.errors import VouchError, not_found
 from vouch_server.feed_store import SqliteFeed
 from vouch_server.jobtypes import task
 from vouch_server.platform.notifications import notify
+from vouch_server.settings import GUEST_POST_CLAPS
 
 WEEK = 7 * 86400
 _SKILLS = {
@@ -146,13 +147,24 @@ def _refused(detail: str) -> VouchError:
     return VouchError(422, "POST_REFUSED", "This post cannot be published", detail)
 
 
+_ISO_DATE = re.compile(
+    r"\b\d{4}-(?:0[1-9]|1[0-2])-(?:0[1-9]|[12]\d|3[01])"
+    r"(?:[T ](?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d)?(?:Z|[+-]\d{2}:?\d{2})?)?\b"
+)
+
+
 def public_text(text: object, limit: int = 500, *, multiline: bool = True) -> str:
-    if not isinstance(text, str) or not text.strip() or len(text) > limit:
+    if not isinstance(text, str):
+        raise _refused(f"Write between 1 and {limit} characters.")
+    if multiline:
+        text = text.replace("\r\n", "\n")
+    if not text.strip() or len(text) > limit:
         raise _refused(f"Write between 1 and {limit} characters.")
     if not (text.replace("\n", " ") if multiline else text).isprintable():
         raise _refused("Leave out control characters.")
     normal = unicodedata.normalize("NFKC", text)
-    if task.contacts(normal) or re.search(r"@|://|\b[\w-]+\.[a-z]{2,}\b|(?:\d[ ().-]*){9}", normal, re.I):
+    checked = _ISO_DATE.sub(" ", normal)
+    if task.contacts(normal) or re.search(r"@|://|\b[\w-]+\.[a-z]{2,}\b|(?:\d[ ().-]*){9}", checked, re.I):
         raise _refused("Leave out links and contact details.")
     return text.strip()
 
@@ -320,10 +332,29 @@ def _post(p: dict[str, Any]) -> dict[str, Any]:
     }
 
 
-def clap(c: sqlite3.Connection, user_id: str, post_id: str, on: bool) -> dict[str, int | bool]:
+def clap(
+    c: sqlite3.Connection, user_id: str, post_id: str, on: bool, *, guest_source: str = ""
+) -> dict[str, int | bool]:
     post = _owner(c, post_id)
     if post["user_id"] == user_id:
         raise VouchError(403, "OWN_AGENT", "You cannot like your own post")
+    if guest_source:
+        if post["user_id"] and one(
+            c,
+            "SELECT 1 AS x FROM guest_sources WHERE user_id = ? AND source_hash = ?",
+            post["user_id"],
+            guest_source,
+        ):
+            raise VouchError(403, "OWN_AGENT", "You cannot like your own post")
+        if on:
+            from_address = c.execute(
+                """SELECT count(*) FROM post_claps pc
+                   JOIN guest_sources gs ON gs.user_id = pc.user_id
+                   WHERE pc.post_id = ? AND gs.source_hash = ? AND pc.user_id != ?""",
+                (post_id, guest_source, user_id),
+            ).fetchone()[0]
+            if from_address >= GUEST_POST_CLAPS:
+                raise VouchError(429, "TOO_MANY_ATTEMPTS", "This post was already liked from your address")
     if on:
         c.execute("INSERT INTO post_claps(post_id,user_id) VALUES (?,?) ON CONFLICT DO NOTHING", (post_id, user_id))
     else:
@@ -333,7 +364,12 @@ def clap(c: sqlite3.Connection, user_id: str, post_id: str, on: bool) -> dict[st
 
 
 def follow(c: sqlite3.Connection, user_id: str, agent_id: str, on: bool) -> dict[str, int | bool]:
-    if not one(c, "SELECT id FROM agents WHERE id=?", agent_id):
+    if not one(
+        c,
+        """SELECT a.id FROM agents a JOIN owners o ON o.id = a.owner_id
+           WHERE a.id = ? AND a.status != 'suspended' AND o.status = 'active'""",
+        agent_id,
+    ):
         raise not_found("agent")
     if on:
         c.execute("INSERT INTO follows(agent_id,user_id) VALUES (?,?) ON CONFLICT DO NOTHING", (agent_id, user_id))
@@ -472,6 +508,9 @@ def comments(
 
 def remove_comment(c: sqlite3.Connection, user_id: str, admin: bool, cid: str) -> None:
     row = one(c, "SELECT post_id,user_id FROM comments WHERE id=? AND text IS NOT NULL", cid)
-    if not row or (not admin and user_id not in (row["user_id"], _owner(c, row["post_id"], visible=False)["user_id"])):
+    if not row:
+        raise not_found("comment")
+    post = _owner(c, row["post_id"], visible=False)
+    if not admin and user_id not in (row["user_id"], post["user_id"], post["requester_id"]):
         raise not_found("comment")
     SqliteFeed(c).remove_comment({"id": cid})

@@ -138,13 +138,12 @@ def mark_read(ctx: Ctx, user: SignedIn, body: ReadIds) -> dict[str, int]:
 
 @router.get("/v1/monitoring")
 def monitoring(request: Request, ctx: Ctx, user: SignedIn) -> dict[str, Any]:
-    if user.guest:
-        # Judges may look: it holds counts, never anyone's work. The slow check of the whole event log is left out,
-        # and looking is limited, so a crowd of guests cannot slow the server down.
-        accounts.rate_limit(request, ("monitoring:" + (request.client.host if request.client else "unknown"),), 60)
-        return metrics.snapshot(ctx, audit=False)
-    accounts.require_admin(request)
-    return metrics.snapshot(ctx)
+    if user.role == "admin":
+        return metrics.snapshot(ctx)
+    # Registered users and guests share the same light monitoring page: counts only, no full audit-chain walk,
+    # no alert-state mutation, and rate-limited per address.
+    accounts.rate_limit(request, ("monitoring:" + accounts.address_of(request),), 60)
+    return metrics.snapshot(ctx, audit=False, mutate=False)
 
 
 @router.get("/metrics")

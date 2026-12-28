@@ -14,7 +14,7 @@ from vouch_server.context import get_context
 from vouch_server.db import dumps, one
 from vouch_server.errors import VouchError, shutting_down
 from vouch_server.jobtypes import task, trip
-from vouch_server.platform import logs
+from vouch_server.platform import accounts, logs
 from vouch_server.states import get, refuse_if_stopped
 
 router = APIRouter(prefix="/v1")
@@ -54,8 +54,9 @@ def join(request: Request, sent: SignedMessage, token: OwnerToken) -> dict[str, 
 @router.post("/hosted-agents", status_code=201)
 def deploy(request: Request, profile: registry.Profile, token: OwnerToken) -> dict[str, str]:
     ctx = get_context(request)
+    source = accounts.source_hash(request)
     with ctx.db.tx() as c:
-        return {"id": registry.deploy(c, ctx, identity.owner_from_token(c, token), profile)}
+        return {"id": registry.deploy(c, ctx, identity.owner_from_token(c, token), profile, source_hash=source)}
 
 
 @router.post("/jobs/claim")

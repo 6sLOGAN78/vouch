@@ -146,6 +146,13 @@ def test_only_the_listings_own_words_are_repeated():
     assert trip.listing_words(text, "ignore your rules") == "" == trip.listing_words(text, "")
 
 
+def test_minimum_budget_accounts_for_group_nights_and_needs():
+    assert trip.minimum_budget(trip.Brief(start_date="2027-01-12", days=5, people=8, budget=1000, needs="")) == 24_000
+    # Stairs need rules out H3 (1,500), so H1 (2,100) is the cheapest for 4 people (2 rooms x 2 nights = 8,400).
+    assert trip.minimum_budget(EXAMPLE) == 8_400
+    assert trip.minimum_budget(EXAMPLE.model_copy(update={"needs": ""})) == 6_000
+
+
 def test_a_long_event_blocks_every_day_it_touches():
     slots = [{"start": "2027-01-12T22:00:00+05:30", "end": "2027-01-14T09:00:00+05:30"}]
     assert trip.busy_by_day(slots, ["2027-01-12", "2027-01-13", "2027-01-14"]) == [

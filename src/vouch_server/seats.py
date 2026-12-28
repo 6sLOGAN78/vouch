@@ -271,11 +271,14 @@ def sweep(c: sqlite3.Connection, ctx: Context) -> None:
             (now, x["id"]),
         ).rowcount:
             continue  # the maker may already have stopped this helper
-        c.execute(
-            "UPDATE skills SET timeouts = timeouts + 1 WHERE agent_id = ? AND skill = ?", (x["agent_id"], x["skill"])
-        )
-        logs.log("agent_timed_out", level="warning", job_id=x["job_id"], agent_id=x["agent_id"])
         job = get(c, x["job_id"])
+        requester = one(c, "SELECT verified FROM users WHERE id = ?", job["requester_id"])
+        if job["is_test"] or (requester and requester["verified"]):
+            c.execute(
+                "UPDATE skills SET timeouts = timeouts + 1 WHERE agent_id = ? AND skill = ?",
+                (x["agent_id"], x["skill"]),
+            )
+        logs.log("agent_timed_out", level="warning", job_id=x["job_id"], agent_id=x["agent_id"])
         if x["role"] == "helper":
             say(c, now, job, "helper_timeout", "Vouch", "A helper timed out. The Maker can continue alone.", "warning")
         elif job["is_test"]:
@@ -371,7 +374,9 @@ def resume_agent(c: sqlite3.Connection, ctx: Context, agent_id: str, by: str) ->
 
 def stop_everything(c: sqlite3.Connection, ctx: Context, by: str, user_id: str = "") -> int:
     """With a user_id, only that person's work stops and only they are refused new work."""
-    c.execute("INSERT OR REPLACE INTO flags (name, value) VALUES (?, '1')", (stop_flag(user_id),))
+    already = network_stopped(c, user_id)
+    if not already:
+        c.execute("INSERT OR REPLACE INTO flags (name, value) VALUES (?, '1')", (stop_flag(user_id),))
     open_jobs = rows(
         c,
         """SELECT id FROM jobs WHERE state IN ('CREATED','MATCHING','WORKING','CHECKING','AWAITING_HUMAN')
@@ -382,12 +387,36 @@ def stop_everything(c: sqlite3.Connection, ctx: Context, by: str, user_id: str =
     what = "You stopped all your work" if user_id else "The whole network was stopped"
     for x in open_jobs:
         end(c, ctx, get(c, x["id"]), "STOPPED", f"{what}. No certificate was made.")
-    event = "own_work_stopped" if user_id else "network_stopped"
-    events.record(c, ctx.now(), event, by, None, jobs=len(open_jobs))
-    logs.log(event, level="info" if user_id else "warning", jobs=len(open_jobs))
+    revoked = c.execute(
+        """UPDATE approvals SET status = 'revoked'
+           WHERE status IN ('pending', 'allowed') AND (? = '' OR user_id = ?)""",
+        (user_id, user_id),
+    ).rowcount
+    own_agents = (
+        rows(
+            c,
+            """SELECT a.id FROM agents a JOIN owners o ON o.id = a.owner_id
+               WHERE o.user_id = ? AND a.status = 'active'""",
+            user_id,
+        )
+        if user_id
+        else []
+    )
+    for a in own_agents:
+        stop_agent(c, ctx, a["id"], "stopped", "Stopped by its owner", by)
+    if not already or open_jobs or revoked or own_agents:
+        event = "own_work_stopped" if user_id else "network_stopped"
+        events.record(c, ctx.now(), event, by, None, jobs=len(open_jobs))
+        logs.log(event, level="info" if user_id else "warning", jobs=len(open_jobs))
     return len(open_jobs)
 
 
-def resume_everything(c: sqlite3.Connection, ctx: Context, by: str, user_id: str = "") -> None:
-    c.execute("DELETE FROM flags WHERE name = ?", (stop_flag(user_id),))
-    events.record(c, ctx.now(), "own_work_resumed" if user_id else "network_resumed", by)
+def resume_everything(c: sqlite3.Connection, ctx: Context, by: str, user_id: str = "", *, actor_id: str = "") -> None:
+    targets = [stop_flag(user_id)]
+    if not user_id and actor_id:
+        targets.append(stop_flag(actor_id))
+    changed = False
+    for name in targets:
+        changed |= c.execute("DELETE FROM flags WHERE name = ?", (name,)).rowcount > 0
+    if changed:
+        events.record(c, ctx.now(), "own_work_resumed" if user_id else "network_resumed", by)

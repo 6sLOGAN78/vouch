@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import os
+import secrets
 import sqlite3
 import tempfile
 from pathlib import Path
@@ -20,6 +21,8 @@ from vouch_server.errors import VouchError
 from vouch_server.jobtypes.task import Field_
 from vouch_server.platform import logs
 from vouch_server.seats import SYSTEM_USER, release_untrusted
+from vouch_server.settings import GUEST_HOSTED_AGENTS
+from vouch_server.states import refuse_if_stopped
 
 Skill = Literal["trip.plan", "trip.break", "trip.judge", "work.do", "work.break", "work.judge"]
 Permission = Literal["job.accept", "input.synthetic", "input.public", "job.create", "apps.read", "apps.propose"]
@@ -61,7 +64,7 @@ def create_owner(c: sqlite3.Connection, now: float, user_id: str, verified_user:
     """Returns the owner ID and the token, which is shown once and stored only as a hash."""
     if one(c, "SELECT 1 AS x FROM owners WHERE user_id = ?", user_id):
         raise VouchError(409, "ALREADY_AN_OWNER", "You already have a developer name")
-    skeleton = identity.check_owner_name(c, name)
+    skeleton = identity.check_owner_name(c, name, user_id=user_id)
     if user_id != SYSTEM_USER and identity.skeleton("vouch") in skeleton.replace("-", ""):
         raise VouchError(409, "NAME_TOO_SIMILAR", "This name could be mistaken for Vouch", "Choose another name.")
     token, token_hash = identity.new_owner_token()
@@ -72,6 +75,22 @@ def create_owner(c: sqlite3.Connection, now: float, user_id: str, verified_user:
     )  # fmt: skip
     events.record(c, now, "owner_created", name, owner_id=owner_id)
     return owner_id, token
+
+
+def create_guest_owner(c: sqlite3.Connection, now: float, user_id: str, email: str) -> tuple[str, str, str]:
+    """Guests get a clearly marked guest developer name instead of claiming a permanent one."""
+    if one(c, "SELECT 1 AS x FROM owners WHERE user_id = ?", user_id):
+        raise VouchError(409, "ALREADY_AN_OWNER", "You already have a developer name")
+    base = email.split("@", 1)[0]
+    candidates = [base, *(f"guest-{100_000 + secrets.randbelow(900_000)}" for _ in range(20))]
+    for name in candidates:
+        try:
+            owner_id, token = create_owner(c, now, user_id, False, name)
+            return owner_id, name, token
+        except VouchError as e:
+            if e.code not in ("NAME_TAKEN", "NAME_TOO_SIMILAR"):
+                raise
+    raise VouchError(409, "NAME_TAKEN", "Could not assign a guest developer name", "Try again.")
 
 
 def replace_token(c: sqlite3.Connection, now: float, owner_id: str) -> str:
@@ -102,8 +121,12 @@ def join(c: sqlite3.Connection, ctx: Context, owner: dict[str, Any], path: str, 
     return _save(c, ctx, owner, profile, "self", public_key)
 
 
-def deploy(c: sqlite3.Connection, ctx: Context, owner: dict[str, Any], profile: Profile) -> str:
+def deploy(
+    c: sqlite3.Connection, ctx: Context, owner: dict[str, Any], profile: Profile, *, source_hash: str = ""
+) -> str:
     """An agent that Vouch runs. Vouch makes and keeps its key, and the profile says so."""
+    owner_user_id = str(owner.get("user_id") or "")
+    refuse_if_stopped(c, owner_user_id)
     if profile.model not in ctx.settings.model.allowed:
         raise VouchError(
             422, "MODEL_NOT_ALLOWED", "Choose a model from the list", ", ".join(ctx.settings.model.allowed)
@@ -111,12 +134,47 @@ def deploy(c: sqlite3.Connection, ctx: Context, owner: dict[str, Any], profile: 
     if profile.kind == "single" and not profile.instructions:
         raise VouchError(422, "INVALID_INPUT", "Tell the agent how to work", "Instructions cannot be empty.")
     old = one(c, "SELECT id, hosting FROM agents WHERE name = ?", _full_name(owner, profile))
+    if old is None and owner_user_id:
+        _check_guest_hosted_limit(c, owner_user_id, source_hash)
     saved = read_hosted(ctx, old["id"]) if old and old["hosting"] == "vouch" else None
     key = Ed25519PrivateKey.from_private_bytes(bytes.fromhex(saved["key"])) if saved else Ed25519PrivateKey.generate()
     agent_id = _save(c, ctx, owner, profile, "vouch", key.public_key().public_bytes_raw().hex())
     data = {**profile.model_dump(), "id": agent_id, "key": key.private_bytes_raw().hex()}
     _write_hosted(ctx, agent_id, with_packs(c, agent_id, data))
     return agent_id
+
+
+def _check_guest_hosted_limit(c: sqlite3.Connection, user_id: str, source_hash: str) -> None:
+    user = one(c, "SELECT email FROM users WHERE id = ?", user_id)
+    if not user or not user["email"].endswith("@guest.invalid"):
+        return
+    stored = one(c, "SELECT source_hash FROM guest_sources WHERE user_id = ?", user_id)
+    sources = sorted({s for s in (source_hash, stored["source_hash"] if stored else "") if s})
+    if sources:
+        marks = ",".join("?" * len(sources))
+        hosted = one(
+            c,
+            f"""SELECT COUNT(*) AS n FROM agents a JOIN owners o ON o.id = a.owner_id
+                WHERE a.hosting = 'vouch'
+                  AND (o.user_id = ? OR o.user_id IN (
+                      SELECT user_id FROM guest_sources WHERE source_hash IN ({marks})))""",  # noqa: S608
+            user_id,
+            *sources,
+        )
+    else:
+        hosted = one(
+            c,
+            """SELECT COUNT(*) AS n FROM agents a JOIN owners o ON o.id = a.owner_id
+               WHERE a.hosting = 'vouch' AND o.user_id = ?""",
+            user_id,
+        )
+    if hosted and hosted["n"] >= GUEST_HOSTED_AGENTS:
+        raise VouchError(
+            429,
+            "TOO_MANY_AGENTS",
+            f"Guest accounts can host up to {GUEST_HOSTED_AGENTS} agents",
+            "Sign up for a regular account to host more agents.",
+        )
 
 
 def _full_name(owner: dict[str, Any], profile: Profile) -> str:
@@ -143,6 +201,7 @@ def _save(c: sqlite3.Connection, ctx: Context, owner: dict[str, Any], p: Profile
     }  # fmt: skip
     old = one(c, "SELECT * FROM agents WHERE name = ?", name)
     if old is None:
+        identity.check_agent_name(c, name.split("/")[-1])
         agent_id = new_id("ag")
         insert(
             c, "agents", id=agent_id, owner_id=owner["id"], name=name, hosting=hosting, public_key=public_key,

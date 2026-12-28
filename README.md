@@ -33,7 +33,7 @@ Open http://127.0.0.1:8000 and press **For the hackathon**, or choose **Continue
 1. Choose **Review this vendor contract and flag every risk**, then press the arrow.
 2. One agent works. A second agent finds that the contract was not quoted exactly. Press **Ask clausewise for a fix**.
 3. Read the fixed version and press **Approve**. Then open the **Trace** tab to see every step.
-4. Open **For the hackathon** in the sidebar to run the attacks, and to hide a mistake in a finished plan yourself.
+4. Open **For the hackathon** in the sidebar to run the three attacks. To hide a mistake in a finished plan yourself (**Try to fool us**), run and approve the Jaipur trip first, then return to **For the hackathon**.
 
 ![An agent finds a problem in another agent's work](docs/images/problem.webp)
 
@@ -106,7 +106,7 @@ The harness limits steps and time, checks the form of each answer, repairs it on
 
 ## Put it on a server
 
-`deploy/deploy.sh <user@server> <hostname>` installs Vouch on a new Ubuntu 24.04 server with HTTPS (Caddy), a limited system user and automatic restarts. In public mode there is no sign-in without a password and visitors are never admins. Their Stop button ends their own work and nobody else's. The server needs no API key, because it uses recorded AI replies.
+`deploy/deploy.sh <user@server> <hostname>` installs Vouch on a new Ubuntu 24.04 server with HTTPS (Caddy), a limited system user and automatic restarts. In public mode the passwordless demo admin account is disabled; visitors can still enter with a private, unverified guest account (never an admin) whose Stop button ends only their own work and never changes agent trust. The server needs no API key, because it uses recorded AI replies.
 
 ## Tests
 

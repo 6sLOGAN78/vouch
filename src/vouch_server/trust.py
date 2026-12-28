@@ -95,13 +95,22 @@ def score(
     )
     if s is None:
         raise LookupError("agent has no such skill")
+    before = shown(s["good"], s["bad"])
+    if is_test:
+        may_gain = True
+    else:
+        may_gain = _may_gain(c, now, agent_id, skill, requester_id, s["owner_user"])
+        if not may_gain:
+            requester = one(c, "SELECT verified FROM users WHERE id = ?", requester_id)
+            if requester is None or not requester["verified"]:
+                return before, before
     good, bad = next_numbers(
         s["good"],
         s["bad"],
         result,
         rules,
         is_test=is_test,
-        may_gain=is_test or _may_gain(c, now, agent_id, skill, requester_id, s["owner_user"]),
+        may_gain=may_gain,
     )
     clean = s["clean_tests"] + 1 if is_test and result.outcome == "clean" else s["clean_tests"]
     level = next_level(s["level"], percent(good, bad), clean, bool(s["verified"]), result, rules)
@@ -111,7 +120,7 @@ def score(
         "UPDATE skills SET good=?, bad=?, level=?, clean_tests=?, jobs_done=jobs_done+? WHERE agent_id=? AND skill=?",
         (good, bad, level, clean, 0 if is_test else 1, agent_id, skill),
     )
-    before, after = shown(s["good"], s["bad"]), shown(good, bad)
+    after = shown(good, bad)
     metrics.count("checks_passed", result.passed)
     metrics.count("checks_failed", result.failed)
     events.record(

@@ -165,6 +165,8 @@ def _alerts(
     models: dict[str, Any],
     recent: Counter[str],
     trusted: set[tuple[str, str]],
+    *,
+    mutate: bool = True,
 ) -> list[dict[str, Any]]:
     active: dict[str, tuple[str, str]] = {}
     if rate > 0.05:
@@ -179,32 +181,37 @@ def _alerts(
     if sum(recent[name] for name in _SECURITY[:3]) >= 5:
         active["Access refused repeatedly"] = ("warning", "Five or more blocked requests in the last minute.")
     with _history.lock:
-        if _history.trusted - trusted:
-            _history.lost_at = now
-        _history.trusted = trusted
-        if _history.lost_at is not None and _history.lost_at > now - 300:
+        if mutate:
+            if _history.trusted - trusted:
+                _history.lost_at = now
+            _history.trusted = trusted
+        lost_at = _history.lost_at
+        if lost_at is not None and lost_at > now - 300:
             active["Trust lost"] = ("warning", "An agent lost trusted status. Check the network.")
-        _history.since = {k: _history.since.get(k, now) for k in active}
+        since = {k: _history.since.get(k, now) for k in active}
+        if mutate:
+            _history.since = since
         alerts: list[dict[str, Any]] = [
-            {"level": level, "title": title, "detail": detail, "since": _history.since[title]}
+            {"level": level, "title": title, "detail": detail, "since": since[title]}
             for title, (level, detail) in active.items()
         ]
-    for admin in rows(c, "SELECT id FROM users WHERE role='admin'"):
-        for alert in alerts:
-            notify(
-                c,
-                now,
-                admin["id"],
-                "alert",
-                alert["detail"],
-                "/monitoring",
-                f"alert:{alert['title']}:{alert['since']}",
-                True,
-            )
+    if mutate:
+        for admin in rows(c, "SELECT id FROM users WHERE role='admin'"):
+            for alert in alerts:
+                notify(
+                    c,
+                    now,
+                    admin["id"],
+                    "alert",
+                    alert["detail"],
+                    "/monitoring",
+                    f"alert:{alert['title']}:{alert['since']}",
+                    True,
+                )
     return alerts
 
 
-def snapshot(ctx: Context, *, audit: bool = True) -> dict[str, Any]:
+def snapshot(ctx: Context, *, audit: bool = True, mutate: bool = True) -> dict[str, Any]:
     with ctx.db.tx() as c:
         now = ctx.now()
         requests, totals, recent = _requests(now)
@@ -214,7 +221,7 @@ def snapshot(ctx: Context, *, audit: bool = True) -> dict[str, Any]:
         agents = rows(c, "SELECT status,last_seen FROM agents")
         cutoff = now - ctx.settings.match.online_seconds
         online = sum(a["status"] == "active" and a["last_seen"] >= cutoff for a in agents)
-        alerts = _alerts(c, now, requests["error_rate"], jobs["stuck"], models, recent, trusted)
+        alerts = _alerts(c, now, requests["error_rate"], jobs["stuck"], models, recent, trusted, mutate=mutate)
         result: dict[str, Any] = {
             "requests": requests,
             "models": models,

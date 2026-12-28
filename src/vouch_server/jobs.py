@@ -53,6 +53,18 @@ def create(
     c: sqlite3.Connection, ctx: Context, user_id: str, brief: Any, challenge: str | None = None, type_: str = "trip"
 ) -> dict[str, Any]:
     refuse_if_stopped(c, user_id)
+    if type_ == "trip":
+        needed = trip.minimum_budget(brief)
+        if brief.budget < needed:
+            nights = brief.days - 1
+            who = "person" if brief.people == 1 else "people"
+            stay = "night" if nights == 1 else "nights"
+            raise VouchError(
+                422,
+                "BUDGET_TOO_LOW",
+                "No trip plan can fit that budget",
+                f"The lowest possible cost for {brief.people} {who} and {nights} {stay} is ₹{needed:,}.",
+            )
     now, job_id = ctx.now(), new_id("job")
     logs.bind(job_id=job_id)
     edit: dict[str, Any] | None = (

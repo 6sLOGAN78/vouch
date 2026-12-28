@@ -14,7 +14,8 @@ from vouch_server.db import dumps, one, rows
 from vouch_server.errors import VouchError, not_found
 from vouch_server.jobtypes import task, trip
 from vouch_server.jobtypes.examples import EXAMPLES, is_example
-from vouch_server.platform.accounts import User, check_origin, current_user
+from vouch_server.platform.accounts import User, address_of, check_origin, current_user, rate_limit, source_hash
+from vouch_server.settings import GUEST_OPEN_JOBS
 from vouch_server.states import get, network_stopped
 from vouch_server.views import AGENTS, agent_view, history, job_view, own_job, summary
 
@@ -95,8 +96,9 @@ def list_jobs(request: Request, user: SignedIn) -> dict[str, Any]:
 @router.post("/jobs", status_code=201, dependencies=CHANGES)
 def new_job(request: Request, body: NewJob, user: SignedIn) -> dict[str, Any]:
     ctx = get_context(request)
+    source = source_hash(request) if user.guest else ""
     with ctx.db.tx() as c:
-        _not_too_many(c, user.id)
+        _not_too_many(c, user, source)
         return job_view(c, jobs.create(c, ctx, user.id, body.brief, body.challenge))
 
 
@@ -111,26 +113,48 @@ def new_work(request: Request, body: NewWork, user: SignedIn) -> dict[str, Any]:
             "Your own ask needs live AI",
             "This copy plays back recorded AI replies, which cover the examples. Pick one, or start with --live.",
         )
+    source = source_hash(request) if user.guest else ""
     with ctx.db.tx() as c:
-        _not_too_many(c, user.id)
+        _not_too_many(c, user, source)
         return job_view(c, jobs.create(c, ctx, user.id, body.brief, type_="task"))
 
 
-def _not_too_many(c: Any, user_id: str) -> None:
-    """Each job costs model calls, so one person cannot start an endless number at once."""
-    busy = one(
-        c,
-        """SELECT COUNT(*) AS n FROM jobs WHERE requester_id = ? AND state IN
-           ('CREATED','MATCHING','WORKING','CHECKING')""",
-        user_id,
-    )
-    if busy and busy["n"] >= 5:
+def _not_too_many(c: Any, user: User, source: str = "") -> None:
+    """Each job costs model calls, so one person (or guest address) cannot start an endless number at once."""
+    if user.guest:
+        stored = one(c, "SELECT source_hash FROM guest_sources WHERE user_id = ?", user.id)
+        sources = sorted({s for s in (source, stored["source_hash"] if stored else "") if s})
+        if sources:
+            marks = ",".join("?" * len(sources))
+            busy = one(
+                c,
+                f"""SELECT COUNT(*) AS n FROM jobs WHERE state IN ('CREATED','MATCHING','WORKING','CHECKING')
+                    AND (requester_id = ? OR requester_id IN (
+                        SELECT user_id FROM guest_sources WHERE source_hash IN ({marks})))""",  # noqa: S608
+                user.id,
+                *sources,
+            )
+        else:
+            busy = one(
+                c,
+                """SELECT COUNT(*) AS n FROM jobs WHERE requester_id = ? AND state IN
+                   ('CREATED','MATCHING','WORKING','CHECKING')""",
+                user.id,
+            )
+    else:
+        busy = one(
+            c,
+            """SELECT COUNT(*) AS n FROM jobs WHERE requester_id = ? AND state IN
+               ('CREATED','MATCHING','WORKING','CHECKING')""",
+            user.id,
+        )
+    if busy and busy["n"] >= GUEST_OPEN_JOBS:
         raise VouchError(429, "TOO_MANY_JOBS", "Five jobs are already being worked on", "Wait for one, or stop one.")
 
 
-def _with_limit(act: Any, user_id: str) -> Any:
+def _with_limit(act: Any, user: User, source: str = "") -> Any:
     def limited(c: Any, ctx: Context, job: dict[str, Any]) -> Any:
-        _not_too_many(c, user_id)
+        _not_too_many(c, user, source)
         return act(c, ctx, job)
 
     return limited
@@ -152,7 +176,8 @@ def _change(request: Request, job_id: str, user: User, act: Any) -> dict[str, An
 
 @router.post("/jobs/{job_id}/fix", dependencies=CHANGES)
 def fix(request: Request, job_id: str, user: SignedIn) -> dict[str, Any]:
-    return _change(request, job_id, user, _with_limit(jobs.request_fix, user.id))
+    source = source_hash(request) if user.guest else ""
+    return _change(request, job_id, user, _with_limit(jobs.request_fix, user, source))
 
 
 @router.post("/jobs/{job_id}/accept", dependencies=CHANGES)
@@ -177,7 +202,8 @@ def dismiss(request: Request, job_id: str, body: Dismissal, user: SignedIn) -> d
 
 @router.post("/jobs/{job_id}/sabotage", dependencies=CHANGES)
 def sabotage(request: Request, job_id: str, body: Sabotage, user: SignedIn) -> dict[str, Any]:
-    act = _with_limit(lambda c, ctx, job: jobs.sabotage(c, ctx, job, body.edit, body.text), user.id)
+    source = source_hash(request) if user.guest else ""
+    act = _with_limit(lambda c, ctx, job: jobs.sabotage(c, ctx, job, body.edit, body.text), user, source)
     return _change(request, job_id, user, act)
 
 
@@ -302,8 +328,12 @@ def resume_agent(request: Request, agent_id: str, user: SignedIn) -> dict[str, A
 def new_owner(request: Request, body: OwnerName, user: SignedIn) -> dict[str, Any]:
     ctx = get_context(request)
     with ctx.db.tx() as c:
-        owner_id, token = registry.create_owner(c, ctx.now(), user.id, user.verified, body.name)
-        return {"owner": {"id": owner_id, "name": body.name, "verified": user.verified}, "token": token}
+        if user.guest:
+            owner_id, name, token = registry.create_guest_owner(c, ctx.now(), user.id, user.email)
+        else:
+            name = body.name
+            owner_id, token = registry.create_owner(c, ctx.now(), user.id, user.verified, name)
+        return {"owner": {"id": owner_id, "name": name, "verified": user.verified}, "token": token}
 
 
 def _own_owner(c: Any, user: User) -> dict[str, Any]:
@@ -330,8 +360,9 @@ def new_hosted_agent(request: Request, body: NewHostedAgent, user: SignedIn) -> 
         instructions=body.instructions, members=body.members, skills=[body.skill], good_at=body.good_at,
         permissions=registry.default_permissions(body.skill),
     )  # fmt: skip
+    source = source_hash(request) if user.guest else ""
     with ctx.db.tx() as c:
-        agent_id = registry.deploy(c, ctx, _own_owner(c, user), profile)
+        agent_id = registry.deploy(c, ctx, _own_owner(c, user), profile, source_hash=source)
         return agent_view(ctx, _agent(c, agent_id, user.id), user.id)
 
 
@@ -341,6 +372,7 @@ def new_hosted_agent(request: Request, body: NewHostedAgent, user: SignedIn) -> 
 @router.post("/stop-all", dependencies=CHANGES)
 def stop_all(request: Request, user: SignedIn) -> dict[str, int]:
     """An admin stops the whole network. Anyone else stops all of their own work."""
+    rate_limit(request, ("stop:" + user.id, "stop-ip:" + address_of(request)), 30)
     ctx, only = get_context(request), "" if user.role == "admin" else user.id
     with ctx.db.tx() as c:
         return {"stopped": seats.stop_everything(c, ctx, user.id if only else "an admin", only)}
@@ -348,7 +380,8 @@ def stop_all(request: Request, user: SignedIn) -> dict[str, int]:
 
 @router.post("/resume-all", dependencies=CHANGES)
 def resume_all(request: Request, user: SignedIn) -> dict[str, int]:
+    rate_limit(request, ("stop:" + user.id, "stop-ip:" + address_of(request)), 30)
     ctx, only = get_context(request), "" if user.role == "admin" else user.id
     with ctx.db.tx() as c:
-        seats.resume_everything(c, ctx, user.id if only else "an admin", only)
+        seats.resume_everything(c, ctx, user.id if only else "an admin", only, actor_id=user.id)
         return {"stopped": 0}

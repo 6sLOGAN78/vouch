@@ -192,13 +192,14 @@ def decide(ctx: Context, user_id: str, approval_id: str, allow: bool) -> Data:
         row = one(c, "SELECT * FROM approvals WHERE id=? AND user_id=?", approval_id, user_id)
         if not row:
             raise not_found("approval")
+        if allow:
+            refuse_if_stopped(c, user_id)
         if row["status"] == "expired" or (row["status"] == "pending" and row["expires_at"] <= now):
             raise VouchError(409, "APPROVAL_EXPIRED", "This approval has expired", "Ask for a new proposal.")
         if row["status"] != "pending":
             raise VouchError(409, "APPROVAL_CLOSED", "This approval is no longer open")
         details = _details(row)
         if allow:
-            refuse_if_stopped(c, user_id)
             conn = _check(c, row)
             if row["kind"] == "change":
                 action = APPS[row["app"]].actions[row["action"]]
