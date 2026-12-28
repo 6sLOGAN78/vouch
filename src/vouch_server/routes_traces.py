@@ -188,7 +188,7 @@ def listing(
 
 
 @router.get("/agents/{agent_id}/evaluation")
-def evaluation(request: Request, agent_id: str) -> Obj:
+def evaluation(request: Request, agent_id: str, _: SignedIn) -> Obj:
     with get_context(request).db.tx() as c:
         result = scores(c, agent_id)
     if agent_id not in result:
@@ -197,7 +197,7 @@ def evaluation(request: Request, agent_id: str) -> Obj:
 
 
 @router.get("/evaluations")
-def rankings(request: Request) -> Obj:
+def rankings(request: Request, _: SignedIn) -> Obj:
     with get_context(request).db.tx() as c:
         agents = scores(c)
     ranked: dict[str, list[Obj]] = {}

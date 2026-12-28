@@ -13,12 +13,12 @@ def test_evaluation(net, crew):
         net.run()
         with net.ctx.db.tx() as c:
             jobs.accept(c, net.ctx, net.job(jid))
-    result = evaluation(request, crew["breaker"])["skills"]["trip.break"]
+    result = evaluation(request, crew["breaker"], None)["skills"]["trip.break"]
     assert result["caught"] == dict(value=6, samples=6, enough=True)
     assert result["false_alarms"] == dict(value=0, samples=4, enough=False)
     assert result["tokens"]["value"] is None
     assert result["last_20"]["value"] == [1, 1]
-    maker = rankings(request)["skills"]["trip.plan"][0]
+    maker = rankings(request, None)["skills"]["trip.plan"][0]
     assert maker["first_draft"]["value"] == 2 and not maker["enough"]
     assert "card" not in str(result)
 

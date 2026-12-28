@@ -10,6 +10,7 @@ from dataclasses import dataclass, field
 from fastapi import Request
 
 from vouch_server.db import Database
+from vouch_server.feed_store import Replica
 from vouch_server.settings import Settings
 
 
@@ -19,6 +20,7 @@ class Context:
     db: Database
     clock: Callable[[], float] = field(default=time.time)
     shutting_down: bool = False
+    replica: Replica | None = None
 
     def now(self) -> float:
         return self.clock()

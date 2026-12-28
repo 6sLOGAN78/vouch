@@ -34,6 +34,7 @@ class Action:
 
 
 class App(Protocol):
+    category: str
     name: str
     description: str
     never: tuple[str, ...]

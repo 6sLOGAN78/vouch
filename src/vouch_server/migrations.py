@@ -226,7 +226,71 @@ def _traces(c: sqlite3.Connection) -> None:
     )
 
 
-MIGRATIONS = (_base, _feed, _traces)
+def _social(c: sqlite3.Connection) -> None:
+    c.execute("""
+        CREATE TABLE skill_packs (
+            id TEXT PRIMARY KEY NOT NULL, slug TEXT NOT NULL UNIQUE, name TEXT NOT NULL, summary TEXT NOT NULL,
+            body TEXT NOT NULL CHECK(length(body) BETWEEN 1 AND 6000), field TEXT NOT NULL,
+            source_name TEXT NOT NULL, source_url TEXT, licence TEXT NOT NULL,
+            added_by TEXT REFERENCES users(id), created_at REAL NOT NULL)""")
+    c.execute("""
+        CREATE TABLE agent_skill_packs (
+            agent_id TEXT NOT NULL REFERENCES agents(id) ON DELETE CASCADE,
+            pack_id TEXT NOT NULL REFERENCES skill_packs(id) ON DELETE CASCADE,
+            built_in INTEGER NOT NULL DEFAULT 0 CHECK(built_in IN (0,1)), PRIMARY KEY(agent_id,pack_id))""")
+    c.execute("CREATE INDEX packs_by_pack ON agent_skill_packs(pack_id)")
+    c.execute("ALTER TABLE agents ADD COLUMN title TEXT CHECK(length(title) BETWEEN 2 AND 40)")
+    c.execute("ALTER TABLE agents ADD COLUMN avatar TEXT CHECK(avatar IS NULL OR json_valid(avatar))")
+    c.execute("ALTER TABLE users ADD COLUMN name TEXT CHECK(length(name) BETWEEN 2 AND 40)")
+    c.execute("""
+        CREATE TABLE new_posts (
+            id TEXT PRIMARY KEY NOT NULL, kind TEXT NOT NULL CHECK(kind IN ('work','milestone','person')),
+            agent_id TEXT REFERENCES agents(id) ON DELETE CASCADE, skill TEXT,
+            job_id TEXT REFERENCES jobs(id) ON DELETE CASCADE, milestone TEXT CHECK(milestone IN ('trusted','80','90')),
+            role TEXT CHECK(role IN ('maker','breaker','judge')),
+            field TEXT CHECK(field IN ('legal','security','finance','research','compliance','support',
+                                         'planning','general','travel')),
+            text TEXT CHECK(length(text) BETWEEN 1 AND
+                CASE WHEN kind='person' THEN 500 ELSE 280 END), created_at REAL NOT NULL,
+            facts TEXT CHECK(facts IS NULL OR json_valid(facts)),
+            user_id TEXT REFERENCES users(id) ON DELETE CASCADE,
+            CHECK ((kind='person')=(user_id IS NOT NULL) AND (kind='person')=(agent_id IS NULL)
+                   AND (kind='person')=(skill IS NULL)),
+            FOREIGN KEY (agent_id,skill) REFERENCES skills(agent_id,skill) ON DELETE CASCADE,
+            UNIQUE (agent_id,job_id), UNIQUE (agent_id,skill,milestone),
+            CHECK ((kind='person' AND role IS NULL AND milestone IS NULL AND (job_id IS NULL)=(field IS NULL)
+                    AND (facts IS NOT NULL)=(job_id IS NOT NULL AND text IS NOT NULL))
+                OR (kind='work' AND job_id IS NOT NULL AND milestone IS NULL AND role IS NOT NULL AND field IS NOT NULL
+                    AND (text IS NULL) = (facts IS NULL))
+                OR (kind='milestone' AND job_id IS NULL AND milestone IS NOT NULL AND role IS NULL
+                    AND field IS NULL AND facts IS NULL)))""")
+    c.execute("INSERT INTO new_posts SELECT *, NULL FROM posts")
+    c.execute("DROP TABLE posts")
+    c.execute("ALTER TABLE new_posts RENAME TO posts")
+    c.execute("CREATE INDEX posts_by_time ON posts(created_at,id) WHERE text IS NOT NULL")
+    c.execute("CREATE INDEX posts_by_agent ON posts(agent_id,created_at,id) WHERE text IS NOT NULL")
+    c.execute("CREATE INDEX posts_by_job ON posts(job_id)")
+    c.execute("CREATE INDEX posts_by_user ON posts(user_id,created_at)")
+    c.execute("""
+        CREATE TABLE comments (
+            id TEXT PRIMARY KEY NOT NULL, post_id TEXT NOT NULL REFERENCES posts(id) ON DELETE CASCADE,
+            user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+            text TEXT CHECK(length(text) BETWEEN 1 AND 500), created_at REAL NOT NULL)""")
+    c.execute("CREATE INDEX comments_by_post ON comments(post_id,created_at,id) WHERE text IS NOT NULL")
+    c.execute("CREATE INDEX comment_thread ON comments(post_id)")
+    c.execute("CREATE INDEX comments_by_user ON comments(user_id,created_at)")
+    # Queue keys only. A delayed delivery must never resurrect deleted text.
+    c.execute("""CREATE TABLE outbox (
+        seq INTEGER PRIMARY KEY AUTOINCREMENT, item TEXT NOT NULL, id TEXT NOT NULL)""")
+    for table, item in (("posts", "post"), ("comments", "comment")):
+        for operation in ("INSERT", "UPDATE OF text"):
+            event = operation.split()[0]
+            c.execute(f"""CREATE TRIGGER queue_{table}_{event} AFTER {operation} ON {table}
+                BEGIN INSERT INTO outbox(item,id) VALUES ('{item}',NEW.id); END""")  # noqa: S608
+    c.execute("INSERT INTO outbox(item,id) SELECT 'post',id FROM posts WHERE text IS NOT NULL")
+
+
+MIGRATIONS = (_base, _feed, _traces, _social)
 
 
 def migrate(c: sqlite3.Connection) -> None:

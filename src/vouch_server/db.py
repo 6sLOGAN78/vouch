@@ -70,7 +70,9 @@ def prune(c: sqlite3.Connection, now: float) -> None:
         (now, now - SESSION_IDLE_SECONDS, BATCH),
     )
     c.execute(
-        "DELETE FROM approvals WHERE rowid IN (SELECT rowid FROM approvals WHERE expires_at<? LIMIT ?)",
+        """DELETE FROM approvals WHERE rowid IN (
+            SELECT rowid FROM approvals WHERE expires_at<? AND status NOT IN ('used','denied')
+            AND result IS NULL AND used_at IS NULL LIMIT ?)""",
         (cutoff, BATCH),
     )
     c.execute(

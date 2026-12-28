@@ -13,6 +13,9 @@ dependencies = [
   "pydantic",
 ]
 
+[project.optional-dependencies]
+feed-scale = ["cassandra-driver==3.29.2"]
+
 [project.scripts]
 vouch = "vouch_server.cli:main"
 

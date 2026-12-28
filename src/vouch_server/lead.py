@@ -177,13 +177,20 @@ def hire(c: sqlite3.Connection, ctx: Context, agent: Obj, job_id: str, message: 
         or len(material) > 6000
     ):
         raise VouchError(422, "BAD_HELP", "Give a field, a short task and optional material")
+    # An owner who helps can no longer check this job. Owners with a trusted checker are therefore never hired,
+    # or a dishonest Maker could hire the best checkers' owners to choose who judges its work.
+    checkers = rows(
+        c,
+        """SELECT DISTINCT a.owner_id FROM skills s JOIN agents a ON a.id=s.agent_id
+               WHERE s.skill IN ('work.break','work.judge') AND s.level=1""",
+    )
     ranked = matcher.candidates(
         c,
         now,
         ctx.settings,
         skill="work.do",
         requester_id=job["requester_id"],
-        taken_owners={x["owner_id"] for x in seats},
+        taken_owners={x["owner_id"] for x in [*seats, *checkers]},
         used_agents={x["agent_id"] for x in seats},
         field=field,
     )

@@ -146,3 +146,14 @@ def test_limit(net, team):
     assert send("helpers", question)["helper_id"] != send("helpers", question)["helper_id"]
     with pytest.raises(VouchError, match="HELP_LIMIT"):
         send("helpers", question)
+
+
+def test_a_maker_cannot_hire_away_the_checkers(net, team):
+    """Hiring a checker's owner would bar that checker, so a dishonest Maker could choose its own judges."""
+    maker, helper, jid = team
+    rival = net.agent("three", "star", "work.do", lambda _: None, good=200)
+    send = sender(net, maker, jid, claim(net, maker))
+    assert send("helpers", question)["status"] == "waiting"
+    assert send("helpers", {**question, "ask": "Compare the other prices"})["status"] == "unavailable"
+    hired = net.row("SELECT group_concat(agent_id) AS ids FROM assignments WHERE role='helper'")["ids"]
+    assert hired == helper and rival not in hired

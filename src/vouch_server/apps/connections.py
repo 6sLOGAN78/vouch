@@ -39,6 +39,7 @@ def describe(c: Connection, user_id: str, app: str) -> Data:
     return {
         "app": app,
         "name": service.name,
+        "category": service.category,
         "sandbox": True,
         "description": service.description,
         "connected": bool(connection),

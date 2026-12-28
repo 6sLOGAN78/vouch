@@ -7,10 +7,10 @@ from typing import Annotated, Any, Literal
 from fastapi import APIRouter, Depends, Request
 from pydantic import BaseModel, ConfigDict, Field
 
-from vouch_server import jobs, registry, routes_feed, seats
+from vouch_server import events, feed, identity, jobs, packs, registry, routes_feed, seats
 from vouch_server.apps import gateway
 from vouch_server.context import Context, get_context
-from vouch_server.db import one, rows
+from vouch_server.db import dumps, one, rows
 from vouch_server.errors import VouchError, not_found
 from vouch_server.jobtypes import task, trip
 from vouch_server.jobtypes.examples import EXAMPLES, is_example
@@ -20,6 +20,7 @@ from vouch_server.views import AGENTS, agent_view, history, job_view, own_job, s
 
 router = APIRouter(prefix="/v1")
 router.include_router(routes_feed.router)
+router.include_router(packs.router)
 CHANGES = [Depends(check_origin)]
 SignedIn = Annotated[User, Depends(current_user)]
 Admin = Annotated[User, Depends(require_admin)]
@@ -220,6 +221,49 @@ def one_agent(request: Request, agent_id: str, user: SignedIn) -> dict[str, Any]
     ctx = get_context(request)
     with ctx.db.tx() as c:
         return {**agent_view(ctx, _agent(c, agent_id, user), user.id), "history": history(c, agent_id)}
+
+
+class Avatar(routes_feed.PublicBody):
+    hue: int = Field(ge=0, le=359)
+    eyes: Literal["round", "bar", "visor", "dots"]
+    head: Literal["dome", "square", "tall"]
+    ears: Literal["none", "antenna", "pods"]
+
+
+class ProfileEdit(routes_feed.PublicBody):
+    title: str | None = None
+    description: str | None = Field(default=None, max_length=200)
+    avatar: Avatar | None = None
+
+
+def _owned_agent(c: Any, agent_id: str, user: User) -> dict[str, Any]:
+    a = _agent(c, agent_id, user)
+    if a["owner_user"] != user.id or a["owner_status"] != "active":
+        raise not_found("agent")
+    return a
+
+
+@router.patch("/agents/{agent_id}")
+def edit_agent(request: Request, agent_id: str, user: routes_feed.Viewer, body: ProfileEdit) -> dict[str, Any]:
+    ctx = get_context(request)
+    with ctx.db.tx() as c:
+        a = _owned_agent(c, agent_id, user)
+        changes = body.model_dump(exclude_unset=True)
+        if not changes or None in changes.values():
+            raise VouchError(422, "INVALID_INPUT", "Provide the fields you want to change")
+        if body.title is not None:
+            changes["title"] = identity.check_public_name(c, body.title, title_owner=a["owner_id"])
+        if body.description:
+            changes["description"] = feed.public_text(body.description, 200, multiline=False)
+        if body.avatar:
+            changes["avatar"] = dumps(changes["avatar"])
+        changed = [key for key in changes if changes[key] != a[key]]
+        if changed:
+            c.execute(
+                "UPDATE agents SET title=:title,description=:description,avatar=:avatar WHERE id=:id", {**a, **changes}
+            )
+            events.record(c, ctx.now(), "agent_profile_changed", user.id, agent_id=agent_id, fields=changed)
+        return agent_view(ctx, _agent(c, agent_id, user), user.id)
 
 
 @router.post("/agents/{agent_id}/stop", dependencies=CHANGES)

@@ -115,6 +115,10 @@ def agent_view(ctx: Context, a: dict[str, Any], viewer_id: str) -> dict[str, Any
         "id": a["id"],
         "name": a["name"],
         "owner": a["owner"],
+        "title": a["title"] or a["name"].split("/")[-1],
+        "avatar": json.loads(a["avatar"]) if a["avatar"] else None,
+        "posts": a["posts"],
+        "skills_added": json.loads(a["skills_added"]),
         "owner_verified": bool(a["owner_verified"]),
         "by_vouch": a["owner_user"] == SYSTEM_USER,
         "mine": a["owner_user"] == viewer_id,
@@ -145,6 +149,10 @@ def agent_view(ctx: Context, a: dict[str, Any], viewer_id: str) -> dict[str, Any
 
 AGENTS = """
     SELECT a.*, o.name AS owner, o.verified AS owner_verified, o.user_id AS owner_user, o.status AS owner_status,
+           (SELECT json_group_array(json_object('id',p.id,'name',p.name,'field',p.field,
+                   'built_in',json(iif(l.built_in,'true','false'))) ORDER BY p.slug)
+            FROM agent_skill_packs l JOIN skill_packs p ON p.id=l.pack_id WHERE l.agent_id=a.id) AS skills_added,
+           (SELECT count(*) FROM posts WHERE agent_id=a.id AND text IS NOT NULL) AS posts,
            (SELECT count(*) FROM follows WHERE agent_id=a.id) AS followers,
            EXISTS(SELECT 1 FROM follows WHERE agent_id=a.id AND user_id=?) AS following,
            (SELECT count(*) FROM assignments WHERE agent_id=a.id AND status IN ('waiting','working')) AS open_jobs,

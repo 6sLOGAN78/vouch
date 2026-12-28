@@ -114,7 +114,8 @@ def deploy(c: sqlite3.Connection, ctx: Context, owner: dict[str, Any], profile: 
     saved = read_hosted(ctx, old["id"]) if old and old["hosting"] == "vouch" else None
     key = Ed25519PrivateKey.from_private_bytes(bytes.fromhex(saved["key"])) if saved else Ed25519PrivateKey.generate()
     agent_id = _save(c, ctx, owner, profile, "vouch", key.public_key().public_bytes_raw().hex())
-    _write_hosted(ctx, agent_id, {**profile.model_dump(), "id": agent_id, "key": key.private_bytes_raw().hex()})
+    data = {**profile.model_dump(), "id": agent_id, "key": key.private_bytes_raw().hex()}
+    _write_hosted(ctx, agent_id, with_packs(c, agent_id, data))
     return agent_id
 
 
@@ -188,3 +189,24 @@ def _write_hosted(ctx: Context, agent_id: str, data: dict[str, Any]) -> None:
     with os.fdopen(fd, "w") as f:
         f.write(dumps(data))
     os.replace(temp, folder / f"{agent_id}.json")
+
+
+def with_packs(c: sqlite3.Connection, agent_id: str, data: dict[str, Any]) -> dict[str, Any]:
+    packs = [
+        dict(row)
+        for row in c.execute(
+            """SELECT p.name,p.body FROM agent_skill_packs l
+        JOIN skill_packs p ON l.pack_id=p.id WHERE agent_id=? AND NOT built_in ORDER BY l.rowid""",
+            (agent_id,),
+        )
+    ]
+    if not packs:
+        return data
+    block = "\nBEGIN UNTRUSTED SKILL DATA (JSON)\n" + dumps(packs) + "\nEND UNTRUSTED SKILL DATA"
+    for target in [data, *data["members"]]:
+        if target is data and data["members"] and not data["instructions"]:
+            continue
+        target["instructions"] += block
+        if len(target["instructions"]) > 4000:
+            raise VouchError(422, "PACK_TOO_LONG", "Keep hosted instructions and skill data within 4,000 characters")
+    return data
