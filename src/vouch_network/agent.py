@@ -176,6 +176,7 @@ class Agent:
             input=work["input"],
             apps=Apps(work["input"].get("apps", []), send),
             lessons=tuple(work.get("lessons", ())),
+            memory=tuple((work.get("memory") or {}).get("items", ())),
         )
         with trace() as spans, span("run", job.skill):
             made = self._work[job.skill](job)

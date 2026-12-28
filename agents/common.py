@@ -14,7 +14,7 @@ from vouch_llm.client import ModelError
 from vouch_llm.openrouter import OpenRouter
 from vouch_llm.replay import ReplayStore
 from vouch_llm.review import ROLE_OF_SKILL, review_cards
-from vouch_network import Agent, Harness, Job
+from vouch_network import Agent, Harness, Job, format_memory_block
 from vouch_network.updates import write_update
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -51,7 +51,10 @@ def reviewer(
             return None
         client = None
         if mode == "live":
-            client = OpenRouter(http, key, budget=budget, job_id=job.id, worst_case_cost=0.005)
+            memory_block = "" if keep else format_memory_block(job.memory or job.lessons)
+            client = OpenRouter(
+                http, key, budget=budget, job_id=job.id, worst_case_cost=0.005, memory_block=memory_block
+            )
         try:
             return Harness.review(
                 job,

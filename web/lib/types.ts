@@ -190,3 +190,49 @@ export interface TraceSpan {
 export interface TraceRun {
   assignment_id: string; agent_id: string; job_id: string; skill: Skill; role: Role | "helper"; created_at: number; ended_at: number | null; status: string; spans: TraceSpan[];
 }
+
+export type MemoryKind = "procedural" | "semantic" | "episodic";
+export type MemoryScope = "agent" | "person";
+export type MemoryStatus = "current" | "retired";
+
+export interface ProceduralMemory {
+  id: string; kind: "procedural"; slug: string; name: string; field: FieldOfWork; summary: string;
+  triggers: string[]; built_in: boolean; status: "current"; source_job_id: null; source_step: string;
+}
+
+export interface SemanticMemory {
+  id: string; kind: "semantic"; scope: MemoryScope; fact_key: string; field: FieldOfWork | "travel";
+  role: Role | ""; code: string; outcome: string; summary: string; confidence: number; evidence_count: number;
+  status: MemoryStatus; source_job_id: string | null; source_episode_id: string | null; source_step: string;
+  created_at: number; updated_at: number; retired_at: number | null; retire_reason: string; superseded_by: string | null;
+  can_forget: boolean;
+}
+
+export interface EpisodicMemory {
+  id: string; kind: "episodic"; scope: "agent"; field: FieldOfWork | "travel"; role: Role; outcome: string;
+  mistakes: string[]; trust_before: number | null; trust_after: number | null; summary: string;
+  status: MemoryStatus; source_job_id: string; source_step: string; occurred_at: number;
+  consolidated_at: number | null; retired_at: number | null; can_forget: boolean;
+}
+
+export interface MemoryRecallItem {
+  memory_id: string; kind: MemoryKind; scope: MemoryScope; summary: string; reason: string;
+  score: number; source_job_id: string | null; status: MemoryStatus;
+}
+
+export interface MemoryRecall {
+  assignment_id: string | null; job_id: string | null; role: Role; field: FieldOfWork | "travel";
+  needed: boolean; reason: string; keywords: string[]; matched_skill: string | null;
+  items: MemoryRecallItem[]; created_at: number;
+}
+
+export interface AgentMemoryResponse {
+  agent_id: string; kind: "all" | MemoryKind; status: "all" | MemoryStatus;
+  procedural: ProceduralMemory[]; semantic: SemanticMemory[]; episodic: EpisodicMemory[];
+  last_recall: MemoryRecall | null;
+  counts: { procedural: number; semantic_current: number; semantic_retired: number; episodic: number };
+}
+
+export interface MemoryReflectResponse {
+  agent_id: string; merged: number; contradictions_retired: number; scanned: number;
+}

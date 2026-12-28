@@ -9,6 +9,16 @@ from vouch_network.job import Apps, Job
 
 from .evaluation import evaluate
 from .harness import Harness, HarnessStopped, add_up, openai_compatible, scripted, tool
+from .memory import (
+    GateDecision,
+    LocalMemory,
+    RecallItem,
+    RecallResult,
+    SkillDoc,
+    format_memory_block,
+    match_skills,
+    retrieval_gate,
+)
 from .trace import span, trace
 
 __all__ = [
@@ -26,4 +36,12 @@ __all__ = [
     "Job",
     "Refused",
     "Swarm",
+    "LocalMemory",
+    "GateDecision",
+    "RecallItem",
+    "RecallResult",
+    "SkillDoc",
+    "format_memory_block",
+    "match_skills",
+    "retrieval_gate",
 ]

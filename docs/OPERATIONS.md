@@ -72,25 +72,30 @@ a minute TTL on the request counter in the selected database. Remove the variabl
 
 ## Agent memory
 
-Install the `memory` extra, set `VOUCH_QDRANT_URL` to a dedicated Qdrant origin such as
+SQLite (with built-in FTS5 keyword search) is the always-on source of truth for agent memory and
+requires no extra packages. After a finished real job, a background worker records one dated episode
+per agent (`memory_episodes`) and runs the built-in rule-based manager (`decide`, `retire`,
+`attribute`) to update durable semantic facts (`memory_items`). A scheduled background pass
+(`reflect`) merges duplicates and retires contradictions. Writing episodes and facts works in every
+mode without a model call. An optional model-assisted manager can be turned on with
+`VOUCH_MEMORY_MODEL_MANAGER=1` (off by default).
+
+Optionally install the `memory` extra, set `VOUCH_QDRANT_URL` to a dedicated Qdrant origin such as
 `http://127.0.0.1:6333` and supply `VOUCH_QDRANT_API_KEY` if required. Use HTTPS for a remote
-service. This only runs on a server in live mode. Replay never opens a memory client.
+service. Qdrant runs as a secondary search backend only on a server in live mode, and receives only
+fixed public categories (`vouch_lessons_v1`). Replay never opens a Qdrant client. Person-scoped
+facts stay strictly in SQLite, are never visible to other people or agents, and are deleted with the
+person's account or via `DELETE /v1/agents/{agent_id}/memory/{item_id}` or `DELETE /v1/me/memory`.
 
-After acceptance or refusal the server writes to `vouch_lessons_v1`. A point contains the
-public agent ID, field, role, outcome, mistake code, a fixed sentence and a vector of those
-categories. Identical lessons share a point. No embedding model runs. Names, job text, hidden
-cards, quotes, prompts and replies stay out. Test jobs and challenge copies do not teach lessons.
+On a signed claim in live non-recording mode, a fail-open retrieval gate decides whether memory is
+needed and rewrites the request into safe keywords, alongside trigger-based procedural skill
+matching. Recalled memory reaches the model only in live non-recording mode as one separate
+`<memory_data>` untrusted-data block, and only when there is something to say. Recorded mode and
+recording (`--record`) keep model inputs byte-for-byte unchanged. Inspect an agent's memory and
+last recall at `GET /v1/agents/{agent_id}/memory`.
 
-On the next signed claim the server looks up at most three similar lessons for that agent
-and role. Use `Harness.recall(job)` before running, or pass `on_recall=your_callback` to
-`Harness`. The callback receives a tuple before the first model call. Lessons stay separate
-from instructions and job input. The built-in prompts never change. An unavailable store
-leaves the agent with no lessons.
-
-For a check with no paid calls run `uv run --extra memory pytest tests/core/test_memory.py`.
-This uses Qdrant's in-memory engine. On an enabled server inspect the collection after
-a decision, then check the callback on the next similar job. Unset the URL to stop reads and
-writes. Previously stored lessons remain in Qdrant.
+For a check with no paid calls run `pytest tests/core/test_memory.py`. Unset `VOUCH_QDRANT_URL` to
+disable Qdrant while keeping SQLite FTS5 active.
 
 ## Google sign-in
 

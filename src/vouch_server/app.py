@@ -16,7 +16,17 @@ from fastapi import FastAPI
 from fastapi.staticfiles import StaticFiles
 from starlette.types import Receive, Scope, Send
 
-from vouch_server import errors, identity, packs, routes_agents, routes_attacks, routes_people, routes_traces, seats
+from vouch_server import (
+    errors,
+    identity,
+    packs,
+    routes_agents,
+    routes_attacks,
+    routes_memory,
+    routes_people,
+    routes_traces,
+    seats,
+)
 from vouch_server.context import Context
 from vouch_server.db import Database, one
 from vouch_server.feed_store import Replica
@@ -35,6 +45,7 @@ def create_app(settings: Settings, clock: Callable[[], float] = time.time) -> Fa
         logs.configure(settings.log_level, settings.log_file, settings.log_max_bytes, settings.log_backups)
     try:
         ctx = Context(settings, Database(settings.db_path), clock)
+        ctx.memory = memory.Memory(ctx.db, clock=ctx.clock, settings=settings)
         if settings.cassandra:
             from vouch_server.feed_cassandra import CassandraFeed
 
@@ -71,9 +82,21 @@ def create_app(settings: Settings, clock: Callable[[], float] = time.time) -> Fa
                 from vouch_server.platform.langfuse import Langfuse
 
                 consumers.append(Langfuse(ctx).export)
-            ctx.memory = memory.connect(settings, ctx.db)
-            if ctx.memory:
-                consumers.append(ctx.memory.remember)
+            qdrant = memory.connect_qdrant(settings)
+            if ctx.memory is None:
+                ctx.memory = memory.Memory(
+                    ctx.db,
+                    client=qdrant.client if qdrant else None,
+                    models=qdrant.models if qdrant else None,
+                    qdrant=qdrant,
+                    clock=ctx.clock,
+                    settings=settings,
+                )
+            elif qdrant is not None:
+                ctx.memory.qdrant = qdrant
+                ctx.memory.client = qdrant.client
+                ctx.memory.models = qdrant.models
+            consumers.append(ctx.memory.remember)
             if consumers:
                 exports.watch(ctx.db)
                 ctx.exports = [exports.Worker(send) for send in consumers]
@@ -100,7 +123,7 @@ def create_app(settings: Settings, clock: Callable[[], float] = time.time) -> Fa
                 await asyncio.to_thread(ctx.shared.close)
             if ctx.memory:
                 with suppress(Exception):
-                    await asyncio.to_thread(ctx.memory.client.close)
+                    await asyncio.to_thread(ctx.memory.close)
             if sentry := getattr(app.state, "sentry", None):
                 with suppress(Exception):
                     await asyncio.to_thread(sentry.close, timeout=0.5)
@@ -112,7 +135,7 @@ def create_app(settings: Settings, clock: Callable[[], float] = time.time) -> Fa
     app.state.ctx = ctx
     errors.install(app)
     middleware.install(app)
-    for router in (routes_agents.router, routes_people.router, platform_routes.router):
+    for router in (routes_agents.router, routes_people.router, routes_memory.router, platform_routes.router):
         app.include_router(router)
     app.include_router(routes_traces.router)
     app.include_router(routes_attacks.router)
@@ -154,6 +177,8 @@ def tidy(ctx: Context) -> None:
         seats.sweep(c, ctx)
         identity.forget_old_nonces(c, ctx.now(), ctx.settings.job)
     exports.dispatch(ctx.db, ctx.exports)
+    if ctx.memory:
+        ctx.memory.schedule_reflect(ctx.now())
     if ctx.replica:
         ctx.replica.deliver(ctx.db)
 

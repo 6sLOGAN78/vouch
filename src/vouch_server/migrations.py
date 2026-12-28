@@ -321,7 +321,91 @@ def _guest_limits(c: sqlite3.Connection) -> None:
     c.execute("CREATE INDEX guest_sources_by_source ON guest_sources(source_hash)")
 
 
-MIGRATIONS = (_base, _feed, _traces, _social, _more_fields, _google, _guest_limits)
+def _memory(c: sqlite3.Connection) -> None:
+    c.execute("""CREATE TABLE memory_episodes (
+        id TEXT PRIMARY KEY NOT NULL,
+        agent_id TEXT NOT NULL REFERENCES agents(id) ON DELETE CASCADE,
+        job_id TEXT NOT NULL REFERENCES jobs(id) ON DELETE CASCADE,
+        assignment_id TEXT REFERENCES assignments(id) ON DELETE SET NULL,
+        role TEXT NOT NULL CHECK(role IN ('maker','breaker','judge')),
+        field TEXT NOT NULL,
+        outcome TEXT NOT NULL CHECK(outcome IN ('ACCEPTED','REJECTED','DONE','STOPPED','FAILED')),
+        mistakes TEXT NOT NULL DEFAULT '[]' CHECK(json_valid(mistakes)),
+        trust_before INTEGER,
+        trust_after INTEGER,
+        summary TEXT NOT NULL CHECK(length(summary) BETWEEN 1 AND 500),
+        source_step TEXT NOT NULL DEFAULT 'decision',
+        occurred_at REAL NOT NULL,
+        consolidated_at REAL,
+        retired_at REAL,
+        UNIQUE (agent_id, job_id))""")
+    c.execute("CREATE INDEX memory_episodes_by_agent ON memory_episodes(agent_id, occurred_at DESC)")
+    c.execute(
+        "CREATE INDEX memory_episodes_pending ON memory_episodes(agent_id, occurred_at) "
+        "WHERE consolidated_at IS NULL AND retired_at IS NULL"
+    )
+    c.execute("""CREATE TABLE memory_items (
+        id TEXT PRIMARY KEY NOT NULL,
+        agent_id TEXT NOT NULL REFERENCES agents(id) ON DELETE CASCADE,
+        scope TEXT NOT NULL CHECK(scope IN ('agent','person')),
+        user_id TEXT REFERENCES users(id) ON DELETE CASCADE,
+        fact_key TEXT NOT NULL,
+        field TEXT NOT NULL,
+        role TEXT NOT NULL DEFAULT '' CHECK(role IN ('','maker','breaker','judge')),
+        code TEXT NOT NULL DEFAULT '',
+        outcome TEXT NOT NULL DEFAULT '' CHECK(outcome IN ('','ACCEPTED','REJECTED','DONE','STOPPED','FAILED')),
+        summary TEXT NOT NULL CHECK(length(summary) BETWEEN 1 AND 600),
+        keywords TEXT NOT NULL DEFAULT '',
+        confidence REAL NOT NULL DEFAULT 1.0 CHECK(confidence >= 0.0 AND confidence <= 1.0),
+        evidence_count INTEGER NOT NULL DEFAULT 1 CHECK(evidence_count >= 1),
+        source_job_id TEXT REFERENCES jobs(id) ON DELETE SET NULL,
+        source_episode_id TEXT REFERENCES memory_episodes(id) ON DELETE SET NULL,
+        source_step TEXT NOT NULL DEFAULT 'consolidation',
+        created_at REAL NOT NULL,
+        updated_at REAL NOT NULL,
+        retired_at REAL,
+        retire_reason TEXT NOT NULL DEFAULT '',
+        superseded_by TEXT REFERENCES memory_items(id) ON DELETE SET NULL,
+        CHECK ((scope='person') = (user_id IS NOT NULL)))""")
+    c.execute("CREATE INDEX memory_items_by_agent ON memory_items(agent_id, scope, retired_at, updated_at DESC)")
+    c.execute("CREATE INDEX memory_items_by_user ON memory_items(user_id, agent_id) WHERE user_id IS NOT NULL")
+    c.execute("CREATE INDEX memory_items_by_key ON memory_items(agent_id, scope, fact_key) WHERE retired_at IS NULL")
+    c.execute("""CREATE VIRTUAL TABLE memory_items_fts USING fts5(
+        summary, keywords, field, code,
+        content='memory_items', content_rowid='rowid',
+        tokenize='unicode61 remove_diacritics 2')""")
+    c.execute("""CREATE TRIGGER memory_items_ai AFTER INSERT ON memory_items BEGIN
+        INSERT INTO memory_items_fts(rowid, summary, keywords, field, code)
+        VALUES (new.rowid, new.summary, new.keywords, new.field, new.code);
+    END""")
+    c.execute("""CREATE TRIGGER memory_items_ad AFTER DELETE ON memory_items BEGIN
+        INSERT INTO memory_items_fts(memory_items_fts, rowid, summary, keywords, field, code)
+        VALUES ('delete', old.rowid, old.summary, old.keywords, old.field, old.code);
+    END""")
+    c.execute("""CREATE TRIGGER memory_items_au AFTER UPDATE OF summary, keywords, field, code ON memory_items BEGIN
+        INSERT INTO memory_items_fts(memory_items_fts, rowid, summary, keywords, field, code)
+        VALUES ('delete', old.rowid, old.summary, old.keywords, old.field, old.code);
+        INSERT INTO memory_items_fts(rowid, summary, keywords, field, code)
+        VALUES (new.rowid, new.summary, new.keywords, new.field, new.code);
+    END""")
+    c.execute("""CREATE TABLE memory_recalls (
+        id TEXT PRIMARY KEY NOT NULL,
+        agent_id TEXT NOT NULL REFERENCES agents(id) ON DELETE CASCADE,
+        assignment_id TEXT REFERENCES assignments(id) ON DELETE SET NULL,
+        job_id TEXT REFERENCES jobs(id) ON DELETE CASCADE,
+        user_id TEXT REFERENCES users(id) ON DELETE CASCADE,
+        role TEXT NOT NULL CHECK(role IN ('maker','breaker','judge')),
+        field TEXT NOT NULL,
+        needed INTEGER NOT NULL CHECK(needed IN (0,1)),
+        gate_reason TEXT NOT NULL,
+        keywords TEXT NOT NULL DEFAULT '[]' CHECK(json_valid(keywords)),
+        matched_skill TEXT,
+        recalled TEXT NOT NULL DEFAULT '[]' CHECK(json_valid(recalled)),
+        created_at REAL NOT NULL)""")
+    c.execute("CREATE INDEX memory_recalls_by_agent ON memory_recalls(agent_id, created_at DESC)")
+
+
+MIGRATIONS = (_base, _feed, _traces, _social, _more_fields, _google, _guest_limits, _memory)
 
 
 def migrate(c: sqlite3.Connection) -> None:

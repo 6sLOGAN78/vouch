@@ -69,11 +69,13 @@ def claim(request: Request, sent: SignedMessage) -> dict[str, Any]:
         assignment = seats.claim(c, ctx, agent)
         if assignment:
             logs.bind(job_id=assignment["job_id"])
-    if assignment and ctx.memory and ctx.settings.mode == "live":
-        # Keep the network query outside SQLite and memory outside the recorded input.
-        lessons = ctx.memory.recall(agent["id"], assignment["assignment_id"])
-        if lessons:
-            assignment["lessons"] = lessons
+    if assignment and ctx.memory and ctx.settings.mode == "live" and ctx.settings.seed != "recorded":
+        # Keep recall outside SQLite transactions and never alter recorded/recording inputs.
+        recalled = ctx.memory.recall_for_seat(agent["id"], assignment["assignment_id"])
+        if recalled.lessons:
+            assignment["lessons"] = list(recalled.lessons)
+        if recalled.items or recalled.matched_skill:
+            assignment["memory"] = recalled.to_wire()
     return {"assignment": assignment}
 
 
