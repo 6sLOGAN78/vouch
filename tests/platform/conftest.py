@@ -1,4 +1,3 @@
-import asyncio
 from collections.abc import Callable, Iterator
 
 import pytest
@@ -53,22 +52,10 @@ def app(ctx: Context) -> FastAPI:
     return app
 
 
-def _test_loop() -> asyncio.AbstractEventLoop:
-    # Restricted runners block asyncio's socket-pair wakeups from TestClient worker threads.
-    loop = asyncio.new_event_loop()
-
-    def poll() -> None:
-        loop.call_later(0.003, poll)
-
-    poll()
-    return loop
-
-
 @pytest.fixture
 def client(app: FastAPI) -> Iterator[TestClient]:
     with TestClient(
         app,
-        backend_options={"loop_factory": _test_loop},
         base_url=ORIGIN,
         client=("127.0.0.1", 1234),
         headers={"Origin": ORIGIN},

@@ -11,7 +11,7 @@ from vouch_server import identity, jobs, registry, seats
 from vouch_server.apps import gateway
 from vouch_server.context import get_context
 from vouch_server.db import dumps, one
-from vouch_server.errors import VouchError
+from vouch_server.errors import VouchError, shutting_down
 from vouch_server.jobtypes import trip
 from vouch_server.platform import logs
 from vouch_server.states import get
@@ -61,8 +61,13 @@ def deploy(request: Request, profile: registry.Profile, token: OwnerToken) -> di
 def claim(request: Request, sent: SignedMessage) -> dict[str, Any]:
     ctx = get_context(request)
     with ctx.db.tx() as c:
+        if ctx.shutting_down:
+            raise shutting_down()
         agent, _ = identity.verify(c, ctx.now(), ctx.settings.job, "POST", sent.path, sent.body, sent.signature)
-        return {"assignment": seats.claim(c, ctx, agent)}
+        assignment = seats.claim(c, ctx, agent)
+        if assignment:
+            logs.bind(job_id=assignment["job_id"])
+        return {"assignment": assignment}
 
 
 def _signed_job_call(request: Request, job_id: str, sent: Signed, act: Any) -> dict[str, Any]:

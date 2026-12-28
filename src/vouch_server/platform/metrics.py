@@ -1,5 +1,6 @@
 """Process-local counters and five-minute request history for the single worker."""
 
+import json
 import math
 import threading
 import time
@@ -9,7 +10,7 @@ from contextvars import ContextVar
 from sqlite3 import Connection
 from typing import Any
 
-from vouch_server import events
+from vouch_server import events, states
 from vouch_server.context import Context
 from vouch_server.db import rows
 from vouch_server.platform.notifications import notify
@@ -17,12 +18,15 @@ from vouch_server.platform.notifications import notify
 clock: ContextVar[Callable[[], float]] = ContextVar("metrics_clock", default=time.time)
 _SECURITY = ("bad_signatures", "replays", "app_requests_refused", "sign_in_failures")
 _CHECKS = ("checks_passed", "checks_failed", "false_alarms")
+_SECONDS = (0.005, 0.01, 0.025, 0.05, 0.1, 0.25, 0.5, 1, 2.5, 5, 10, math.inf)
 
 
 class History:
     def __init__(self) -> None:
         self.lock = threading.Lock()
         self.totals: Counter[str] = Counter()
+        self.buckets: dict[tuple[str, str], Counter[float]] = defaultdict(Counter)
+        self.seconds: dict[tuple[str, str], float] = defaultdict(float)
         self.samples: deque[tuple[float, str, float, bool]] = deque()
         self.since: dict[str, float] = {}
         self.trusted: set[tuple[str, str]] = set()
@@ -32,7 +36,7 @@ class History:
         while self.samples and self.samples[0][0] <= now - 300:
             self.samples.popleft()
 
-    def add(self, name: str, value: float, error: bool) -> None:
+    def add(self, name: str, value: float, error: bool, route: str = "unmatched", status: int = 200) -> None:
         with self.lock:
             now = clock.get()()
             self.prune(now)
@@ -40,8 +44,16 @@ class History:
             if name == "request_ms":
                 self.totals["requests"] += 1
                 self.totals["errors"] += int(error)
+                key = (route, f"{status // 100}xx")
+                seconds = value / 1000
+                self.seconds[key] += seconds
+                for bound in _SECONDS:
+                    if seconds <= bound:
+                        self.buckets[key][bound] += 1
             else:
                 self.totals[name] += int(value)
+                if name == "trust_lost":
+                    self.lost_at = now
 
 
 _history = History()
@@ -53,6 +65,10 @@ def count(name: str, n: int = 1, **labels: object) -> None:
 
 def observe(name: str, value: float, **labels: object) -> None:
     _history.add(name, value, bool(labels.get("error")))
+
+
+def request(route: str, status: int, elapsed_ms: float) -> None:
+    _history.add("request_ms", elapsed_ms, status >= 400, route, status)
 
 
 def _percentile(values: list[float], fraction: float) -> float:
@@ -162,7 +178,7 @@ def _alerts(
     if sum(recent[name] for name in _SECURITY[:3]) >= 5:
         active["Access refused repeatedly"] = ("warning", "Five or more blocked requests in the last minute.")
     with _history.lock:
-        if _history.trusted - trusted or recent["trust_lost"]:
+        if _history.trusted - trusted:
             _history.lost_at = now
         _history.trusted = trusted
         if _history.lost_at is not None and _history.lost_at > now - 300:
@@ -214,3 +230,67 @@ def snapshot(ctx: Context, *, audit: bool = True) -> dict[str, Any]:
         if audit:
             result["audit_chain_ok"] = events.chain_is_intact(c)
         return result
+
+
+def _http_metrics(lines: list[str]) -> Counter[str]:
+    with _history.lock:
+        totals = _history.totals.copy()
+        seconds = _history.seconds.copy()
+        buckets = {key: counts.copy() for key, counts in _history.buckets.items()}
+    counts = ["# TYPE vouch_http_requests_total counter"]
+    name = "vouch_http_request_duration_seconds"
+    lines.append(f"# TYPE {name} histogram")
+    for key, values in sorted(buckets.items()):
+        route, status = key
+        labels = f'route={json.dumps(route)},status_class="{status}"'
+        count = values[math.inf]
+        counts.append(f"vouch_http_requests_total{{{labels}}} {count}")
+        for bound in _SECONDS:
+            le = "+Inf" if bound == math.inf else str(bound)
+            lines.append(f'{name}_bucket{{{labels},le="{le}"}} {values[bound]}')
+        lines.append(f"{name}_sum{{{labels}}} {seconds[key]}")
+        lines.append(f"{name}_count{{{labels}}} {count}")
+    lines.extend(counts)
+    return totals
+
+
+def prometheus(ctx: Context) -> str:
+    """Only route templates and fixed enums become labels. Model totals span all UTC days."""
+    from vouch_server.routes_people import VERSION
+
+    with ctx.db.tx() as c:
+        jobs = dict(c.execute("SELECT state, COUNT(*) FROM jobs GROUP BY state"))
+        online = c.execute(
+            "SELECT COUNT(*) FROM agents WHERE status='active' AND last_seen>=?",
+            (ctx.now() - ctx.settings.match.online_seconds,),
+        ).fetchone()[0]
+        calls, failed, tokens_in, tokens_out, cost = c.execute(
+            """SELECT COUNT(*), COUNT(*) FILTER (WHERE status NOT IN ('ok','success','recorded','live')),
+                      COALESCE(SUM(tokens_in),0), COALESCE(SUM(tokens_out),0), TOTAL(cost) FROM model_calls"""
+        ).fetchone()
+    lines = [
+        "# TYPE vouch_build_info gauge",
+        f'vouch_build_info{{version="{VERSION}"}} 1',
+        "# TYPE vouch_agents_online gauge",
+        f"vouch_agents_online {online}",
+        "# TYPE vouch_model_calls_total counter",
+        f"vouch_model_calls_total {calls}",
+        "# TYPE vouch_model_failures_total counter",
+        f"vouch_model_failures_total {failed}",
+        "# TYPE vouch_model_tokens_total counter",
+        f'vouch_model_tokens_total{{direction="in"}} {tokens_in}',
+        f'vouch_model_tokens_total{{direction="out"}} {tokens_out}',
+        "# TYPE vouch_model_cost_usd_total counter",
+        f"vouch_model_cost_usd_total {cost}",
+        "# TYPE vouch_jobs gauge",
+    ]
+    for state in (*states.UNFINISHED, *states.FINISHED):
+        lines.append(f'vouch_jobs{{state="{state}"}} {jobs.get(state, 0)}')
+    totals = _http_metrics(lines)
+    lines.append("# TYPE vouch_security_refusals_total counter")
+    for reason in (*_SECURITY, "owner_token_refused"):
+        lines.append(f'vouch_security_refusals_total{{reason="{reason}"}} {totals[reason]}')
+    lines.append("# TYPE vouch_trust_checks_total counter")
+    for check in _CHECKS:
+        lines.append(f'vouch_trust_checks_total{{result="{check}"}} {totals[check]}')
+    return "\n".join(lines) + "\n"

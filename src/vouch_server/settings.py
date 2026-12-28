@@ -2,12 +2,20 @@
 
 from __future__ import annotations
 
+import math
 import os
+from collections.abc import Mapping
 from dataclasses import dataclass, field
 from pathlib import Path
 from urllib.parse import urlsplit
 
+from cryptography.fernet import Fernet
+
 ROOT = Path(__file__).resolve().parents[2]
+LOG_LEVELS = ("debug", "info", "warning", "error", "critical")
+SLOW_REQUEST_MS = 1000
+SHUTDOWN_SECONDS = 5
+DRAIN_SECONDS = 1
 
 
 class BadSetup(RuntimeError):
@@ -66,9 +74,12 @@ class Settings:
     db_path: str = str(ROOT / "vouch.db")
     mode: str = "replay"  # "replay" uses recorded AI replies, "live" calls OpenRouter
     local_demo: bool = False  # "Continue as demo user". Only `vouch demo` turns it on, never a real server
-    secret_key: str = ""  # encrypts app tokens; created by setup
+    secret_key: str = field(default="", repr=False)  # only the web server needs the app vault
     seed: str | None = None  # fixed only for prepared scenarios and tests
     log_level: str = "INFO"
+    log_file: str | None = None
+    log_max_bytes: int = 5 * 1024 * 1024
+    log_backups: int = 3
     allowed_origins: tuple[str, ...] = ("http://127.0.0.1:8000", "http://localhost:8000")
     web_dir: str = str(ROOT / "web" / "out")
     recordings_dir: str = str(ROOT / "recordings")
@@ -78,37 +89,143 @@ class Settings:
     job: JobRules = field(default_factory=JobRules)
     model: ModelRules = field(default_factory=ModelRules)
 
-    def check(self) -> Settings:
+    def check(self, *, server: bool = False) -> Settings:
         if self.mode not in ("replay", "live"):
-            raise BadSetup(f"VOUCH_MODE must be 'replay' or 'live', not {self.mode!r}")
+            raise BadSetup("VOUCH_MODE must be replay or live")
+        if not isinstance(self.log_level, str) or self.log_level.lower() not in LOG_LEVELS:
+            raise BadSetup("VOUCH_LOG_LEVEL must be debug, info, warning, error or critical")
+        if type(self.log_max_bytes) is not int or self.log_max_bytes < 1:
+            raise BadSetup("VOUCH_LOG_MAX_BYTES must be a positive integer")
+        if type(self.log_backups) is not int or not 1 <= self.log_backups <= 10:
+            raise BadSetup("VOUCH_LOG_BACKUPS must be between 1 and 10")
+        if (server or self.secret_key) and not self.secret_key.strip():
+            raise BadSetup("VOUCH_SECRET_KEY is required for the web server")
+        if type(self.local_demo) is not bool:
+            raise BadSetup("VOUCH_LOCAL_DEMO must be 0 or 1")
+        if not self.allowed_origins or not all(_valid_origin(o) for o in self.allowed_origins):
+            raise BadSetup("VOUCH_ALLOWED_ORIGINS needs HTTP or HTTPS origins without paths or credentials")
         if self.local_demo and not all(is_loopback(o) for o in self.allowed_origins):
             raise BadSetup("VOUCH_LOCAL_DEMO signs people in without a password, so every origin must be this computer")
+        self._check_paths()
+        self._check_rules()
+        return self
+
+    def _check_paths(self) -> None:
+        _check_path("VOUCH_DB", self.db_path, directory=False)
+        _check_path("VOUCH_WEB_DIR", self.web_dir)
+        _check_path("VOUCH_RECORDINGS_DIR", self.recordings_dir)
+        _check_path("VOUCH_HOSTED_DIR", self.hosted_dir)
+        if self.log_file is not None:
+            _check_path("VOUCH_LOG_FILE", self.log_file, directory=False)
+            if Path(self.log_file).resolve() == Path(self.db_path).resolve():
+                raise BadSetup("VOUCH_LOG_FILE and VOUCH_DB must be different files")
+
+    def _check_rules(self) -> None:
+        allow_zero = {"max_retries", "max_replacements", "maker_fix_attempts", "field_weight"}
+        for rules in (self.trust, self.match, self.job, self.model):
+            for name, value in vars(rules).items():
+                if name == "allowed":
+                    continue
+                if type(getattr(type(rules), name)) is int and type(value) is not int:
+                    raise BadSetup(f"{name} needs a whole number")
+                if type(value) not in (int, float) or not math.isfinite(value) or value < 0:
+                    raise BadSetup(f"{name} must be finite and non-negative")
+                if value == 0 and name not in allow_zero:
+                    raise BadSetup(f"{name} must be positive")
+        if not self.model.allowed or any(m not in ModelRules.allowed for m in self.model.allowed):
+            raise BadSetup("The model list must contain only supported models")
+        if self.model.max_retries > 2:
+            raise BadSetup("max_retries cannot be more than two")
+        if self.trust.test_job_cap >= 100:
+            raise BadSetup("test_job_cap must be below 100")
         if self.trust.leave_level_1 > self.trust.enter_level_1:
             raise BadSetup("The trust needed to stay must not be higher than the trust needed to enter")
         if self.trust.test_job_cap < self.trust.enter_level_1:
             raise BadSetup("test_job_cap is below enter_level_1, so no new agent could ever become trusted")
-        return self
+
+
+def _check_path(name: str, path: str, *, directory: bool = True) -> None:
+    if not str(path).strip() or "\0" in str(path):
+        raise BadSetup(f"{name} needs a valid path")
+    p = Path(path)
+    if p.exists() and not (p.is_dir() if directory else p.is_file()):
+        raise BadSetup(f"{name} must point to a {'directory' if directory else 'file'}")
+    if not directory and not p.parent.is_dir():
+        raise BadSetup(f"The parent directory for {name} does not exist")
+
+
+def _valid_origin(origin: str) -> bool:
+    try:
+        url = urlsplit(origin)
+        return bool(
+            url.scheme in ("http", "https")
+            and url.hostname
+            and url.port != 0
+            and url.username is None
+            and origin == f"{url.scheme}://{url.netloc}"
+            and not any(c.isspace() or c == "\\" for c in origin)
+        )
+    except ValueError:
+        return False
 
 
 def is_loopback(origin: str) -> bool:
-    return urlsplit(origin).hostname in ("127.0.0.1", "localhost", "::1")
+    try:
+        return urlsplit(origin).hostname in ("127.0.0.1", "localhost", "::1")
+    except ValueError:
+        return False
 
 
 def read_env_file(path: Path) -> dict[str, str]:
     if not path.exists():
         return {}
     pairs = (line.split("=", 1) for line in path.read_text().splitlines() if "=" in line and line[:1] != "#")
-    return {k.strip(): v.strip().strip('"') for k, v in pairs}
+    return {k.strip(): v.strip().strip('"') for k, v in pairs if v.strip()}
 
 
-def load_settings(**overrides: object) -> Settings:
-    env = {**read_env_file(ROOT / ".env"), **os.environ}
+def _integer(name: str, value: str) -> int:
+    try:
+        return int(value)
+    except ValueError:
+        raise BadSetup(f"{name} needs a whole number") from None
+
+
+def secret_key(data: Path) -> str:
+    """Made once and reused, so app tokens saved in the database can still be read next time."""
+    path = data / "demo.key"
+    if not path.exists():
+        with os.fdopen(os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600), "wb") as f:
+            f.write(Fernet.generate_key())
+    return path.read_text()
+
+
+def demo_origins(port: str) -> tuple[str, str]:
+    number = _integer("VOUCH_DEMO_PORT", port)
+    if not 1 <= number <= 65535:
+        raise BadSetup("VOUCH_DEMO_PORT must be between 1 and 65535")
+    return f"http://127.0.0.1:{number}", f"http://localhost:{number}"
+
+
+def load_settings(*, env: Mapping[str, str] | None = None, **overrides: object) -> Settings:
+    if env is None:
+        env = {**read_env_file(ROOT / ".env"), **os.environ}
+    local = env.get("VOUCH_LOCAL_DEMO", "0")
+    if local not in ("0", "1"):
+        raise BadSetup("VOUCH_LOCAL_DEMO must be 0 or 1")
+    origins = env.get("VOUCH_ALLOWED_ORIGINS", ",".join(Settings.allowed_origins))
     values: dict[str, object] = {
         "db_path": env.get("VOUCH_DB", Settings.db_path),
-        "mode": env.get("VOUCH_MODE", "replay"),
-        "local_demo": env.get("VOUCH_LOCAL_DEMO", "0") == "1",
+        "mode": env.get("VOUCH_MODE", Settings.mode),
+        "local_demo": local == "1",
+        "allowed_origins": tuple(o.strip() for o in origins.split(",")),
         "secret_key": env.get("VOUCH_SECRET_KEY", ""),
-        "log_level": env.get("VOUCH_LOG_LEVEL", "INFO"),
+        "log_level": env.get("VOUCH_LOG_LEVEL", Settings.log_level),
+        "log_file": env.get("VOUCH_LOG_FILE") or None,
+        "log_max_bytes": _integer("VOUCH_LOG_MAX_BYTES", env.get("VOUCH_LOG_MAX_BYTES", str(Settings.log_max_bytes))),
+        "log_backups": _integer("VOUCH_LOG_BACKUPS", env.get("VOUCH_LOG_BACKUPS", str(Settings.log_backups))),
+        "web_dir": env.get("VOUCH_WEB_DIR", Settings.web_dir),
+        "hosted_dir": env.get("VOUCH_HOSTED_DIR", Settings.hosted_dir),
+        "recordings_dir": env.get("VOUCH_RECORDINGS_DIR", Settings.recordings_dir),
         "seed": env.get("VOUCH_SEED"),  # only `vouch demo --record` sets it: it makes the hidden checks predictable
     }
     return Settings(**{**values, **overrides}).check()  # type: ignore[arg-type]

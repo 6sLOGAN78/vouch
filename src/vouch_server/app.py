@@ -3,32 +3,68 @@
 from __future__ import annotations
 
 import asyncio
+import signal
+import sqlite3
+import threading
 import time
 from collections.abc import AsyncIterator, Callable
-from contextlib import asynccontextmanager
+from contextlib import asynccontextmanager, suppress
 from pathlib import Path
+from types import FrameType
 
 from fastapi import FastAPI
 from fastapi.staticfiles import StaticFiles
+from starlette.types import Receive, Scope, Send
 
 from vouch_server import errors, identity, routes_agents, routes_attacks, routes_people, seats
 from vouch_server.context import Context
 from vouch_server.db import Database, one
-from vouch_server.platform import logs, middleware
+from vouch_server.platform import logs, metrics, middleware
 from vouch_server.platform import routes as platform_routes
-from vouch_server.settings import Settings
+from vouch_server.settings import BadSetup, Settings
 
 
 def create_app(settings: Settings, clock: Callable[[], float] = time.time) -> FastAPI:
-    logs.configure(settings.log_level)
-    ctx = Context(settings.check(), Database(settings.db_path), clock)
-    _system_user(ctx)
+    settings.check()
+    if not logs.request_id():
+        logs.configure(settings.log_level, settings.log_file, settings.log_max_bytes, settings.log_backups)
+    try:
+        ctx = Context(settings, Database(settings.db_path), clock)
+        _system_user(ctx)
+    except sqlite3.Error:
+        raise BadSetup("Cannot open or initialise VOUCH_DB. Check its permissions and schema.") from None
 
     @asynccontextmanager
     async def lifespan(_: FastAPI) -> AsyncIterator[None]:
-        housekeeping = asyncio.create_task(_every_second(ctx))
-        yield
-        housekeeping.cancel()
+        previous = signal.getsignal(signal.SIGTERM)
+
+        def stop(number: int, frame: FrameType | None) -> None:
+            ctx.shutting_down = True
+            if callable(previous):
+                previous(number, frame)
+
+        # Uvicorn drains connections before lifespan shutdown. Refuse claims from the signal onwards.
+        listen = threading.current_thread() is threading.main_thread() and callable(previous)
+        if listen:
+            signal.signal(signal.SIGTERM, stop)
+        try:
+            settings.check(server=True)
+            await asyncio.to_thread(tidy, ctx)
+            housekeeping = asyncio.create_task(_every_second(ctx))
+            logs.log("server_ready", mode=settings.mode, log_level=settings.log_level)
+            try:
+                yield
+            finally:
+                ctx.shutting_down = True
+                housekeeping.cancel()
+                with suppress(asyncio.CancelledError):
+                    await housekeeping
+        finally:
+            if listen:
+                signal.signal(signal.SIGTERM, previous)
+            await asyncio.to_thread(ctx.db.close)
+            logs.log("database_closed")
+            logs.flush()
 
     app = FastAPI(title="Vouch", docs_url=None, redoc_url=None, openapi_url=None, lifespan=lifespan)
     app.state.ctx = ctx
@@ -38,8 +74,23 @@ def create_app(settings: Settings, clock: Callable[[], float] = time.time) -> Fa
         app.include_router(router)
     app.include_router(routes_attacks.router)
     if Path(settings.web_dir).is_dir():
-        app.mount("/", StaticFiles(directory=settings.web_dir, html=True))
+        _static_fallback(app, settings.web_dir)
     return app
+
+
+def _static_fallback(app: FastAPI, directory: str) -> None:
+    # A root mount would swallow method errors and even return the HTML 404 for unknown API calls.
+    files = StaticFiles(directory=directory, html=True)
+
+    async def fallback(scope: Scope, receive: Receive, send: Send) -> None:
+        path = scope["path"]
+        if scope["type"] != "http" or path == "/v1" or path.startswith("/v1/"):
+            await app.router.not_found(scope, receive, send)
+            return
+        scope["vouch.route"] = "/{path:path}"
+        await files(scope, receive, send)
+
+    app.router.default = fallback
 
 
 def _system_user(ctx: Context) -> None:
@@ -53,6 +104,7 @@ def _system_user(ctx: Context) -> None:
 
 
 def tidy(ctx: Context) -> None:
+    metrics.snapshot(ctx, audit=False)
     with ctx.db.tx() as c:
         seats.sweep(c, ctx)
         identity.forget_old_nonces(c, ctx.now(), ctx.settings.job)
