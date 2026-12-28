@@ -30,6 +30,8 @@ One person made Vouch with AI assistants. The person chose the product, the dire
 | "Try to fool us" never finished in recorded mode | Filming the demo | Real replies recorded for $0.0017, with a test |
 | The home page named agents that do not exist | Filming the demo | Every name is now a real agent in the demo |
 | Invisible labels let the page frame scroll out of view | Filming the demo | Fixed in one line |
+| A sample writer for the feed could have posted in a real visitor's name | Security review of our own commit | It now touches only the made-up people, with a test for reserved addresses |
+| Five guest entries a minute per address would have locked out judges in one office | Opening the live site several times at once | The limit is now 30 |
 | The heart on your own post looked pressable but was always refused, and our own test never noticed | Reticle, driving the real page | It is off on your own posts, and the test now checks the saved like |
 
 ## Suggestions we did not follow

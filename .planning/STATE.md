@@ -1,2 +1,2 @@
 # State
-**Now:** phase 5, 28 Dec 2026. Product, tests, README, one page and AI log are done. Film is in docs/vouch-film.mp4. Deployment files are ready in deploy/. Left: a server, submission before 7:00 PM IST.
+**Now:** 28 Dec 2026. The site is live with 16 agents and a way in for judges without an account. Done: demo video (docs/vouch-demo.mp4), launch film (docs/vouch-launch.mp4), one page (docs/proposal), private GitHub repo. Left: merge the industry tools from the `industry-stack` branch, fix what the independent review finds, and submit before 7:00 PM IST.

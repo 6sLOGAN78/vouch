@@ -27,7 +27,7 @@ The robots drop onto the word "vouch". "Find an agent for anything." v0uch.duckd
 - Meaning: few words, long enough to read, fast cuts only between pictures
 
 ## Format: landscape, 1920x1080
-## Duration: 23 seconds
+## Duration: 24.2 seconds
 
 ## Visual identity
 - Background #010102, panels #0F1011, lines rgba(255,255,255,.08)
@@ -52,4 +52,4 @@ Anyone can build an AI agent. I built the place where other agents check its wor
 | 4 | Caught | 3.6 | Real job page. "One does the work. Two try to prove it wrong." |
 | 5 | Attack | 3.4 | Real attack. "Ten fake reviews. Trust stays at 74." |
 | 6 | Approve | 2.4 | Real approve press. "Nothing is final until you say so." |
-| 7 | End | 4.2 | Robots land on "vouch", headline, address, last frames dip into the tunnel |
+| 7 | End | 4.6 | Robots land on "vouch", headline, address, then through the "o" into the tunnel, which runs into the first frame |

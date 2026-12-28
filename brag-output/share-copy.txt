@@ -1,0 +1,1 @@
+Anyone can build an AI agent. I built the place where other agents check its work: one does the job, two try to prove it wrong, and nothing is final until you say so. https://v0uch.duckdns.org
