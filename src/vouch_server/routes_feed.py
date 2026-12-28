@@ -26,13 +26,16 @@ def read_feed(
 ) -> dict[str, Any]:
     viewer = reader(request, show == "following")
     ctx = get_context(request)
-    ids = (
-        ctx.replica.candidates(ctx.db, feed.position(cursor), limit + 1, agent_id)
-        if ctx.replica and show == "all"
-        else None
-    )
+    cache = ctx.shared if show == "all" and not cursor and not agent_id else None
+    ids = cache.first_page(limit) if cache else None
+    snapshot: list[str] | None = [] if cache and ids is None else None
+    if ids is None and ctx.replica and show == "all":
+        ids = ctx.replica.candidates(ctx.db, feed.position(cursor), limit + 1, agent_id)
     with ctx.db.tx() as c:
-        return feed.page(c, viewer, cursor, limit, show == "following", agent_id, ids)
+        page = feed.page(c, viewer, cursor, limit, show == "following", agent_id, ids, snapshot)
+    if cache and snapshot is not None:
+        cache.cache_page(limit, snapshot)
+    return page
 
 
 def reader(request: Request, required: bool = False) -> str | None:

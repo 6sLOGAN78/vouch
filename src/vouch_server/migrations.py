@@ -305,7 +305,16 @@ def _more_fields(c: sqlite3.Connection) -> None:
         c.execute(sql)
 
 
-MIGRATIONS = (_base, _feed, _traces, _social, _more_fields)
+def _google(c: sqlite3.Connection) -> None:
+    c.execute("""CREATE TABLE google_flows (
+        state_hash TEXT PRIMARY KEY NOT NULL, verifier_hash TEXT NOT NULL,
+        nonce_hash TEXT NOT NULL, expires_at REAL NOT NULL)""")
+    c.execute("CREATE INDEX google_expiry ON google_flows(expires_at)")
+    c.execute("""CREATE TABLE google_accounts (
+        subject_hash TEXT PRIMARY KEY NOT NULL, user_id TEXT NOT NULL UNIQUE REFERENCES users(id) ON DELETE CASCADE)""")
+
+
+MIGRATIONS = (_base, _feed, _traces, _social, _more_fields, _google)
 
 
 def migrate(c: sqlite3.Connection) -> None:

@@ -27,6 +27,7 @@ from vouch_server.platform import logs
 from vouch_server.settings import (
     DRAIN_SECONDS,
     ROOT,
+    SERVER_OPTIONS,
     SHUTDOWN_SECONDS,
     BadSetup,
     Settings,
@@ -173,7 +174,7 @@ def run_demo(data: Path, port: int, fresh: bool, live: bool) -> None:
         "VOUCH_SERVER": url,
         "VOUCH_LOCAL_DEMO": "0",  # only the web server signs people in, and it asks for this itself
     }
-    for name in ("VOUCH_OWNER_TOKEN", "VOUCH_SECRET_KEY", "OPENROUTER_API_KEY"):
+    for name in ("VOUCH_OWNER_TOKEN", "VOUCH_SECRET_KEY", "OPENROUTER_API_KEY", *SERVER_OPTIONS):
         env.pop(name, None)
     if settings.seed:
         env["VOUCH_SEED"] = settings.seed
@@ -199,6 +200,7 @@ def run_demo(data: Path, port: int, fresh: bool, live: bool) -> None:
             server,
             {
                 **env,
+                **{name: options[name] for name in SERVER_OPTIONS if name in options},
                 "VOUCH_DEMO_PORT": str(port),
                 "VOUCH_SECRET_KEY": settings.secret_key,
                 "VOUCH_LOG_FILE": log_file,

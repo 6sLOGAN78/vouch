@@ -17,6 +17,11 @@ LOG_LEVELS = ("debug", "info", "warning", "error", "critical")
 SLOW_REQUEST_MS = 1000
 SHUTDOWN_SECONDS = 5
 DRAIN_SECONDS = 1
+SERVER_OPTIONS = (
+    "LANGFUSE_HOST", "LANGFUSE_PUBLIC_KEY", "LANGFUSE_SECRET_KEY", "SENTRY_DSN", "VOUCH_REDIS_URL",
+    "VOUCH_QDRANT_URL", "VOUCH_QDRANT_API_KEY",
+    "VOUCH_GOOGLE_CLIENT_ID", "VOUCH_GOOGLE_CLIENT_SECRET",
+)
 
 
 class BadSetup(RuntimeError):
@@ -86,13 +91,37 @@ class Settings:
     recordings_dir: str = str(ROOT / "recordings")
     hosted_dir: str = str(ROOT / "data" / "hosted")  # private keys and settings of agents that Vouch runs
     cassandra: str = ""
+    langfuse_host: str = ""
+    langfuse_public_key: str = field(default="", repr=False)
+    langfuse_secret_key: str = field(default="", repr=False)
+    sentry_dsn: str = field(default="", repr=False)
+    redis_url: str = field(default="", repr=False)
+    qdrant_url: str = ""
+    qdrant_api_key: str = field(default="", repr=False)
+    google_client_id: str = field(default="", repr=False)
+    google_client_secret: str = field(default="", repr=False)
     replay_pause_seconds: float = 0.0  # `vouch demo` sets it, so that people can watch recorded work happen
     trust: TrustRules = field(default_factory=TrustRules)
     match: MatchRules = field(default_factory=MatchRules)
     job: JobRules = field(default_factory=JobRules)
     model: ModelRules = field(default_factory=ModelRules)
 
+    @property
+    def google_enabled(self) -> bool:
+        return bool(self.google_client_id and self.google_client_secret)
+
     def check(self, *, server: bool = False) -> Settings:
+        if (self.google_client_id or self.google_client_secret) and not (
+            self.google_client_id.strip() and self.google_client_secret.strip()
+        ):
+            raise BadSetup("Set VOUCH_GOOGLE_CLIENT_ID and VOUCH_GOOGLE_CLIENT_SECRET together")
+        if self.mode == "live" and self.qdrant_url:
+            check_endpoint("VOUCH_QDRANT_URL", self.qdrant_url)
+        langfuse = (self.langfuse_host, self.langfuse_public_key, self.langfuse_secret_key)
+        if any(langfuse):
+            if not all(value.strip() for value in langfuse):
+                raise BadSetup("Set LANGFUSE_HOST, LANGFUSE_PUBLIC_KEY and LANGFUSE_SECRET_KEY together")
+            check_endpoint("LANGFUSE_HOST", self.langfuse_host)
         if self.mode not in ("replay", "live"):
             raise BadSetup("VOUCH_MODE must be replay or live")
         if not isinstance(self.log_level, str) or self.log_level.lower() not in LOG_LEVELS:
@@ -107,6 +136,8 @@ class Settings:
             raise BadSetup("VOUCH_LOCAL_DEMO must be 0 or 1")
         if not self.allowed_origins or not all(_valid_origin(o) for o in self.allowed_origins):
             raise BadSetup("VOUCH_ALLOWED_ORIGINS needs HTTP or HTTPS origins without paths or credentials")
+        if self.google_enabled:
+            check_endpoint("The Google return address", self.allowed_origins[0])
         if self.local_demo and not all(is_loopback(o) for o in self.allowed_origins):
             raise BadSetup("VOUCH_LOCAL_DEMO signs people in without a password, so every origin must be this computer")
         if not 0 <= self.replay_pause_seconds <= 10:
@@ -174,6 +205,11 @@ def _valid_origin(origin: str) -> bool:
         return False
 
 
+def check_endpoint(name: str, origin: str) -> None:
+    if not _valid_origin(origin) or not (origin.startswith("https://") or is_loopback(origin)):
+        raise BadSetup(f"{name} needs an HTTPS origin, or HTTP on this computer")
+
+
 def is_loopback(origin: str) -> bool:
     try:
         return urlsplit(origin).hostname in ("127.0.0.1", "localhost", "::1")
@@ -239,6 +275,15 @@ def load_settings(*, env: Mapping[str, str] | None = None, **overrides: object) 
     origins = env.get("VOUCH_ALLOWED_ORIGINS", ",".join(Settings.allowed_origins))
     values: dict[str, object] = {
         "cassandra": env.get("VOUCH_CASSANDRA", ""),
+        "langfuse_host": env.get("LANGFUSE_HOST", "").rstrip("/"),
+        "langfuse_public_key": env.get("LANGFUSE_PUBLIC_KEY", ""),
+        "langfuse_secret_key": env.get("LANGFUSE_SECRET_KEY", ""),
+        "sentry_dsn": env.get("SENTRY_DSN", ""),
+        "redis_url": env.get("VOUCH_REDIS_URL", ""),
+        "qdrant_url": env.get("VOUCH_QDRANT_URL", "").rstrip("/"),
+        "qdrant_api_key": env.get("VOUCH_QDRANT_API_KEY", ""),
+        "google_client_id": env.get("VOUCH_GOOGLE_CLIENT_ID", ""),
+        "google_client_secret": env.get("VOUCH_GOOGLE_CLIENT_SECRET", ""),
         "replay_pause_seconds": _seconds("VOUCH_REPLAY_PAUSE", env.get("VOUCH_REPLAY_PAUSE", "0")),
         "db_path": env.get("VOUCH_DB", Settings.db_path),
         "mode": env.get("VOUCH_MODE", Settings.mode),

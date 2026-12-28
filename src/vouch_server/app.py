@@ -20,13 +20,17 @@ from vouch_server import errors, identity, packs, routes_agents, routes_attacks,
 from vouch_server.context import Context
 from vouch_server.db import Database, one
 from vouch_server.feed_store import Replica
-from vouch_server.platform import logs, metrics, middleware
+from vouch_server.platform import exports, logs, memory, metrics, middleware, shared
 from vouch_server.platform import routes as platform_routes
 from vouch_server.settings import BadSetup, Settings
 
 
 def create_app(settings: Settings, clock: Callable[[], float] = time.time) -> FastAPI:
     settings.check()
+    if settings.google_enabled:
+        from vouch_server.platform import google
+
+        google.require_extra()
     if not logs.request_id():
         logs.configure(settings.log_level, settings.log_file, settings.log_max_bytes, settings.log_backups)
     try:
@@ -42,7 +46,7 @@ def create_app(settings: Settings, clock: Callable[[], float] = time.time) -> Fa
         raise BadSetup("Cannot open or initialise VOUCH_DB. Check its permissions and schema.") from None
 
     @asynccontextmanager
-    async def lifespan(_: FastAPI) -> AsyncIterator[None]:
+    async def lifespan(app: FastAPI) -> AsyncIterator[None]:
         previous = signal.getsignal(signal.SIGTERM)
 
         def stop(number: int, frame: FrameType | None) -> None:
@@ -56,6 +60,23 @@ def create_app(settings: Settings, clock: Callable[[], float] = time.time) -> Fa
             signal.signal(signal.SIGTERM, stop)
         try:
             settings.check(server=True)
+            if settings.redis_url:
+                ctx.shared = shared.connect(settings.redis_url, settings.secret_key)
+            if settings.sentry_dsn:
+                from vouch_server.platform.sentry import client
+
+                app.state.sentry = client(settings.sentry_dsn)
+            consumers: list[Callable[[str], None]] = []
+            if settings.langfuse_host:
+                from vouch_server.platform.langfuse import Langfuse
+
+                consumers.append(Langfuse(ctx).export)
+            ctx.memory = memory.connect(settings, ctx.db)
+            if ctx.memory:
+                consumers.append(ctx.memory.remember)
+            if consumers:
+                exports.watch(ctx.db)
+                ctx.exports = [exports.Worker(send) for send in consumers]
             await asyncio.to_thread(tidy, ctx)
             housekeeping = asyncio.create_task(_every_second(ctx))
             logs.log("server_ready", mode=settings.mode, log_level=settings.log_level)
@@ -69,8 +90,20 @@ def create_app(settings: Settings, clock: Callable[[], float] = time.time) -> Fa
         finally:
             if listen:
                 signal.signal(signal.SIGTERM, previous)
+            if ctx.exports:
+                exports.dispatch(ctx.db, ctx.exports)
+                for worker in ctx.exports:
+                    await asyncio.to_thread(worker.close)
             if ctx.replica:
                 await asyncio.to_thread(ctx.replica.close)
+            if ctx.shared:
+                await asyncio.to_thread(ctx.shared.close)
+            if ctx.memory:
+                with suppress(Exception):
+                    await asyncio.to_thread(ctx.memory.client.close)
+            if sentry := getattr(app.state, "sentry", None):
+                with suppress(Exception):
+                    await asyncio.to_thread(sentry.close, timeout=0.5)
             await asyncio.to_thread(ctx.db.close)
             logs.log("database_closed")
             logs.flush()
@@ -83,6 +116,8 @@ def create_app(settings: Settings, clock: Callable[[], float] = time.time) -> Fa
         app.include_router(router)
     app.include_router(routes_traces.router)
     app.include_router(routes_attacks.router)
+    if settings.google_enabled:
+        app.include_router(google.router)
     if Path(settings.web_dir).is_dir():
         _static_fallback(app, settings.web_dir)
     return app
@@ -118,6 +153,7 @@ def tidy(ctx: Context) -> None:
     with ctx.db.tx() as c:
         seats.sweep(c, ctx)
         identity.forget_old_nonces(c, ctx.now(), ctx.settings.job)
+    exports.dispatch(ctx.db, ctx.exports)
     if ctx.replica:
         ctx.replica.deliver(ctx.db)
 

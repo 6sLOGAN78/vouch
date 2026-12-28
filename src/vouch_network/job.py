@@ -43,6 +43,7 @@ class Job:
     expires_at: float
     input: dict[str, Any]
     apps: Apps = field(repr=False)
+    lessons: tuple[str, ...] = field(default=(), repr=False)
 
     @property
     def cards(self) -> list[dict[str, Any]]:

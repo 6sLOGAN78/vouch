@@ -164,6 +164,7 @@ class Agent:
             expires_at=work["expires_at"],
             input=work["input"],
             apps=Apps(work["input"].get("apps", []), send),
+            lessons=tuple(work.get("lessons", ())),
         )
         with trace() as spans, span("run", job.skill):
             made = self._work[job.skill](job)

@@ -269,6 +269,11 @@ def prometheus(ctx: Context) -> str:
             """SELECT COUNT(*), COUNT(*) FILTER (WHERE status NOT IN ('ok','success','recorded','live')),
                       COALESCE(SUM(tokens_in),0), COALESCE(SUM(tokens_out),0), TOTAL(cost) FROM model_calls"""
         ).fetchone()
+        now = ctx.now()
+        today = c.execute(
+            "SELECT TOTAL(cost) FROM model_calls WHERE ts BETWEEN ? AND ? AND status!='recorded'",
+            (now - now % 86400, now),
+        ).fetchone()[0]
     lines = [
         "# TYPE vouch_build_info gauge",
         f'vouch_build_info{{version="{VERSION}"}} 1',
@@ -283,6 +288,10 @@ def prometheus(ctx: Context) -> str:
         f'vouch_model_tokens_total{{direction="out"}} {tokens_out}',
         "# TYPE vouch_model_cost_usd_total counter",
         f"vouch_model_cost_usd_total {cost}",
+        "# TYPE vouch_model_daily_cost_usd gauge",
+        f"vouch_model_daily_cost_usd {today}",
+        "# TYPE vouch_model_daily_limit_usd gauge",
+        f"vouch_model_daily_limit_usd {ctx.settings.model.daily_cost_limit_usd}",
         "# TYPE vouch_jobs gauge",
     ]
     for state in (*states.UNFINISHED, *states.FINISHED):

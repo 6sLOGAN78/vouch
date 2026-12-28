@@ -78,6 +78,10 @@ async def handle(request: Request, exc: Exception) -> JSONResponse:
                 response.headers[name] = value
         return response
     logs.log("unexpected_error", "error", error_type=type(exc).__name__, where=logs.where(exc))
+    if sentry := getattr(request.app.state, "sentry", None):
+        from vouch_server.platform.sentry import report
+
+        report(sentry, exc)
     return problem(request, 500, "INTERNAL", "Something went wrong on our side", "Try again.")
 
 

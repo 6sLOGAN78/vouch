@@ -1,0 +1,22 @@
+groups:
+  - name: vouch
+    rules:
+      - alert: VouchServerDown
+        expr: up{job="vouch"} == 0
+        for: 1m
+        annotations:
+          summary: Vouch has not answered a scrape for a minute.
+      - alert: VouchRequestFailures
+        expr: |
+          sum(rate(vouch_http_requests_total{job="vouch",status_class=~"4xx|5xx"}[5m]))
+          / sum(rate(vouch_http_requests_total{job="vouch"}[5m])) > 0.05
+        annotations:
+          summary: More than 5% of requests failed over five minutes.
+      - alert: VouchJobFailed
+        expr: delta(vouch_jobs{job="vouch",state="FAILED"}[5m]) > 0
+        annotations:
+          summary: A job failed in the last five minutes.
+      - alert: VouchDailySpend
+        expr: vouch_model_daily_cost_usd{job="vouch"} >= 0.8 * vouch_model_daily_limit_usd{job="vouch"}
+        annotations:
+          summary: AI spending reached 80% of the daily limit.

@@ -15,6 +15,11 @@ dependencies = [
 
 [project.optional-dependencies]
 feed-scale = ["cassandra-driver==3.29.2"]
+traces = ["opentelemetry-proto==1.46.2"]
+sentry = ["sentry-sdk==2.78.0"]
+redis = ["redis==8.2.1"]
+memory = ["qdrant-client==1.21.0"]
+google = ["PyJWT[crypto]==2.15.1"]
 
 [project.scripts]
 vouch = "vouch_server.cli:main"

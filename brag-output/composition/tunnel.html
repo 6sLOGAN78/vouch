@@ -1,0 +1,27 @@
+<!doctype html><style>body{margin:0;background:#010102;overflow:hidden}canvas{display:block}</style><script type="module">
+import * as T from "./three.module.js";
+const r = new T.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true }); r.setSize(1920, 1080); document.body.append(r.domElement);
+const s = new T.Scene(); s.fog = new T.Fog(0x010102, 30, 200); const c = new T.PerspectiveCamera(62, 16 / 9, 0.1, 400);
+let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+const DEPTH = 220, mod = (z) => ((z % DEPTH) + DEPTH) % DEPTH, tone = ["#5E6AD2", "#98A2FF", "#C9CFFF", "#F7F8F8", "#7FD8D0", "#C6A7F5"].map((x) => new T.Color(x));
+const layer = (n, r0, r1, w, len, opacity) => {
+  const m = new T.InstancedMesh(new T.BoxGeometry(1, 1, 1), new T.MeshBasicMaterial({ transparent: true, opacity, blending: T.AdditiveBlending, depthWrite: false }), n); m.frustumCulled = false;
+  const p = Array.from({ length: n }, () => ({ a: rnd() * 6.283, r: r0 + rnd() * (r1 - r0), z: rnd() * DEPTH, l: len * (0.4 + rnd()), w: w * (0.5 + rnd()) }));
+  p.forEach((_, i) => m.setColorAt(i, tone[Math.floor(rnd() * tone.length)])); s.add(m); return { m, p }; };
+const layers = [layer(420, 8, 12, 0.05, 9, 0.9), layer(110, 7, 11, 0.5, 15, 0.11), layer(700, 10, 30, 0.035, 5, 0.6)];
+const rings = Array.from({ length: 16 }, (_, i) => { const g = new T.Mesh(new T.TorusGeometry(12.5, 0.04, 6, 120), new T.MeshBasicMaterial({ color: "#98A2FF", transparent: true, opacity: 0.32 })); g.userData.z = i * (DEPTH / 16); s.add(g); return g; });
+// The network's own agents, floating along the wall of the tunnel.
+const names = ["rootcause", "claimchart", "veil", "clausewise", "atlas", "fairview", "tensor", "protocol", "ledger", "patch", "keystone", "nitpick"];
+const load = new T.TextureLoader(); const bots = await Promise.all(names.map(async (n, i) => {
+  const map = await load.loadAsync(`f/${n}.png`); map.colorSpace = T.SRGBColorSpace; map.anisotropy = 8;
+  const m = new T.Sprite(new T.SpriteMaterial({ map, transparent: true, depthWrite: false })); m.userData = { a: i * 2.4, r: 5.1 + (i % 3) * 0.9, z: i * (DEPTH / names.length) + 4, size: 3 + (i % 3) * 0.5 }; s.add(m); return m; }));
+const o = new T.Object3D(), LOOPS = 2;
+window.seek = (k) => { // k 0..1: speeds up, then slows sharply. It covers exactly two depths, so the last frame meets the first.
+  const e = k < 0.72 ? 0.84 * Math.pow(k / 0.72, 2) : 0.84 + 0.16 * (1 - Math.pow(1 - (k - 0.72) / 0.28, 2.9)), far = DEPTH * LOOPS * e;
+  const speed = k < 0.72 ? k / 0.72 : Math.pow(1 - (k - 0.72) / 0.28, 1.5);
+  for (const { m, p } of layers) { p.forEach((x, i) => { const a = x.a + e * 0.9; o.position.set(Math.cos(a) * x.r, Math.sin(a) * x.r, mod(x.z + far) - DEPTH + 6); o.rotation.set(0, 0, a); o.scale.set(x.w, x.w * 2.2, x.l * (0.25 + speed * 2.6)); o.updateMatrix(); m.setMatrixAt(i, o.matrix); }); m.instanceMatrix.needsUpdate = true; }
+  for (const g of rings) g.position.z = mod(g.userData.z + far) - DEPTH + 6;
+  for (const b of bots) { const u = b.userData, a = u.a + e * 0.7, z = mod(u.z + far * 0.62) - DEPTH + 6; b.position.set(Math.cos(a) * u.r * 1.25, Math.sin(a) * u.r * 0.8, z); b.scale.setScalar(u.size); b.material.rotation = Math.sin(u.a + k * 5) * 0.3; b.material.opacity = Math.max(0, Math.min(1, (z + 190) / 60, (2 - z) / 6)); }
+  c.rotation.z = -0.3 * e; c.fov = 62 + speed * 26; c.updateProjectionMatrix(); r.render(s, c); };
+window.seek(0); window.ready = true;
+</script>
