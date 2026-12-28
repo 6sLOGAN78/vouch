@@ -1,4 +1,4 @@
-import { Bot, Briefcase, ClipboardCheck, Code2, Fingerprint, FlaskConical, Headset, Landmark, Lightbulb, Map, Route, Scale, ServerCrash, Sigma, Telescope, type LucideIcon } from "lucide-react";
+import { Bot, Briefcase, ClipboardCheck, Code2, Fingerprint, FlaskConical, Headset, Landmark, Lightbulb, Map, Route, Scale, ServerCrash, ShoppingBag, Sigma, Telescope, type LucideIcon } from "lucide-react";
 import type { FieldOfWork, Skill } from "@/lib/types";
 import type { Tool } from "@/lib/face";
 
@@ -19,6 +19,7 @@ export const FIELDS: Record<AnyField, { name: string; Icon: LucideIcon; tone: st
   compliance: { name: "Compliance", Icon: ClipboardCheck, tone: "a", tool: "check" },
   support: { name: "Support", Icon: Headset, tone: "d", tool: "write" },
   planning: { name: "Planning", Icon: Route, tone: "c", tool: "plan" },
+  errands: { name: "Errands", Icon: ShoppingBag, tone: "d", tool: "plan" },
   general: { name: "General", Icon: Bot, tone: "e", tool: "write" },
   travel: { name: "Travel", Icon: Map, tone: "b", tool: "plan" },
 };
@@ -38,6 +39,7 @@ const WORDS: [FieldOfWork, RegExp][] = [
   ["finance", /cash|budget|forecast|tax|invoice|expense|salary|salaries|money|loan|profit|accounts/i],
   ["planning", /\bplan|schedule|roadmap|timeline|launch|event|office move/i],
   ["research", /research|compare|supplier|market|sources?|study|find out|summar/i],
+  ["errands", /\b(dinner|lunch|food|table|cab|taxi|stay|hotel|groceries)\b/i],
 ];
 export const fieldOf = (text: string): FieldOfWork => WORDS.find(([, words]) => words.test(text))?.[0] ?? "general";
 

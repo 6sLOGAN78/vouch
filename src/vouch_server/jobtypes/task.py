@@ -37,7 +37,7 @@ TITLES = {
 
 Field_ = Literal[
     "engineering", "data", "clinical", "deals", "privacy", "patents",
-    "legal", "security", "finance", "research", "compliance", "support", "planning", "general",
+    "legal", "security", "finance", "research", "compliance", "support", "planning", "errands", "general",
 ]  # fmt: skip
 _FIELD_WORDS: tuple[tuple[Field_, str], ...] = (
     # The narrow fields come first, so that "privacy duties" does not go to an agent that only knows contracts.
@@ -54,6 +54,7 @@ _FIELD_WORDS: tuple[tuple[Field_, str], ...] = (
     ("finance", r"cash|budget|forecast|tax|invoice|expense|salary|salaries|money|loan|profit|accounts"),
     ("planning", r"\bplan|schedule|roadmap|timeline|launch|event|office move"),
     ("research", r"research|compare|supplier|market|sources?|study|find out|summar"),
+    ("errands", r"\b(dinner|lunch|food|table|cab|taxi|stay|hotel|groceries)\b"),
 )
 
 

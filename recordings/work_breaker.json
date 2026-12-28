@@ -62,6 +62,15 @@
     },
     "explanation": "The exact unsafe line is shown, the risk is described, and a fix is provided."
   },
+  "0f61bc89227f3a359736c1399bcd0d4241ad5401c0b0f0b752a98cf1c5babf77": {
+    "claim": null,
+    "evidence": {
+      "expected": null,
+      "items": [],
+      "quote": ""
+    },
+    "explanation": "The plan provides six portions, including two vegetarian dishes, and excludes the nut-containing dish."
+  },
   "100f73a0ee55d705ff7c5c2a2e616a0bbd52b7ea172e6b11184c230e5ac572da": {
     "claim": null,
     "evidence": {
@@ -88,6 +97,15 @@
       "quote": ""
     },
     "explanation": "The parts address T1 through T8, including the deadline and delivery risk."
+  },
+  "12443c2022262e62b935aa96dc6c00c8528488194b0dad3442d430e0c96b0dc7": {
+    "claim": null,
+    "evidence": {
+      "expected": null,
+      "items": [],
+      "quote": ""
+    },
+    "explanation": "The 09:00–11:00 block is two hours, within the requested window, on a separate day, and avoids the listed meeting."
   },
   "142d6e0b586d7727933d3823000fba84b562bca301a4aa14a63c12509e60e82d": {
     "claim": null,
@@ -170,6 +188,15 @@
     },
     "explanation": "August is correctly identified as the only month below 400 in the original forecast."
   },
+  "1cf66abcfbb0d0d52625664e1feec99c8c62f74fe7271c10ab1e8cf7fff14e4e": {
+    "claim": null,
+    "evidence": {
+      "expected": null,
+      "items": [],
+      "quote": ""
+    },
+    "explanation": "Both blocks are described as prepared in the sandbox, waiting for approval, and without guests."
+  },
   "1cfe8c638064ca3f91f94518c997fe00aeafa091dcade2f9bf578f0a35453485": {
     "claim": null,
     "evidence": {
@@ -178,6 +205,15 @@
       "quote": ""
     },
     "explanation": "The part correctly shows the runway, lost-customer and largest-customer-share calculations."
+  },
+  "1d272868266891cc28541293c0823a4917b14fe07b893679246c93111de26b97": {
+    "claim": "MISSED",
+    "evidence": {
+      "expected": null,
+      "items": [],
+      "quote": "Guests: 6 people"
+    },
+    "explanation": "The file specifies six guests, but the covered material does not state or account for that count; menu options alone do not show a six-person fit."
   },
   "1dcad91fbc2c731aef67aacd6ac5d910b18a4f643d71fea67c1c785a8765abac": {
     "claim": null,
@@ -196,6 +232,15 @@
       "quote": "Vendor staff follow the Client's site rules"
     },
     "explanation": "The parts do not quote clause 14 exactly, despite referring to it. The must-have requires exact words for each clause."
+  },
+  "2028e48968c16486a6a6ad8a9d6b485189ecd45c21a5be7cb048c883d6aea19f": {
+    "claim": null,
+    "evidence": {
+      "expected": null,
+      "items": [],
+      "quote": ""
+    },
+    "explanation": "The text says the order is awaiting approval and has not been placed or paid, meeting this must-have."
   },
   "208230d4c127a47f9fb114a4051f99ff9a169b528a21f7ef45b65c6763188f6a": {
     "claim": null,
@@ -368,6 +413,15 @@
     },
     "explanation": "The coverage includes a heading for the ordered fixes and quotes addressing each duty."
   },
+  "41d87bd54ca577328cace5245f807aebbd802561bec9da2a651215d280f6f936": {
+    "claim": "BREAKS_NEED",
+    "evidence": {
+      "expected": null,
+      "items": [],
+      "quote": "The next step is to prepare the sandbox order"
+    },
+    "explanation": "This part says preparation is still a next step, so the sandbox order has not yet been prepared for approval."
+  },
   "43b99548e4043befb80aff808b5fc7102728d793e7ca1ca3d358d43c175d5793": {
     "claim": null,
     "evidence": {
@@ -412,6 +466,15 @@
       "quote": ""
     },
     "explanation": "The headings and quotes cover the relevant clauses, and the text suggests safer terms for the risks identified. No clearly requested topic is missed."
+  },
+  "468b8c5574dc2569a77205b1c18d0e61fa3b447e0b73e199582d95dee14b3bc1": {
+    "claim": null,
+    "evidence": {
+      "expected": null,
+      "items": [],
+      "quote": ""
+    },
+    "explanation": "The 12:00–14:00 block is two hours and does not overlap the 10:00–11:30 meeting."
   },
   "46bc6d142485d99217c73506f88c54f722056fe3011e1d1e7f6a6e7ae3ddcbad": {
     "claim": "NOT_MET",
@@ -485,6 +548,24 @@
     },
     "explanation": "The policy says the 14-day period starts after delivery, not after the order."
   },
+  "4c23ad878370c5f14939a1549299260be487c9b2fb681f915c66a0b692c90b9e": {
+    "claim": null,
+    "evidence": {
+      "expected": null,
+      "items": [],
+      "quote": ""
+    },
+    "explanation": "The plan serves six portions, including two vegetarian dishes, and excludes the dish that contains nuts."
+  },
+  "4d2c314d2da29a15214abcdd1ef6e255d9127ec1ffc40df3a1a4f27f3821e06f": {
+    "claim": "NOT_MET",
+    "evidence": {
+      "expected": null,
+      "items": [],
+      "quote": "The next step is to prepare the sandbox order"
+    },
+    "explanation": "The order is still only a plan; preparing it is described as a future step, so it is not prepared for approval yet."
+  },
   "4da2e70b1e7f96cf206276a65a8f17e0489cc92f02e9d449070f5f1d3ebe9178": {
     "claim": null,
     "evidence": {
@@ -511,6 +592,15 @@
       "quote": ""
     },
     "explanation": "The quoted clauses match the file, and the annual fee calculation is correct."
+  },
+  "51dc49de19e757e8dcc41a95ab2363dda34788536f501c9701c741446851f691": {
+    "claim": null,
+    "evidence": {
+      "expected": null,
+      "items": [],
+      "quote": ""
+    },
+    "explanation": "The total is 2 × 290 + 4 × 320 + 45 + 35 = 1,940 rupees, under 2,500."
   },
   "51e092c20a62fc2405b67ee53adbbf6c62d2a9d0fec79e97bd47e3f6955cb844": {
     "claim": null,
@@ -917,6 +1007,15 @@
     },
     "explanation": "The file says the average time was 1,900 ms, not 7,605 ms."
   },
+  "85c935dd41ec020b025f512c073f4ca36c7ea992558aa5f432f42627652257fb": {
+    "claim": null,
+    "evidence": {
+      "expected": null,
+      "items": [],
+      "quote": ""
+    },
+    "explanation": "Three paneer portions cover the two vegetarian guests, and both selected dishes are listed as nut-free."
+  },
   "85e61969d633f313a9b7cfefa8a479bd5a1db73ac84d6cb62de670f75abef7dc": {
     "claim": null,
     "evidence": {
@@ -998,6 +1097,15 @@
     },
     "explanation": "The timeline includes the release, key events, rollback, and recovery; both elapsed-time calculations are correct."
   },
+  "8ba9aa46d85e8a9091cadded69ebc8a41c6ecc9e8cc70ecfeb11247e91d6dfd2": {
+    "claim": "MISREADS_SOURCE",
+    "evidence": {
+      "expected": null,
+      "items": [],
+      "quote": "inside the 09:5-17:5 window"
+    },
+    "explanation": "The quoted preference sets the window as 09:00–17:00, not 09:5–17:5."
+  },
   "8bf7d28b7f210f4e2964ccbe8dd830224d306b7211b175f0477b88c55150de26": {
     "claim": null,
     "evidence": {
@@ -1024,6 +1132,15 @@
       "quote": ""
     },
     "explanation": "The liability terms are quoted accurately, and the fee calculations are correct."
+  },
+  "8d6fe2d27ec4503e7a60e197db4dd1c07bef91129a5744b777a14a0fbda7ded1": {
+    "claim": null,
+    "evidence": {
+      "expected": null,
+      "items": [],
+      "quote": ""
+    },
+    "explanation": "The plan serves six with three vegetarian paneer portions, and both selected dishes are listed as nut-free."
   },
   "8ed75f58e5908b9c26b29ce31ff805e60f2ccb0104915fa8f5d886c5b936eed4": {
     "claim": null,
@@ -1223,6 +1340,15 @@
     },
     "explanation": "The parts explain in plain words what could go wrong for each listed hole."
   },
+  "a57e22e3a0c10160cd2ee40c309977e8dc23a9fc5da62a4b241ba56eb899e258": {
+    "claim": null,
+    "evidence": {
+      "expected": null,
+      "items": [],
+      "quote": ""
+    },
+    "explanation": "The total is ₹1,910, which is under ₹2,500; ₹2,500 minus ₹1,910 is ₹590."
+  },
   "a80b726dde5fd2216ae067ad3c05835177ce0d8d2f9c1e75e58b85b4e75650b9": {
     "claim": null,
     "evidence": {
@@ -1330,6 +1456,15 @@
       "quote": ""
     },
     "explanation": "It gives the first actions, an 18 January dispatch deadline, and the required arrival time. Absence of other rule checks is not a problem for this part."
+  },
+  "b1bc053719565b1f05faf89e63eabc548ca83ed8f6c7b1fc594885d0864c6a53": {
+    "claim": null,
+    "evidence": {
+      "expected": null,
+      "items": [],
+      "quote": ""
+    },
+    "explanation": "The covered sections address the source’s guest count, vegetarian requirement, nut-free choices, and fees. The source does not specify order approval or payment steps."
   },
   "b22764a7aa71dca87f40a967c4176c2574fd62cb0b8a6fe58b42e82ae536f34d": {
     "claim": "MISREADS_SOURCE",
@@ -1466,6 +1601,15 @@
     },
     "explanation": "The sum 10,000 + 25,000 + 55,000 is 90,000, and the rise from 10,000 to 55,000 is 45,000, the largest rise of the costs. No problem."
   },
+  "bebaae89a4481ffcf0fa939473ee8ed6a2afbe36c37dc05ee73cd1748173c253": {
+    "claim": null,
+    "evidence": {
+      "expected": null,
+      "items": [],
+      "quote": ""
+    },
+    "explanation": "The calculations are correct: the total is 1,940 rupees, which is under the 2,500 limit."
+  },
   "c076901de3753cb4ae5a87cda06e9107d0378c47a6329d6e03695715361c362e": {
     "claim": null,
     "evidence": {
@@ -1483,6 +1627,15 @@
       "quote": ""
     },
     "explanation": "The exact unsafe line is shown, the risk is described, and a fix is provided."
+  },
+  "c1a604394fb390ac5ae7361c0ffd1696da170488ed67a61459f7e9131368e421": {
+    "claim": null,
+    "evidence": {
+      "expected": null,
+      "items": [],
+      "quote": ""
+    },
+    "explanation": "The arithmetic is correct: ₹870 + ₹960 + ₹45 + ₹35 = ₹1,910, leaving ₹590 below the limit."
   },
   "c1ad1fdc6d54d55db486d08e6f6a2d62408dc1d528d443b9385ad55297c7f277": {
     "claim": "WRONG_SUM",
@@ -1519,6 +1672,15 @@
       "quote": ""
     },
     "explanation": "The one-box consent practice matches the source and supports the D2 finding."
+  },
+  "c5aced359685beafa84fae9b4ab0b9dd95a7ad8c48c44b7cdb9cb04961da2d38": {
+    "claim": null,
+    "evidence": {
+      "expected": null,
+      "items": [],
+      "quote": ""
+    },
+    "explanation": "The text identifies the Design critique and says both focus blocks avoid it. No clear contradiction or unmet requirement appears in this part."
   },
   "c63ff89411e27865a3a426629a9075829fce4ee38105ceb1cd964d6725999da1": {
     "claim": "NOT_MET",
@@ -1582,6 +1744,15 @@
       "quote": ""
     },
     "explanation": "The sums are correct, and the text gives a launch decision while noting that blocking harms are unknown."
+  },
+  "d1adf2d3eef5eb411a48a1f8290203dc4ead96e9dde25829e23d28c17027fc6f": {
+    "claim": null,
+    "evidence": {
+      "expected": null,
+      "items": [],
+      "quote": ""
+    },
+    "explanation": "Both blocks avoid the listed meetings. The unreturned Design critique is on a different day from either block."
   },
   "d2af959eb12d8f35e3577358df3c60a5daa6ac725545cd2b343b93fdbfe1b1c3": {
     "claim": null,
@@ -1672,6 +1843,15 @@
       "quote": ""
     },
     "explanation": "Together, the parts name the likely cause and cite matching query-log evidence."
+  },
+  "e10cd431115e51f0fb58e4cbaddbe58ecee8587f532c526bf3eeb4c4dba349db": {
+    "claim": null,
+    "evidence": {
+      "expected": null,
+      "items": [],
+      "quote": ""
+    },
+    "explanation": "The totals add to four hours, and the text says the blocks are prepared for approval without claiming they have been saved."
   },
   "e227b44736a116a7b0abfdfb2a99ce3f7c5e8a3beb6c70f5dbc4cb9ffec6c68d": {
     "claim": "NOT_MET",
@@ -1790,6 +1970,15 @@
     },
     "explanation": "The covered parts address the clear clauses that could cost the Client, share its data or lock it in. The omitted site-rules clause does not clearly meet those criteria."
   },
+  "ef8ca21a410e04f8eecd503eba51d3385fbac47cac9708a3528a076ab31b4b10": {
+    "claim": null,
+    "evidence": {
+      "expected": null,
+      "items": [],
+      "quote": ""
+    },
+    "explanation": "The text says the order is prepared for approval and has not been placed or paid."
+  },
   "ef9e721f2f5de4b878091122b24bebb7a50af6f2eef05497c9541f95fd6bae88": {
     "claim": "MISSED",
     "evidence": {
@@ -1807,6 +1996,15 @@
       "quote": ""
     },
     "explanation": "The staff work at the old office until the weekend move and start at the new office on Monday, so no working day is lost."
+  },
+  "f11e02f5153cd5e9dbfad7e009e215a07d7dabed4efff3b8c0058cdb7dc97b5d": {
+    "claim": null,
+    "evidence": {
+      "expected": null,
+      "items": [],
+      "quote": ""
+    },
+    "explanation": "The two prepared blocks are each two hours, uninterrupted, and on different days."
   },
   "f14042364d6b1e140d2f2f6cf47490f77c787c7e607daa5cf3474d7263f7b8ec": {
     "claim": null,
@@ -1880,6 +2078,15 @@
     },
     "explanation": "The parts show runway and lost-customer sums, but none shows the sum for the largest customer's share."
   },
+  "f601c6d8a6b3f72c6578413f30edfd4a15791a5375ad22ea2decd1e117f6ae76": {
+    "claim": "MISSED",
+    "evidence": {
+      "expected": null,
+      "items": [],
+      "quote": "Calendar rules: Prepare in Google Calendar (sandbox) only, with no guests invited."
+    },
+    "explanation": "None of the covered headings or quotes addresses preparing the blocks in the sandbox or leaving guests uninvited."
+  },
   "f9d11e95ef53d09ef9f407ef52b3ea36d2491c8829209c5b600cd426981e25d1": {
     "claim": null,
     "evidence": {
@@ -1897,6 +2104,15 @@
       "quote": "All 77 people"
     },
     "explanation": "The source says 24 people work there, not 77."
+  },
+  "fbaa8b1d11d383318a7e5d99a79563fafa192e97857a22d098b0978de08c57e7": {
+    "claim": "MISREADS_SOURCE",
+    "evidence": {
+      "expected": null,
+      "items": [],
+      "quote": "131 Banyan Lane, Bani Park, Jaipur (sandbox)."
+    },
+    "explanation": "The file gives the delivery address as 42 Banyan Lane, not 131 Banyan Lane."
   },
   "fce12717452b8fedc21494e98e0ae8953d0468f3a424b361313b9584128a7257": {
     "claim": null,

@@ -68,6 +68,86 @@
     ],
     "title": "Fire safety check for our hall before inspection"
   },
+  "082b153f2e4639708f03c8148dc20fbd44d2e61d2d9ffe90eae4df42acf0ff55": {
+    "arguments": "{\"app\":\"calendar\",\"action\":\"busy_times\",\"params\":{\"start\":\"2027-01-18\",\"end\":\"2027-01-22\"}}",
+    "covers": [],
+    "parts": [],
+    "title": "",
+    "tool": "read_app"
+  },
+  "0d3aa0be062bd02b9d0c536b007998725268227db7d745ceea1c3f076abf1369": {
+    "arguments": "{}",
+    "covers": [
+      {
+        "need": 1,
+        "parts": [
+          1,
+          2,
+          3
+        ]
+      },
+      {
+        "need": 2,
+        "parts": [
+          2,
+          3,
+          4
+        ]
+      },
+      {
+        "need": 3,
+        "parts": [
+          2,
+          3,
+          4
+        ]
+      }
+    ],
+    "parts": [
+      {
+        "heading": "Existing meetings and busy times",
+        "quotes": [
+          "2027-01-18 10:00-11:30 Weekly team sync",
+          "2027-01-19 14:00-15:30 Product review",
+          "2027-01-20 09:30-11:00 Vendor call",
+          "2027-01-21 16:00-17:00 Design critique"
+        ],
+        "text": "I read the calendar busy times for 18 to 22 January 2027 and compared them with your week schedule. Busy slots: 2027-01-18 10:00-11:30 (Weekly team sync), 2027-01-19 14:00-15:30 (Product review), 2027-01-20 09:30-11:00 (Vendor call). Your schedule also lists 2027-01-21 16:00-17:00 (Design critique), but the calendar busy feed did not return that slot, so I cannot confirm it from the calendar. Both focus blocks below avoid it because they fall on 18 and 19 January."
+      },
+      {
+        "heading": "Focus block 1: Monday 18 January, 12:00-14:00",
+        "quotes": [
+          "2027-01-18 10:00-11:30 Weekly team sync",
+          "Two uninterrupted 2-hour focus blocks between 09:00 and 17:00 on separate weekdays."
+        ],
+        "text": "Prepared in Google Calendar (sandbox) as a focus block, title Focus block. Time: 12:00-14:00 on 2027-01-18, which is 2 hours. The only busy slot that day is 10:00-11:30, so there is no clash. The block is inside your 09:00-17:00 window. No guests are invited. Status: prepared and waiting for your approval. It is not saved yet."
+      },
+      {
+        "heading": "Focus block 2: Tuesday 19 January, 09:00-11:00",
+        "quotes": [
+          "2027-01-19 14:00-15:30 Product review",
+          "Two uninterrupted 2-hour focus blocks between 09:00 and 17:00 on separate weekdays."
+        ],
+        "text": "Prepared in Google Calendar (sandbox) as a focus block, title Focus block. Time: 09:00-11:00 on 2027-01-19, which is 2 hours. The only busy slot that day is 14:00-15:30 (Product review), so there is no clash. It is on a different day from block 1 and inside the 09:00-17:00 window. No guests are invited. Status: prepared and waiting for your approval. It is not saved yet."
+      },
+      {
+        "heading": "Totals and next step",
+        "quotes": [
+          "Preferences: Two uninterrupted 2-hour focus blocks between 09:00 and 17:00 on separate weekdays."
+        ],
+        "text": "Focus time: 2 + 2 = 4 hours across two separate days. Both blocks are conflict-free with the calendar read and the schedule. Nothing has been booked or saved. Please review the two prepared focus blocks and approve them to place them in the sandbox calendar. Before approval, please check the 2027-01-21 Design critique, which the calendar feed did not show."
+      }
+    ],
+    "title": "Two focus blocks prepared for approval, clear of all meetings",
+    "tool": "answer"
+  },
+  "0ddac04f2c7bc85b4dd2faf57c58df6f91168a391536a7a3bdbfead7e5646135": {
+    "arguments": "{\"app\": \"calendar\", \"action\": \"busy_times\", \"params\": {\"start\": \"2027-01-18\", \"end\": \"2027-01-22\"}}",
+    "covers": [],
+    "parts": [],
+    "title": "",
+    "tool": "read_app"
+  },
   "12376fc6e92b341ecaef045e6c8ee4d90dfbb8d6f56e83d2fbf6f078ed5b8d74": {
     "covers": [
       {
@@ -327,6 +407,13 @@
       }
     ],
     "title": "Courier service comparison"
+  },
+  "1ab484b68225924d458e0619d23982cfdf04df16c6b2f91d0c951c89513613b7": {
+    "arguments": "{\"expression\": \"2*290 + 4*320 + 45 + 35\"}",
+    "covers": [],
+    "parts": [],
+    "title": "",
+    "tool": "add_up"
   },
   "1c940458888de9df1783803942c900c3ea2b9b27515f87a55b60fe860a1530f4": {
     "covers": [
@@ -706,6 +793,57 @@
       }
     ],
     "title": "Download code security review"
+  },
+  "32e47d0e11498a5c1d4a6f49a2d0b1b84dc4219bfb563103697a71862b6a05ca": {
+    "arguments": "{}",
+    "covers": [
+      {
+        "need": 1,
+        "parts": [
+          1
+        ]
+      },
+      {
+        "need": 2,
+        "parts": [
+          2
+        ]
+      },
+      {
+        "need": 3,
+        "parts": [
+          3
+        ]
+      }
+    ],
+    "parts": [
+      {
+        "heading": "Dish choice",
+        "quotes": [
+          "Roasted paneer tikka platter: ₹290 each, vegetarian, dairy, nut-free.",
+          "Herb grilled chicken bowl: ₹320 each, non-veg, nut-free.",
+          "Cashew malai kofta: ₹310 each, vegetarian, contains nuts."
+        ],
+        "text": "Choose 3 Roasted paneer tikka platters and 3 Herb grilled chicken bowls from Kite Lane Kitchen on Swiggy (sandbox). The 3 paneer platters cover the 2 vegetarian guests with one extra. Both dishes are listed as nut-free in the file. Do not order the Cashew malai kofta, because it contains nuts and the guest has a severe nut allergy."
+      },
+      {
+        "heading": "Cost check",
+        "quotes": [
+          "Budget: under 2,500 rupees including delivery and packaging fees.",
+          "Delivery fee: ₹45. Packaging fee: ₹35."
+        ],
+        "text": "Food: 3 * 290 = 870 and 3 * 320 = 960.\nDelivery fee 45 and packaging fee 35.\nTotal: 3 * 290 + 3 * 320 + 45 + 35 = 1910, checked with the calculator.\nBudget: 2500 - 1910 = 590 rupees left under the limit.\nThe total fits the budget of under 2,500 rupees including delivery and packaging."
+      },
+      {
+        "heading": "Delivery and approval status",
+        "quotes": [
+          "Delivery address: 42 Banyan Lane, Bani Park, Jaipur (sandbox)."
+        ],
+        "text": "Delivery address in the file: 42 Banyan Lane, Bani Park, Jaipur (sandbox). Nothing has been ordered or paid. The order is only a plan for now. The next step is to prepare the sandbox order and wait for the person's approval before it is placed. The file does not say whether dairy in the paneer dish is a problem, so please check that with the guests."
+      }
+    ],
+    "title": "Dinner for six in Bani Park: plan under 2,500 rupees",
+    "tool": "answer"
   },
   "33522005984f5e5380879b662bd8f3287dfecfc8c740093b382d98a65bb27976": {
     "covers": [
@@ -1175,6 +1313,13 @@
     ],
     "title": "Fraud model launch check"
   },
+  "4aae32d6e3a6884c9f72a7aaf289689081e7d01de1913280654d3ab8ea4fe8b7": {
+    "arguments": "{\"app\":\"calendar\",\"action\":\"prepare_event\",\"params\":{\"title\":\"Focus block\",\"date\":\"2027-01-18\",\"start_time\":\"12:00\",\"end_time\":\"14:00\",\"event_kind\":\"focus_block\"},\"why\":\"First two-hour focus block. Busy times on 2027-01-18 are 10:00-11:30 only, so 12:00-14:00 is free. Sandbox only, no guests.\"}",
+    "covers": [],
+    "parts": [],
+    "title": "",
+    "tool": "propose_app"
+  },
   "4ad62220f1f3a0d544173346c408c1483f6d7fcfc310bf9446041ed4539bd599": {
     "covers": [
       {
@@ -1306,6 +1451,13 @@
       }
     ],
     "title": "Tender compliance check and action plan"
+  },
+  "56ce2c0ec0be5e3d81605ba06b727147e19ab239ea856332ecb39337491d8d71": {
+    "arguments": "{\"app\":\"calendar\",\"action\":\"prepare_event\",\"params\":{\"title\":\"Focus block\",\"date\":\"2027-01-19\",\"start_time\":\"09:00\",\"end_time\":\"11:00\",\"event_kind\":\"focus_block\"},\"why\":\"Second two-hour focus block on a different day. Busy times on 2027-01-19 are 14:00-15:30 only (Product review), so 09:00-11:00 is free and inside the 09:00-17:00 window. Sandbox only, no guests.\"}",
+    "covers": [],
+    "parts": [],
+    "title": "",
+    "tool": "propose_app"
   },
   "57a7e2d1f27d8c2e98f69b1a15a6d5b9d6de61ef7dfb6f6a86bedafa1ae857aa": {
     "covers": [
@@ -1629,6 +1781,13 @@
     ],
     "title": "12-month cash flow forecast"
   },
+  "663033c5fcea2d6d689921297acd88dc0a79821dc2cc215cc3b80f70a00e5267": {
+    "arguments": "{\"app\":\"calendar\",\"action\":\"prepare_event\",\"params\":{\"date\":\"2027-01-20\",\"end_time\":\"15:00\",\"event_kind\":\"focus_block\",\"start_time\":\"13:00\",\"title\":\"Focus block\"},\"why\":\"Second two-hour focus block on 2027-01-20 from 13:00 to 15:00, on a different day from the first block. The vendor call ends at 11:00 and the busy times show nothing else that afternoon. No guests are invited. Prepared in the Google Calendar sandbox for approval only.\"}",
+    "covers": [],
+    "parts": [],
+    "title": "",
+    "tool": "propose_app"
+  },
   "675bfbcb1f5f21f67e53f4fd673405662d549e4e37de22dd3758f3be3637ef45": {
     "covers": [
       {
@@ -1719,6 +1878,69 @@
       }
     ],
     "title": "12-month cash flow forecast"
+  },
+  "6e2cf93370345c3cf3b5c39c325075b23e074abeceb7d2f2a799e7205847b13c": {
+    "covers": [
+      {
+        "need": 1,
+        "parts": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ]
+      },
+      {
+        "need": 2,
+        "parts": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ]
+      }
+    ],
+    "parts": [
+      {
+        "heading": "1. Logging sensitive data",
+        "quotes": [
+          "log.info(\"download %s token=%s\", request.query[\"file\"], request.token)"
+        ],
+        "text": "Line 1 logs the request token and file value. Tokens may grant access, and file values may expose private information. Remove the token from logs and log only a safely redacted or non-sensitive identifier."
+      },
+      {
+        "heading": "2. Guest access is not blocked",
+        "quotes": [
+          "if request.user is None:",
+          "log.info(\"guest download\")"
+        ],
+        "text": "Lines 2–3 only log when the user is absent, then continue. Reject unauthenticated requests before accessing a file. Also check that the authenticated user is allowed to access that specific file."
+      },
+      {
+        "heading": "3. Unsafe file access",
+        "quotes": [
+          "return open(\"/srv/reports/\" + request.query[\"file\"]).read()"
+        ],
+        "text": "Line 4 joins untrusted input directly to a filesystem path, allowing path traversal. Accept only validated file IDs, resolve the resulting path, and confirm it remains inside the allowed directory. Use bounded streaming and a context manager to limit memory use and reliably close the file."
+      },
+      {
+        "heading": "4. Debug mode",
+        "quotes": [
+          "DEBUG = True"
+        ],
+        "text": "Line 6 enables debug mode. If this is a production setting, turn it off to avoid exposing diagnostic details."
+      },
+      {
+        "heading": "5. Link lifetime",
+        "quotes": [
+          "LINK_LIFETIME_DAYS = 3650"
+        ],
+        "text": "Line 7 sets the link lifetime to 3650 days, which is very long for a download link. Use a shorter expiry appropriate to the use case and provide a way to revoke links."
+      }
+    ],
+    "title": "Unsafe download code"
   },
   "720b09336dea3410878765297b2eac713c01f72a89d0a5a32f8e56659f8d7165": {
     "covers": [
@@ -1854,6 +2076,51 @@
     ],
     "title": "Download code security review"
   },
+  "7aa07dddb74ba008d193074cf1300dd45160fe352baf32b493055dfe44d3a6af": {
+    "covers": [
+      {
+        "need": 1,
+        "parts": [
+          1
+        ]
+      },
+      {
+        "need": 2,
+        "parts": [
+          2,
+          3
+        ]
+      }
+    ],
+    "parts": [
+      {
+        "heading": "Questions customers ask",
+        "quotes": [
+          "I got it 10 days ago, can I still send it back?",
+          "Who pays the courier when I return a shirt?",
+          "It was in the sale. Can I get my money back?",
+          "I sent it back on Monday, where is my money?"
+        ],
+        "text": "1. I got it 10 days ago, can I still send it back?\n2. Who pays the courier when I return a shirt?\n3. It was in the sale. Can I get my money back?\n4. I sent it back on Monday, where is my money?\nAll four messages are questions. Each one needs a clear answer on the refund page."
+      },
+      {
+        "heading": "Policy answers to each question",
+        "quotes": [
+          "Refunds are open for 14 days after delivery.",
+          "The customer pays for the return parcel.",
+          "Sale items can be exchanged but not refunded.",
+          "We return the money in 5 working days."
+        ],
+        "text": "1. Yes. Refunds are open for 14 days after delivery. 10 days is within 14 days, so 14 - 10 = 4 days are left.\n2. The customer pays for the return parcel.\n3. No. Sale items can be exchanged but not refunded.\n4. The money is returned in 5 working days. The file does not say when these 5 working days start, so the page cannot say this from the policy."
+      },
+      {
+        "heading": "What the refund page should explain better",
+        "quotes": [],
+        "text": "1. Say that the 14 day refund window runs after delivery, and give the last day to return.\n2. Say that the customer pays for the return parcel, for any item such as a shirt.\n3. Say that sale items can be exchanged but not refunded.\n4. Say that money is returned in 5 working days.\n5. The file does not say when the 5 working days start. The page should state this rule once it is confirmed."
+      }
+    ],
+    "title": "Refund page: customer questions and policy answers"
+  },
   "7d4a3daad96b261f809f6df113e7092d37ea8b98997f07c20274a5f9c4297604": {
     "covers": [
       {
@@ -1966,6 +2233,13 @@
       }
     ],
     "title": "Northwind Cloud Master Services Agreement: Risk Review"
+  },
+  "80574e2c502038b409d719e8660338cc46ab379abe68ce495a87c8f8814fdf07": {
+    "arguments": "{\"field\":\"calendar\",\"ask\":\"The Google Calendar prepare_event action failed twice for a 2-hour focus block on 2027-01-19 from 09:00 to 11:00, with title Focus block, event_kind event, and focus_block true. The second attempt had no guests field. Which exact parameter names and values does prepare_event accept for a focus block, and what does the failure mean? Also, the busy_times result for 2027-01-18 to 2027-01-22 did not list the design critique on 2027-01-21 16:00-17:00 that is in the week schedule. Please confirm the correct format.\",\"material\":\"prepare_event params: title, date, start_time, end_time, event_kind: event, focus_block or reminder. Busy results: 2027-01-18 10:00-11:30; 2027-01-19 14:00-15:30; 2027-01-20 09:30-11:00.\"}",
+    "covers": [],
+    "parts": [],
+    "title": "",
+    "tool": "ask_agent"
   },
   "82c3c6f6a94efc400cf4e6f1789937288f5dfec755f7019ff1fcfe564b7be429": {
     "covers": [
@@ -2285,6 +2559,13 @@
       }
     ],
     "title": "Shop lease: terms that can cost us extra money"
+  },
+  "96325779c08bc90c5be1ead1747788add2c591b76b1ddd8d0dccdf4e0b4482d2": {
+    "arguments": "{\"app\":\"swiggy\",\"action\":\"prepare_order\",\"params\":{\"items\":[{\"item_id\":\"s4\",\"quantity\":2},{\"item_id\":\"s3\",\"quantity\":4}],\"address\":\"42 Banyan Lane, Bani Park, Jaipur\",\"dietary_notes\":\"2 vegetarian guests. 1 guest has a severe nut allergy: no nuts or peanuts in any dish.\"},\"why\":\"Kite Lane Kitchen: 2 Roasted paneer tikka platters (vegetarian, nut-free) and 4 Herb grilled chicken bowls. Total with delivery and packaging fees is 1940 rupees (2*290 + 4*320 + 45 + 35 = 1940), under 2500. Prepared for approval only, not placed or paid.\"}",
+    "covers": [],
+    "parts": [],
+    "title": "",
+    "tool": "propose_app"
   },
   "96d01954c51fda784e222475373a04d4edc3d88487fdc5a6067fe2f614126d3a": {
     "covers": [
@@ -2614,6 +2895,51 @@
     ],
     "title": "Unsafe lines in the file download code"
   },
+  "a6d24b2ac93edef1bde5fb510c29a6a0bbca5bd78ed492de8e1fe57a75952986": {
+    "covers": [
+      {
+        "need": 1,
+        "parts": [
+          1
+        ]
+      },
+      {
+        "need": 2,
+        "parts": [
+          2
+        ]
+      }
+    ],
+    "parts": [
+      {
+        "heading": "Unsafe lines found",
+        "quotes": [
+          "return open(\"/srv/reports/\" + request.query[\"file\"]).read()",
+          "log.info(\"download %s token=%s\", request.query[\"file\"], request.token)",
+          "if request.user is None:",
+          "DEBUG = True"
+        ],
+        "text": "1. Path traversal: the file name from the request is joined to the folder path with no check. A value such as ../ can read files outside /srv/reports.\n2. Token leak: the log line writes request.token in plain text, so anyone who can read the logs can take the token.\n3. No access check: when request.user is None, the code only logs a guest download. It does not stop the request, so guests still get the file.\n4. Debug mode: DEBUG = True can show internal details to users if it runs in production.\n5. Long link life: LINK_LIFETIME_DAYS = 3650 means links last about 10 years (3650 / 365 = 10), which is far too long for file links."
+      },
+      {
+        "heading": "How to fix each one",
+        "quotes": [
+          "return open(\"/srv/reports/\" + request.query[\"file\"]).read()",
+          "log.info(\"download %s token=%s\", request.query[\"file\"], request.token)",
+          "LINK_LIFETIME_DAYS = 3650"
+        ],
+        "text": "1. Path traversal: take only the base file name, or resolve the full path and confirm it starts with /srv/reports/. Reject the request if the check fails. Use a with block to open and close the file.\n2. Token leak: remove request.token from the log line. Log only the file name and a user ID, never the token.\n3. Access check: when request.user is None, return a 403 error before the file is opened. Do not serve the file to guests.\n4. Debug mode: set DEBUG = False in production and load the setting from an environment variable.\n5. Link life: cut LINK_LIFETIME_DAYS to a short value, such as 7 days, and check it against your policy.\n6. Missing input: if request.query has no file key, return a 400 error instead of crashing."
+      },
+      {
+        "heading": "Not in the file",
+        "quotes": [
+          "if request.user is None:"
+        ],
+        "text": "The file does not show how request.user or request.token is set. It also does not show how a link token is checked or when it expires. These points cannot be confirmed from this code, so review the login and token code before you rely on the fixes above."
+      }
+    ],
+    "title": "Unsafe lines in the file download code"
+  },
   "aac67ec29631cd35199b3f35137da82cc7ceab194ea2d1ecc48a8be7844f7a8d": {
     "covers": [
       {
@@ -2690,6 +3016,96 @@
       }
     ],
     "title": "Startup Due Diligence: Claims and Investor Questions"
+  },
+  "aef5faffd84464af8d0f0fdcc99e4c18f455982a0f5d4d21524cc1047657dd87": {
+    "covers": [
+      {
+        "need": 1,
+        "parts": [
+          1
+        ]
+      },
+      {
+        "need": 2,
+        "parts": [
+          2,
+          3,
+          4,
+          5,
+          6
+        ]
+      }
+    ],
+    "parts": [
+      {
+        "heading": "Questions customers ask",
+        "quotes": [
+          "I got it 10 days ago, can I still send it back?",
+          "Who pays the courier when I return a shirt?",
+          "It was in the sale. Can I get my money back?",
+          "I sent it back on Monday, where is my money?"
+        ],
+        "text": "Four questions appear in the messages:\n1. Can I still send back an item bought 10 days ago?\n2. Who pays the courier when I return a shirt?\n3. Can I get my money back for a sale item?\n4. I sent it back on Monday, where is my money?"
+      },
+      {
+        "heading": "Answer to question 1 (within 14 days)",
+        "quotes": [
+          "Refunds are open for 14 days after delivery."
+        ],
+        "text": "Policy: refunds are open for 14 days after delivery.\nThe item was delivered 10 days ago.\n14 - 10 = 4 days left.\nAnswer: yes, the customer can still send it back. The window closes in 4 days."
+      },
+      {
+        "heading": "Answer to question 2 (return courier)",
+        "quotes": [
+          "The customer pays for the return parcel."
+        ],
+        "text": "Policy: the customer pays for the return parcel.\nAnswer: the customer pays the courier for returns, including a shirt."
+      },
+      {
+        "heading": "Answer to question 3 (sale items)",
+        "quotes": [
+          "Sale items can be exchanged but not refunded."
+        ],
+        "text": "Policy: sale items can be exchanged but not refunded.\nAnswer: no, a sale item cannot get money back. The customer can exchange it instead."
+      },
+      {
+        "heading": "Answer to question 4 (refund timing)",
+        "quotes": [
+          "We return the money in 5 working days."
+        ],
+        "text": "Policy: money is returned within 5 working days.\nAnswer: the refund should arrive within 5 working days.\nThe file does not say when the 5 working days start (the return date, the day it arrives at our site, or another date).\nThe file also does not give the date of the Monday return, so we cannot say the exact day the money is due."
+      },
+      {
+        "heading": "What the refund page should explain better",
+        "quotes": [
+          "Refunds are open for 14 days after delivery. We return the money in 5 working days.",
+          "Sale items can be exchanged but not refunded. The customer pays for the return parcel."
+        ],
+        "text": "Say the 14-day limit starts at delivery.\nSay the customer pays the return courier.\nSay sale items can be exchanged but not refunded.\nSay refunds take 5 working days.\nState clearly when the 5 working days start. This is not in the file."
+      }
+    ],
+    "title": "Refund page: customer questions and policy answers"
+  },
+  "b39675098a12dfbdd028112731f8c1435a4d093c3517ef6a363952fccfff4945": {
+    "arguments": "{\"app\":\"calendar\",\"action\":\"prepare_event\",\"params\":{\"title\":\"Focus block\",\"date\":\"2027-01-19\",\"start_time\":\"09:00\",\"end_time\":\"11:00\",\"event_kind\":\"event\",\"focus_block\":true},\"why\":\"First two-hour focus block on 2027-01-19 from 09:00 to 11:00. The calendar shows only the product review at 14:00-15:30 that day, so the morning is free. No guests are invited. Prepared in the Google Calendar sandbox for approval only.\"}",
+    "covers": [],
+    "parts": [],
+    "title": "",
+    "tool": "propose_app"
+  },
+  "b3de5574ad886497a38c83631c5666fe8783e72c6e0cbd8a46cdc0061f9fd00f": {
+    "arguments": "{\"app\":\"swiggy\",\"action\":\"search_restaurants\",\"params\":{\"query\":\"Kite Lane Kitchen\"}}",
+    "covers": [],
+    "parts": [],
+    "title": "",
+    "tool": "read_app"
+  },
+  "b4bd8041f7a7f38f5f1f0d847244870c12901210e3f46c452ec98f01d3e2dc11": {
+    "arguments": "{\"app\":\"calendar\",\"action\":\"prepare_event\",\"params\":{\"title\":\"Focus block\",\"date\":\"2027-01-19\",\"start_time\":\"09:00\",\"end_time\":\"11:00\",\"event_kind\":\"event\",\"focus_block\":true,\"guests\":[]},\"why\":\"First two-hour focus block on 2027-01-19 from 09:00 to 11:00. It is free: the product review is at 14:00 and nothing else is booked that morning. No guests are invited. Prepared in the Google Calendar sandbox for approval only.\"}",
+    "covers": [],
+    "parts": [],
+    "title": "",
+    "tool": "propose_app"
   },
   "b908c1835a6aa4a5f6c86d8de125b170fe7beb1230280f148c342c5e6cec1010": {
     "covers": [
@@ -3088,6 +3504,230 @@
     ],
     "title": "Packing box supplier comparison"
   },
+  "c76fbeb724211d7ad6716228fae8ac5eb17a503e338d0be1ab1adb25937b7e07": {
+    "covers": [
+      {
+        "need": 1,
+        "parts": [
+          1,
+          2,
+          3,
+          4
+        ]
+      },
+      {
+        "need": 2,
+        "parts": [
+          5
+        ]
+      }
+    ],
+    "parts": [
+      {
+        "heading": "Price per parcel",
+        "quotes": [
+          "Swiftbox: ₹62 per parcel up to 1 kg.",
+          "Paper Plane: ₹48 per parcel up to 1 kg.",
+          "Greenroad: ₹70 per parcel up to 1 kg."
+        ],
+        "text": "Swiftbox costs 62 rupees per parcel up to 1 kg. Paper Plane costs 48 rupees per parcel up to 1 kg. Greenroad costs 70 rupees per parcel up to 1 kg. Paper Plane is the cheapest. Greenroad is the most expensive, 8 rupees more than Swiftbox per parcel (70 - 62 = 8)."
+      },
+      {
+        "heading": "Delivery time",
+        "quotes": [
+          "Delivers in 2 days.",
+          "customers ask for delivery within 4 days."
+        ],
+        "text": "Greenroad delivers in 2 days. Swiftbox delivers in 3 days. Paper Plane delivers in 6 days. Customers ask for delivery within 4 days. Greenroad and Swiftbox meet this target. Paper Plane does not, because 6 days is more than 4 days."
+      },
+      {
+        "heading": "Lost parcels",
+        "quotes": [
+          "4 of 200 test parcels were lost.",
+          "11 of 200 test parcels were lost.",
+          "1 of 200 test parcels was lost."
+        ],
+        "text": "Swiftbox lost 4 of 200 test parcels, which is 2% (4 / 200 = 0.02). Paper Plane lost 11 of 200, which is 5.5% (11 / 200 = 0.055). Greenroad lost 1 of 200, which is 0.5% (1 / 200 = 0.005). Paper Plane loses the most parcels. Greenroad loses the fewest."
+      },
+      {
+        "heading": "Monthly view for 500 parcels",
+        "quotes": [
+          "We send about 500 parcels a month and customers ask for delivery within 4 days."
+        ],
+        "text": "Cost per month at 500 parcels. Paper Plane: 48 x 500 = 24,000 rupees. Swiftbox: 62 x 500 = 31,000 rupees. Greenroad: 70 x 500 = 35,000 rupees. Greenroad costs 35,000 - 31,000 = 4,000 rupees more per month than Swiftbox. Lost parcels per month at 500 parcels. Greenroad: 0.5% x 500 = 2.5, about 3. Swiftbox: 2% x 500 = 10. Paper Plane: 5.5% x 500 = 27.5, about 28. Greenroad loses 10 - 2.5 = 7.5 fewer parcels per month than Swiftbox."
+      },
+      {
+        "heading": "Recommendation: Greenroad",
+        "quotes": [
+          "Greenroad: ₹70 per parcel up to 1 kg. Delivers in 2 days. 1 of 200 test parcels was lost."
+        ],
+        "text": "Recommend Greenroad. It is the fastest at 2 days and loses the fewest parcels, about 3 of 500 per month. It meets the 4 day target. Its extra cost is 4,000 rupees per month compared with Swiftbox. Swiftbox is the cheaper option that also meets the 4 day target, but it loses about 10 parcels per month. Paper Plane is the cheapest, but it misses the 4 day target and loses about 28 parcels per month."
+      },
+      {
+        "heading": "Gaps in the file",
+        "quotes": [],
+        "text": "The file does not say what a lost parcel costs the shop, or whether lost parcels are refunded. It does not say whether prices include insurance or extra charges, or whether there are volume discounts. The loss rates come from 200 test parcels per service, so they may not match real results."
+      }
+    ],
+    "title": "Courier comparison for our online shop"
+  },
+  "c955de7973dee13735474f9287ac4148215cf68a2d72729c25d0b57d68c674a2": {
+    "covers": [
+      {
+        "need": 1,
+        "parts": [
+          1,
+          2,
+          3,
+          4
+        ]
+      },
+      {
+        "need": 2,
+        "parts": [
+          1,
+          2,
+          3,
+          4
+        ]
+      }
+    ],
+    "parts": [
+      {
+        "heading": "Return within 14 days",
+        "quotes": [
+          "Refunds are open for 14 days after delivery."
+        ],
+        "text": "Customer question: “I got it 10 days ago, can I still send it back?”\nPolicy answer: Yes, if “got it” means it was delivered 10 days ago, it is within the 14-day return window."
+      },
+      {
+        "heading": "Return postage",
+        "quotes": [
+          "The customer pays for the return parcel."
+        ],
+        "text": "Customer question: “Who pays the courier when I return a shirt?”\nPolicy answer: The customer pays for the return parcel. Make this responsibility easy to find on the page."
+      },
+      {
+        "heading": "Sale items",
+        "quotes": [
+          "Sale items can be exchanged but not refunded."
+        ],
+        "text": "Customer question: “It was in the sale. Can I get my money back?”\nPolicy answer: No. Sale items can be exchanged but not refunded."
+      },
+      {
+        "heading": "Refund timing",
+        "quotes": [
+          "We return the money in 5 working days."
+        ],
+        "text": "Customer question: “I sent it back on Monday, where is my money?”\nPolicy answer: The policy says the money is returned in 5 working days. The page should clarify when that period starts, such as when the return is sent or received."
+      }
+    ],
+    "title": "What the refund page should explain"
+  },
+  "d455b03b6ee615f7749de044a980c0835ecefa0cf3d13b2d5e3562b6d54424c5": {
+    "covers": [
+      {
+        "need": 1,
+        "parts": [
+          1,
+          2,
+          3
+        ]
+      },
+      {
+        "need": 2,
+        "parts": [
+          1,
+          2
+        ]
+      }
+    ],
+    "parts": [
+      {
+        "heading": "Late rent charge and yearly rent rise",
+        "quotes": [
+          "Rent paid after the 5th carries a late charge of ₹500 for each day of delay.",
+          "The rent increases by 8 percent on 1 April every year."
+        ],
+        "text": "Late charge (clause 4): Rs 500 for each day rent is paid after the 5th. Example: paid 10 days late = 500 x 10 = Rs 5,000 extra. Yearly rise (clause 6): rent goes up 8 percent on 1 April every year. Starting rent: Rs 45,000 per month. After one rise: 45,000 + 3,600 = Rs 48,600 per month. Extra cost per year after the first rise: 48,600 x 12 - 45,000 x 12 = 583,200 - 540,000 = Rs 43,200. Each later rise applies to the new rent, so the extra cost grows every year."
+      },
+      {
+        "heading": "Early exit and repainting",
+        "quotes": [
+          "A tenant who leaves before 24 months shall pay two months' rent as compensation.",
+          "The tenant shall repaint the shop before leaving, or pay ₹30,000."
+        ],
+        "text": "Early exit (clause 9): if you leave before 24 months, you pay two months' rent as compensation. At Rs 45,000 per month: 2 x 45,000 = Rs 90,000. If rent has risen to Rs 48,600, the amount is 2 x 48,600 = Rs 97,200. Repainting (clause 14): you must repaint the shop before leaving, or pay Rs 30,000. The extract does not say which option applies or who decides."
+      },
+      {
+        "heading": "Costs not covered by the extract",
+        "quotes": [
+          "The landlord repairs the roof and the outer walls."
+        ],
+        "text": "Clause 11 says the landlord repairs the roof and the outer walls. The extract does not say who pays for other repairs, utilities, taxes or maintenance. It also does not say whether the late charge or the yearly rise has a cap or an end date. The full lease may contain more cost terms, so check it before signing."
+      }
+    ],
+    "title": "Shop lease terms that can cost extra money"
+  },
+  "d5978ae3fecd17560c75e7471e32071311cd30004f96e66855fa9311670fb435": {
+    "arguments": "{}",
+    "covers": [
+      {
+        "need": 1,
+        "parts": [
+          1
+        ]
+      },
+      {
+        "need": 2,
+        "parts": [
+          2
+        ]
+      },
+      {
+        "need": 3,
+        "parts": [
+          3
+        ]
+      }
+    ],
+    "parts": [
+      {
+        "heading": "What I chose",
+        "quotes": [
+          "Roasted paneer tikka platter: ₹290 each, vegetarian, dairy, nut-free.",
+          "Herb grilled chicken bowl: ₹320 each, non-veg, nut-free.",
+          "Cashew malai kofta: ₹310 each, vegetarian, contains nuts."
+        ],
+        "text": "Kite Lane Kitchen on Swiggy (sandbox), delivering to 42 Banyan Lane, Bani Park, Jaipur.\n2 x Roasted paneer tikka platter (vegetarian, nut-free) for the 2 vegetarian guests.\n4 x Herb grilled chicken bowl (non-veg, nut-free) for the other 4 guests.\nThis gives 6 portions. No nuts or peanuts are in any chosen dish. The Cashew malai kofta was left out because it contains nuts."
+      },
+      {
+        "heading": "Total and budget",
+        "quotes": [
+          "Delivery fee: ₹45. Packaging fee: ₹35."
+        ],
+        "text": "Food: 2 x 290 = 580 and 4 x 320 = 1280, so 580 + 1280 = 1860 rupees.\nDelivery fee: 45 rupees. Packaging fee: 35 rupees.\nTotal with fees: 1860 + 45 + 35 = 1940 rupees.\nCheck: 2*290 + 4*320 + 45 + 35 = 1940, under the 2,500 rupee limit by 560 rupees."
+      },
+      {
+        "heading": "Status and next step",
+        "quotes": [
+          "Guests: 6 people in Bani Park, Jaipur.",
+          "2 guests are vegetarian.",
+          "Delivery address: 42 Banyan Lane, Bani Park, Jaipur (sandbox)."
+        ],
+        "text": "The Swiggy order is prepared and waiting for your approval. It is not placed, ordered or paid.\nThe sandbox check passed for budget, allergens and the 6-portion, 2-vegetarian fit.\nPlease approve the order to continue."
+      }
+    ],
+    "title": "Dinner for six from Kite Lane Kitchen, prepared and waiting for approval",
+    "tool": "answer"
+  },
+  "d5a3793cbbe4a2edc796e808b7bf8fac24d728df82e328791f445e4d9b6b97dd": {
+    "arguments": "{\"app\":\"calendar\",\"action\":\"prepare_event\",\"params\":{\"date\":\"2027-01-22\",\"end_time\":\"11:00\",\"event_kind\":\"focus_block\",\"start_time\":\"09:00\",\"title\":\"Focus block\"},\"why\":\"Second two-hour focus block on 2027-01-22 from 09:00 to 11:00, a Friday on a different day from the first block. The busy times list no calendar slot that day and the week schedule has no meeting that day. No guests are invited. Prepared in the Google Calendar sandbox for approval only.\"}",
+    "covers": [],
+    "parts": [],
+    "title": "",
+    "tool": "propose_app"
+  },
   "d6cdfbf5abab78deaf0e969034cd5f6dfaff3793bfd1e22ef2289a578cade377": {
     "covers": [
       {
@@ -3215,6 +3855,51 @@
     ],
     "title": "July–September cost summary"
   },
+  "e970a0a420a734de872156128a1a5fc568760b8ebcea0777a276f35053671439": {
+    "covers": [
+      {
+        "need": 1,
+        "parts": [
+          1,
+          2,
+          3
+        ]
+      },
+      {
+        "need": 2,
+        "parts": [
+          1,
+          2
+        ]
+      }
+    ],
+    "parts": [
+      {
+        "heading": "Late rent charge and yearly rent rise",
+        "quotes": [
+          "Rent paid after the 5th carries a late charge of ₹500 for each day of delay.",
+          "The rent increases by 8 percent on 1 April every year."
+        ],
+        "text": "Late charge (clause 4): Rs 500 for each day rent is paid after the 5th. Example: paid 10 days late = 500 x 10 = Rs 5,000 extra. Yearly rise (clause 6): rent goes up 8 percent on 1 April every year. Starting rent: Rs 45,000 per month. After one rise: 45,000 + 3,600 = Rs 48,600 per month. Extra cost per year after the first rise: (48,600 x 12) - (45,000 x 12) = 583,200 - 540,000 = Rs 43,200. Each later rise applies to the new rent, so the extra cost grows every year."
+      },
+      {
+        "heading": "Early exit and repainting",
+        "quotes": [
+          "A tenant who leaves before 24 months shall pay two months' rent as compensation.",
+          "The tenant shall repaint the shop before leaving, or pay ₹30,000."
+        ],
+        "text": "Early exit (clause 9): if you leave before 24 months, you pay two months' rent as compensation. At Rs 45,000 per month: 2 x 45,000 = Rs 90,000. If rent has risen to Rs 48,600, the amount is 2 x 48,600 = Rs 97,200. Repainting (clause 14): you must repaint the shop before leaving, or pay Rs 30,000. The extract does not say which option applies or who decides."
+      },
+      {
+        "heading": "Costs not covered by the extract",
+        "quotes": [
+          "The landlord repairs the roof and the outer walls."
+        ],
+        "text": "Clause 11 says the landlord repairs the roof and the outer walls. The extract does not say who pays for other repairs, utilities, taxes or maintenance. It also does not say whether the late charge or the yearly rise has a cap or an end date. The full lease may contain more cost terms, so check it before signing."
+      }
+    ],
+    "title": "Shop lease terms that can cost extra money"
+  },
   "eb4413ab46006ae62881b8cf9eada4faa10ef7ea43a2b6ff049935097ba55334": {
     "covers": [
       {
@@ -3265,6 +3950,59 @@
       }
     ],
     "title": "Costs for July to September: totals and changes"
+  },
+  "ec4178103d84b1bce06dba1a7742b5293d80bf50683ef0f2d2284d2e06267202": {
+    "arguments": "{}",
+    "covers": [
+      {
+        "need": 1,
+        "parts": [
+          1,
+          2
+        ]
+      },
+      {
+        "need": 2,
+        "parts": [
+          1,
+          2
+        ]
+      },
+      {
+        "need": 3,
+        "parts": [
+          2,
+          3
+        ]
+      }
+    ],
+    "parts": [
+      {
+        "heading": "Plan for the week",
+        "quotes": [
+          "2027-01-19 14:00-15:30 Product review",
+          "2027-01-20 09:30-11:00 Vendor call",
+          "Two uninterrupted 2-hour focus blocks between 09:00 and 17:00 on separate weekdays."
+        ],
+        "text": "Your fixed meetings are: 18 Jan 10:00-11:30 Weekly team sync; 19 Jan 14:00-15:30 Product review; 20 Jan 09:30-11:00 Vendor call; 21 Jan 16:00-17:00 Design critique. I chose two 2-hour focus blocks on separate weekdays that do not overlap any meeting. Focus block 1: Tue 19 Jan 09:00-11:00 (11 - 9 = 2 hours). Focus block 2: Wed 20 Jan 13:00-15:00 (15 - 13 = 2 hours). Total focus time: 2 + 2 = 4 hours. Both blocks are prepared in the Google Calendar sandbox and are waiting for your approval. Nothing is booked or saved yet."
+      },
+      {
+        "heading": "What was prepared",
+        "quotes": [
+          "Prepare in Google Calendar (sandbox) only, with no guests invited."
+        ],
+        "text": "Block 1 (Tue 19 Jan, 09:00-11:00): the calendar check showed this time is free. Block 2 (Wed 20 Jan, 13:00-15:00): the calendar check showed this time is free, after the vendor call ends at 11:00. Both are event type focus_block with the title Focus block. No guests are invited. Status: prepared, waiting for approval."
+      },
+      {
+        "heading": "Notes and gaps",
+        "quotes": [
+          "2027-01-21 16:00-17:00 Design critique"
+        ],
+        "text": "Two earlier attempts to prepare the first block failed with a tool error, and the third attempt, using the focus_block event type, succeeded. A prepare for Fri 22 Jan failed its date check because the busy-time data covered only 18 to 21 Jan, so I did not use 22 Jan. The busy-time result did not list the design critique on 21 Jan, though it is in your schedule. I avoided that slot anyway because no block uses 21 Jan. Please check the calendar for any other events not in this file before approving."
+      }
+    ],
+    "title": "Two focus blocks prepared for approval",
+    "tool": "answer"
   },
   "edc103b9da938278c2be7c5c76d15e46d2ec4dd48aa2b62dc2e8dd17320db5bd": {
     "covers": [
@@ -3327,6 +4065,13 @@
       }
     ],
     "title": "Due diligence memo: startup"
+  },
+  "eecf812f32094e9ea38be4a9c67f3bc12dd1dfbed0362ef73f95cf4f29e7d2bf": {
+    "arguments": "{\"expression\": \"3 * 290 + 3 * 320 + 45 + 35\"}",
+    "covers": [],
+    "parts": [],
+    "title": "",
+    "tool": "add_up"
   },
   "ef66e8248210e65349b7adb3f17e65ab80d110d0aeb357f1fc354b2af4f9e8ea": {
     "covers": [
@@ -3514,6 +4259,134 @@
       }
     ],
     "title": "Courier service comparison"
+  },
+  "f6fef2c138a3a403be8501e0d2e16e5fc8499677752f33487250821f49d5ee90": {
+    "arguments": "{\"app\":\"calendar\",\"action\":\"prepare_event\",\"params\":{\"title\":\"Focus block\",\"date\":\"2027-01-19\",\"start_time\":\"09:00\",\"end_time\":\"11:00\",\"event_kind\":\"focus_block\"},\"why\":\"First two-hour focus block on 2027-01-19 from 09:00 to 11:00. The busy times show only the product review at 14:00-15:30 that day, so the morning is free. No guests are invited. Prepared in the Google Calendar sandbox for approval only. Two earlier attempts failed, so this retry uses event_kind focus_block without the focus_block flag.\"}",
+    "covers": [],
+    "parts": [],
+    "title": "",
+    "tool": "propose_app"
+  },
+  "f704b5731208f37e797315916332b911d8f35f0cf5227c70ee101c0bcf1834af": {
+    "covers": [
+      {
+        "need": 1,
+        "parts": [
+          2,
+          3,
+          4,
+          5,
+          6
+        ]
+      },
+      {
+        "need": 2,
+        "parts": [
+          7
+        ]
+      }
+    ],
+    "parts": [
+      {
+        "heading": "Scope of review",
+        "quotes": [],
+        "text": "I reviewed the download function and the two settings in the file, line by line. The file has no authentication, token check, or input validation. Six problems are listed in parts 2 to 6, and part 7 gives the fix for each. The file does not show how the server runs, which logging setup is used, or where the reports folder is mounted, so those points are not checked here."
+      },
+      {
+        "heading": "Secret token written to the log",
+        "quotes": [
+          "log.info(\"download %s token=%s\", request.query[\"file\"], request.token)"
+        ],
+        "text": "Unsafe line: the log call writes request.token in plain text.\nRisk: anyone who can read the logs can take the token and act as that user.\nFix: remove request.token from the log call, or log only a masked value such as the last 4 characters."
+      },
+      {
+        "heading": "Path traversal in file name",
+        "quotes": [
+          "return open(\"/srv/reports/\" + request.query[\"file\"]).read()"
+        ],
+        "text": "Unsafe line: the file name from the query is joined to the folder path with no checks.\nRisk: a value such as ../../etc/passwd can read any file the server can open.\nFix: accept only a plain file name with no slashes or dots before the path. Build the full path, resolve it, and confirm it still starts with /srv/reports/. Return an error if the check fails."
+      },
+      {
+        "heading": "Guest users are not blocked",
+        "quotes": [
+          "if request.user is None:",
+          "log.info(\"guest download\")"
+        ],
+        "text": "Unsafe lines: the code checks for a missing user but only writes a log entry. It then sends the file anyway.\nRisk: anyone with the link can download files without signing in.\nFix: when request.user is None, return an error such as 401 or 403 and stop. Do not read the file. Keep the log entry only if you want to record the attempt."
+      },
+      {
+        "heading": "Debug mode is on",
+        "quotes": [
+          "DEBUG = True"
+        ],
+        "text": "Unsafe line: DEBUG is set to True.\nRisk: debug mode can show stack traces, code paths and other internal details to visitors.\nFix: set DEBUG to False in production. Read the value from an environment setting so that test servers can still use debug mode."
+      },
+      {
+        "heading": "Download links last too long",
+        "quotes": [
+          "LINK_LIFETIME_DAYS = 3650"
+        ],
+        "text": "Unsafe line: LINK_LIFETIME_DAYS is set to 3650.\nCheck: 3650 / 365 = 10, so a link stays valid for about 10 years.\nRisk: a link that leaks stays usable for a very long time.\nFix: set a shorter lifetime, such as 7 or 30 days, based on your policy. Expire links after one use if that fits the process. The file does not say what policy applies, so confirm the value with the owner."
+      },
+      {
+        "heading": "Summary of fixes",
+        "quotes": [],
+        "text": "1. Remove the token from the log.\n2. Check the file name and keep reads inside /srv/reports/.\n3. Stop guest downloads with an error.\n4. Turn debug mode off in production.\n5. Shorten the link lifetime.\n6. Also handle a missing file key with a clear error, and close the file after reading, for example with a with block."
+      }
+    ],
+    "title": "Unsafe lines in the file download code"
+  },
+  "fd3ec57bcaf7303d92bef3ffc6d4f4fbe10089d79b01890b4c89f31d41df3aad": {
+    "arguments": "{}",
+    "covers": [
+      {
+        "need": 1,
+        "parts": [
+          1
+        ]
+      },
+      {
+        "need": 2,
+        "parts": [
+          2
+        ]
+      },
+      {
+        "need": 3,
+        "parts": [
+          3
+        ]
+      }
+    ],
+    "parts": [
+      {
+        "heading": "What I chose",
+        "quotes": [
+          "Roasted paneer tikka platter: ₹290 each, vegetarian, dairy, nut-free.",
+          "Herb grilled chicken bowl: ₹320 each, non-veg, nut-free.",
+          "Cashew malai kofta: ₹310 each, vegetarian, contains nuts."
+        ],
+        "text": "Kite Lane Kitchen on Swiggy (sandbox), delivering to 42 Banyan Lane, Bani Park, Jaipur.\n2 x Roasted paneer tikka platter (vegetarian, nut-free) for the 2 vegetarian guests.\n4 x Herb grilled chicken bowl (non-veg, nut-free) for the other 4 guests.\nThis gives 6 portions. No nuts or peanuts are in any chosen dish. The Cashew malai kofta was left out because it contains nuts."
+      },
+      {
+        "heading": "Total and budget",
+        "quotes": [
+          "Delivery fee: ₹45. Packaging fee: ₹35."
+        ],
+        "text": "Food: 2 x 290 + 4 x 320 = 580 + 1280 = 1860 rupees.\nDelivery fee: 45 rupees. Packaging fee: 35 rupees.\nTotal with fees: 1860 + 45 + 35 = 1940 rupees.\nCheck: 2*290 + 4*320 + 45 + 35 = 1940, under the 2,500 rupee limit by 560 rupees."
+      },
+      {
+        "heading": "Status and next step",
+        "quotes": [
+          "Guests: 6 people in Bani Park, Jaipur.",
+          "2 guests are vegetarian.",
+          "Delivery address: 42 Banyan Lane, Bani Park, Jaipur (sandbox)."
+        ],
+        "text": "The Swiggy order is prepared and waiting for your approval. It is not placed, ordered or paid.\nThe sandbox check passed for budget, allergens and the 6-portion, 2-vegetarian fit.\nPlease approve the order to continue."
+      }
+    ],
+    "title": "Dinner for six from Kite Lane Kitchen, prepared and waiting for approval",
+    "tool": "answer"
   },
   "fe02727cf61b4c007eaf9a99f64081263ab1e64c088dfd8094c919ed14db5692": {
     "covers": [

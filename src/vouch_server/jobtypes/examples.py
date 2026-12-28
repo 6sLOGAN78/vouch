@@ -2,7 +2,9 @@
 
 from __future__ import annotations
 
-from vouch_server.jobtypes.task import Brief
+from typing import Any
+
+from vouch_server.jobtypes.task import Brief, field_of
 
 _CONTRACT = """MASTER SERVICES AGREEMENT between Northwind Cloud (Vendor) and the Client
 1. The Vendor provides hosting and support as described in Schedule A.
@@ -404,6 +406,20 @@ VOUCH_EXAMPLES: tuple[Brief, ...] = (
         material=_OFFSITE,
     ),
 )
+
+
+# The sandbox apps each example needs, and how many of them have recorded AI replies to play without a key.
+VOUCH_EXAMPLE_APPS = (("swiggy",), ("calendar",), ("zomato", "uber"), ("makemytrip", "uber"))
+RECORDED_VOUCH_EXAMPLES = 2
+
+
+def vouch_examples(mode: str) -> list[dict[str, Any]]:
+    """What the page offers. A recorded copy offers only what it can really play."""
+    shown = VOUCH_EXAMPLES[:RECORDED_VOUCH_EXAMPLES] if mode == "replay" else VOUCH_EXAMPLES
+    return [
+        {**b.model_dump(mode="json"), "field": field_of(b.ask), "apps": list(apps)}
+        for b, apps in zip(shown, VOUCH_EXAMPLE_APPS, strict=False)
+    ]
 
 
 def is_vouch_example(brief: Brief) -> bool:

@@ -162,11 +162,17 @@ def build_agent(profile: dict[str, Any], services: Services, http: httpx.Client 
                 return saved
             if client is None:
                 raise MissingRecording
-            reply = client.ask(replace(request, model=agent.model))
-            row.update(tokens_in=reply.tokens_in, tokens_out=reply.tokens_out, cost=reply.cost)
-            data = reply.data
-            if not memory_block_for(job):
-                services.store.put(parts, data)
+            for last in (False, True):
+                reply = client.ask(replace(request, model=agent.model))
+                row.update(tokens_in=reply.tokens_in, tokens_out=reply.tokens_out, cost=reply.cost)
+                data = reply.data
+                try:
+                    if not memory_block_for(job):
+                        services.store.put(parts, data)
+                    break
+                except ModelError as e:  # its words look like a secret: ask once more, as the checkers do
+                    if last or e.kind != "unsafe_recording":
+                        raise
             return data
 
         return ask

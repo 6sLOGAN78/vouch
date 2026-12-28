@@ -11,7 +11,7 @@ from vouch_server import billing, prepared, schedules
 from vouch_server.context import Context, get_context
 from vouch_server.db import one, rows
 from vouch_server.jobtypes import task
-from vouch_server.jobtypes.examples import VOUCH_EXAMPLES
+from vouch_server.jobtypes.examples import vouch_examples
 from vouch_server.platform.accounts import User, check_origin, current_user, source_hash
 from vouch_server.routes_feed import Visitor
 from vouch_server.seats import SYSTEM_USER
@@ -210,6 +210,6 @@ def list_vouch_agents(ctx: Ctx, viewer: Visitor) -> dict[str, Any]:
     return {
         "owner": vouch_owner["name"] if vouch_owner else "vouch",
         "agents": roster,
-        "examples": [{**b.model_dump(mode="json"), "field": task.field_of(b.ask)} for b in VOUCH_EXAMPLES],
+        "examples": vouch_examples(ctx.settings.mode),
         "pricing": billing.pricing_summary(),
     }

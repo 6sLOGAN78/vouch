@@ -13,7 +13,7 @@ from vouch_server.context import Context, get_context
 from vouch_server.db import dumps, one, rows
 from vouch_server.errors import VouchError, not_found
 from vouch_server.jobtypes import task, trip
-from vouch_server.jobtypes.examples import EXAMPLES, VOUCH_EXAMPLES, is_example, is_vouch_example
+from vouch_server.jobtypes.examples import EXAMPLES, is_example, is_vouch_example, vouch_examples
 from vouch_server.platform.accounts import User, address_of, check_origin, current_user, rate_limit, source_hash
 from vouch_server.states import get, network_stopped
 from vouch_server.views import AGENTS, agent_view, history, job_view, own_job, summary
@@ -82,7 +82,7 @@ def meta(request: Request) -> dict[str, Any]:
         "local_demo": s.local_demo, "stopped": stopped, "stopped_by_you": by_you, "models": list(s.model.allowed),
         "example_brief": trip.EXAMPLE.model_dump(mode="json"), "version": VERSION,
         "examples": [{**b.model_dump(mode="json"), "field": task.field_of(b.ask)} for b in EXAMPLES],
-        "vouch_examples": [{**b.model_dump(mode="json"), "field": task.field_of(b.ask)} for b in VOUCH_EXAMPLES],
+        "vouch_examples": vouch_examples(s.mode),
         "pricing": billing.pricing_summary(),
     }  # fmt: skip
 

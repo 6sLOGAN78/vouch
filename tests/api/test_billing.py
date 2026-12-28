@@ -112,7 +112,7 @@ def test_plans_and_pre_start_price_shown_in_json(web: TestClient) -> None:
     meta = web.get("/v1/meta").raise_for_status().json()
     assert meta["pricing"]["pro_monthly_usd"] == 10
     assert meta["pricing"]["vouch_job_credits"] == 3
-    assert len(meta["vouch_examples"]) == 4
+    assert [e["apps"] for e in meta["vouch_examples"]] == [["swiggy"], ["calendar"]]  # only what is recorded
 
     maya = _fresh_user(web, "maya@vouch.test", "127.0.0.51")
     me = maya.get("/v1/billing/me").raise_for_status().json()

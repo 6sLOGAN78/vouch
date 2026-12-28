@@ -131,7 +131,7 @@ def test_vouch_agent_flag_comes_strictly_from_owner_identity_not_name(
     catalog = web.get("/v1/vouch-agents").raise_for_status().json()
     assert {a["name"] for a in catalog["agents"]} == VOUCH_AGENT_NAMES
     assert all(a["deployed"] and a["vouch_agent"] for a in catalog["agents"])
-    assert len(catalog["examples"]) == 4
+    assert len(catalog["examples"]) == 2
     assert impostor.id
 
 

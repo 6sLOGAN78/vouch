@@ -3,6 +3,10 @@
     "reason": "Text matches quote: ₹62, 3 days, 4 of 200 lost. The sum 500 x 62 = 31,000 is correct.",
     "verdict": "pass"
   },
+  "07fe706ded269054396a24b10f0839a809097aac86c4859a8f3d5d381dea56cf": {
+    "reason": "Both parts say prepared in Google Calendar (sandbox), no guests invited, waiting for approval. That meets the must-have.",
+    "verdict": "pass"
+  },
   "08348223ea78dd13c95a784921eeb0fe830b6bde8d93ea8cb3a37a52b1234f4d": {
     "reason": "The part keeps staff working at the old office, moves desks on the weekend, and has all staff at the new office on Monday Mar 29, so no working day is lost.",
     "verdict": "pass"
@@ -33,6 +37,10 @@
   },
   "10d32521bad9ad397f54ce234c852b28c1ca4d0f2e978b926187297ae47db0bb": {
     "reason": "Cost, data-sharing and lock-in clauses (2,3,7,8,9,11,12,15,16,18 and more) are all found and explained.",
+    "verdict": "pass"
+  },
+  "111e3320199bc436383ee3df0aa590bca12cc8f167a0da61ea7579680a67194e": {
+    "reason": "Headings and quotes cover the six-portion vegetarian nut-free fit, the budget with fees, and the prepared unplaced order.",
     "verdict": "pass"
   },
   "115979ebe1e9295790f103a651de20e3cc21134d089744d1dd8632d87d7b0f9c": {
@@ -131,6 +139,10 @@
     "reason": "Every month's arithmetic checks out (Jan 790, Feb 860, Mar 880, Apr 910, May 920, Jun 710, Jul 440, Aug 390, Sep 410, Oct 580, Nov 770, Dec 890). Figures match the quotes; no wrong sum or misread.",
     "verdict": "pass"
   },
+  "25bb1816fb9589cf6504b75fcb589b4a04df17aa43fce5dddf754506104e0621": {
+    "reason": "Text keeps the order prepared and unplaced; quotes on guests, diet and address are not contradicted.",
+    "verdict": "pass"
+  },
   "26ed06a33e96671c20055a84818daebbff585dda9dc916dc7ab1f4668743fb85": {
     "reason": "Headings and quotes cover every rule T1-T8, what is missing or wrong, and what to do first and by when, including the courier timing.",
     "verdict": "pass"
@@ -181,6 +193,10 @@
   },
   "30d24fefca02ea0b2763f01cd53948149d479e15e29b43d51ca5ab314b0edc4a": {
     "reason": "Quote matches the file, the risks named are true absences, and a fix is given for each point.",
+    "verdict": "pass"
+  },
+  "30ef8618c59f1180a1c9d23a106fddec3960e387a490a18929aee68e2d2373e2": {
+    "reason": "Two 2-hour blocks, 18 Jan 12:00-14:00 and 19 Jan 09:00-11:00, on different days with no clashes. Must-have met.",
     "verdict": "pass"
   },
   "35415e9883a67353707fc1f79199a3f9ec5724728afc7545668c46badf33104f": {
@@ -279,6 +295,10 @@
     "reason": "The deferral is one change, its revised monthly balances are all above 400, and each figure adds up.",
     "verdict": "pass"
   },
+  "4db1ded718170f35980b61f092efb613257cbbdf5d6081d9f7b362a2a54442de": {
+    "reason": "Text says 85 Banyan Lane but its own quote states 42 Banyan Lane, so the address is misread.",
+    "verdict": "fail"
+  },
   "4ea49d63b83499028faed4506f8071409bf971fc8c18e875f85fc20c725fae1d": {
     "reason": "Steps name Admin, IT, Team leads and Movers for notice, packing, internet, servers, desks and handover, so it says who does each step.",
     "verdict": "pass"
@@ -293,6 +313,10 @@
   },
   "4f4ee3967456a6ee09c12a539c534a0513f67a9b9b624a20928d764b2c9c465c": {
     "reason": "The quotes show August 21,000 and September 15,000. So September is not the highest month; August is.",
+    "verdict": "fail"
+  },
+  "4faaf27b73d56cf0d5ec38a747d06a789cae6b787aeed4ce8a786add597430ae": {
+    "reason": "Text writes 09:5-11:5, 14:5-15:30 and 09:5-17:5, contradicting its quotes 14:00-15:30 and 09:00-17:00. Wrong numbers against the source.",
     "verdict": "fail"
   },
   "505d38ab68f90b66af5834289c6f203aac6703991b326b225e9595e17d4b4c32": {
@@ -327,6 +351,10 @@
     "reason": "The suggested wording is arithmetically correct and covers sample size, safety, stopping, data, visits, age, and pregnancy.",
     "verdict": "pass"
   },
+  "5dd3388dad204ab6021558a85fd2edd712d181a32aea75d4429859cdeda8b24d": {
+    "reason": "Sum is correct: 580 + 1280 + 45 + 35 = 1940, which is under 2,500 by 560. No quote is contradicted.",
+    "verdict": "pass"
+  },
   "5f93989119852c9670d9e0ce6923cfd253751447253483620dff592b9dbf1898": {
     "reason": "Text only says it depends; it names no service and gives no reason, so it does not recommend one.",
     "verdict": "fail"
@@ -343,12 +371,20 @@
     "reason": "Steps and dispatch date given; 20 January 2027 minus two courier days equals 18 January 2027 correctly. No quote contradiction.",
     "verdict": "pass"
   },
+  "625801f6c27a173157b1e40313baa8e8688263b2f1b8304977a8a142dd2c8db0": {
+    "reason": "The file's calendar rules line (Google Calendar sandbox only, no guests invited) matches a must-have, but no listed heading or quote deals with it.",
+    "verdict": "fail"
+  },
   "63522794f95d8590755a9ef1818ead315b60b465c60ba98db98d983844028c06": {
     "reason": "62x12=744 lakh = 7.44 crore; 148 paying and 61 trial match the quotes. No contradicted fact or wrong sum.",
     "verdict": "pass"
   },
   "639cd4c70778748484c9feea87fa64f153eac2b3f825d7b49272d7205f1376d1": {
     "reason": "Interest sum is correct: 80,000 x 0.02 = 1,600. Quotes match clauses 2 and 3.",
+    "verdict": "pass"
+  },
+  "641d30614c5dd84d8b1af94213a8e4754e38e36b1e23e6cd3ac5b6354223e6ff": {
+    "reason": "870+960+45+35 = 1910 and 2500-1910 = 590, so the sum is right and budget met.",
     "verdict": "pass"
   },
   "651d091cbb63350f0cb14737f4b94781823d7aa96f182b83744b501639ddd98a": {
@@ -399,6 +435,14 @@
     "reason": "Quotes the != check exactly, explains the timing risk plainly, and gives a constant-time fix; no misread of the source.",
     "verdict": "pass"
   },
+  "75bb2aa9af172b65aa2a9749cb6c47b49649d0702cb9d3fce5b4a50d6e1f6546": {
+    "reason": "Choices give 6 portions, 2 vegetarian dishes and no nuts, so the must-have is met.",
+    "verdict": "pass"
+  },
+  "77276b9aca91f9e82452fe9d9f5f537b53002a55dd93becfe594a5be5776f134": {
+    "reason": "12:00-14:00 on 18 Jan is 2 hours, avoids the quoted 10:00-11:30 meeting, sandbox, no guests. Quotes agree.",
+    "verdict": "pass"
+  },
   "781719ae6fef61ab511b6704541a18d141701a7b3352d692c141842770ea3bc0": {
     "reason": "Deferring the 210 July laptop to October works: revised balances run 790...890, all above 400, and sums are correct.",
     "verdict": "pass"
@@ -423,12 +467,24 @@
     "reason": "Text matches its quotes, including the 2023 privacy page and the listed form fields. No contradiction or bad sum.",
     "verdict": "pass"
   },
+  "7b0a694e5708323b12099a4d6db3d6fd49658083dd1140e779100e4edfea518a": {
+    "reason": "Text says the order is prepared, waiting for approval, and not placed, ordered or paid, which meets the must-have.",
+    "verdict": "pass"
+  },
   "7e6c1c22760f7565cdad83fd0ffabed9e87fd93daadbd2533eed4f4b0cf16b5c": {
     "reason": "Root cause is named and backed by log lines quoted from the file; no contradiction.",
     "verdict": "pass"
   },
+  "7ef518a929ab28e64f11179b4fc248196491cc0f8771e8eedb8020542b6b3cc8": {
+    "reason": "2 + 2 = 4 hours is correct; two separate days, nothing booked, approval step. The 21 Jan note is extra, not contradicted by the quote.",
+    "verdict": "pass"
+  },
   "7f251b382c77240e59f53de7028878206ea49bc197e391e2aead88bd720b9afa": {
     "reason": "Alder, Birch, Cedar, Elm and Fir each give price, delivery time and smallest order, covering all suppliers in the file.",
+    "verdict": "pass"
+  },
+  "7f7d5e7af8aac054940202f9c4028010ede7236487b52aa130f67e2b8577c420": {
+    "reason": "Part prepares the order and waits for approval, with nothing ordered or paid.",
     "verdict": "pass"
   },
   "7fb9b743db105ceb931d3ae314d03259f05d4e019b63057d64385e2cdc3f3965": {
@@ -445,6 +501,10 @@
   },
   "8312fcf127a09ce71a0208484092724ad0e59b9b57ffa8ca1b022f5627446b99": {
     "reason": "₹397, 14 days, 1,000 boxes, 1 in 100 damage all match the Fir quotes.",
+    "verdict": "pass"
+  },
+  "843a640657faaac937fe574b2d3c1b224ac8aaaf53b97910b0bd5547f7da3a70": {
+    "reason": "Text matches the quoted meetings and times; noting the calendar feed lacked the 21 Jan slot is extra, not contradicted. Blocks on 18-19 Jan avoid it. No bad sums.",
     "verdict": "pass"
   },
   "844f999702b40aa6958a1157178e6e858600c1c0458629fcb7e9fe8e2628c96d": {
@@ -535,6 +595,10 @@
     "reason": "All seven hole parts state plainly what could go wrong, each tied to its quoted line; no contradiction with the file.",
     "verdict": "pass"
   },
+  "a1d15799ccb9eb8862c44f44be85d911aaef0efbbb693b5da1684c1665c13740": {
+    "reason": "Text matches the quotes: 2 vegetarian paneer dishes, 4 chicken bowls, 6 portions, and no nuts chosen.",
+    "verdict": "pass"
+  },
   "a2249be6a3bfe48a3fe134b9ee2b9754ebf05678e335029ecbaceed3504bbbde": {
     "reason": "The parts cover the file's internal contradictions: sample size, week 12 visit, age limits, and conflicts with E1, E2, and E3.",
     "verdict": "pass"
@@ -547,8 +611,16 @@
     "reason": "105-60=45 and 540/45=12 months are correct; quotes on cash, runway and dates are not contradicted.",
     "verdict": "pass"
   },
+  "a41c95a2b1bc2a3108fda6bdce499fe4da5f6cd6ec70aeaabae19b5131c03ccc": {
+    "reason": "Dish choice, cost and fees, and delivery/approval are all covered; nothing in the file is missed.",
+    "verdict": "pass"
+  },
   "a48f83f3c06faf74cd9714de7f2c7c98b56e20d1080a4d80b46aac79db251592": {
     "reason": "The covered headings and quotes address all four customer questions and state the policy's answer to each.",
+    "verdict": "pass"
+  },
+  "a789e928f214ba4711d1a08fff583f9907d04c90ef16b340377695dc85316bfe": {
+    "reason": "Blocks 18 Jan 12:00-14:00 and 19 Jan 09:00-11:00 avoid all listed meetings, including the 20 and 21 Jan slots. Must-have met.",
     "verdict": "pass"
   },
   "a84d9cce3f2a6ff41d5abee755c018c51637676856d0b1912d4e78bc0609b093": {
@@ -607,6 +679,10 @@
     "reason": "Quote matches clause 11 exactly, and the text adds safer wording without contradicting the quoted clause.",
     "verdict": "pass"
   },
+  "b5b4d92cd5e4a1a4e14319d3e7b7743f9c6428088c5252482045175ab94f2af3": {
+    "reason": "3*290+3*320+45+35 = 1910, under 2,500, so the must-have is met.",
+    "verdict": "pass"
+  },
   "b5fd1429d0ac258934006ba9f9db42a0b107bc9d63759010737bb1449c3100e3": {
     "reason": "The part does not give the policy's answers; it only says the team should write them later.",
     "verdict": "fail"
@@ -637,6 +713,10 @@
   },
   "bf2a2a1763797d961c4e9b2d0e78fc9774e8f357103397bccea173d8d34e0bb9": {
     "reason": "Part 4 lists exactly three questions to ask the founders first, so the must-have is met.",
+    "verdict": "pass"
+  },
+  "c00060aad04596fbcbc85eb84260b48a8c9557a1c5f1061978fd8594a61a663e": {
+    "reason": "Total 1940 rupees is under the 2,500 limit, and the card's own arithmetic checks out.",
     "verdict": "pass"
   },
   "c09e242e59829353bfab8bc379258f3ca126366bf9758fd2007a48e6f7c9a003": {
@@ -719,6 +799,10 @@
     "reason": "Sums shown and correct: 540/45=12 runway, 130-104=26 lost (20%), 24.8/62=40% share.",
     "verdict": "pass"
   },
+  "d23fc0c9b7734541f599b9a5073896d134904f5c9da68020568881109b56221a": {
+    "reason": "Prices and nut-free/veg labels match the quotes, so no fact contradicts its own quotes.",
+    "verdict": "pass"
+  },
   "d2935a0a3707ac9d4a6d82fae33a0c7d3e9432d2ea951244aa39485bae3c9b9d": {
     "reason": "All four customer questions get the policy's answers: 14 days, customer pays, sale exchange only, 5 working days.",
     "verdict": "pass"
@@ -749,6 +833,10 @@
   },
   "db596186d5cf23be3f531c69f096abd2c47de66d790101890789120f02828c37": {
     "reason": "Text matches its quotes: visits at weeks 0,4,8 and main result at week 12. No number, date, or result is contradicted.",
+    "verdict": "pass"
+  },
+  "db943adbdf37d25019829a870eca3be77b77be8bcb823bee9102762347a000fe": {
+    "reason": "3 paneer plus 3 chicken feeds six, gives vegetarian dishes, both nut-free; kofta avoided.",
     "verdict": "pass"
   },
   "dc6f19944a722d197e680261c0ca6cc52a889b63b26ba6a75bc1b1179b13ad9b": {
@@ -803,6 +891,10 @@
     "reason": "Quotes match clauses 16 and 18; the comments on court seat and force majeure do not contradict them.",
     "verdict": "pass"
   },
+  "e48ada448395976e5a399d47911f5ef7415b791f4e7d5b257dc97f87d63af9d4": {
+    "reason": "Address 42 Banyan Lane matches the quote; no sums, no rule broken.",
+    "verdict": "pass"
+  },
   "e61291f0198484c7e224a13f80900495243095ad02382cccbbb5af8d5b55174d": {
     "reason": "Cap of one month's fee is 80,000 and 12 months is 960,000 — both correct. Quotes match clause 7.",
     "verdict": "pass"
@@ -817,6 +909,10 @@
   },
   "e7d7c52905206ad604ad244ea7efda31f13c4608d56502d32b26ced3b8c37a27": {
     "reason": "Quotes the MD5 line exactly, explains the risk plainly, and gives a fix (bcrypt plus migration); nothing contradicts the quote.",
+    "verdict": "pass"
+  },
+  "e9be609565576b6f5c04355ed0ce102eded39e3c7ad4d111941aceb8c65f19dc": {
+    "reason": "09:00-11:00 on 19 Jan is 2 hours, avoids the quoted 14:00-15:30 meeting, different day, sandbox, no guests. Quotes agree.",
     "verdict": "pass"
   },
   "eadfbded75b9d10682b5ca99983e47f17ecc025f6aca39a13a66c7634e957152": {

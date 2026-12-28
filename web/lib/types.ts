@@ -3,7 +3,7 @@
 
 export type Mode = "replay" | "live";
 export type Skill = "trip.plan" | "trip.break" | "trip.judge" | "work.do" | "work.break" | "work.judge";
-export type FieldOfWork = "engineering" | "data" | "clinical" | "deals" | "privacy" | "patents" | "legal" | "security" | "finance" | "research" | "compliance" | "support" | "planning" | "general";
+export type FieldOfWork = "engineering" | "data" | "clinical" | "deals" | "privacy" | "patents" | "legal" | "security" | "finance" | "research" | "compliance" | "support" | "planning" | "errands" | "general";
 export type Role = "maker" | "breaker" | "judge";
 
 export type JobState =

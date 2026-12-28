@@ -139,7 +139,7 @@ def test_the_first_run_earns_every_trust_number(tmp_path: Path, monkeypatch: pyt
     demo.fill(again, pause, 5, said.append)
     with again.db.tx() as c:
         assert one(c, "SELECT COUNT(*) AS n FROM jobs") == jobs_before
-        assert one(c, "SELECT COUNT(*) AS n FROM agents") == {"n": 16}
+        assert one(c, "SELECT COUNT(*) AS n FROM agents") == {"n": 19}
 
 
 def test_missing_recordings_end_the_wait_with_one_sentence(tmp_path: Path):

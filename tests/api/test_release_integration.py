@@ -14,10 +14,11 @@ import pytest
 from fastapi.testclient import TestClient
 
 from tests import scripted
+from tests.api.scripted_vouch import build_vouch_agent
 from tests.api.test_guest import enter
 from tests.api.test_network import ask, new_agent, work
 from tests.api.test_prepared_actions import _setup_maker_job
-from vouch_host.trusted import build_vouch_agent, deploy_vouch_agents
+from vouch_host.trusted import deploy_vouch_agents
 from vouch_network import Agent
 from vouch_server import billing, evaluation, events, matcher, migrations
 from vouch_server.app import tidy
@@ -70,7 +71,6 @@ def _setup_vouch_and_network_crew(
     vouch_agents = [
         build_vouch_agent(
             json.loads((tmp_path / "hosted" / f"{aid}.json").read_text()),
-            mode="replay",
             http=TestClient(web.app, base_url=ORIGIN),
             clock=clock,
         )

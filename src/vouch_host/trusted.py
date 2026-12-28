@@ -8,6 +8,7 @@ sandbox apps and prepare an order. Only the person can approve one.
 from __future__ import annotations
 
 import json
+import re
 from collections.abc import Callable
 from dataclasses import replace
 from typing import Any
@@ -67,7 +68,7 @@ VOUCH_PROFILES: dict[str, registry.Profile] = {
         ),
         skills=["work.do"],
         permissions=_PERMS,
-        good_at=["support", "general"],
+        good_at=["errands"],
         max_jobs=5,
     ),
     "vouch/scheduler": registry.Profile(
@@ -76,7 +77,7 @@ VOUCH_PROFILES: dict[str, registry.Profile] = {
             "Plans weeks around meetings and prepares focus blocks, reminders and repeating tasks in the sandbox "
             "calendar without inviting guests."
         ),
-        model="openai/gpt-6-luna",
+        model="anthropic/claude-haiku-5.5",
         instructions=(
             "Read busy times from Google Calendar (sandbox) with read_app and compare them with every meeting in the "
             "person's schedule. Choose conflict-free focus blocks, reminders or repeating events, and prepare each "
@@ -138,7 +139,8 @@ APP_GUIDE = """- read_app, app "swiggy" or "zomato", action "search_restaurants"
 - propose_app, app "uber", action "prepare_ride",
   params {"ride_id", "pickup", "destination", "date", "pickup_time", "passengers"}
 - propose_app, app "calendar", action "prepare_event",
-  params {"title", "date", "start_time", "end_time", "event_kind": "event", "focus_block" or "reminder"}
+  params {"title", "date", "start_time", "end_time", "event_kind"}, where event_kind is focus_block, reminder or event
+Send only the params listed here. "why" stands beside "params", not inside it.
 Dates are like 2027-01-18 and times like 09:30. The query "jaipur" lists everything an app has."""
 
 
@@ -173,6 +175,7 @@ def work_with_apps(
 ) -> dict[str, Any] | None:
     """Plan, look into apps, prepare, answer. None while the person still has to allow a look."""
     waiting = False
+    prepared = 0
 
     @tool
     def read_app(app: str, action: str, params: dict[str, Any] | None = None) -> dict[str, Any]:
@@ -185,7 +188,9 @@ def work_with_apps(
     @tool
     def propose_app(app: str, action: str, why: str, params: dict[str, Any] | None = None) -> dict[str, Any]:
         """Prepare an order, booking or event. It is placed only if the person approves it."""
+        nonlocal prepared
         reply = job.apps.propose(app, action, why, **(params or {}))
+        prepared += 1
         return {k: v for k, v in reply.items() if k != "prepared_action_id"}  # an ID would be new each time
 
     def ask(messages: list[dict[str, Any]], tools: list[dict[str, Any]], schema: dict[str, Any]) -> Any:
@@ -196,7 +201,10 @@ def work_with_apps(
     def rules(answer: Any, job: Job) -> list[str]:
         known = task.Brief(**{k: job.brief[k] for k in task.Brief.model_fields})
         made = answer if isinstance(answer, task.Submission) else task.Submission(**answer)
-        return [r["detail"] for r in task.check(made, known) if not r["ok"]]
+        faults = [r["detail"] for r in task.check(made, known) if not r["ok"]]
+        if not prepared and any(re.search(r"\bprepare\b", need, re.IGNORECASE) for need in known.needs):
+            faults.insert(0, "Nothing is prepared yet. Use propose_app first, then answer.")
+        return faults
 
     tools: list[str | tool] = ["check_quote", "add_up", read_app, propose_app]
     if name == "vouch/assistant":
