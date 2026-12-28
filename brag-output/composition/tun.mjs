@@ -1,0 +1,8 @@
+import { chromium } from "../../web/node_modules/@playwright/test/index.mjs";
+import { createServer } from "node:http"; import { readFileSync, mkdirSync } from "node:fs";
+const srv = createServer((q, s) => { const f = "." + q.url.split("?")[0]; try { s.setHeader("Content-Type", /js$/.test(f) ? "text/javascript" : f.endsWith("html") ? "text/html" : f.endsWith("woff2") ? "font/woff2" : "image/png"); s.end(readFileSync(f)); } catch { s.statusCode = 404; s.end(); } }).listen(0, "127.0.0.1"); await new Promise((r) => srv.on("listening", r));
+const b = await chromium.launch({ channel: "chrome", args: ["--use-angle=gl", "--enable-gpu", "--ignore-gpu-blocklist"] }), p = await b.newPage({ viewport: { width: 1920, height: 1080 } });
+p.on("pageerror", (e) => console.log(String(e))); p.on("console", (m) => console.log(m.type(), m.text().slice(0, 200))); await p.goto(`http://127.0.0.1:${srv.address().port}/tunnel.html`); await p.waitForFunction("window.ready", null, { timeout: 40000 }); console.log(await p.evaluate(() => { const g = document.createElement("canvas").getContext("webgl2"), e = g?.getExtension("WEBGL_debug_renderer_info"); return [g ? g.getParameter(e.UNMASKED_RENDERER_WEBGL) : "no webgl", window.lost]; }));
+const [dir, from, to, step] = [process.argv[2], ...process.argv.slice(3).map(Number)]; mkdirSync(dir, { recursive: true }); let i = 0; const t0 = Date.now();
+for (let t = from; t < to - 1e-6; t += step) { await p.evaluate((k) => window.seek(k), t); await p.screenshot({ path: `${dir}/${String(i++).padStart(4, "0")}.jpg`, type: "jpeg", quality: 95 }); }
+console.log(i, "frames", ((Date.now() - t0) / i / 1000).toFixed(2), "s each"); await b.close(); srv.close();

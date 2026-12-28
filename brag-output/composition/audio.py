@@ -42,6 +42,13 @@ def load(p):
 S = {n: load(p) for n, p in {"click": "kit/click.ogg", "pop": "kit/pop.ogg", "tick": "kit/tick.ogg", "whoosh": "kit/whoosh.ogg", "impact": "kit/impact.ogg", "riser": "kit/riser.ogg", "ding": "ding/kenney-interface-confirmation-001.ogg"}.items()}
 for t0, name, gain in D["sfx"]:
     x = S[name]; peak = int(np.abs(x).argmax()) / SR; put(out, x, max(0, t0 - (peak if name in ("whoosh", "riser") else 0)), gain)
-tt = np.arange(N) / SR; fade = np.clip(tt / 1.2, 0, 1) * np.clip((T - tt) / 2.6, 0, 1); mix = music * fade[:, None] * 0.9 + out; mix = np.tanh(mix * 1.05)
+def voice(p, far):
+    chain = "highpass=f=140,equalizer=f=3000:t=q:w=1.2:g=3,acompressor=threshold=-20dB:ratio=3:attack=5:release=90,aecho=0.8:0.7:38|71:0.22|0.13" if far else "highpass=f=80,equalizer=f=220:t=q:w=1:g=1.5,equalizer=f=4200:t=q:w=1.2:g=2.5,acompressor=threshold=-20dB:ratio=3:attack=6:release=110"
+    raw = subprocess.run(["ffmpeg", "-v", "error", "-i", p, "-af", chain, "-f", "f32le", "-ac", "1", "-ar", str(SR), "-"], capture_output=True, check=True).stdout; x = np.frombuffer(raw, np.float32).astype(float); return x * 0.13 / np.sqrt(np.mean(x[np.abs(x) > 0.01] ** 2))
+duck = np.ones(N); said = np.zeros((N, 2))
+for i, (name, at) in enumerate(D["voice"]):
+    far = name[0] == "p"; x = voice(f"vo/{name}-t.wav", far); put(said, x, at, 0.95 if far else 1.1, (-0.55, 0.55, -0.3, 0.2)[i % 4] if far else 0); a, b = int(at * SR), min(N, int(at * SR) + len(x)); duck[max(0, a - SR // 8):b + SR // 6] = 0.34
+k = int(SR * 0.09); duck = np.convolve(duck, np.ones(k) / k, mode="same")
+tt = np.arange(N) / SR; fade = np.clip(tt / 0.25, 0, 1) * np.clip((T - tt) / 0.9, 0, 1); mix = music * (fade * duck)[:, None] * 0.95 + out * (0.45 + 0.55 * duck)[:, None] + said; mix = np.tanh(mix * 1.05)
 raw = (np.clip(mix[: int(SR * T)], -1, 1) * 32767).astype("<i2").tobytes()
 subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "s16le", "-ac", "2", "-ar", str(SR), "-i", "-", "-af", "loudnorm=I=-15:TP=-1.5:LRA=9", "-ar", str(SR), "a/sound.wav"], input=raw, check=True)
