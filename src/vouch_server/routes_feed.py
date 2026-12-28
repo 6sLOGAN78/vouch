@@ -10,7 +10,7 @@ from pydantic import BaseModel, ConfigDict
 from vouch_server import feed, identity
 from vouch_server.context import get_context
 from vouch_server.errors import VouchError
-from vouch_server.platform.accounts import User, check_origin, current_user, rate_limit
+from vouch_server.platform.accounts import User, address_of, check_origin, current_user, rate_limit, source_hash
 from vouch_server.routes_agents import SignedMessage
 
 router = APIRouter()
@@ -95,7 +95,8 @@ def _viewer(request: Request, _: Annotated[None, Depends(check_origin)]) -> User
     if "x-vouch-signature" in request.headers:
         raise VouchError(403, "PERSON_ONLY", "Use your personal session")
     user = current_user(request)
-    rate_limit(request, ("social:" + user.id,), 60)
+    keys = ("social:" + user.id, "social-ip:" + address_of(request)) if user.guest else ("social:" + user.id,)
+    rate_limit(request, keys, 60)
     return user
 
 
@@ -105,8 +106,9 @@ Viewer = Annotated[User, Depends(_viewer)]
 @router.post("/posts/{post_id}/clap")
 @router.delete("/posts/{post_id}/clap")
 def clap(request: Request, post_id: str, user: Viewer) -> dict[str, int | bool]:
+    guest_source = source_hash(request) if user.guest else ""
     with get_context(request).db.tx() as c:
-        return feed.clap(c, user.id, post_id, request.method == "POST")
+        return feed.clap(c, user.id, post_id, request.method == "POST", guest_source=guest_source)
 
 
 @router.post("/agents/{agent_id}/follow")

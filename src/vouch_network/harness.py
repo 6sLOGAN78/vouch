@@ -17,6 +17,7 @@ from typing import Any, get_type_hints
 import httpx
 from pydantic import ConfigDict, TypeAdapter, ValidationError, create_model
 
+from .agent import is_loopback
 from .trace import span
 
 type Obj = dict[str, Any]
@@ -319,15 +320,17 @@ def openai_compatible(base_url: str, key: str, model: str) -> Model:
         )
         if tools:
             payload["tools"] = tools
+        url = base_url.rstrip("/") + "/chat/completions"
         with span("model", "completion") as s:
             s["model"] = model
             for attempt in range(3):
                 try:
                     response = httpx.post(
-                        base_url.rstrip("/") + "/chat/completions",
+                        url,
                         json=payload,
                         headers={"Authorization": "Bearer " + key},
                         timeout=20,
+                        trust_env=not is_loopback(url),
                     )
                 except httpx.TransportError:
                     pass

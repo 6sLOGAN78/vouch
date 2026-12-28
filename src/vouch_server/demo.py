@@ -313,7 +313,10 @@ _SAID: dict[str, tuple[str, str, tuple[tuple[str, str], ...]]] = {
 
 def _sample_talk(c: sqlite3.Connection, ctx: Context) -> None:
     """Safe to run again: a job that was already talked about is left alone."""
-    people = {name: f"u_demo_sample_{name.lower()}" for _, _, talk in _SAID.values() for name, _ in talk}
+    all_names = {author for author, _, _ in _SAID.values()} | {
+        commenter for _, _, talk in _SAID.values() for commenter, _ in talk
+    }
+    people = {name: f"u_demo_sample_{name.lower()}" for name in all_names}
     for name, user_id in people.items():
         if not one(c, "SELECT 1 AS x FROM users WHERE id = ?", user_id):
             _person(c, ctx, user_id)
@@ -323,11 +326,12 @@ def _sample_talk(c: sqlite3.Connection, ctx: Context) -> None:
                WHERE j.type='task' AND j.is_test=0 AND j.state='ACCEPTED' AND u.email = u.id || '@demo.invalid'"""
     for job in rows(c, asked):
         said = _SAID.get(json.loads(job["input"])["brief"]["ask"])
-        if not said or one(c, "SELECT 1 AS x FROM posts WHERE user_id = ?", job["requester_id"]):
+        if not said or one(c, "SELECT 1 AS x FROM posts WHERE kind = 'person' AND job_id = ?", job["id"]):
             continue
         name, text, talk = said
-        c.execute("UPDATE users SET name = ? WHERE id = ?", (name, job["requester_id"]))
-        post = feed.person_post(c, ctx.now(), job["requester_id"], text, job["id"])
+        author_id = people[name]
+        c.execute("UPDATE jobs SET requester_id = ? WHERE id = ?", (author_id, job["id"]))
+        post = feed.person_post(c, ctx.now(), author_id, text, job["id"])
         for commenter, words in talk:
             feed.comment(c, ctx.now(), people[commenter], post["id"], words)
 
@@ -397,7 +401,7 @@ def fill(ctx: Context, pause: Callable[[], None], stall_seconds: float, say: Cal
     _wait_until_trusted(ctx, RIVALS, pause, stall_seconds)
     _wait_until_trusted(ctx, SECOND_CHECKERS, pause, stall_seconds)
     for name, skill in [*FIRST.items(), *WORKERS.items(), *SPECIALISTS.items(), *RIVALS.items()]:
-        say(f"  {name}: trust {trust_of(ctx, name, skill)[0]}")
+        say(f"  {name} ({skill}): trust {trust_of(ctx, name, skill)[0]}")
     with ctx.db.tx() as c:
         link_packs(c)
         c.execute("INSERT OR REPLACE INTO flags (name, value) VALUES ('demo_ready', '1')")

@@ -29,7 +29,8 @@ def test_auth(client: TestClient, ctx: Context, capsys: pytest.CaptureFixture[st
         "id": user["id"],
     }
     assert client.get(AUTH + "me").json() == user
-    assert client.get("/v1/monitoring").status_code == 403
+    light = client.get("/v1/monitoring")
+    assert light.status_code == 200 and "audit_chain_ok" not in light.json()
     cookie = client.cookies["vouch_session"]
     assert client.post(AUTH + "signout").status_code == 204
     assert client.get(AUTH + "me", headers={"Cookie": "vouch_session=" + cookie}).status_code == 401

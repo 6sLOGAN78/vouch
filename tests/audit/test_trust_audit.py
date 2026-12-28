@@ -116,19 +116,28 @@ def test_single_guest_cannot_demote_all_trip_makers_with_impossible_budget(
     before2 = _trust_and_level(ctx, maker2.id, "trip.plan")
     assert before1 == (91, 1) and before2 == (74, 1)
 
-    # One guest sends an impossible-to-satisfy brief that trip.Brief still accepts (201).
+    # One guest sends an impossible-to-satisfy brief: rejected immediately with a clear message.
     guest = new_guest(web, "127.0.10.20")
     impossible = {"city": "Jaipur", "start_date": "2027-01-12", "days": 5, "people": 8, "budget": 1000, "needs": ""}
     for _ in range(2):
         r = guest.post("/v1/jobs", json={"brief": impossible})
-        assert r.status_code == 201
-        for _ in range(6):
-            maker1.step()
-            maker2.step()
+        assert r.status_code == 422 and r.json()["code"] == "BUDGET_TOO_LOW"
+        assert "24,000" in r.json()["detail"]
+
+    # Even if a Maker breaks a rule on a valid guest job, it is replaced on that job without losing trust.
+    maker1.job("trip.plan")(lambda _: {**scripted.good_plan(), "total": 1})
+    jid = ask(guest)["id"]
+    for _ in range(6):
+        maker1.step()
+        maker2.step()
+    crew_roles = [seat["status"] for seat in guest.get(f"/v1/jobs/{jid}").json()["crew"] if seat["role"] == "maker"]
+    assert "replaced" in crew_roles
 
     after1 = _trust_and_level(ctx, maker1.id, "trip.plan")
     after2 = _trust_and_level(ctx, maker2.id, "trip.plan")
-    assert after1[1] == 1 and after2[1] == 1, f"One guest demoted both Makers: {before1}->{after1}, {before2}->{after2}"
+    assert after1 == before1 and after2 == before2, (
+        f"One guest changed Makers: {before1}->{after1}, {before2}->{after2}"
+    )
 
 
 def test_guest_jobs_do_not_erode_honest_checker_trust_via_asymmetric_scoring(

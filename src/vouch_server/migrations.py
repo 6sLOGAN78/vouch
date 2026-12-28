@@ -314,7 +314,14 @@ def _google(c: sqlite3.Connection) -> None:
         subject_hash TEXT PRIMARY KEY NOT NULL, user_id TEXT NOT NULL UNIQUE REFERENCES users(id) ON DELETE CASCADE)""")
 
 
-MIGRATIONS = (_base, _feed, _traces, _social, _more_fields, _google)
+def _guest_limits(c: sqlite3.Connection) -> None:
+    c.execute("""CREATE TABLE guest_sources (
+        user_id TEXT PRIMARY KEY NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+        source_hash TEXT NOT NULL)""")
+    c.execute("CREATE INDEX guest_sources_by_source ON guest_sources(source_hash)")
+
+
+MIGRATIONS = (_base, _feed, _traces, _social, _more_fields, _google, _guest_limits)
 
 
 def migrate(c: sqlite3.Connection) -> None:

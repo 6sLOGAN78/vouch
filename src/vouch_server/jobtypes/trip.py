@@ -12,7 +12,7 @@ from typing import Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
-from vouch_server.jobtypes.catalogue import BY_ID, Item, conflict_for
+from vouch_server.jobtypes.catalogue import BY_ID, ITEMS, Item, conflict_for
 
 GAP_SAME_AREA = 10
 GAP_NEW_AREA = 30
@@ -37,6 +37,17 @@ class Brief(Strict):
 
     def dates(self) -> list[str]:
         return [(self.start_date + timedelta(days=n)).isoformat() for n in range(self.days)]
+
+
+def minimum_budget(brief: Brief) -> int:
+    """Lowest cost any valid plan in the catalogue can reach for this brief."""
+    hotels = [i for i in ITEMS if i.kind == "hotel" and not conflict_for(i, brief.needs)]
+    places = [i for i in ITEMS if i.kind == "place" and not conflict_for(i, brief.needs)]
+    if not hotels or not places:
+        return 0
+    night = min(-(-brief.people // h.beds) * h.price for h in hotels)
+    day = min(p.price for p in places) * brief.people
+    return (brief.days - 1) * night + brief.days * day
 
 
 EXAMPLE = Brief(start_date=date(2027, 1, 12), days=3, people=4, budget=20_000, needs="My mother can't climb stairs.")

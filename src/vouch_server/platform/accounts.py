@@ -1,6 +1,7 @@
 """Password accounts and revocable, server-side sessions."""
 
 import hashlib
+import hmac
 import re
 import secrets
 import threading
@@ -29,6 +30,18 @@ _HASHER = PasswordHasher(type=Type.ID, memory_cost=19456, time_cost=2, paralleli
 _DUMMY = _HASHER.hash(secrets.token_bytes())
 _lock = threading.Lock()
 _attempts: WeakKeyDictionary[Database, dict[str, list[float]]] = WeakKeyDictionary()
+_fallback_key = secrets.token_bytes(32)
+
+
+def address_of(request: Request) -> str:
+    return request.client.host if request.client else "unknown"
+
+
+def source_hash(request: Request) -> str:
+    """Keyed digest of the visitor's address, so limits share across guest sessions without storing raw IPs."""
+    secret = get_context(request).settings.secret_key
+    key = secret.encode() if secret else _fallback_key
+    return hmac.digest(key, ("guest-source:" + address_of(request)).encode(), "sha256").hex()
 
 
 @dataclass(frozen=True)
@@ -206,7 +219,7 @@ def guest(request: Request, response: Response) -> User:
     guests and buy a reputation. It is never an admin either, so one visitor cannot stop the site for the rest.
     """
     check_origin(request)
-    address = request.client.host if request.client else "unknown"
+    address = address_of(request)
     rate_limit(request, ("guest:" + address,), 30)
     ctx = get_context(request)
     with ctx.db.tx() as c:
@@ -222,6 +235,7 @@ def guest(request: Request, response: Response) -> User:
             name=f"Guest {number}",
             created_at=ctx.now(),
         )
+        insert(c, "guest_sources", user_id=user_id, source_hash=source_hash(request))
         return _issue(c, request, response, user_id)
 
 

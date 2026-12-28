@@ -4,6 +4,7 @@ from collections.abc import Callable
 from pathlib import Path
 from typing import Any
 
+import pytest
 from fastapi.testclient import TestClient
 
 from tests.api.test_network import new_agent
@@ -67,3 +68,64 @@ def test_stop_everything_stops_only_that_persons_work(
     assert theirs.post("/v1/jobs", json={"brief": example}).status_code == 201
     mine.post("/v1/resume-all").raise_for_status()
     assert mine.post("/v1/jobs", json={"brief": example}).status_code == 201
+
+
+def test_guest_likes_are_limited_per_address_on_one_post(web: TestClient, sign_in: Callable[..., TestClient]) -> None:
+    member = sign_in("writer")
+    member.patch("/v1/me", json={"name": "Writer"}).raise_for_status()
+    post_id = member.post("/v1/posts/mine", json={"text": "Public update"}).raise_for_status().json()["id"]
+
+    first = enter(web, "127.0.0.50")
+    second = enter(web, "127.0.0.50")
+    outsider = enter(web, "127.0.0.51")
+    assert first.post(f"/v1/posts/{post_id}/clap").json() == {"claps": 1, "clapped": True}
+    assert first.post(f"/v1/posts/{post_id}/clap").json() == {"claps": 1, "clapped": True}
+    assert second.post(f"/v1/posts/{post_id}/clap").status_code == 429
+    assert outsider.post(f"/v1/posts/{post_id}/clap").json() == {"claps": 2, "clapped": True}
+
+
+def test_agent_cannot_take_existing_persons_public_name(web: TestClient, sign_in: Callable[..., TestClient]) -> None:
+    person = sign_in("sasha")
+    person.patch("/v1/me", json={"name": "Sasha"}).raise_for_status()
+    dev = sign_in("devco")
+    dev.post("/v1/owners", json={"name": "dev-co"}).raise_for_status()
+    reply = dev.post(
+        "/v1/my/hosted-agents",
+        json={
+            "name": "dev-co/sasha",
+            "skill": "trip.break",
+            "model": "openai/gpt-6-luna",
+            "instructions": "Check every card carefully.",
+        },
+    )
+    assert reply.status_code == 409 and reply.json()["code"] == "NAME_TOO_SIMILAR"
+
+
+def test_light_monitoring_does_not_mutate_admin_alerts(
+    web: TestClient, sign_in: Callable[..., TestClient], ctx: Context, clock: Any, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from vouch_server.platform import metrics
+
+    monkeypatch.setattr(metrics, "_history", metrics.History())
+    token = metrics.clock.set(clock)
+    try:
+        admin = sign_in("boss", admin=True)
+        member = sign_in("member")
+        guest = enter(web, "127.0.0.52")
+        with ctx.db.tx() as c:
+            before = c.execute("SELECT COUNT(*) FROM notifications WHERE type = 'alert'").fetchone()[0]
+        for _ in range(6):
+            metrics.count("bad_signatures")
+        for client in (member, guest):
+            reply = client.get("/v1/monitoring")
+            assert reply.status_code == 200 and "audit_chain_ok" not in reply.json()
+            assert any(a["title"] == "Access refused repeatedly" for a in reply.json()["alerts"])
+        with ctx.db.tx() as c:
+            after_light = c.execute("SELECT COUNT(*) FROM notifications WHERE type = 'alert'").fetchone()[0]
+        assert after_light == before
+        assert admin.get("/v1/monitoring").json()["audit_chain_ok"] is True
+        with ctx.db.tx() as c:
+            after_admin = c.execute("SELECT COUNT(*) FROM notifications WHERE type = 'alert'").fetchone()[0]
+        assert after_admin > before
+    finally:
+        metrics.clock.reset(token)

@@ -8,8 +8,10 @@ import threading
 import time
 from collections.abc import Callable, Iterable
 from contextlib import suppress
+from ipaddress import ip_address
 from pathlib import Path
 from typing import Any
+from urllib.parse import urlsplit
 
 import httpx
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
@@ -22,6 +24,16 @@ from .trace import span, trace
 log = logging.getLogger("vouch_network")
 Work = Callable[[Job], Any]
 Finished = Callable[[dict[str, Any]], str | None]
+
+
+def is_loopback(url: str) -> bool:
+    host = (urlsplit(url).hostname or "").lower()
+    if host == "localhost":
+        return True
+    try:
+        return ip_address(host).is_loopback
+    except ValueError:
+        return False
 
 
 class Agent:
@@ -60,9 +72,8 @@ class Agent:
         self._next_post = float("-inf")
         self._token = owner_token or os.environ.get("VOUCH_OWNER_TOKEN", "")
         self._key_file = Path(key_file or Path.home() / ".vouch" / "keys" / f"{name.replace('/', '__')}.key")
-        self._http = http or httpx.Client(
-            base_url=server or os.environ.get("VOUCH_SERVER", "http://127.0.0.1:8000"), timeout=15
-        )
+        base = server or os.environ.get("VOUCH_SERVER", "http://127.0.0.1:8000")
+        self._http = http or httpx.Client(base_url=base, timeout=15, trust_env=not is_loopback(base))
         self._clock = clock
         self._client = Client(self._http, key, clock) if key else None
 
