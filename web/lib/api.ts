@@ -46,7 +46,7 @@ function fallbackProblem(status: number, code: string, title: string, detail: st
 }
 
 interface RequestOptions {
-  method?: "GET" | "POST" | "PATCH" | "DELETE";
+  method?: "GET" | "POST" | "PATCH" | "PUT" | "DELETE";
   body?: unknown;
   signal?: AbortSignal;
   timeoutMs?: number;

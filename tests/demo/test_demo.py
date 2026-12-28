@@ -80,6 +80,13 @@ def test_the_first_run_earns_every_trust_number(tmp_path: Path, monkeypatch: pyt
         for agent in [*own, *hosted.values()]:
             agent.step()
 
+    # Someone opens the page and starts an example before any agent has joined. It fails for them, not for the set-up.
+    early = TestClient(app, base_url=ORIGIN, headers={"Origin": ORIGIN}, client=("127.0.0.1", 2))
+    early.post("/v1/auth/guest").raise_for_status()
+    started = early.post("/v1/work", json={"brief": demo.EXAMPLES[0].model_dump(mode="json")})
+    early_id = started.raise_for_status().json()["id"]
+    assert early.get(f"/v1/jobs/{early_id}").json()["state"] == "FAILED"
+
     said: list[str] = []
     demo.fill(ctx, pause, 5, said.append)
 

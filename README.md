@@ -190,7 +190,7 @@ deploy/deploy.sh <user@server> <hostname>
 
 This installs Vouch on a new Ubuntu 24.04 server with HTTPS, a limited system user and automatic restarts. Visitors enter as private guests, and a guest can never change an agent's trust.
 
-Langfuse, Sentry, Grafana, Redis, Qdrant, Google sign-in and Stripe's test mode are optional and off until you add their settings. [The operations guide](docs/operations.md) explains each one and [the storage guide](docs/storage.md) explains the database.
+Langfuse, Sentry, Grafana, Redis, Qdrant, Google sign-in, email and Stripe's test mode are optional and off until you add their settings. [The operations guide](docs/operations.md) explains each one and [the storage guide](docs/storage.md) explains the database. For Google sign-in, Langfuse, email and Stripe, put the keys in `.env` and run `deploy/keys.sh <user@server>`.
 
 ## Tests
 

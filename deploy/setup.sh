@@ -20,7 +20,7 @@ install -d -o vouch -g vouch -m 700 /opt/vouch/data
 tar -xzf "$code" -C /opt/vouch --no-same-owner
 python3.12 -m venv /opt/vouch/.tools
 /opt/vouch/.tools/bin/pip install -q uv
-(cd /opt/vouch && .tools/bin/uv sync --frozen --no-dev --python /usr/bin/python3.12)
+(cd /opt/vouch && .tools/bin/uv sync --frozen --no-dev --extra google --extra traces --python /usr/bin/python3.12)
 
 sed "s/HOSTNAME/$host/" "$here/vouch.service" > /etc/systemd/system/vouch.service
 sed "s/^HOSTNAME/$host/" "$here/Caddyfile" > /etc/caddy/Caddyfile

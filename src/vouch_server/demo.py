@@ -207,7 +207,9 @@ HOSTED = {
 }
 
 
-_HOW_WORK_ENDED = "SELECT state, COUNT(*) AS n FROM jobs WHERE type = 'task' AND is_test = 0 GROUP BY state"
+# Only the made-up people's work. A visitor may already start jobs while the demo is still being set up.
+_DEMO_WORK = "FROM jobs WHERE type = 'task' AND is_test = 0 AND requester_id GLOB 'u_demo_*'"
+_HOW_WORK_ENDED = f"SELECT state, COUNT(*) AS n {_DEMO_WORK} GROUP BY state"  # noqa: S608
 
 
 class DemoFailed(Exception):
@@ -387,7 +389,7 @@ def fill(ctx: Context, pause: Callable[[], None], stall_seconds: float, say: Cal
     say("Six specialists joined: outages, AI audits, clinical trials, deals, privacy and patents.")
     _wait_until_trusted(ctx, SPECIALISTS, pause, stall_seconds)
     with ctx.db.tx() as c:
-        done = {json.loads(x["input"])["brief"].get("ask") for x in rows(c, "SELECT input FROM jobs WHERE is_test = 0")}
+        done = {json.loads(x["input"])["brief"].get("ask") for x in rows(c, f"SELECT input {_DEMO_WORK}")}  # noqa: S608
     waiting = [brief for brief in EXAMPLES if brief.ask not in done]
     for start in range(0, len(waiting), 3):  # three at a time, because each checker takes three jobs at once
         _ask(ctx, [(brief, "task") for brief in waiting[start : start + 3]], pause, stall_seconds)
