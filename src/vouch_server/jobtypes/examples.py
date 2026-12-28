@@ -327,5 +327,88 @@ EXAMPLES: tuple[Brief, ...] = (
 )
 
 
+_DINNER = """DINNER REQUEST (made-up data)
+Guests: 6 people in Bani Park, Jaipur.
+Dietary rules: 2 guests are vegetarian. 1 guest has a severe nut allergy (no nuts or peanuts in any dish).
+Budget: under 2,500 rupees including delivery and packaging fees.
+Delivery address: 42 Banyan Lane, Bani Park, Jaipur (sandbox).
+Swiggy (sandbox) menu notes for Kite Lane Kitchen:
+- Roasted paneer tikka platter: ₹290 each, vegetarian, dairy, nut-free.
+- Herb grilled chicken bowl: ₹320 each, non-veg, nut-free.
+- Cashew malai kofta: ₹310 each, vegetarian, contains nuts.
+- Delivery fee: ₹45. Packaging fee: ₹35."""
+
+_WEEK = """WEEK SCHEDULE, 18 TO 22 JANUARY 2027 (made-up data)
+Fixed meetings:
+2027-01-18 10:00-11:30 Weekly team sync
+2027-01-19 14:00-15:30 Product review
+2027-01-20 09:30-11:00 Vendor call
+2027-01-21 16:00-17:00 Design critique
+Preferences: Two uninterrupted 2-hour focus blocks between 09:00 and 17:00 on separate weekdays.
+Calendar rules: Prepare in Google Calendar (sandbox) only, with no guests invited."""
+
+_TABLE_AND_CAB = """EVENING OUTING, 2027-01-22 (made-up data)
+Party: 4 guests. One guest uses a wheelchair (step-free access needed) and has a nut allergy.
+Date: 2027-01-22. Preferred dinner slot: 19:30. Cab pickup after dinner: 21:30.
+Destination home: 42 Banyan Lane, Bani Park, Jaipur (sandbox).
+Budget: under 1,800 rupees total across table deposit, cab fare and all fees.
+Zomato (sandbox) table: Pink Loom Cafe is step-free and nut-free at ₹250 deposit per guest plus ₹150 fee.
+Uber (sandbox) rides: Compact is ₹145 fare plus ₹25 booking fee for 4 seats."""
+
+_OFFSITE = """TEAM OFFSITE BRIEF (made-up data)
+Dates: 2027-01-12 to 2027-01-14 (2 nights). Guests: 2 people, 1 room, step-free access required.
+Airport cab: Jaipur Airport (sandbox) to Indigo Kite House, Bani Park on 2027-01-12 at 11:30 for 2 passengers.
+Budget: under 6,000 rupees total including room taxes and cab booking fee.
+MakeMyTrip (sandbox): Indigo Kite House is step-free, ₹1,600/night plus ₹240/night taxes.
+Uber (sandbox): Airport Sedan is ₹420 fare plus ₹40 fee.
+VENUE RULES (extract)
+1. Free cancellation up to 72 hours before check-in.
+2. Cancellations within 72 hours forfeit 100 percent of the full stay total.
+3. Outside catering carries an unannounced service fee of 1,500 rupees per day."""
+
+VOUCH_EXAMPLES: tuple[Brief, ...] = (
+    Brief(
+        ask="Order dinner for six, two vegetarian, one nut allergy, under 2,500 rupees",
+        needs=[
+            "Fit six people with at least two vegetarian dishes and zero nuts",
+            "Keep the total including delivery and packaging fees under 2,500 rupees",
+            "Prepare the sandbox order for approval without placing or paying",
+        ],
+        material=_DINNER,
+    ),
+    Brief(
+        ask="Plan my week around these meetings and book two focus blocks",
+        needs=[
+            "Avoid every existing meeting and busy calendar slot",
+            "Schedule two uninterrupted two-hour focus blocks on different days",
+            "Prepare both sandbox calendar focus blocks for approval without inviting guests",
+        ],
+        material=_WEEK,
+    ),
+    Brief(
+        ask="Reserve a dinner table for four and a cab home under 1,800 rupees",
+        needs=[
+            "Pick a step-free nut-free restaurant table for four on 2027-01-22",
+            "Prepare a cab for four back to Bani Park after dinner",
+            "Keep the combined deposits, fare and booking fees under 1,800 rupees",
+        ],
+        material=_TABLE_AND_CAB,
+    ),
+    Brief(
+        ask="Organise a two-night Jaipur stay, an airport cab, and check the venue rules under 6,000 rupees",
+        needs=[
+            "Prepare a step-free two-night stay for two guests from 2027-01-12 to 2027-01-14",
+            "Prepare an airport cab for two on 2027-01-12 and check combined cost under 6,000 rupees",
+            "Flag any hidden fee or cancellation trap in the venue rules",
+        ],
+        material=_OFFSITE,
+    ),
+)
+
+
+def is_vouch_example(brief: Brief) -> bool:
+    return brief in VOUCH_EXAMPLES
+
+
 def is_example(brief: Brief) -> bool:
-    return brief in EXAMPLES
+    return brief in EXAMPLES or brief in VOUCH_EXAMPLES

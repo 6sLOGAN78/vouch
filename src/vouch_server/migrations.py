@@ -405,7 +405,114 @@ def _memory(c: sqlite3.Connection) -> None:
     c.execute("CREATE INDEX memory_recalls_by_agent ON memory_recalls(agent_id, created_at DESC)")
 
 
-MIGRATIONS = (_base, _feed, _traces, _social, _more_fields, _google, _guest_limits, _memory)
+def _vouch_trusted(c: sqlite3.Connection) -> None:
+    """Prepared sandbox actions, append-only credit ledger, plans, test checkout and scheduled tasks."""
+    c.execute("""CREATE TABLE prepared_actions (
+        id TEXT PRIMARY KEY NOT NULL,
+        user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+        job_id TEXT NOT NULL REFERENCES jobs(id) ON DELETE CASCADE,
+        agent_id TEXT NOT NULL REFERENCES agents(id) ON DELETE RESTRICT,
+        app TEXT NOT NULL,
+        action TEXT NOT NULL,
+        kind TEXT NOT NULL CHECK(kind IN ('food_order','table','stay','cab','calendar')),
+        title TEXT NOT NULL,
+        why TEXT NOT NULL,
+        items TEXT NOT NULL CHECK(json_valid(items)),
+        subtotal_inr INTEGER NOT NULL DEFAULT 0 CHECK(subtotal_inr >= 0),
+        fees_inr INTEGER NOT NULL DEFAULT 0 CHECK(fees_inr >= 0),
+        total_inr INTEGER NOT NULL DEFAULT 0 CHECK(total_inr >= 0),
+        address TEXT NOT NULL DEFAULT '',
+        shared_data TEXT NOT NULL CHECK(json_valid(shared_data)),
+        parameters TEXT NOT NULL CHECK(json_valid(parameters)),
+        snapshot_hash TEXT NOT NULL,
+        checks TEXT NOT NULL CHECK(json_valid(checks)),
+        state TEXT NOT NULL CHECK(state IN ('prepared','approved','placed','cancelled','expired')),
+        receipt TEXT CHECK(receipt IS NULL OR json_valid(receipt)),
+        created_at REAL NOT NULL,
+        expires_at REAL NOT NULL,
+        approved_at REAL,
+        placed_at REAL,
+        cancelled_at REAL)""")
+    c.execute("CREATE INDEX prepared_by_user ON prepared_actions(user_id,created_at)")
+    c.execute("CREATE INDEX prepared_by_job ON prepared_actions(job_id,state)")
+    c.execute("CREATE INDEX prepared_by_expiry ON prepared_actions(expires_at) WHERE state='prepared'")
+
+    c.execute("""CREATE TABLE billing_accounts (
+        user_id TEXT PRIMARY KEY NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+        plan TEXT NOT NULL DEFAULT 'free' CHECK(plan IN ('free','pro')),
+        status TEXT NOT NULL DEFAULT 'active' CHECK(status IN ('active','trialing','cancelled')),
+        stripe_customer_id TEXT NOT NULL DEFAULT '',
+        stripe_subscription_id TEXT NOT NULL DEFAULT '',
+        cancel_at_period_end INTEGER NOT NULL DEFAULT 0 CHECK(cancel_at_period_end IN (0,1)),
+        period_start REAL,
+        period_end REAL,
+        updated_at REAL NOT NULL)""")
+    c.execute(
+        "CREATE INDEX billing_by_sub ON billing_accounts(stripe_subscription_id) WHERE stripe_subscription_id != ''"
+    )
+
+    c.execute("""CREATE TABLE credit_ledger (
+        seq INTEGER PRIMARY KEY AUTOINCREMENT,
+        id TEXT NOT NULL UNIQUE,
+        user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+        kind TEXT NOT NULL CHECK(kind IN
+            ('trial_grant','plan_grant','pack_purchase','hold','charge','release','adjustment')),
+        delta INTEGER NOT NULL,
+        amount INTEGER NOT NULL CHECK(amount >= 0),
+        job_id TEXT REFERENCES jobs(id) ON DELETE RESTRICT,
+        reference_id TEXT NOT NULL,
+        reason TEXT NOT NULL,
+        created_at REAL NOT NULL,
+        UNIQUE (user_id,kind,reference_id))""")
+    c.execute("CREATE INDEX ledger_by_user ON credit_ledger(user_id,seq)")
+    c.execute("CREATE INDEX ledger_by_job ON credit_ledger(job_id,kind) WHERE job_id IS NOT NULL")
+    c.execute("""CREATE TRIGGER credit_ledger_no_update BEFORE UPDATE ON credit_ledger
+        BEGIN SELECT RAISE(ABORT, 'credit_ledger is append-only'); END""")
+    c.execute("""CREATE TRIGGER credit_ledger_no_delete BEFORE DELETE ON credit_ledger
+        BEGIN SELECT RAISE(ABORT, 'credit_ledger is append-only'); END""")
+
+    c.execute("""CREATE TABLE checkout_sessions (
+        id TEXT PRIMARY KEY NOT NULL,
+        user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+        product TEXT NOT NULL CHECK(product IN ('pro_monthly','credits_50')),
+        mode TEXT NOT NULL CHECK(mode IN ('stripe_test','builtin_test')),
+        stripe_session_id TEXT NOT NULL DEFAULT '',
+        amount_usd_cents INTEGER NOT NULL CHECK(amount_usd_cents > 0),
+        status TEXT NOT NULL CHECK(status IN ('open','completed','cancelled','expired')),
+        created_at REAL NOT NULL,
+        completed_at REAL)""")
+    c.execute("CREATE INDEX checkouts_by_user ON checkout_sessions(user_id,created_at)")
+    c.execute("CREATE INDEX checkouts_by_stripe ON checkout_sessions(stripe_session_id) WHERE stripe_session_id != ''")
+
+    c.execute("""CREATE TABLE stripe_events (
+        event_id TEXT PRIMARY KEY NOT NULL,
+        event_type TEXT NOT NULL,
+        received_at REAL NOT NULL)""")
+
+    c.execute("""CREATE TABLE billing_idempotency (
+        user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+        idempotency_key TEXT NOT NULL,
+        job_id TEXT NOT NULL REFERENCES jobs(id) ON DELETE RESTRICT,
+        created_at REAL NOT NULL,
+        PRIMARY KEY (user_id,idempotency_key))""")
+
+    c.execute("""CREATE TABLE scheduled_tasks (
+        id TEXT PRIMARY KEY NOT NULL,
+        user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+        title TEXT NOT NULL,
+        brief TEXT NOT NULL CHECK(json_valid(brief)),
+        tier TEXT NOT NULL DEFAULT 'vouch' CHECK(tier IN ('network','vouch')),
+        cadence TEXT NOT NULL CHECK(cadence IN ('once','daily','weekly')),
+        next_run_at REAL NOT NULL,
+        last_run_at REAL,
+        last_job_id TEXT REFERENCES jobs(id) ON DELETE SET NULL,
+        status TEXT NOT NULL DEFAULT 'active' CHECK(status IN ('active','paused','cancelled')),
+        created_at REAL NOT NULL)""")
+    c.execute("CREATE INDEX schedules_by_user ON scheduled_tasks(user_id,created_at)")
+    c.execute("CREATE INDEX schedules_due ON scheduled_tasks(next_run_at) WHERE status='active'")
+
+
+MIGRATIONS = (_base, _feed, _traces, _social, _more_fields, _google, _guest_limits, _memory, _vouch_trusted)
 
 
 def migrate(c: sqlite3.Connection) -> None:

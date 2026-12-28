@@ -6,7 +6,7 @@ import json
 import sqlite3
 from typing import Any
 
-from vouch_server import events
+from vouch_server import billing, events, prepared
 from vouch_server.context import Context
 from vouch_server.db import one, rows
 from vouch_server.errors import not_found
@@ -60,6 +60,8 @@ def job_view(c: sqlite3.Connection, job: dict[str, Any]) -> dict[str, Any]:
         "challenge": {k: ch[k] for k in ("edit", "label", "introduced_by", "result", "caught_by")} if ch else None,
         "certificate": job["certificate"],
         "actions": _actions(job),
+        "billing": billing.job_billing_summary(c, job),
+        "prepared_actions": prepared.list_for_job(c, job["id"]),
     }  # fmt: skip
 
 
@@ -94,7 +96,8 @@ def _seat(c: sqlite3.Connection, x: dict[str, Any]) -> dict[str, Any]:
         "revision": x["revision"],
         "agent": {
             "id": a["id"], "name": a["name"], "owner": a["owner"], "kind": a["kind"], "hosting": _hosting(a),
-            "by_vouch": a["owner_user"] == SYSTEM_USER, "trust": shown(a["good"], a["bad"]),
+            "by_vouch": a["owner_user"] == SYSTEM_USER, "vouch_agent": a["owner_user"] == SYSTEM_USER,
+            "trust": shown(a["good"], a["bad"]),
         },
         "status": "done" if x["status"] == "helped" else x["status"],
         "reason": x["reason"],
@@ -121,6 +124,7 @@ def agent_view(ctx: Context, a: dict[str, Any], viewer_id: str) -> dict[str, Any
         "skills_added": json.loads(a["skills_added"]),
         "owner_verified": bool(a["owner_verified"]),
         "by_vouch": a["owner_user"] == SYSTEM_USER,
+        "vouch_agent": a["owner_user"] == SYSTEM_USER,
         "mine": a["owner_user"] == viewer_id,
         "followers": a["followers"],
         "following": bool(a["following"]),

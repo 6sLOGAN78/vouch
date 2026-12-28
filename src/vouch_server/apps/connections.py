@@ -3,7 +3,7 @@
 import json
 from sqlite3 import Connection
 
-from vouch_server import events
+from vouch_server import events, prepared
 from vouch_server.apps import vault
 from vouch_server.apps.base import App, Data
 from vouch_server.apps.sandbox import APPS
@@ -70,6 +70,7 @@ def change(ctx: Context, user_id: str, app: str, scopes: list[str] | None) -> Da
                          AND (status IN ('pending','allowed') OR (kind='read' AND status='used'))""",
                 (user_id, app),
             )
+            prepared.cancel_for_app(c, now, user_id, app)
             c.execute("DELETE FROM connections WHERE user_id=? AND app=?", (user_id, app))
         if scopes:
             connection = new_id("conn")

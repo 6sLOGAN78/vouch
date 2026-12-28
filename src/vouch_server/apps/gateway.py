@@ -6,7 +6,7 @@ from dataclasses import dataclass
 from sqlite3 import Connection
 from urllib.parse import urlencode
 
-from vouch_server import events
+from vouch_server import events, prepared
 from vouch_server.apps import connections, vault
 from vouch_server.apps.base import Data
 from vouch_server.apps.sandbox import APPS
@@ -149,12 +149,14 @@ def approvals(ctx: Context, user_id: str, job_id: str | None = None) -> list[Dat
         ]
 
 
-def revoke_job(c: Connection, job_id: str) -> None:
+def revoke_job(c: Connection, job_id: str, now: float | None = None) -> None:
     c.execute(
         """UPDATE approvals SET status='revoked' WHERE job_id=?
                  AND (status IN ('pending','allowed') OR (kind='read' AND status='used'))""",
         (job_id,),
     )
+    if now is not None:
+        prepared.cancel_for_job(c, now, job_id, "Job permissions revoked")
     logs.log("job_permissions_revoked", job_id=job_id)
 
 
@@ -246,6 +248,19 @@ def _request(ctx: Context, call: AgentCall, app: str, action: str, params: Data,
             "hosting": call.hosting,
         }
         preview = APPS[app].actions[action].preview(clean)
+        if kind == "change" and prepared.is_prepared_action(app, action):
+            return prepared.create_from_gateway(
+                c,
+                ctx,
+                user_id=call.requester_id,
+                job_id=call.job_id,
+                agent=agent,
+                app=app,
+                action=action,
+                clean_params=clean,
+                preview=preview,
+                why=why,
+            )
         row["parameters"] = dumps({"agent": agent, "params": clean, "preview": preview, "why": why.strip()})
         row["parameters_hash"] = _digest(row)
         _expire(c, now, call.requester_id)

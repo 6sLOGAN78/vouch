@@ -24,7 +24,7 @@ _PRIVATE = re.compile(
     re.I,
 )
 _SECRET = re.compile(
-    r"sk-[\w-]+|vouch_owner_|(?:bearer|basic)\s+\S+|@[^\s@]+|-----BEGIN .*KEY|"
+    r"sk-[\w-]+|(?:sk|pk|rk)_(?:test|live)_\w+|whsec_\w+|vouch_owner_|(?:bearer|basic)\s+\S+|@[^\s@]+|-----BEGIN .*KEY|"
     r"(?:cookie|pass(?:word|wd)?|pwd|token|secret|api[\s_-]?key|authorization|session|prompt|signature)"
     r"""['"]?\s*[:=]|\b[\w.-]+=\S+|[a-z0-9+/_=-]{28,}""",
     re.I,
