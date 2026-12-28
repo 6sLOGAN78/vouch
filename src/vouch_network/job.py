@@ -44,6 +44,7 @@ class Job:
     input: dict[str, Any]
     apps: Apps = field(repr=False)
     lessons: tuple[str, ...] = field(default=(), repr=False)
+    memory: tuple[dict[str, Any], ...] = field(default=(), repr=False)
 
     @property
     def cards(self) -> list[dict[str, Any]]:

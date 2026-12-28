@@ -109,6 +109,7 @@ class OpenRouter:
         job_id: str = "",
         worst_case_cost: float | None = None,
         stopped: Callable[[], bool] | None = None,
+        memory_block: str = "",
     ) -> None:
         if not api_key.strip() or not 0 <= max_retries <= 2 or not math.isfinite(timeout) or timeout <= 0:
             raise ModelError("invalid_request")
@@ -126,6 +127,7 @@ class OpenRouter:
         self._job = job_id
         self._bound = worst_case_cost
         self._stopped = stopped
+        self._memory_block = memory_block
 
     def ask(self, request: Request) -> Reply:
         try:
@@ -189,6 +191,9 @@ class OpenRouter:
     def _complete(self, request: Request, trial: bool) -> Reply:
         start = self._clock()
         payload = _payload(request)
+        if self._memory_block:
+            # Separate untrusted data block, injected only in live non-recording runs when memory has items.
+            payload["messages"].append({"role": "user", "content": self._memory_block})
         retries = 0
         repaired = False
         usage = _Usage()

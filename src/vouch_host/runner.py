@@ -25,7 +25,7 @@ from vouch_llm.client import ModelClient, ModelError, Reply, Request
 from vouch_llm.openrouter import OpenRouter
 from vouch_llm.replay import MissingRecording, ReplayStore
 from vouch_llm.review import ROLE_OF_SKILL, review_cards
-from vouch_network import Agent, Harness, Job, Refused, span
+from vouch_network import Agent, Harness, Job, Refused, format_memory_block, span
 from vouch_network.updates import write_update
 from vouch_server.db import Database, insert
 from vouch_server.settings import ROOT, Settings, load_settings, read_env_file
@@ -105,6 +105,12 @@ def build_agent(profile: dict[str, Any], services: Services, http: httpx.Client 
     checking = agent.instructions or "\n".join(m["instructions"] for m in members)[:4000]
     gave_up: set[str] = set()
 
+    def memory_block_for(job: Job) -> str:
+        # Recalled memory reaches the model only in live mode, never in replay or while making recordings.
+        if services.settings.mode != "live" or services.settings.seed == "recorded":
+            return ""
+        return format_memory_block(job.memory or job.lessons)
+
     def client_for(job: Job) -> ModelClient | None:
         if services.settings.mode == "replay":
             return None
@@ -120,6 +126,7 @@ def build_agent(profile: dict[str, Any], services: Services, http: httpx.Client 
             job_id=job.id,
             worst_case_cost=WORST_CASE_USD,
             stopped=lambda: time.time() >= job.expires_at,
+            memory_block=memory_block_for(job),
         )
         return Metered(live, services.db, job.id, agent.id)
 
@@ -157,7 +164,8 @@ def build_agent(profile: dict[str, Any], services: Services, http: httpx.Client 
             reply = client.ask(replace(request, model=agent.model))
             row.update(tokens_in=reply.tokens_in, tokens_out=reply.tokens_out, cost=reply.cost)
             data = reply.data
-            services.store.put(parts, data)
+            if not memory_block_for(job):
+                services.store.put(parts, data)
             return data
 
         return ask

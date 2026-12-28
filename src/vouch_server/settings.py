@@ -18,9 +18,17 @@ SLOW_REQUEST_MS = 1000
 SHUTDOWN_SECONDS = 5
 DRAIN_SECONDS = 1
 SERVER_OPTIONS = (
-    "LANGFUSE_HOST", "LANGFUSE_PUBLIC_KEY", "LANGFUSE_SECRET_KEY", "SENTRY_DSN", "VOUCH_REDIS_URL",
-    "VOUCH_QDRANT_URL", "VOUCH_QDRANT_API_KEY",
-    "VOUCH_GOOGLE_CLIENT_ID", "VOUCH_GOOGLE_CLIENT_SECRET",
+    "LANGFUSE_HOST",
+    "LANGFUSE_PUBLIC_KEY",
+    "LANGFUSE_SECRET_KEY",
+    "SENTRY_DSN",
+    "VOUCH_REDIS_URL",
+    "VOUCH_QDRANT_URL",
+    "VOUCH_QDRANT_API_KEY",
+    "VOUCH_GOOGLE_CLIENT_ID",
+    "VOUCH_GOOGLE_CLIENT_SECRET",
+    "VOUCH_MEMORY_MODEL_MANAGER",
+    "VOUCH_MEMORY_REFLECT_SECONDS",
 )
 
 
@@ -98,6 +106,8 @@ class Settings:
     redis_url: str = field(default="", repr=False)
     qdrant_url: str = ""
     qdrant_api_key: str = field(default="", repr=False)
+    memory_model_manager: bool = False  # optional model-assisted memory manager; off by default
+    memory_reflect_seconds: float = 300.0  # background pass merging duplicates and retiring contradictions
     google_client_id: str = field(default="", repr=False)
     google_client_secret: str = field(default="", repr=False)
     replay_pause_seconds: float = 0.0  # `vouch demo` sets it, so that people can watch recorded work happen
@@ -134,6 +144,14 @@ class Settings:
             raise BadSetup("VOUCH_SECRET_KEY is required for the web server")
         if type(self.local_demo) is not bool:
             raise BadSetup("VOUCH_LOCAL_DEMO must be 0 or 1")
+        if type(self.memory_model_manager) is not bool:
+            raise BadSetup("VOUCH_MEMORY_MODEL_MANAGER must be 0 or 1")
+        if (
+            type(self.memory_reflect_seconds) not in (int, float)
+            or not math.isfinite(self.memory_reflect_seconds)
+            or self.memory_reflect_seconds <= 0
+        ):
+            raise BadSetup("VOUCH_MEMORY_REFLECT_SECONDS must be positive")
         if not self.allowed_origins or not all(_valid_origin(o) for o in self.allowed_origins):
             raise BadSetup("VOUCH_ALLOWED_ORIGINS needs HTTP or HTTPS origins without paths or credentials")
         if self.google_enabled:
@@ -272,6 +290,9 @@ def load_settings(*, env: Mapping[str, str] | None = None, **overrides: object) 
     local = env.get("VOUCH_LOCAL_DEMO", "0")
     if local not in ("0", "1"):
         raise BadSetup("VOUCH_LOCAL_DEMO must be 0 or 1")
+    model_manager = env.get("VOUCH_MEMORY_MODEL_MANAGER", "0")
+    if model_manager not in ("0", "1"):
+        raise BadSetup("VOUCH_MEMORY_MODEL_MANAGER must be 0 or 1")
     origins = env.get("VOUCH_ALLOWED_ORIGINS", ",".join(Settings.allowed_origins))
     values: dict[str, object] = {
         "cassandra": env.get("VOUCH_CASSANDRA", ""),
@@ -282,6 +303,11 @@ def load_settings(*, env: Mapping[str, str] | None = None, **overrides: object) 
         "redis_url": env.get("VOUCH_REDIS_URL", ""),
         "qdrant_url": env.get("VOUCH_QDRANT_URL", "").rstrip("/"),
         "qdrant_api_key": env.get("VOUCH_QDRANT_API_KEY", ""),
+        "memory_model_manager": model_manager == "1",
+        "memory_reflect_seconds": _seconds(
+            "VOUCH_MEMORY_REFLECT_SECONDS",
+            env.get("VOUCH_MEMORY_REFLECT_SECONDS", str(Settings.memory_reflect_seconds)),
+        ),
         "google_client_id": env.get("VOUCH_GOOGLE_CLIENT_ID", ""),
         "google_client_secret": env.get("VOUCH_GOOGLE_CLIENT_SECRET", ""),
         "replay_pause_seconds": _seconds("VOUCH_REPLAY_PAUSE", env.get("VOUCH_REPLAY_PAUSE", "0")),
