@@ -32,6 +32,7 @@ from vouch_server.settings import (
     Settings,
     demo_origins,
     load_settings,
+    public_url,
     read_env_file,
     secret_key,
 )
@@ -136,6 +137,7 @@ def _wait_for_server(url: str, web: Child) -> None:
 
 def run_demo(data: Path, port: int, fresh: bool, live: bool) -> None:
     origins = demo_origins(str(port))
+    public = public_url()
     check_port(port)  # first, so --fresh never deletes the database of a demo that is still running
     mode = "live" if live else "replay"
     options = {**read_env_file(ROOT / ".env"), **os.environ}
@@ -154,14 +156,14 @@ def run_demo(data: Path, port: int, fresh: bool, live: bool) -> None:
         mode=mode,
         hosted_dir=str(data / "hosted"),
         allowed_origins=origins,
-        local_demo=True,
+        local_demo=public is None,
         log_file=log_file,
         secret_key=secret_key(data),
     ).check(server=True)
     if fresh:
         start_over(data)
 
-    url = origins[0]
+    url = f"http://127.0.0.1:{port}"
     env = {
         **os.environ,
         "PYTHONUNBUFFERED": "1",
@@ -185,7 +187,8 @@ def run_demo(data: Path, port: int, fresh: bool, live: bool) -> None:
             "--port",
             str(port),
             "--no-access-log",
-            "--no-proxy-headers",
+            # Only the web proxy on this computer may say who the visitor is.
+            *(["--proxy-headers", "--forwarded-allow-ips", "127.0.0.1"] if public else ["--no-proxy-headers"]),
             "--timeout-lame-duck",
             str(DRAIN_SECONDS),
             "--timeout-graceful-shutdown",
@@ -225,7 +228,8 @@ def run_demo(data: Path, port: int, fresh: bool, live: bool) -> None:
             demo.fill(ctx, pause, 120 if live else 20, say)
         if not Path(ctx.settings.web_dir).is_dir():
             say("The web pages are not built (web/out is missing), so only the API will answer.")
-        say(f"\nVouch is ready: {url}\nMode: {'Live AI' if live else 'Recorded AI replies'}\nPress Ctrl-C to stop.")
+        ai = "Live AI" if live else "Recorded AI replies"
+        say(f"\nVouch is ready: {public or url}\nMode: {ai}\nPress Ctrl-C to stop.")
         while True:
             children.watch()
             time.sleep(0.5)

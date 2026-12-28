@@ -21,7 +21,7 @@ from vouch_server.db import insert, one, rows
 from vouch_server.jobtypes import trip
 from vouch_server.jobtypes.examples import EXAMPLES
 from vouch_server.seats import SYSTEM_USER
-from vouch_server.settings import Settings, demo_origins, load_settings, secret_key
+from vouch_server.settings import Settings, demo_origins, load_settings, public_url, secret_key
 
 NITPICK = "north-loop/nitpick"
 TARGET_TRUST = 91
@@ -133,7 +133,8 @@ def web_app() -> FastAPI:
     """The web server's process builds its app here (`uvicorn --factory`)."""
     origins = demo_origins(os.environ.get("VOUCH_DEMO_PORT", ""))
     key = os.environ.get("VOUCH_SECRET_KEY") or secret_key(Path(os.environ.get("VOUCH_DB", Settings.db_path)).parent)
-    return create_app(load_settings(env=os.environ, local_demo=True, allowed_origins=origins, secret_key=key))
+    local = public_url() is None
+    return create_app(load_settings(env=os.environ, local_demo=local, allowed_origins=origins, secret_key=key))
 
 
 def _owner(c: sqlite3.Connection, ctx: Context, name: str) -> dict[str, Any]:

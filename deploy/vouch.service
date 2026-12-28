@@ -1,0 +1,27 @@
+[Unit]
+Description=Vouch
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=vouch
+WorkingDirectory=/opt/vouch
+Environment=VOUCH_PUBLIC_URL=https://HOSTNAME
+ExecStart=/opt/vouch/.venv/bin/vouch demo
+KillMode=mixed
+TimeoutStopSec=30
+Restart=on-failure
+RestartSec=5
+MemoryMax=900M
+NoNewPrivileges=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectSystem=strict
+ProtectHome=yes
+ReadWritePaths=/opt/vouch/data
+CapabilityBoundingSet=
+RestrictSUIDSGID=yes
+LockPersonality=yes
+
+[Install]
+WantedBy=multi-user.target

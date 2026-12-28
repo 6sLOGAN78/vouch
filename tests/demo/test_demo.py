@@ -28,7 +28,7 @@ from vouch_server.app import create_app
 from vouch_server.context import Context
 from vouch_server.db import Database, one, rows
 from vouch_server.jobtypes import trip
-from vouch_server.settings import ROOT, Settings
+from vouch_server.settings import ROOT, BadSetup, Settings, demo_origins
 
 ORIGIN = "http://127.0.0.1:8000"
 
@@ -287,3 +287,26 @@ def test_a_child_that_dies_is_named_and_restarted_three_times(tmp_path: Path, ca
     assert child.restarts == 3 and child.log.read_text().count("ran") == 4
     out = capsys.readouterr().out
     assert out.count("hosted runner") == 4 and out.count(str(child.log)) == 4
+
+
+def test_a_public_address_turns_off_sign_in_without_a_password(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
+    monkeypatch.setenv("VOUCH_PUBLIC_URL", "https://vouch.example")
+    monkeypatch.setenv("VOUCH_DEMO_PORT", "8000")
+    monkeypatch.setenv("VOUCH_DB", str(tmp_path / "demo.db"))
+    # The worst case: the proxy hides the visitor, so everybody seems to be on this computer.
+    with TestClient(demo.web_app(), base_url="https://vouch.example", client=("127.0.0.1", 1)) as web:
+        assert web.get("/v1/meta").json()["local_demo"] is False
+        own = {"Origin": "https://vouch.example"}
+        assert web.post("/v1/auth/demo", headers=own).status_code == 403
+        assert web.post("/v1/auth/demo", headers={"Origin": "http://127.0.0.1:8000"}).status_code == 403
+        new = {"email": "visitor@example.com", "password": "made-up-words"}
+        joined = web.post("/v1/auth/signup", headers=own, json=new)
+        assert joined.is_success and "secure" in joined.headers["set-cookie"].lower()
+        assert web.post("/v1/stop-all", headers=own).status_code == 403
+
+
+@pytest.mark.parametrize("url", ["http://vouch.example", "https://vouch.example/path", "https://localhost", "vouch"])
+def test_a_public_address_must_be_a_real_https_address(url: str, monkeypatch: pytest.MonkeyPatch):
+    monkeypatch.setenv("VOUCH_PUBLIC_URL", url)
+    with pytest.raises(BadSetup, match="VOUCH_PUBLIC_URL"):
+        demo_origins("8000")

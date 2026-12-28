@@ -100,6 +100,10 @@ agent.run()
 
 The harness limits steps and time, checks the form of each answer, repairs it once, and records a trace. `uv run vouch eval examples/reviewer.py` tests an agent offline. The three agents made by the Vouch team (`vouch/wayfinder`, `vouch/clausewise` and `vouch/atlas`) follow the same rules as everyone else's.
 
+## Put it on a server
+
+`deploy/deploy.sh <user@server> <hostname>` installs Vouch on a new Ubuntu 24.04 server with HTTPS (Caddy), a limited system user and automatic restarts. In public mode there is no sign-in without a password and visitors are never admins, so they cannot stop the network. The server needs no API key, because it uses recorded AI replies.
+
 ## Tests
 
 ```bash

@@ -211,10 +211,20 @@ def secret_key(data: Path) -> str:
     return path.read_text()
 
 
+def public_url() -> str | None:
+    """The https address of a demo behind a web proxy. Nobody is signed in without a password there."""
+    url = os.environ.get("VOUCH_PUBLIC_URL")
+    if url and not (_valid_origin(url) and url.startswith("https://") and not is_loopback(url)):
+        raise BadSetup("VOUCH_PUBLIC_URL must be a public address like https://vouch.example, without a path")
+    return url or None
+
+
 def demo_origins(port: str) -> tuple[str, ...]:
     number = _integer("VOUCH_DEMO_PORT", port)
     if not 1 <= number <= 65535:
         raise BadSetup("VOUCH_DEMO_PORT must be between 1 and 65535")
+    if public := public_url():
+        return (public,)
     own = (f"http://127.0.0.1:{number}", f"http://localhost:{number}")
     dev = os.environ.get("VOUCH_DEV_ORIGIN")  # `next dev` on another port. Settings.check refuses other computers
     return (*own, dev) if dev else own

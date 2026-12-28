@@ -1,0 +1,16 @@
+# Caddy gets and renews the HTTPS certificate by itself. HOSTNAME is filled in by setup.sh.
+HOSTNAME {
+	encode zstd gzip
+	# These are for the server's owner, who can read them on the server.
+	@private path /metrics /readyz
+	respond @private 404
+	request_body {
+		max_size 1MB
+	}
+	# Caddy replaces X-Forwarded-For, so a visitor cannot pretend to be this computer.
+	reverse_proxy 127.0.0.1:8000
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		-Server
+	}
+}
