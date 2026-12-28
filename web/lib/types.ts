@@ -127,7 +127,7 @@ export interface AttackReport {
 }
 
 export interface ConnectedApp {
-  app: "calendar" | "gmail" | "swiggy" | "zomato" | "makemytrip"; name: string; sandbox: boolean;
+  app: string; name: string; sandbox: boolean; category: string;
   description: string; connected: boolean; connected_at: number | null;
   scopes: { id: string; label: string; kind: "read" | "change"; granted: boolean }[];
   never: string[]; used_by: { agent: string; action: string; ts: number }[];
