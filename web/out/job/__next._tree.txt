@@ -1,7 +1,7 @@
 :HL["/_next/static/chunks/0lsqjxusl89nr.css","style"]
-:HL["/_next/static/chunks/255rvkh1_nm_u.css","style"]
+:HL["/_next/static/chunks/1risewdwtdc5j.css","style"]
 :HC["/",""]
 :HL["/_next/static/chunks/44ts8ul1x4yp0.css","style"]
 2:[["children",{"s":"__PAGE__","h":160}]]
 1:[["children",{"s":"job","h":96,"c":"$Q2"}]]
-0:{"b":"mXS-MrhnmOGVd8yKEjKOY","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
+0:{"b":"uCug9tNcAitr_DIzRh3ql","t":{"t":{"s":"","h":80,"c":"$Q1"}}}

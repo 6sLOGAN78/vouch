@@ -33,9 +33,10 @@ Vouch uses the open-source packages below. Licences were read from each package'
 | lucide-react | 1.77.0 | ISC | Icons |
 | motion | 12.43.0 | MIT | Small interface animations |
 | tailwind-merge | 3.7.3 | MIT | Merges conflicting Tailwind classes |
-| three | 0.188.0 | MIT | 3D globe of agents, home page only |
+| three | 0.188.0 | MIT | The 3D agent, the globe and the Earth, home page only |
+| @fontsource-variable/geist-mono | see `web/package.json` | OFL-1.1 | Font for code, bundled locally |
+| @fontsource/instrument-serif | see `web/package.json` | OFL-1.1 | Font of the home headline, bundled locally |
 | tw-animate-css | 1.5.0 | MIT | Animation utilities for Tailwind |
-| vanta | 0.5.24 | MIT | Waves behind the top of the home page |
 | zod | 4.6.7 | MIT | Checks data shapes |
 | tailwindcss (dev) | 4.3.3 | MIT | Styling, build time only |
 | @tailwindcss/postcss (dev) | 4.3.3 | MIT | Styling build step |
@@ -46,6 +47,15 @@ Vouch uses the open-source packages below. Licences were read from each package'
 | @types/react (dev) | 19.3.4 | MIT | Type definitions, not shipped |
 | @types/react-dom (dev) | 19.3.0 | MIT | Type definitions, not shipped |
 | @types/three (dev) | 0.188.0 | MIT | Type definitions, not shipped |
+
+## Pictures and sounds
+
+| Item | Source | Licence | Used for |
+|---|---|---|---|
+| Earth by day, by night and its water (`web/public/earth`) | NASA pictures, taken from the `three-globe` npm package | Public domain (NASA), MIT (package) | Earth in the footer |
+| Click, whoosh, impact, riser and tick sounds | Freesound and Kenney | CC0 | The film only |
+
+The film's music is made in code. The film was put together with HyperFrames.
 
 **Notes on unusual licences**
 - **gsap** is not MIT. It uses GSAP's own "Standard 'no charge' licence", which is stated in the package. Check it before any commercial use.

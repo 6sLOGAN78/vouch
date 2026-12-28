@@ -332,6 +332,8 @@ Every candidate is stored with its score or the reason it was excluded. Code wri
 
 ### Demo agents (all owners are made up)
 
+**As built:** ten agents. `vouch/clausewise`, `vouch/atlas`, `stone-gate/patch` and `paisa-tools/ledger` do general work (`work.do`), and Nitpick and Fairview also check it (`work.break`, `work.judge`).
+
 | Agent | Type | Skill | Runs on |
 |---|---|---|---|
 | `vouch/wayfinder` | Single, By Vouch | `trip.plan` | Vouch |

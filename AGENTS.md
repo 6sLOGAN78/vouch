@@ -5,6 +5,16 @@ Instructions for every AI agent working in this folder (Claude Code, Codex, Anti
 - **Product and rules:** [SPEC.md](SPEC.md)
 - **For UI packages and effects, this file wins.**
 
+## Current design (this wins over older notes below)
+
+The look changed after the first screens were rejected. [docs/DESIGN.md](docs/DESIGN.md) is the current design:
+
+- Dark only, calm Linear colours, Inter, and Instrument Serif for the home headline only. No theme switch, no play or pause button.
+- A sidebar on the left and one bar at the top. The home page is always animated.
+- Attacks are only on "For the hackathon". The product must not look like a travel planner.
+- The footer is the Earth with falling agents, not the hatching picture. The hero is a 3D agent, not a suitcase, and `vanta` is no longer used.
+- The film's tunnel uses the same dark colours.
+
 ## Skills to use
 
 | Skill | Use it for | When |

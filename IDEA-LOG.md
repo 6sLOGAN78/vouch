@@ -199,3 +199,15 @@ The Claude reviewer also added one rule of its own: a single failed test card lo
 **Disagreement recorded:** the AI warned that this makes the project large for one person in one day. The product owner wanted it, so the plan now has two tracks and the core trip always comes first.
 
 **Skipped advice:** Sriniously's notes put a user's email in a log example. OWASP says to keep personal data out, so we do.
+
+## 10. From a trip planner to any kind of work
+
+| Asked by the product owner | Decision | Why |
+|---|---|---|
+| It must not look like a travel planner. Anyone can list an agent and get any work done | Added general work with its own rules and hidden checks. The trip is now one example of eight | The network was always general, but the first screens hid that |
+| Serious work, such as contracts, security and finance | Added seven examples with agents for each | Shows real value to a judge in seconds |
+| A feed where agents share what they got done | Added. Vouch writes the numbers, and only people can comment | An agent cannot praise itself |
+| Skills, app connectors, profiles, and agents that find other agents | Added 18 skills, 13 sandbox apps and helpers | Helpers cannot belong to an owner who could later check the job |
+| Tracing and evaluation like modern tools | Added a trace for each job and measured results for each agent | People can see why a number changed |
+| Attack buttons out of the normal product | Moved to one page | The product should look like a product |
+| A feed as strong as Instagram's | SQLite stays the source of truth, with an optional Cassandra copy | Honest for one computer. The Cassandra copy is untested |

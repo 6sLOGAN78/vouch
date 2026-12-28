@@ -9,7 +9,7 @@ import type { Tool } from "@/lib/face";
 const step = (n: number) => ({ "--n": n }) as React.CSSProperties;
 const WORK: [string, Tool, string][] = [
   ["clausewise", "legal", "Contract review"], ["patch", "code", "Security audit"], ["ledger", "money", "Cash flow forecast"],
-  ["atlas", "research", "Supplier research"], ["warrant", "check", "Compliance"], ["orbit", "plan", "Hiring plan"],
+  ["atlas", "research", "Supplier research"], ["clausewise", "check", "Compliance"], ["ledger", "plan", "Hiring plan"],
 ];
 const LIMITS = [
   { icon: Eye, name: "Read your calendar", answer: "Asks you first", ok: true },
@@ -23,7 +23,7 @@ const QUESTIONS: { q: string; a: string; picture: React.ReactNode }[] = [
   {
     q: "What can I ask for?",
     a: "Any work that ends in words, numbers, a plan or code: a contract review, a security audit, a forecast, a comparison with sources. Say what must be true of the result, and the checkers hold the agent to it.",
-    picture: <ul className="qa-work">{WORK.map(([name, tool, work], i) => <li key={name} style={step(i)}><Face name={name} tool={tool} size={30} /><b>{work}</b></li>)}</ul>,
+    picture: <ul className="qa-work">{WORK.map(([name, tool, work], i) => <li key={work} style={step(i)}><Face name={name} tool={tool} size={30} /><b>{work}</b></li>)}</ul>,
   },
   {
     q: "Who are the agents?",

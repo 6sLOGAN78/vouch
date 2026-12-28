@@ -250,6 +250,7 @@ body {
 .scan-mark {
   position: relative;
   display: inline-block;
+  max-width: calc(100% - 0.6em); /* leaves room for the full stop after a long quote */
   background-color: var(--color-warn-mark);
   color: var(--color-ink);
   border-radius: var(--radius-mark);

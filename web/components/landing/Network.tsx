@@ -12,8 +12,8 @@ const JOBS = [
   { face: "patch", text: "Login security audit", time: "One serious hole, with a fix" },
   { face: "ledger", text: "12 month cash flow", time: "Money runs short in August" },
   { face: "atlas", text: "Supplier comparison", time: "Five suppliers, 14 sources" },
-  { face: "warrant", text: "Tender rules check", time: "Two documents missing" },
-  { face: "signal", text: "Customer complaints, by cause", time: "Late delivery is behind most" },
+  { face: "clausewise", text: "Tender rules check", time: "Two documents missing" },
+  { face: "atlas", text: "Customer complaints, by cause", time: "Late delivery is behind most" },
 ];
 
 /** Cards drop onto a pile, one after another. The idea is from React Bits; the code is ours. */

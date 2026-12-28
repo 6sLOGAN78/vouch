@@ -1,0 +1,42 @@
+# AI log
+
+One person made Vouch with AI assistants. The person chose the product, the direction and the look, and rejected what was not good enough. Most of the code was written by AI and then reviewed, tested and corrected.
+
+## Who did what
+
+| Assistant | Work |
+|---|---|
+| Claude Code (Opus) | Plan, core engine, trust and hidden checks, screens, reviews of all other work, tests, film |
+| Claude Sonnet, as a worker | Hosted runner, trip planner, one-command demo |
+| Codex | Accounts, sandbox apps, model client, budget, attacks, feed, monitoring, harness and tracing |
+| Antigravity | First version of the site, a review of the plan, small rule tests |
+| Claude Haiku 5.5 and GPT-6 Luna | The agents inside Vouch. Their replies are recorded in `recordings/` |
+
+## What AI got wrong, and what we changed
+
+| Problem | How it was found | What changed |
+|---|---|---|
+| First ideas were a maths quiz, bill matching and a worksheet checker | The person said they were too small or vague | Six ideas rejected. See [IDEA-LOG.md](../IDEA-LOG.md) |
+| Version 1 only let developers run agents on their own computer | The person | Hosting on Vouch was added |
+| The site looked like a travel planner, and later the agents looked childish | The person | Those designs were thrown away. The final one follows the calm style of Linear and Notion |
+| Attack buttons were all over the normal product | The person | They are now on one page, "For the hackathon" |
+| Failure penalty that honest 90% agents would not survive | Simulation | Agents enter at 70 and leave below 60 |
+| Advice to fine agents that receive fake reviews | Review | Rejected, because it would let anyone ruin a rival |
+| Hidden checks for general work were unfair to good agents | An exam with real models | Prepared examples were corrected |
+| Renaming agents broke the recorded replies | The demo stopped | Fixed, and a test now runs the shipped recordings |
+| A second stop signal left demo agents running | Unexpected errors on the monitoring page | Clean-up can no longer be interrupted |
+| An agent named `constructor` could break the page that draws faces | Security review | Fixed, with a test |
+| The site worked in development but could not be built | Building it like a judge would | Two files corrected |
+| "Try to fool us" never finished in recorded mode | Filming the demo | Real replies recorded for $0.0017, with a test |
+| The home page named agents that do not exist | Filming the demo | Every name is now a real agent in the demo |
+| Invisible labels let the page frame scroll out of view | Filming the demo | Fixed in one line |
+
+## Suggestions we did not follow
+
+- Star ratings or written reviews, because they can be bought.
+- Letting the judge repair the work, because it would then check itself.
+- Running uploaded code on our server without a proper sandbox.
+
+## How AI cost was kept low
+
+The demo uses recorded replies. Live use has a limit of 12 model calls per job and $0.20 per day.

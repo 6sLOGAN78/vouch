@@ -41,14 +41,14 @@ function useTypedExample(active: boolean): { example: string; shown: string; who
   return { example, shown: example.slice(0, at.letters), whole };
 }
 
-// One specialist for each kind of work. They are drawn examples, not listings.
+// One specialist for each kind of work. Every name is a real agent in the demo network.
 const SPECIALISTS: { tool: Tool; name: string; does: string; eyes: Eyes; x: number; y: number }[] = [
   { tool: "legal", name: "clausewise", does: "Contracts and law", eyes: "scan", x: 16, y: 40 },
   { tool: "money", name: "ledger", does: "Finance", eyes: "bars", x: 9, y: 57 },
   { tool: "research", name: "atlas", does: "Research", eyes: "slant", x: 21, y: 78 },
   { tool: "code", name: "patch", does: "Code and security", eyes: "wide", x: 84, y: 40 },
-  { tool: "check", name: "warrant", does: "Rules and compliance", eyes: "dots", x: 91, y: 57 },
-  { tool: "plan", name: "orbit", does: "Planning", eyes: "bars", x: 79, y: 78 },
+  { tool: "check", name: "nitpick", does: "Finds mistakes", eyes: "dots", x: 91, y: 57 },
+  { tool: "plan", name: "wayfinder", does: "Trips and plans", eyes: "bars", x: 79, y: 78 },
 ];
 
 export function Hero() {

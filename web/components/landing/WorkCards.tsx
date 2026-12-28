@@ -37,15 +37,15 @@ const WORK: { name: string; ask: string; art: React.ReactNode }[] = [
         <tbody>{[["Alder", "₹412", "6 days", "[2] [5]"], ["Birch", "₹388", "11 days", "[1] [3]"], ["Cedar", "₹405", "9 days", "[7]"], ["Elm", "₹460", "4 days", "[8] [9]"], ["Fir", "₹397", "14 days", "[12]"]].map((r, i) => <tr key={r[0]} style={n(i)}>{r.map((x) => <td key={x}>{x}</td>)}</tr>)}</tbody></table>
     </Panel>) },
   { name: "Compliance", ask: "Check this tender against the rules", art: (
-    <Panel who="warrant" tool="check" title="Tender documents" note="2 missing">
+    <Panel who="clausewise" tool="check" title="Tender documents" note="2 missing">
       <ul className="p-rows p-ticks">{([["Tax certificate", 1], ["Audited accounts, 3 years", 1], ["Bid security", 0], ["Signed declaration", 0], ["Past work, 2 letters", 1], ["Board approval", 1]] as const).map(([t, ok], i) => <li key={t} data-missing={!ok || undefined} style={n(i)}><i>{ok ? <Check /> : <X />}</i><span>{t}</span>{!ok && <em>Missing</em>}</li>)}</ul>
     </Panel>) },
   { name: "Support", ask: "Find out why customers are complaining", art: (
-    <Panel who="signal" tool="write" title="412 complaints" note="Last 30 days">
+    <Panel who="atlas" tool="write" title="412 complaints" note="Last 30 days">
       <ul className="p-bars">{([["Late delivery", 58], ["Damaged box", 24], ["Wrong bill", 12], ["Other", 6]] as const).map(([t, w], i) => <li key={t} style={n(i, { "--w": w / 58 })}><span>{t}</span><b>{w}%</b><i /></li>)}</ul>
     </Panel>) },
   { name: "Planning", ask: "Plan an office move with no lost working days", art: (
-    <Panel who="orbit" tool="plan" title="Office move" note="4 weeks">
+    <Panel who="ledger" tool="plan" title="Office move" note="4 weeks">
       <ul className="p-plan">{([["Internet at the new site", 0, 34], ["Label and pack", 18, 40], ["Move servers, Saturday", 52, 14], ["Move desks, Sunday", 68, 14], ["Everyone at work, Monday", 82, 16]] as const).map(([t, x, w], i) => <li key={t} style={n(i, { "--x": `${x}%`, "--w": `${w}%` })}><span>{t}</span><i /></li>)}</ul>
     </Panel>) },
 ];

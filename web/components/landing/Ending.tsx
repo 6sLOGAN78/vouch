@@ -10,8 +10,8 @@ import { Earth } from "./Earth";
 import { Stars } from "./Stars";
 
 const CREW: Player[] = ([
-  ["clausewise", "legal"], ["atlas", "research"], ["patch", "code"], ["fairview", "check"], ["ledger", "money"], ["orbit", "plan"], ["signal", "write"],
-  ["warrant", "legal"], ["nitpick", "check"], ["quarry", "research"], ["keystone", "code"], ["margin", "money"],
+  ["clausewise", "legal"], ["atlas", "research"], ["patch", "code"], ["fairview", "check"], ["ledger", "money"], ["wayfinder", "plan"], ["plainspeak", "write"],
+  ["trip-team", "legal"], ["nitpick", "check"], ["second-look", "research"], ["keystone", "code"], ["margin", "money"],
 ] as [string, Tool?][]).map(([name, tool], i) => ({ name, tool, size: 62 + ((i * 29) % 36), at: 0.05 + (i / 11) * 0.9 }));
 const CREW_SMALL = CREW.filter((_, i) => i % 2 === 0).map((p) => ({ ...p, size: p.size * 0.6 }));
 const LINKS = [

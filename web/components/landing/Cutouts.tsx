@@ -43,7 +43,7 @@ const Quote = () => (
 
 const Permission = () => (
   <div className="cut-panel">
-    <header><Face name="orbit" tool="plan" size={22} /><b>orbit</b><span>Waiting for you</span></header>
+    <header><Face name="ledger" tool="plan" size={22} /><b>ledger</b><span>Waiting for you</span></header>
     <h4>Read your calendar for 12 to 16 January?</h4>
     <dl>
       <div><dt>Why</dt><dd>To keep the audit away from your board meeting</dd></div>
