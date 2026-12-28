@@ -137,6 +137,8 @@ def test_a_changed_copy_of_the_persons_own_work_is_hidden_too():
 def test_a_number_the_person_gave_may_be_written_in_another_way():
     given = task._contacts("Call Ravi on 9123456789.")
     assert task._contacts("Ravi: +91 91234-56789") == given
+    assert task._contacts("+7 9123456789") != given
+    assert task._contacts("+91 9123456789000") - given
     assert task._contacts("Jan 700 620 420 110 790, then 1,20,000 and 98,76,543") == set()
 
 

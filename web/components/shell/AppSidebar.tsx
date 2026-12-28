@@ -5,36 +5,42 @@ import * as React from "react";
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
 import { Dialog as Sheet } from "@base-ui/react/dialog";
-import { Activity, Blocks, PanelLeft, Plus, SquarePen, Swords, Users, X } from "lucide-react";
-import { describeJobState, groupByDay, isJobUnfinished } from "@/lib/format";
+import { Activity, Blocks, ChevronDown, FlaskConical, House, Newspaper, PanelLeft, Plus, SquarePen, Users, X } from "lucide-react";
+import { describeJobState, groupByDay } from "@/lib/format";
 import { useJobs, useMe, useMeta } from "@/lib/queries";
+import { useStars } from "@/lib/store";
 import { Skeleton } from "@/components/ui/Skeleton";
+import { StateIcon } from "@/components/ui/StateIcon";
 import { cn } from "@/lib/cn";
 import type { JobSummary } from "@/lib/types";
 import { AccountMenu } from "./AccountMenu";
 import { Wordmark } from "./Wordmark";
 
 const PLACES = [
+  { href: "/jobs/", label: "Home", Icon: House, also: null },
+  { href: "/feed/", label: "Feed", Icon: Newspaper, also: null },
   { href: "/agents/", label: "Agents", Icon: Users, also: "/agent" },
-  { href: "/attacks/", label: "Attack arena", Icon: Swords, also: null },
   { href: "/apps/", label: "Connected apps", Icon: Blocks, also: null },
 ];
 
 function JobLine({ job, here }: { job: JobSummary; here: boolean }) {
-  const state = describeJobState(job.state);
-  const running = isJobUnfinished(job.state) && job.state !== "AWAITING_HUMAN";
   return (
     <li>
-      <Link href={`/job/?id=${encodeURIComponent(job.id)}`} aria-current={here ? "page" : undefined} className="side-link side-job">
+      <Link href={`/job/?id=${encodeURIComponent(job.id)}`} aria-current={here ? "page" : undefined} className="side-link side-job" title={`${job.title}: ${describeJobState(job.state).label}`}>
+        <StateIcon state={job.state} spoken />
         <span className="truncate">{job.title}</span>
-        {job.needs_you ? <b className="side-badge">Needs you</b> : running ? <i className="side-running" title={state.label} /> : null}
-        <span className="sr-only">{job.needs_you ? "" : state.label}</span>
       </Link>
     </li>
   );
 }
 
+/** A group that opens and closes. The browser does the work. */
+function Group({ name, children }: { name: string; children: React.ReactNode }) {
+  return <details open className="side-group"><summary>{name}<ChevronDown aria-hidden="true" /></summary><ul>{children}</ul></details>;
+}
+
 function History() {
+  const [stars] = useStars();
   const id = useSearchParams().get("id");
   const pathname = usePathname() ?? "";
   const { data: user, isLoading: findingOut } = useMe();
@@ -42,14 +48,16 @@ function History() {
   if (findingOut || isLoading) {
     return <div className="grid gap-3 px-3 py-2" aria-hidden="true">{[82, 64, 74, 50].map((w) => <Skeleton key={w} className="h-4" style={{ width: `${w}%` }} />)}</div>;
   }
-  const jobs = data?.jobs ?? [];
+  const jobs = (data?.jobs ?? []).filter((j) => !j.is_challenge);
+  const line = (j: JobSummary) => <JobLine key={j.id} job={j} here={pathname.startsWith("/job/") && id === j.id} />;
+  const starred = jobs.filter((j) => stars.includes(j.id));
   if (jobs.length === 0) return <p className="px-3 py-1 type-small text-ink-soft">{user ? "Your jobs will be listed here." : "Sign in to see your jobs."}</p>;
-  return groupByDay(jobs).map(([day, list]) => (
-    <section key={day} aria-label={day}>
-      <h3 className="side-heading">{day}</h3>
-      <ul>{list.map((j) => <JobLine key={j.id} job={j} here={pathname.startsWith("/job/") && id === j.id} />)}</ul>
-    </section>
-  ));
+  return (
+    <>
+      {starred.length > 0 ? <Group name="Favourites">{starred.map(line)}</Group> : null}
+      {groupByDay(jobs.filter((j) => !stars.includes(j.id))).map(([day, list]) => <Group key={day} name={day}>{list.map(line)}</Group>)}
+    </>
+  );
 }
 
 function SideContent({ onToggle, toggleLabel, closing }: { onToggle: () => void; toggleLabel: string; closing?: boolean }) {
@@ -61,12 +69,12 @@ function SideContent({ onToggle, toggleLabel, closing }: { onToggle: () => void;
     <>
       <div className="side-top">
         <Link href="/" className="side-logo" aria-label="Vouch, home"><Wordmark /></Link>
+        <Link href={`/jobs/?new=1`} className="icon-button side-write" aria-label="New job" title="New job"><SquarePen aria-hidden="true" /></Link>
         <button type="button" onClick={onToggle} aria-label={toggleLabel} title={closing ? undefined : `${toggleLabel} (Ctrl B)`} className="icon-button">
           {closing ? <X aria-hidden="true" /> : <PanelLeft aria-hidden="true" />}
         </button>
       </div>
       <nav aria-label="Main navigation" className="side-nav">
-        <Link href="/jobs/" className="side-link side-new" title="New job"><SquarePen aria-hidden="true" /><span>New job</span></Link>
         {places.map(({ href, label, Icon, also }) => {
           const here = pathname.startsWith(href) || (also !== null && pathname.startsWith(`${also}/`));
           return (
@@ -78,6 +86,7 @@ function SideContent({ onToggle, toggleLabel, closing }: { onToggle: () => void;
       </nav>
       <div className="side-history"><React.Suspense fallback={null}><History /></React.Suspense></div>
       <div className="side-bottom">
+        <Link href="/hackathon/" className="side-link" title="For the hackathon" aria-current={pathname.startsWith("/hackathon") ? "page" : undefined}><FlaskConical aria-hidden="true" /><span>For the hackathon</span></Link>
         <Link href="/agents/?add=1" className="side-link side-list" title="List your agent"><Plus aria-hidden="true" /><span>List your agent</span></Link>
         <div className="side-me"><AccountMenu user={user} meta={meta} /></div>
       </div>

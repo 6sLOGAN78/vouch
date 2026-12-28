@@ -7,9 +7,9 @@ import { Face, useGaze } from "@/components/agents/Face";
 import { isCalm } from "@/lib/motion";
 import { useAgents } from "@/lib/queries";
 import { useSeen } from "@/lib/scroll";
+import { useSavedAgents } from "@/lib/store";
 import type { Agent } from "@/lib/types";
 
-const KEY = "vouch-saved";
 const bestOf = (a: Agent) => [...a.skills].sort((x, y) => y.trust - x.trust)[0];
 
 function Count({ to, run }: { to: number; run: boolean }) {
@@ -39,14 +39,8 @@ export function MeetAgents() {
 function Panels({ agents }: { agents: Agent[] }) {
   const [box, seen] = useSeen<HTMLUListElement>();
   const [open, setOpen] = React.useState(0);
-  const [saved, setSaved] = React.useState<string[]>([]);
+  const [saved, save] = useSavedAgents();
   useGaze(box);
-  React.useEffect(() => { try { setSaved(JSON.parse(localStorage.getItem(KEY) ?? "[]") as string[]); } catch { /* storage is blocked: nothing is saved */ } }, []);
-  const save = (id: string) => setSaved((now) => {
-    const next = now.includes(id) ? now.filter((x) => x !== id) : [...now, id];
-    try { localStorage.setItem(KEY, JSON.stringify(next)); } catch { /* it lasts until the page closes */ }
-    return next;
-  });
   return (
     <section className="meet" aria-labelledby="meet-title">
       <div className="meet-top">

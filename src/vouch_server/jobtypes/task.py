@@ -155,7 +155,7 @@ _CONTACT = re.compile(
 # Looked for on its own, so nothing written next to a number can hide it.
 # shortcut: other groupings, like 700 620 4200, look the same as amounts in a table, so they are let through.
 _PHONE = re.compile(
-    r"\+\d{1,3}(?:[\s-]?\d){6,12}(?!\d)|(?<!\d)(?<!\d[.,])[6-9]\d{4}[\s-]?\d{5}(?!\d)"
+    r"\+\d{1,3}(?:[\s-]?\d){6,}|(?<!\d)(?<!\d[.,])[6-9]\d{4}[\s-]?\d{5}(?!\d)"
     r"|(?<!\d)(?<!\d[.,])[6-9]\d{2}[-.]\d{3}[-.]\d{4}(?!\d)"
 )
 _SITE_ENDS = {
@@ -188,9 +188,8 @@ def _contacts(text: str) -> set[str]:
         for m in _CONTACT.finditer(text)
         if m["sure"] or m["path"] or m["end"].lower() in _SITE_ENDS or m[0].lower().startswith("www.")
     )
-    phones = {
-        re.sub(r"\D", "", m.group())[-10:] for m in _PHONE.finditer(text)
-    }  # the same number, however it is grouped
+    # The same number, however it is grouped. Ten digits alone are an Indian number; another country's stays different.
+    phones = {re.sub(r"\D", "", m[0] if m[0][0] == "+" else f"91{m[0]}") for m in _PHONE.finditer(text)}
     return phones | {m.group().rstrip(".,;:)”\"'") for m in found}
 
 

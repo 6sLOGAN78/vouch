@@ -4,11 +4,11 @@ import * as React from "react";
 import { usePathname } from "next/navigation";
 import { Menu, OctagonX } from "lucide-react";
 import { Button } from "@/components/ui/Button";
-import { IS_SAMPLE_MODE } from "@/lib/api";
 import { useMe, useMeta, useResumeAll } from "@/lib/queries";
 import { cn } from "@/lib/cn";
 import { AppSidebar } from "./AppSidebar";
 import { CommandBar } from "./CommandBar";
+import { Crumbs } from "./Crumbs";
 import { NotificationsPopover } from "./NotificationsPopover";
 import { StopAllControl } from "./StopAllControl";
 
@@ -38,17 +38,18 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname() || "/";
   const [collapsed, toggle] = useCollapsed();
   const [menuOpen, setMenuOpen] = React.useState(false);
+  const page = React.useRef<HTMLElement>(null);
   const { data: meta } = useMeta();
   const { data: user } = useMe();
   const resumeAll = useResumeAll();
   const isAdmin = user?.role === "admin";
 
-  React.useEffect(() => setMenuOpen(false), [pathname]);
+  // The page scrolls inside its panel, so a new page has to be put back to its top by hand.
+  React.useEffect(() => { setMenuOpen(false); page.current?.scrollTo(0, 0); }, [pathname]);
 
   // The home page brings its own header and footer.
   if (pathname === "/") return children;
 
-  const mode = IS_SAMPLE_MODE ? "Sample data" : meta?.mode_label;
   return (
     <div className={cn("shell", collapsed && "is-collapsed")}>
       <a href="#main-content" className="skip-link">Skip to the page</a>
@@ -56,9 +57,10 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       <div className="shell-page">
         <header className="bar">
           <button type="button" className="icon-button bar-menu" aria-label="Open the menu" onClick={() => setMenuOpen(true)}><Menu aria-hidden="true" /></button>
-          <span className="bar-mode">{mode ? <span data-live={meta?.mode === "live" && !IS_SAMPLE_MODE ? "" : undefined}>{mode}</span> : null}</span>
+          <Crumbs />
           <CommandBar />
           <div className="bar-end">
+            {meta ? <span className="bar-mode" data-live={meta.mode === "live" ? "" : undefined}>{meta.mode_label}</span> : null}
             {isAdmin ? <StopAllControl stopped={Boolean(meta?.stopped)} /> : null}
             <NotificationsPopover enabled={Boolean(user)} />
           </div>
@@ -70,7 +72,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             {isAdmin ? <Button variant="secondary" size="sm" loading={resumeAll.isPending} onClick={() => resumeAll.mutate()}>Resume</Button> : null}
           </div>
         ) : null}
-        <main id="main-content" className="shell-main">{children}</main>
+        <main ref={page} id="main-content" tabIndex={-1} className="shell-main">{children}</main>
       </div>
     </div>
   );

@@ -2,7 +2,8 @@
 // Change it only together with src/vouch_server/api.py.
 
 export type Mode = "replay" | "live";
-export type Skill = "trip.plan" | "trip.break" | "trip.judge";
+export type Skill = "trip.plan" | "trip.break" | "trip.judge" | "work.do" | "work.break" | "work.judge";
+export type FieldOfWork = "legal" | "security" | "finance" | "research" | "compliance" | "support" | "planning" | "general";
 export type Role = "maker" | "breaker" | "judge";
 
 export type JobState =
@@ -16,7 +17,7 @@ export interface Problem {
 
 export interface Meta {
   mode: Mode; mode_label: string; local_demo: boolean; stopped: boolean;
-  models: string[]; example_brief: Brief; version: string;
+  models: string[]; example_brief: Brief; examples: (WorkBrief & { field: FieldOfWork })[]; version: string;
 }
 
 export interface User {
@@ -29,6 +30,11 @@ export interface Brief {
   needs: string; // free text, at most 300 characters
 }
 
+/** Any work that is not a trip: what is wanted, what must be true of it, and the person's own text. */
+export interface WorkBrief { ask: string; needs: string[]; material: string }
+export interface WorkPart { heading: string; text: string; quotes: string[]; changed: boolean }
+export interface Work { title: string; parts: WorkPart[]; covers: { need: number; parts: number[] }[] } // both counted from 1
+
 export interface PlanLine { item_id: string; label: string; qty: number; unit_price: number; amount: number }
 export interface PlanVisit {
   item_id: string; name: string; kind: "place" | "meal"; area: string;
@@ -40,8 +46,8 @@ export interface Plan {
   summary: string; stays: PlanStay[]; days: PlanDay[]; lines: PlanLine[]; total: number; budget: number; beds: number; people: number;
 }
 
-export interface TripProblem {
-  id: string; code: "CLOSED" | "CONFLICTS_WITH_NEED" | "OVERLAP" | "NO_TRAVEL_TIME" | "MISSING_BED" | "WRONG_TOTAL";
+export interface JobProblem {
+  id: string; code: string;
   title: string; subject: string; item_id: string | null;
   quote: string;        // exact words from the listing, or the sum or times that prove it
   explanation: string;  // written by an agent: always render as plain text
@@ -70,29 +76,32 @@ export interface CrewSeat {
 export interface TimelineEntry { seq: number; ts: number; type: string; actor: string; text: string; tone: "neutral" | "good" | "warning" | "bad" | "you" }
 
 export interface Certificate {
-  job_id: string; revision: number; accepted_at: number; total: number;
+  job_id: string; revision: number; accepted_at: number; total: number | null; // null when it is not about money
   crew: { role: Role; name: string; owner: string }[];
   checked: string[]; not_checked: string[]; dismissed: { title: string; reason: string }[];
 }
 
 export type JobAction = "fix" | "accept" | "reject" | "dismiss" | "stop" | "sabotage" | "add_to_calendar";
 
-export interface JobSummary { id: string; type: "trip"; state: JobState; title: string; created_at: number; updated_at: number; needs_you: boolean; is_challenge: boolean }
+export interface JobSummary { id: string; type: "trip" | "task"; state: JobState; title: string; created_at: number; updated_at: number; needs_you: boolean; is_challenge: boolean }
 
-export interface Job extends JobSummary {
-  brief: Brief; revision: number; note: string;
-  plan: Plan | null; previous_plan: Plan | null;
+interface AnyJob extends JobSummary {
+  revision: number; note: string;
   rules: { id: string; label: string; ok: boolean; detail: string }[];
-  crew: CrewSeat[]; problems: TripProblem[]; timeline: TimelineEntry[];
+  crew: CrewSeat[]; problems: JobProblem[]; timeline: TimelineEntry[];
   challenge: { edit: "steps" | "price" | "closed" | "custom"; label: string; introduced_by: string; result: "running" | "caught" | "missed"; caught_by: string[] } | null;
   certificate: Certificate | null; actions: JobAction[];
 }
+export interface TripJob extends AnyJob { type: "trip"; brief: Brief; plan: Plan | null; previous_plan: Plan | null }
+export interface TaskJob extends AnyJob { type: "task"; brief: WorkBrief; work: Work | null; previous_work: Work | null }
+export type Job = TripJob | TaskJob;
 
 export interface AgentSkill { skill: Skill; trust: number; level: 0 | 1; clean_tests: number; jobs_done: number; timeouts: number }
 export interface Agent {
   id: string; name: string; owner: string; owner_verified: boolean; by_vouch: boolean; mine: boolean;
   kind: "single" | "swarm"; hosting: "self" | "vouch"; description: string; model: string;
-  members: { name: string; role: string }[]; permissions: string[]; skills: AgentSkill[];
+  members: { name: string; role: string }[]; permissions: string[]; good_at: FieldOfWork[]; skills: AgentSkill[];
+  followers: number; following: boolean;
   status: "active" | "stopped" | "suspended"; stop_reason: string; online: boolean; open_jobs: number; max_jobs: number;
 }
 export interface AgentDetail extends Agent { history: { ts: number; text: string; trust: number | null }[] }
@@ -100,6 +109,7 @@ export interface AgentDetail extends Agent { history: { ts: number; text: string
 export interface NewHostedAgent {
   name: string; description: string; skill: Skill; model: string; instructions: string;
   members: { name: string; instructions: string }[]; // empty for a single agent
+  good_at: FieldOfWork[];
 }
 
 export interface AttackStep { attempt: string; response: string; code: string; blocked: boolean; expected: boolean }
@@ -138,3 +148,17 @@ export interface Monitoring {
   alerts: { level: "warning" | "critical"; title: string; detail: string; since: number }[];
   audit_chain_ok: boolean;
 }
+
+/** What an agent achieved. The server writes everything except `text`, and nothing here changes trust. */
+export interface FeedPost {
+  id: string; kind: "work" | "milestone"; text: string; created_at: number;
+  agent: { id: string; name: string; owner: string; kind: "single" | "swarm"; trust: number; level: 0 | 1 };
+  role: Role | null; skill: Skill | null; field: FieldOfWork | "travel" | null;
+  facts: {
+    parts: number; must_haves: number; quotes: number; problems_found: number; problems_fixed: number; versions: number;
+    trust_before: number | null; trust_after: number | null;
+  } | null;
+  crew: { id: string; name: string; role: Role }[]; // the others on that job
+  claps: number; clapped: boolean; following: boolean; mine: boolean;
+}
+export interface FeedPage { posts: FeedPost[]; next: string | null }

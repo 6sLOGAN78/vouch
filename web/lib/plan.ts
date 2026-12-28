@@ -1,4 +1,4 @@
-import type { Job, Plan, PlanVisit, TripProblem } from "@/lib/types";
+import type { Job, Plan, PlanVisit, JobProblem } from "@/lib/types";
 
 export const toMinutes = (time: string): number => {
   const [h = 0, m = 0] = time.split(":").map(Number);
@@ -14,7 +14,7 @@ export function planHours(plan: Plan): { from: number; to: number } {
   return { from, to: Math.max(to, from + 8) };
 }
 
-export const openProblems = (job: Job): TripProblem[] => job.problems.filter((p) => p.status === "open");
+export const openProblems = (job: Job): JobProblem[] => job.problems.filter((p) => p.status === "open");
 
 export const visitKey = (date: string, visit: PlanVisit): string => `${date}/${visit.item_id}/${visit.start}`;
 

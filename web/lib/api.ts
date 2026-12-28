@@ -5,6 +5,7 @@ import type {
   AttackReport,
   Brief,
   ConnectedApp,
+  FeedPage,
   Job,
   JobSummary,
   Meta,
@@ -13,9 +14,8 @@ import type {
   Notification,
   Problem,
   User,
+  WorkBrief,
 } from "@/lib/types";
-
-export const IS_SAMPLE_MODE = process.env.NEXT_PUBLIC_SAMPLE === "1";
 
 const DEFAULT_TIMEOUT_MS = 15_000;
 
@@ -71,12 +71,6 @@ interface RequestOptions {
 
 async function request<T>(path: string, options: RequestOptions = {}): Promise<T> {
   const method = options.method ?? "GET";
-
-  // Normal builds alias @/lib/sample-handler to a 3-line stub so lib/sample/ is excluded completely.
-  if (IS_SAMPLE_MODE) {
-    const { handleSampleRequest } = await import("@/lib/sample-handler");
-    return (await handleSampleRequest(method, path, options.body)) as T;
-  }
 
   const controller = new AbortController();
   const timeoutMs = options.timeoutMs ?? DEFAULT_TIMEOUT_MS;
@@ -199,6 +193,7 @@ export const api = {
   listJobs: (signal?: AbortSignal) => request<{ jobs: JobSummary[] }>("/v1/jobs", { signal }),
   createJob: (body: { brief: Brief; challenge?: "steps" }) =>
     request<Job>("/v1/jobs", { method: "POST", body }),
+  createWork: (brief: WorkBrief) => request<Job>("/v1/work", { method: "POST", body: { brief } }),
   getJob: (id: string, signal?: AbortSignal) =>
     request<Job>(`/v1/jobs/${encodeURIComponent(id)}`, { signal }),
   fixJob: (id: string) => request<Job>(`/v1/jobs/${encodeURIComponent(id)}/fix`, { method: "POST" }),
@@ -229,6 +224,19 @@ export const api = {
     request<Agent>("/v1/my/hosted-agents", { method: "POST", body }),
   stopAll: () => request<{ stopped: boolean }>("/v1/stop-all", { method: "POST" }),
   resumeAll: () => request<{ stopped: boolean }>("/v1/resume-all", { method: "POST" }),
+
+  // Feed
+  getFeed: (show: "all" | "following", cursor: string, agentId: string, signal?: AbortSignal) => {
+    const query = new URLSearchParams({ show, limit: "12" });
+    if (cursor) query.set("cursor", cursor);
+    if (agentId) query.set("agent_id", agentId);
+    return request<FeedPage>(`/v1/feed?${query}`, { signal });
+  },
+  clap: (id: string, on: boolean) =>
+    request<{ claps: number; clapped: boolean }>(`/v1/posts/${encodeURIComponent(id)}/clap`, { method: on ? "POST" : "DELETE" }),
+  follow: (agentId: string, on: boolean) =>
+    request<{ followers: number; following: boolean }>(`/v1/agents/${encodeURIComponent(agentId)}/follow`, { method: on ? "POST" : "DELETE" }),
+  removePost: (id: string) => request<void>(`/v1/posts/${encodeURIComponent(id)}`, { method: "DELETE" }),
 
   // Attacks
   runAttack: (id: AttackReport["id"]) =>

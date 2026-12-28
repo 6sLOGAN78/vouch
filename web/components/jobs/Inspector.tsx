@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { useCalm } from "@/lib/motion";
-import type { Job, Plan, PlanVisit, TripProblem } from "@/lib/types";
+import type { Job, Plan, PlanVisit, JobProblem } from "@/lib/types";
 import { formatInr, formatShortDay } from "@/lib/format";
 import { replacedBy } from "@/lib/plan";
 import { HighlightQuote } from "@/components/ui/ScanMark";
@@ -34,7 +34,7 @@ function useCornersFromBlock(panel: React.RefObject<HTMLDivElement | null>, key:
   }, [panel, key, active, reduced]);
 }
 
-function foundBy(problem: TripProblem): string {
+function foundBy(problem: JobProblem): string {
   const agents = problem.found_by.filter((name) => name !== "Code");
   if (agents.length === 0) return "Found by Vouch's own rule check.";
   if (agents.length > 1) return `Found by ${agents.join(" and ")}, who worked separately.`;
@@ -46,7 +46,7 @@ export interface InspectorProps {
   plan: Plan;
   date: string | null;
   visit: PlanVisit | null;
-  problem: TripProblem | null;
+  problem: JobProblem | null;
   selectedKey: string;
   dismissing: boolean;
   onDismiss: (problemId: string, reason: string) => void;

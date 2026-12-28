@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { api, isApiError } from "@/lib/api";
 import { isJobUnfinished } from "@/lib/format";
-import type { AttackReport, Brief, ConnectedApp, Job, NewHostedAgent } from "@/lib/types";
+import type { AttackReport, Brief, ConnectedApp, Job, NewHostedAgent, WorkBrief } from "@/lib/types";
 
 export const queryKeys = {
   meta: ["meta"] as const,
@@ -203,6 +203,17 @@ export function useCreateJob() {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: (body: { brief: Brief; challenge?: "steps" }) => api.createJob(body),
+    onSuccess: (job) => {
+      qc.setQueryData(queryKeys.job(job.id), job);
+      void qc.invalidateQueries({ queryKey: queryKeys.jobs });
+    },
+  });
+}
+
+export function useCreateWork() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (brief: WorkBrief) => api.createWork(brief),
     onSuccess: (job) => {
       qc.setQueryData(queryKeys.job(job.id), job);
       void qc.invalidateQueries({ queryKey: queryKeys.jobs });
