@@ -18,7 +18,7 @@ test("ask for work, read the problem, get it fixed, approve it", async ({ page }
   await page.getByRole("button", { name: "Approve", exact: true }).click({ timeout: 25_000 });
   await expect(page.getByRole("button", { name: "Approve", exact: true })).toHaveCount(0);
   await page.getByRole("tab", { name: "Trace" }).click();
-  await expect(page.getByRole("tabpanel")).toContainText(/clausewise/);
+  await expect(page.getByRole("tabpanel", { name: "Trace" })).toContainText(/clausewise/);
 });
 
 test("only a person can post and comment", async ({ page }) => {
