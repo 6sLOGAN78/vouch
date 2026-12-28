@@ -78,6 +78,7 @@ class Provider:
             sub="test-account",
             email="Case@Example.com",
             email_verified=True,
+            hd="example.com",
         )
         payload.update(self.changes)
         signed = self.jwt.encode(payload, self.signer, algorithm="RS256", headers={"kid": self.kid})
@@ -181,6 +182,23 @@ def test_both_addresses_must_be_verified(provider, local, remote, status):
         assert web.get("/v1/auth/me").status_code == 401
         with ctx.db.tx() as c:
             assert c.execute("SELECT count(*) FROM google_accounts").fetchone()[0] == 0
+
+
+@pytest.mark.parametrize(
+    "changes,status",
+    [
+        ({"hd": None}, 403),  # a Google account made with someone's work address proves nothing today
+        ({"hd": " "}, 403),
+        ({"hd": None, "email": "case@gmail.com.example.com"}, 403),
+        ({"hd": None, "email": "Case@Gmail.com"}, 303),
+    ],
+)
+def test_only_addresses_google_runs_are_trusted(provider, changes, status):
+    web, fake, ctx = provider
+    fake.changes = changes
+    assert fake.finish(web).status_code == status
+    with ctx.db.tx() as c:
+        assert c.execute("SELECT count(*) FROM google_accounts").fetchone()[0] == (status == 303)
 
 
 def test_subject_cannot_move_or_be_replaced(provider):

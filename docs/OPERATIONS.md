@@ -112,6 +112,7 @@ random state and nonce, and PKCE challenge. The server exchanges the code and ve
 directly with Google using the client credentials. It verifies the signed ID token and
 discards the provider tokens. The one-use sign-in expires after five minutes. Vouch keeps
 the verified address and a hash of the Google account ID, and issues its usual session.
-It ignores profile names and photos. An existing account can link only if both Google and
+It ignores profile names and photos. Google must run the mailbox, so only Gmail and Workspace addresses are accepted.
+An existing account can link only if both Google and
 Vouch have verified that address. A conflicting account link is refused. Remove both
 variables and restart to disable the routes. Existing account links remain in SQLite.

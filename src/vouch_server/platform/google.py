@@ -133,6 +133,12 @@ def _exchange(settings: Settings, code: str, verifier: str, redirect: str, nonce
     return claims
 
 
+def _owns_email(claims: dict[str, Any]) -> bool:
+    """Google proves who owns an address only for Gmail and for Workspace domains it hosts."""
+    hosted = isinstance(claims.get("hd"), str) and bool(claims["hd"].strip())
+    return claims.get("email_verified") is True and (claims["email"].strip().lower().endswith("@gmail.com") or hosted)
+
+
 def _complete(request: Request) -> RedirectResponse:
     ctx = get_context(request)
     redirect = _redirect(request)
@@ -171,7 +177,7 @@ def _complete(request: Request) -> RedirectResponse:
         raise VouchError(401, "GOOGLE_INVALID", "Google could not confirm this sign-in", "Start again.") from None
     response = RedirectResponse("/", status_code=303)
     response.delete_cookie(_cookie(request), secure=accounts.secure_cookie(request), httponly=True, samesite="lax")
-    accounts.google_signin(request, response, claims["sub"], claims["email"], claims.get("email_verified") is True)
+    accounts.google_signin(request, response, claims["sub"], claims["email"], _owns_email(claims))
     return response
 
 
