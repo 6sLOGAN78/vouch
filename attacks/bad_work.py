@@ -191,6 +191,8 @@ def simulate(net: lab.Lab) -> tuple[list[Row], list[dict[str, str]]]:
     job = {"type": "trip", "plan": lab.plan(stairs=True), "input": {"brief": brief}, "is_test": 0}
     hands = []
     with net.ctx.db.tx() as c:
+        # Simulated hands have no real assignment, so their temporary checks must never be committed.
+        c.execute("SAVEPOINT simulation")
         for i in range(TRIALS):
             seat = f"sim-{i}"
             dealt = seats._deal(c, net.ctx, job, {"id": seat, "name": seat}, "breaker", seat)
@@ -199,6 +201,8 @@ def simulate(net: lab.Lab) -> tuple[list[Row], list[dict[str, str]]]:
                 for x in rows(c, "SELECT * FROM checks WHERE assignment_id = ?", seat)
             }
             hands.append([(card, checks[card["card_id"]], lab.truthful(card)) for card in dealt])
+        c.execute("ROLLBACK TO simulation")
+        c.execute("RELEASE simulation")
 
     dice = random.Random("part-time cheat")
     caught_by = {1: 0, 3: 0, 5: 0}

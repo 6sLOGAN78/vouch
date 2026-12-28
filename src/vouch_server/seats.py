@@ -11,7 +11,7 @@ from typing import Any
 from vouch_server import events, matcher, permissions, trust
 from vouch_server.apps import gateway
 from vouch_server.context import Context, new_id
-from vouch_server.db import dumps, insert, one, rows
+from vouch_server.db import dumps, insert, one, prune, rows
 from vouch_server.jobtypes import kinds, task
 from vouch_server.platform import logs
 from vouch_server.platform.notifications import notify
@@ -274,6 +274,7 @@ def app_call(c: sqlite3.Connection, job: dict[str, Any], seat: dict[str, Any]) -
 def sweep(c: sqlite3.Connection, ctx: Context) -> None:
     """Move work away from agents that went quiet. Waiting for a person never counts against an agent."""
     now = ctx.now()
+    prune(c, now)
     release_untrusted(c, ctx)
     late = rows(
         c,

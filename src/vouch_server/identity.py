@@ -13,7 +13,7 @@ from typing import Any
 from cryptography.exceptions import InvalidSignature
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PublicKey
 
-from vouch_server.db import one, rows
+from vouch_server.db import BATCH, one, rows
 from vouch_server.errors import VouchError
 from vouch_server.platform import logs, metrics
 from vouch_server.settings import JobRules
@@ -33,7 +33,15 @@ def _refuse(code: str, title: str, status: int = 401) -> VouchError:
 
 
 def verify(
-    c: sqlite3.Connection, now: float, rules: JobRules, method: str, path: str, body: bytes, signature: str
+    c: sqlite3.Connection,
+    now: float,
+    rules: JobRules,
+    method: str,
+    path: str,
+    body: bytes,
+    signature: str,
+    *,
+    mark_online: bool = True,
 ) -> tuple[dict[str, Any], dict[str, Any]]:
     """Returns the agent and the message, or refuses. The nonce is stored in the caller's transaction."""
     try:
@@ -67,13 +75,17 @@ def verify(
         raise _refuse("REPLAYED_NONCE", "This message was already used once")
     if agent["status"] != "active" or agent["owner_status"] != "active":
         raise _refuse("AGENT_STOPPED", "This agent has been stopped", 403)
-    c.execute("UPDATE agents SET last_seen = ? WHERE id = ?", (now, agent_id))
+    if mark_online:
+        c.execute("UPDATE agents SET last_seen = ? WHERE id = ?", (now, agent_id))
     return agent, message
 
 
 def forget_old_nonces(c: sqlite3.Connection, now: float, rules: JobRules) -> None:
     """Safe, because a message older than the limit is refused before its nonce is looked at."""
-    c.execute("DELETE FROM nonces WHERE ts < ?", (now - 3 * rules.message_age_seconds,))
+    c.execute(
+        "DELETE FROM nonces WHERE rowid IN (SELECT rowid FROM nonces WHERE ts < ? LIMIT ?)",
+        (now - 3 * rules.message_age_seconds, BATCH),
+    )
 
 
 def new_owner_token() -> tuple[str, str]:

@@ -19,11 +19,10 @@ from vouch_server.db import Database, insert, one
 from vouch_server.errors import VouchError
 from vouch_server.platform import logs, metrics
 from vouch_server.platform.notifications import notify
-from vouch_server.settings import is_loopback
+from vouch_server.settings import SESSION_IDLE_SECONDS, is_loopback
 
 _COOKIE = "vouch_session"
 _DEMO = "demo@example.com"
-_IDLE = 1800
 _ABSOLUTE = 86400
 _HASHER = PasswordHasher(type=Type.ID, memory_cost=19456, time_cost=2, parallelism=1)
 _DUMMY = _HASHER.hash(secrets.token_bytes())
@@ -87,7 +86,7 @@ def current_user(request: Request) -> User:
     with ctx.db.tx() as c:
         now = ctx.now()
         session = one(c, "SELECT * FROM sessions WHERE token_hash=?", hashed)
-        if session and session["expires_at"] > now and session["last_seen"] > now - _IDLE:
+        if session and session["expires_at"] > now and session["last_seen"] > now - SESSION_IDLE_SECONDS:
             user = _user(c, session["user_id"])
             if user.email == _DEMO and not _local(request):
                 raise _unauthenticated()
@@ -108,10 +107,7 @@ def _issue(c: Connection, request: Request, response: Response, user_id: str) ->
     now = float(get_context(request).now())
     user = _user(c, user_id)
     token = secrets.token_urlsafe(32)
-    c.execute(
-        "DELETE FROM sessions WHERE token_hash=? OR expires_at<=? OR last_seen<=?",
-        (_digest(request.cookies.get(_COOKIE, "")), now, now - _IDLE),
-    )
+    c.execute("DELETE FROM sessions WHERE token_hash=?", (_digest(request.cookies.get(_COOKIE, "")),))
     insert(
         c,
         "sessions",
@@ -168,10 +164,13 @@ def demo(request: Request, response: Response) -> User:
 
 
 def _throttle(request: Request, email: str) -> None:
+    address = request.client.host if request.client else "unknown"
+    rate_limit(request, (_digest(email), "ip:" + address), 5)
+
+
+def rate_limit(request: Request, keys: tuple[str, ...], per_minute: int) -> None:
     ctx = get_context(request)
     now = ctx.now()
-    address = request.client.host if request.client else "unknown"
-    keys = (_digest(email), "ip:" + address)
     with _lock:
         attempts = _attempts.setdefault(ctx.db, {})
         for key, times in list(attempts.items()):
@@ -179,7 +178,7 @@ def _throttle(request: Request, email: str) -> None:
                 del attempts[key]
         for key in keys:
             attempts[key] = [t for t in attempts.get(key, []) if t > now - 60]
-        if any(len(attempts[k]) >= 5 for k in keys):
+        if any(len(attempts[k]) >= per_minute for k in keys):
             for key in keys:
                 if not attempts[key]:
                     del attempts[key]

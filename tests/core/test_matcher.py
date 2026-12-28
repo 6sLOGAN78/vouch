@@ -50,10 +50,10 @@ def open_jobs(net: Net, agent_id: str, count: int) -> None:
                 c,
                 "jobs",
                 id=job_id,
-                type="trip.plan",
+                type="trip",
                 requester_id="u_ravi",
                 input="{}",
-                state="working",
+                state="WORKING",
                 created_at=net.time,
                 updated_at=net.time,
             )

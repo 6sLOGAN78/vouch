@@ -41,6 +41,7 @@ def test_auth(client: TestClient, ctx: Context, capsys: pytest.CaptureFixture[st
     assert all(secret not in logs for secret in [cookie, *creds.values()])
 
 
+@pytest.mark.usefixtures("app_agents")
 def test_t16_isolation_and_origin(client: TestClient, ctx: Context, advance: Callable[[float], None]) -> None:
     alice = client.post(
         AUTH + "signup", json={"email": "alice@example.com", "password": secrets.token_urlsafe()}

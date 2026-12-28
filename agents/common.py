@@ -15,6 +15,7 @@ from vouch_llm.openrouter import OpenRouter
 from vouch_llm.replay import ReplayStore
 from vouch_llm.review import ROLE_OF_SKILL, review_cards
 from vouch_network import Agent, Job
+from vouch_network.updates import write_update
 
 ROOT = Path(__file__).resolve().parents[1]
 RECORDINGS = ROOT / "recordings"
@@ -61,6 +62,7 @@ def reviewer(
 
     for skill in skills:
         agent.job(skill)(work)
+    agent.finished(write_update)
     return agent
 
 

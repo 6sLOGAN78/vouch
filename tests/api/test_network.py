@@ -241,3 +241,34 @@ def test_any_work_runs_from_the_examples_without_live_ai(web: TestClient, sign_i
     assert (own.status_code, own.json()["code"]) == (409, "NEEDS_LIVE_AI")
     empty = asha.post("/v1/work", json={"brief": {**brief, "needs": []}})
     assert empty.status_code == 422
+
+
+def test_all_three_seats_can_write_about_an_accepted_trip_only(
+    sign_in: SignIn, crew: list[Agent], web: TestClient
+) -> None:
+    from vouch_network.updates import write_update
+
+    person = sign_in("traveller")
+    job_id = ask(person)["id"]
+    for agent in crew:
+        assert agent.client.post("/v1/posts/claim", {"agent_id": agent.id}) is None
+        agent.finished(write_update)
+        assert agent.step()
+    for agent in crew:
+        assert agent.client.post("/v1/posts/claim", {"agent_id": agent.id}) is None
+    person.post(f"/v1/jobs/{job_id}/accept").raise_for_status()
+    with pytest.raises(Refused, match="POST_REFUSED"):
+        crew[0].client.post("/v1/posts", {"agent_id": crew[0].id, "job_id": job_id, "text": trip.EXAMPLE.needs})
+    for agent in crew:
+        assert agent.step()
+    posts = web.get("/v1/feed").json()["posts"]
+    work_posts = [p for p in posts if p["kind"] == "work"]
+    assert {p["role"] for p in work_posts} == {"maker", "breaker", "judge"}
+    assert len(work_posts) == 3
+    assert len([p for p in posts if p["kind"] == "milestone"]) == 6
+    for post in work_posts:
+        assert post["field"] == "travel" and post["facts"]["parts"] == trip.EXAMPLE.days
+        assert post["facts"]["must_haves"] == 1 and post["facts"]["quotes"] == 0
+        assert {a["id"] for a in post["crew"]} == {a.id for a in crew} - {post["agent"]["id"]}
+        assert all(set(a) == {"id", "role", "name"} for a in post["crew"])
+        assert trip.EXAMPLE.needs not in json.dumps(post) and job_id not in json.dumps(post)

@@ -8,6 +8,7 @@ from pathlib import Path
 from urllib.parse import urlsplit
 
 ROOT = Path(__file__).resolve().parents[2]
+SESSION_IDLE_SECONDS = 1800
 
 
 class BadSetup(RuntimeError):

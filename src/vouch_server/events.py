@@ -7,6 +7,7 @@ import json
 import sqlite3
 from typing import Any
 
+from vouch_server import feed
 from vouch_server.db import dumps, insert, one, rows
 
 
@@ -28,6 +29,8 @@ def record(c: sqlite3.Connection, now: float, type_: str, actor: str, job_id: st
         prev_hash=prev,
         hash=_digest(prev, now, type_, actor, job_id, body),
     )
+    if type_ == "trust_changed":
+        feed.milestones(c, now, data)
 
 
 def chain_is_intact(c: sqlite3.Connection) -> bool:

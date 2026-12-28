@@ -7,7 +7,7 @@ from typing import Annotated, Any, Literal
 from fastapi import APIRouter, Depends, Request
 from pydantic import BaseModel, ConfigDict, Field
 
-from vouch_server import jobs, registry, seats
+from vouch_server import jobs, registry, routes_feed, seats
 from vouch_server.apps import gateway
 from vouch_server.context import Context, get_context
 from vouch_server.db import one, rows
@@ -19,6 +19,7 @@ from vouch_server.states import get, network_stopped
 from vouch_server.views import AGENTS, agent_view, history, job_view, own_job, summary
 
 router = APIRouter(prefix="/v1")
+router.include_router(routes_feed.router)
 CHANGES = [Depends(check_origin)]
 SignedIn = Annotated[User, Depends(current_user)]
 Admin = Annotated[User, Depends(require_admin)]
@@ -204,11 +205,11 @@ def add_to_calendar(request: Request, job_id: str, user: SignedIn) -> dict[str, 
 def list_agents(request: Request, user: SignedIn) -> dict[str, Any]:
     ctx = get_context(request)
     with ctx.db.tx() as c:
-        return {"agents": [agent_view(c, ctx, a, user.id) for a in rows(c, f"{AGENTS} ORDER BY a.name")]}
+        return {"agents": [agent_view(ctx, a, user.id) for a in rows(c, f"{AGENTS} ORDER BY a.name", user.id)]}
 
 
-def _agent(c: Any, agent_id: str) -> dict[str, Any]:
-    a = one(c, f"{AGENTS} WHERE a.id = ?", agent_id)
+def _agent(c: Any, agent_id: str, user: User) -> dict[str, Any]:
+    a = one(c, f"{AGENTS} WHERE a.id = ?", user.id, agent_id)
     if a is None:
         raise not_found("agent")
     return a
@@ -218,14 +219,14 @@ def _agent(c: Any, agent_id: str) -> dict[str, Any]:
 def one_agent(request: Request, agent_id: str, user: SignedIn) -> dict[str, Any]:
     ctx = get_context(request)
     with ctx.db.tx() as c:
-        return {**agent_view(c, ctx, _agent(c, agent_id), user.id), "history": history(c, agent_id)}
+        return {**agent_view(ctx, _agent(c, agent_id, user), user.id), "history": history(c, agent_id)}
 
 
 @router.post("/agents/{agent_id}/stop", dependencies=CHANGES)
 def stop_agent(request: Request, agent_id: str, user: SignedIn) -> dict[str, Any]:
     ctx = get_context(request)
     with ctx.db.tx() as c:
-        a = _agent(c, agent_id)
+        a = _agent(c, agent_id, user)
         if a["owner_user"] != user.id and user.role != "admin":
             raise VouchError(403, "NOT_ALLOWED", "Only its owner or an admin can stop this agent")
         mine = a["owner_user"] == user.id
@@ -233,20 +234,20 @@ def stop_agent(request: Request, agent_id: str, user: SignedIn) -> dict[str, Any
             # An admin's stop is a suspension, so the owner cannot simply undo it.
             by, status = ("its owner", "stopped") if mine else ("an admin", "suspended")
             seats.stop_agent(c, ctx, agent_id, status, f"Stopped by {by}", by)
-        return agent_view(c, ctx, _agent(c, agent_id), user.id)
+        return agent_view(ctx, _agent(c, agent_id, user), user.id)
 
 
 @router.post("/agents/{agent_id}/resume", dependencies=CHANGES)
 def resume_agent(request: Request, agent_id: str, user: SignedIn) -> dict[str, Any]:
     ctx = get_context(request)
     with ctx.db.tx() as c:
-        a = _agent(c, agent_id)
+        a = _agent(c, agent_id, user)
         # A suspension is a safety decision, so an owner cannot undo it alone.
         if user.role != "admin" and (a["owner_user"] != user.id or a["status"] == "suspended"):
             raise VouchError(403, "NOT_ALLOWED", "Only an admin can let this agent work again")
         if a["status"] != "active":
             seats.resume_agent(c, ctx, agent_id, "an admin" if user.role == "admin" else "its owner")
-        return agent_view(c, ctx, _agent(c, agent_id), user.id)
+        return agent_view(ctx, _agent(c, agent_id, user), user.id)
 
 
 @router.post("/owners", status_code=201, dependencies=CHANGES)
@@ -283,7 +284,7 @@ def new_hosted_agent(request: Request, body: NewHostedAgent, user: SignedIn) -> 
     )  # fmt: skip
     with ctx.db.tx() as c:
         agent_id = registry.deploy(c, ctx, _own_owner(c, user), profile)
-        return agent_view(c, ctx, _agent(c, agent_id), user.id)
+        return agent_view(ctx, _agent(c, agent_id, user), user.id)
 
 
 # ---------------------------------------------------------------- stop everything

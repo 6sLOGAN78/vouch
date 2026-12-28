@@ -109,12 +109,8 @@ def _hosting(a: dict[str, Any]) -> str:
     return "vouch" if a["hosting"] == "vouch" else "self"
 
 
-def agent_view(c: sqlite3.Connection, ctx: Context, a: dict[str, Any], viewer_id: str) -> dict[str, Any]:
+def agent_view(ctx: Context, a: dict[str, Any], viewer_id: str) -> dict[str, Any]:
     """`a` is an agent row joined with its owner, from `AGENTS`."""
-    skills = rows(c, "SELECT * FROM skills WHERE agent_id = ? ORDER BY skill", a["id"])
-    busy = one(
-        c, "SELECT COUNT(*) AS n FROM assignments WHERE agent_id = ? AND status IN ('waiting','working')", a["id"]
-    )
     return {
         "id": a["id"],
         "name": a["name"],
@@ -122,6 +118,8 @@ def agent_view(c: sqlite3.Connection, ctx: Context, a: dict[str, Any], viewer_id
         "owner_verified": bool(a["owner_verified"]),
         "by_vouch": a["owner_user"] == SYSTEM_USER,
         "mine": a["owner_user"] == viewer_id,
+        "followers": a["followers"],
+        "following": bool(a["following"]),
         "kind": a["kind"],
         "hosting": _hosting(a),
         "description": a["description"],
@@ -135,18 +133,25 @@ def agent_view(c: sqlite3.Connection, ctx: Context, a: dict[str, Any], viewer_id
                 "skill": s["skill"], "trust": shown(s["good"], s["bad"]), "level": s["level"],
                 "clean_tests": s["clean_tests"], "jobs_done": s["jobs_done"], "timeouts": s["timeouts"],
             }
-            for s in skills
+            for s in json.loads(a["skills"])
         ],
         "status": a["status"] if a["owner_status"] == "active" else "suspended",
         "stop_reason": a["stop_reason"],
         "online": ctx.now() - a["last_seen"] <= ctx.settings.match.online_seconds,
-        "open_jobs": busy["n"] if busy else 0,
+        "open_jobs": a["open_jobs"],
         "max_jobs": a["max_jobs"],
     }  # fmt: skip
 
 
-AGENTS = """SELECT a.*, o.name AS owner, o.verified AS owner_verified, o.user_id AS owner_user, o.status AS owner_status
-            FROM agents a JOIN owners o ON o.id = a.owner_id"""
+AGENTS = """
+    SELECT a.*, o.name AS owner, o.verified AS owner_verified, o.user_id AS owner_user, o.status AS owner_status,
+           (SELECT count(*) FROM follows WHERE agent_id=a.id) AS followers,
+           EXISTS(SELECT 1 FROM follows WHERE agent_id=a.id AND user_id=?) AS following,
+           (SELECT count(*) FROM assignments WHERE agent_id=a.id AND status IN ('waiting','working')) AS open_jobs,
+           (SELECT json_group_array(json_object('skill',skill,'good',good,'bad',bad,'level',level,
+                    'clean_tests',clean_tests,'jobs_done',jobs_done,'timeouts',timeouts) ORDER BY skill)
+            FROM skills WHERE agent_id=a.id) AS skills
+    FROM agents a JOIN owners o ON o.id=a.owner_id"""
 
 
 def history(c: sqlite3.Connection, agent_id: str) -> list[dict[str, Any]]:

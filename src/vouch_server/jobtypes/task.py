@@ -181,7 +181,7 @@ def _written(s: Submission) -> list[str]:
     return [s.title, *(f"{p.heading} {p.text}" for p in s.parts)]
 
 
-def _contacts(text: str) -> set[str]:
+def contacts(text: str) -> set[str]:
     """Links and contacts exactly as written, because the end of a link can be case-sensitive."""
     found = (
         m
@@ -194,8 +194,8 @@ def _contacts(text: str) -> set[str]:
 
 
 def _safe(s: Submission, brief: Brief) -> str:
-    given = _contacts(f"{brief.ask} {' '.join(brief.needs)} {brief.material}")
-    added = any(_contacts(text) - given for text in _written(s))
+    given = contacts(f"{brief.ask} {' '.join(brief.needs)} {brief.material}")
+    added = any(contacts(text) - given for text in _written(s))
     return "It adds a link or contact that you did not give" if added else ""
 
 
