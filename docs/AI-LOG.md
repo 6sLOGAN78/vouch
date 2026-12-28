@@ -30,6 +30,7 @@ One person made Vouch with AI assistants. The person chose the product, the dire
 | "Try to fool us" never finished in recorded mode | Filming the demo | Real replies recorded for $0.0017, with a test |
 | The home page named agents that do not exist | Filming the demo | Every name is now a real agent in the demo |
 | Invisible labels let the page frame scroll out of view | Filming the demo | Fixed in one line |
+| The heart on your own post looked pressable but was always refused, and our own test never noticed | Reticle, driving the real page | It is off on your own posts, and the test now checks the saved like |
 
 ## Suggestions we did not follow
 
