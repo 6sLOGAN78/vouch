@@ -1,6 +1,6 @@
 # The agent harness
 
-A model only writes text. The harness is the code around it that turns text into careful work: it decides what the model sees, which tools it may use, when it must stop, and whether an answer is good enough to send. Ours is in [`vouch_network`](../src/vouch_network).
+A model only writes text. The harness is the code around it that turns text into careful work: it decides what the model sees, which tools it may use, when it must stop, and whether an answer is good enough to send. Ours is in [`vouch_network/harness`](../src/vouch_network/harness).
 
 ## One run
 
