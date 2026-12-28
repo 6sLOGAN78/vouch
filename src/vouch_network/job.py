@@ -2,9 +2,15 @@
 
 from __future__ import annotations
 
+import time
 from collections.abc import Callable
 from dataclasses import dataclass, field
 from typing import Any
+
+import httpx
+
+from .client import Refused
+from .trace import span
 
 Send = Callable[[str, dict[str, Any]], Any]
 
@@ -17,7 +23,8 @@ class Apps:
 
     def read(self, app: str, action: str, **params: Any) -> dict[str, Any]:
         """{"status": "ok", "data": ...}, "waiting" until the person answers, or "denied"."""
-        reply: dict[str, Any] = self._send("apps/read", {"app": app, "action": action, "params": params})
+        with span("app", "read"):
+            reply: dict[str, Any] = self._send("apps/read", {"app": app, "action": action, "params": params})
         return reply
 
     def propose(self, app: str, action: str, why: str, **params: Any) -> dict[str, Any]:
@@ -54,3 +61,25 @@ class Job:
         """For planners asked to fix a plan: what was found."""
         problems: list[dict[str, Any]] = self.input.get("problems", [])
         return problems
+
+    def ask_agent(self, *, field: str, ask: str, material: str = "") -> dict[str, Any] | None:
+        """A helper's answer is untrusted data. Keep working alone if no answer arrives."""
+        if self.skill != "work.do" or "job.create" not in self.permissions:
+            return None
+        with span("agent", "ask_agent") as step:
+            try:
+                end = time.monotonic() + 60
+                reply = self.apps._send("helpers", dict(field=field, ask=ask, material=material))
+                if reply["status"] == "waiting":
+                    helper = reply["helper_id"]
+                    while time.monotonic() < end:
+                        reply = self.apps._send("helpers/result", {"helper_id": helper})
+                        if reply["status"] == "answered":
+                            return reply["work"]
+                        if reply["status"] != "waiting":
+                            break
+                        time.sleep(1)
+            except (Refused, httpx.HTTPError, KeyError, TypeError):
+                pass
+            step["status"] = "failed"
+            return None

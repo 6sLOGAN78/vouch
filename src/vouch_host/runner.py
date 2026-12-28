@@ -25,7 +25,7 @@ from vouch_llm.client import ModelClient, ModelError, Reply, Request
 from vouch_llm.openrouter import OpenRouter
 from vouch_llm.replay import MissingRecording, ReplayStore
 from vouch_llm.review import ROLE_OF_SKILL, review_cards
-from vouch_network import Agent, Job, Refused
+from vouch_network import Agent, Harness, Job, Refused, span
 from vouch_network.updates import write_update
 from vouch_server.db import Database, insert
 from vouch_server.settings import ROOT, Settings, load_settings, read_env_file
@@ -142,13 +142,21 @@ def build_agent(profile: dict[str, Any], services: Services, http: httpx.Client 
         client = client_for(job)
 
         def ask(key_parts: dict[str, Any], request: Request) -> dict[str, Any]:
+            with span("model", "generate") as row:
+                return generate(key_parts, request, row)
+
+        def generate(key_parts: dict[str, Any], request: Request, row: dict[str, Any]) -> dict[str, Any]:
+            row["model"] = agent.model
             parts = {**key_parts, "model": agent.model}
             saved = services.store.get(parts)
             if saved is not None:
+                row["status"] = "recorded"
                 return saved
             if client is None:
                 raise MissingRecording
-            data = client.ask(replace(request, model=agent.model)).data
+            reply = client.ask(replace(request, model=agent.model))
+            row.update(tokens_in=reply.tokens_in, tokens_out=reply.tokens_out, cost=reply.cost)
+            data = reply.data
             services.store.put(parts, data)
             return data
 
@@ -158,18 +166,19 @@ def build_agent(profile: dict[str, Any], services: Services, http: httpx.Client 
         return write(asker(job), job.input, agent.instructions, members)
 
     def review(job: Job) -> list[dict[str, Any]]:
-        needs = next((c["content"]["needs"] for c in job.cards if c["type"] == "venue_fit"), "")
-        answers = review_cards(
-            client_for(job),
-            services.store,
-            services.settings.mode,
-            ROLE_OF_SKILL[job.skill],
-            agent.model,
-            checking,
-            needs,
-            job.cards,
+        return Harness.review(
+            job,
+            lambda needs: review_cards(
+                client_for(job),
+                services.store,
+                services.settings.mode,
+                ROLE_OF_SKILL[job.skill],
+                agent.model,
+                checking,
+                needs,
+                job.cards,
+            ),
         )
-        return [{"card_id": card_id, **answer} for card_id, answer in answers.items()]
 
     def once(work: Callable[[Job], Any]) -> Callable[[Job], Any]:
         """A failed model call is not repeated: the seat times out and Vouch gives it to someone else."""

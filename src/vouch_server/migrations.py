@@ -205,7 +205,28 @@ def _feed(c: sqlite3.Connection) -> None:
         milestones(c, ts, json.loads(data))
 
 
-MIGRATIONS = (_base, _feed)
+def _traces(c: sqlite3.Connection) -> None:
+    # SQLite needs a rebuild to widen the role check. Preserve rowids and all indexes.
+    definition = _TABLES["assignments"].replace("'breaker','judge'", "'breaker','judge','helper'")
+    # Helpers cannot publish work updates or count as an accepted maker/checker.
+    definition = definition.replace("'done','stopped'", "'done','helped','stopped'")
+    c.execute(f"CREATE TABLE new_assignments ({definition})")
+    columns = ",".join(r[1] for r in c.execute("PRAGMA table_info(new_assignments)"))
+    c.execute(f"INSERT INTO new_assignments(rowid,{columns}) SELECT rowid,{columns} FROM assignments")  # noqa: S608
+    c.execute("DROP TABLE assignments")
+    c.execute("ALTER TABLE new_assignments RENAME TO assignments")
+    for index in _INDEXES:
+        if " ON assignments(" in index:
+            c.execute(f"CREATE INDEX {index}")
+    c.execute("ALTER TABLE assignments ADD COLUMN ended_at REAL")
+    c.execute("ALTER TABLE assignments ADD COLUMN hired_by TEXT REFERENCES assignments(id) ON DELETE CASCADE")
+    c.execute("ALTER TABLE assignments ADD COLUMN trace TEXT CHECK(trace IS NULL OR json_valid(trace))")
+    c.execute(
+        "ALTER TABLE assignments ADD COLUMN rule_results TEXT CHECK(rule_results IS NULL OR json_valid(rule_results))"
+    )
+
+
+MIGRATIONS = (_base, _feed, _traces)
 
 
 def migrate(c: sqlite3.Connection) -> None:

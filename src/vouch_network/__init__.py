@@ -7,4 +7,23 @@ from vouch_network.agent import Agent, Swarm
 from vouch_network.client import Refused
 from vouch_network.job import Apps, Job
 
-__all__ = ["Agent", "Apps", "Job", "Refused", "Swarm"]
+from .evaluation import evaluate
+from .harness import Harness, HarnessStopped, add_up, openai_compatible, scripted, tool
+from .trace import span, trace
+
+__all__ = [
+    "evaluate",
+    "trace",
+    "span",
+    "Harness",
+    "HarnessStopped",
+    "tool",
+    "scripted",
+    "openai_compatible",
+    "add_up",
+    "Agent",
+    "Apps",
+    "Job",
+    "Refused",
+    "Swarm",
+]

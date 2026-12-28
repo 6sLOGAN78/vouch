@@ -8,17 +8,16 @@ import secrets
 import sqlite3
 from typing import Any
 
-from vouch_server import events, matcher, permissions, trust
+from vouch_server import events, permissions, trust
 from vouch_server.apps import gateway
 from vouch_server.context import Context, new_id
 from vouch_server.db import dumps, insert, one, prune, rows
-from vouch_server.jobtypes import kinds, task
+from vouch_server.jobtypes import kinds
+from vouch_server.lead import end, replace
 from vouch_server.platform import logs
-from vouch_server.platform.notifications import notify
 from vouch_server.states import UNFINISHED, get, move, network_stopped, say
 
 SYSTEM_USER = "u_vouch"
-ROLE_NAME = {"maker": "Maker", "breaker": "Breaker", "judge": "Judge"}
 
 
 def brief_of(job: dict[str, Any]) -> Any:
@@ -26,57 +25,6 @@ def brief_of(job: dict[str, Any]) -> Any:
 
 
 # ---------------------------------------------------------------- choosing
-
-
-def fill(c: sqlite3.Connection, ctx: Context, job: dict[str, Any], role: str, prefer: str | None = None) -> bool:
-    """Give a seat to the best agent. Returns False, and ends the job, when nobody qualifies."""
-    now, s = ctx.now(), ctx.settings
-    seats = rows(
-        c,
-        """SELECT x.role, x.agent_id, x.status, a.owner_id FROM assignments x
-                       JOIN agents a ON a.id = x.agent_id WHERE x.job_id = ?""",
-        job["id"],
-    )
-    gone = {x["agent_id"] for x in seats if x["status"] in ("replaced", "timed_out", "stopped")}
-    taken = {x["owner_id"] for x in seats if x["role"] != role and x["agent_id"] not in gone}
-    ranked = matcher.candidates(
-        c,
-        now,
-        s,
-        skill=kinds.of(job).SKILLS[role],
-        requester_id=job["requester_id"],
-        taken_owners=taken,
-        used_agents=gone,
-        field=task.field_of(job["input"]["brief"]["ask"]) if job["type"] == "task" and role == "maker" else "",
-    )
-    keep = next((r for r in ranked if r["agent_id"] == prefer and r["excluded"] is None), None)
-    if keep:
-        for r in ranked:
-            r["chosen"] = r is keep
-        why = "Kept from the last version, so the same agent sees its work through."
-    elif ranked and ranked[0]["chosen"]:
-        keep, why = ranked[0], matcher.reason(ranked)
-    if keep is None:
-        end(c, ctx, job, "FAILED", f"No trusted {ROLE_NAME[role]} is free right now. Nothing was charged or booked.")
-        return False
-    agent = one(c, "SELECT * FROM agents WHERE id = ?", keep["agent_id"])
-    assert agent is not None  # noqa: S101 - it came from the same transaction
-    granted = permissions.grant(set(json.loads(agent["permissions"])), keep["level"], role, False)
-    if not kinds.of(job).USES_APPS:
-        granted -= permissions.APPS
-    seat_id = _insert_seat(c, ctx, job, agent, role, granted, why, ranked)
-    say(
-        c,
-        now,
-        job,
-        "agent_chosen",
-        "Vouch",
-        f"{keep['name']} joined as {ROLE_NAME[role]}. {why}",
-        assignment_id=seat_id,
-        agent_id=keep["agent_id"],
-        role=role,
-    )
-    return True
 
 
 def _insert_seat(
@@ -297,13 +245,20 @@ def sweep(c: sqlite3.Connection, ctx: Context) -> None:
                 (now + ctx.settings.job.assignment_seconds, x["id"]),
             )
             continue
-        c.execute("UPDATE assignments SET status = 'timed_out' WHERE id = ?", (x["id"],))
+        if not c.execute(
+            """UPDATE assignments SET status='timed_out',ended_at=? WHERE id=?
+                      AND status IN ('working','waiting')""",
+            (now, x["id"]),
+        ).rowcount:
+            continue  # the maker may already have stopped this helper
         c.execute(
             "UPDATE skills SET timeouts = timeouts + 1 WHERE agent_id = ? AND skill = ?", (x["agent_id"], x["skill"])
         )
         logs.log("agent_timed_out", level="warning", job_id=x["job_id"], agent_id=x["agent_id"])
         job = get(c, x["job_id"])
-        if job["is_test"]:
+        if x["role"] == "helper":
+            say(c, now, job, "helper_timeout", "Vouch", "A helper timed out. The Maker can continue alone.", "warning")
+        elif job["is_test"]:
             move(c, now, job, "FAILED", "The agent did not answer in time")
         else:
             say(
@@ -326,53 +281,27 @@ def release_untrusted(c: sqlite3.Connection, ctx: Context) -> None:
            JOIN jobs j ON j.id = x.job_id JOIN skills s ON s.agent_id = x.agent_id AND s.skill = x.skill
            WHERE x.status IN ('waiting','working') AND j.is_test = 0 AND s.level < 1""",
     ):
-        c.execute("UPDATE assignments SET status = 'replaced' WHERE id = ?", (x["id"],))
+        if not c.execute(
+            """UPDATE assignments SET status='replaced',ended_at=? WHERE id=?
+                      AND status IN ('working','waiting')""",
+            (ctx.now(), x["id"]),
+        ).rowcount:
+            continue
         job = get(c, x["job_id"])
-        if job["state"] in UNFINISHED:
+        if x["role"] == "helper":
+            say(
+                c,
+                ctx.now(),
+                job,
+                "helper_lost",
+                "Vouch",
+                "A helper lost trust. The Maker can continue alone.",
+                "warning",
+            )
+        elif job["state"] in UNFINISHED:
             text = f"{x['name']} has to pass test jobs again, so its seat goes to someone else."
             say(c, ctx.now(), job, "agent_replaced", "Vouch", text, "warning")
             replace(c, ctx, job, x["role"])
-
-
-def replace(c: sqlite3.Connection, ctx: Context, job: dict[str, Any], role: str) -> None:
-    """Find a new agent for a seat, at most twice per job."""
-    if job["replacements"] >= ctx.settings.job.max_replacements:
-        end(
-            c,
-            ctx,
-            job,
-            "FAILED",
-            "Too many agents had to be replaced, so the job was stopped before anything reached you.",
-        )
-        return
-    c.execute("UPDATE jobs SET replacements = replacements + 1 WHERE id = ?", (job["id"],))
-    job["replacements"] += 1
-    if job["state"] != "MATCHING":
-        move(c, ctx.now(), job, "MATCHING")
-    if fill(c, ctx, job, role):
-        move(c, ctx.now(), job, "WORKING")
-
-
-def end(c: sqlite3.Connection, ctx: Context, job: dict[str, Any], state: str, note: str) -> None:
-    """Finish a job early. Open work is cancelled and every app permission for it ends."""
-    now = ctx.now()
-    move(c, now, job, state, note)
-    c.execute(
-        "UPDATE assignments SET status = 'stopped' WHERE job_id = ? AND status IN ('waiting','working')", (job["id"],)
-    )
-    gateway.revoke_job(c, job["id"])
-    say(c, now, job, state.lower(), "Vouch", note, "bad" if state == "FAILED" else "warning")
-    if state == "FAILED" and not job["is_test"]:
-        notify(
-            c,
-            now,
-            job["requester_id"],
-            "job_failed",
-            kinds.of(job).FAILED,
-            f"/job/?id={job['id']}",
-            f"failed:{job['id']}",
-            needs_you=False,
-        )
 
 
 # ---------------------------------------------------------------- Stop
@@ -394,11 +323,13 @@ def stop_agent(c: sqlite3.Connection, ctx: Context, agent_id: str, status: str, 
                         WHERE x.agent_id = ? AND x.status IN ('waiting','working')""",
         agent_id,
     ):
-        c.execute("UPDATE assignments SET status = 'stopped' WHERE id = ?", (x["id"],))
+        c.execute("UPDATE assignments SET status = 'stopped', ended_at = ? WHERE id = ?", (ctx.now(), x["id"]))
         job = get(c, x["job_id"])
         if job["state"] not in UNFINISHED:
             continue
-        if job["is_test"]:
+        if x["role"] == "helper":
+            say(c, now, job, "helper_stopped", "Vouch", "A helper stopped. The Maker can continue alone.", "warning")
+        elif job["is_test"]:
             move(c, now, job, "STOPPED", "The agent was stopped")
         else:
             say(

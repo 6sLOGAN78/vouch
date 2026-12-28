@@ -11,6 +11,7 @@ from typing import Any
 
 from vouch_llm.client import ModelError, Request
 from vouch_llm.schema import matches
+from vouch_network import Harness, span
 
 PROMPT_VERSION = "maker-v1"
 Ask = Callable[[dict[str, Any], Request], dict[str, Any]]
@@ -54,12 +55,11 @@ def make_plan(
 ) -> dict[str, Any]:
     """Return a full plan. It is repaired at most once, then sent as it is: the network judges it."""
     team = members or [{"name": "", "instructions": instructions}]
-    draft: dict[str, Any] | None = None
-    for member in team:
-        draft = _draft(ask, work, member, busy, draft, [])
-    assert draft is not None  # noqa: S101 - a team always has someone
-    if faults := _faults(draft, work, busy):
-        draft = _draft(ask, work, team[-1], busy, draft, faults)
+    draft = Harness.drafts(
+        team,
+        lambda member, previous, faults: _draft(ask, work, member, busy, previous, faults),
+        lambda answer: _faults(answer, work, busy),
+    )
     return _full_plan(draft, work)
 
 
@@ -105,8 +105,9 @@ def _draft(
         "content": content,
     }
     answer = ask(key_parts, request)
-    if not matches(answer, SCHEMA):
-        raise ModelError("invalid_reply")
+    with span("check", "form"):
+        if not matches(answer, SCHEMA):
+            raise ModelError("invalid_reply")
     return answer
 
 

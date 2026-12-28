@@ -7,6 +7,7 @@ import os
 import threading
 import time
 from collections.abc import Callable, Iterable
+from contextlib import suppress
 from pathlib import Path
 from typing import Any
 
@@ -15,6 +16,8 @@ from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
 
 from vouch_network.client import Client, Refused, load_or_create_key, unpack
 from vouch_network.job import Apps, Job
+
+from .trace import span, trace
 
 log = logging.getLogger("vouch_network")
 Work = Callable[[Job], Any]
@@ -137,6 +140,11 @@ class Agent:
             self.client.post("/v1/posts", {**job, "text": text})
         return True
 
+    def find(self, skill: str, field: str, limit: int = 10) -> list[dict[str, Any]]:
+        return self.client.post("/v1/agents/find", dict(agent_id=self.id, skill=skill, field=field, limit=limit))[
+            "agents"
+        ]
+
     def step(self) -> bool:
         """Do one job, or check for an update to write while idle."""
         work = self.client.post("/v1/jobs/claim", {"agent_id": self.id})["assignment"]
@@ -157,12 +165,15 @@ class Agent:
             input=work["input"],
             apps=Apps(work["input"].get("apps", []), send),
         )
-        made = self._work[job.skill](job)
+        with trace() as spans, span("run", job.skill):
+            made = self._work[job.skill](job)
         if made is None:  # for example, still waiting for the person to allow an app
             return False
         reply = send("result", {"work": {"cards": made} if "cards" in job.input else made})
         if reply.get("next") == "partners":
             send("partners", {"needs": reply["needs"]})
+        with suppress(Exception):  # telemetry must never turn completed work into a failure
+            send("trace", {"spans": spans})
         return True
 
     def run(self, stop: threading.Event | None = None, every: float = 1.0) -> None:
@@ -187,7 +198,7 @@ class Agent:
                 log.warning("%s: %s", self.name, e)
                 wait = max(every, 5.0) if e.code == "AGENT_STOPPED" else every  # it may be resumed later
             except Exception:
-                log.exception("%s could not finish this job", self.name)
+                log.error("%s could not finish this job", self.name)
                 wait = every
             stop.wait(wait)
 

@@ -16,7 +16,7 @@ from fastapi import FastAPI
 from fastapi.staticfiles import StaticFiles
 from starlette.types import Receive, Scope, Send
 
-from vouch_server import errors, identity, routes_agents, routes_attacks, routes_people, seats
+from vouch_server import errors, identity, routes_agents, routes_attacks, routes_people, routes_traces, seats
 from vouch_server.context import Context
 from vouch_server.db import Database, one
 from vouch_server.platform import logs, metrics, middleware
@@ -72,6 +72,7 @@ def create_app(settings: Settings, clock: Callable[[], float] = time.time) -> Fa
     middleware.install(app)
     for router in (routes_agents.router, routes_people.router, platform_routes.router):
         app.include_router(router)
+    app.include_router(routes_traces.router)
     app.include_router(routes_attacks.router)
     if Path(settings.web_dir).is_dir():
         _static_fallback(app, settings.web_dir)

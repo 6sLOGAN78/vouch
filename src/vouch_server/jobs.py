@@ -15,9 +15,10 @@ from vouch_server.context import Context, new_id
 from vouch_server.db import dumps, insert, one, rows
 from vouch_server.errors import VouchError
 from vouch_server.jobtypes import kinds, trip
+from vouch_server.lead import ROLE_NAME, cancel_helpers, fill, helper_result, replace
 from vouch_server.platform import logs, metrics
 from vouch_server.platform.notifications import notify
-from vouch_server.seats import ROLE_NAME, brief_of, fill, replace, stop_agent
+from vouch_server.seats import brief_of, stop_agent
 from vouch_server.states import get, move, refuse_if_stopped, say
 
 Claim = Literal[
@@ -122,6 +123,8 @@ def receive(
             409, "LATE_RESULT_IGNORED", "This work arrived after the job moved on", "Nothing was changed."
         )
     try:
+        if seat["role"] == "helper":
+            return helper_result(c, ctx, job, seat, message["work"])
         if seat["role"] == "maker":
             return _receive_work(c, ctx, agent, job, seat, kinds.of(job).Submission(**message["work"]))
         cards = message["work"]["cards"]
@@ -175,16 +178,21 @@ def _receive_work(
     s: Any,
 ) -> dict[str, Any]:
     now, kind, brief, plan = ctx.now(), kinds.of(job), brief_of(job), s.model_dump()
+    cancel_helpers(c, now, job["id"])
     checks = kind.check(s, brief, job["input"])
     broken = [r for r in checks if not r["ok"]]
-    c.execute("UPDATE assignments SET submission = ? WHERE id = ?", (dumps(plan), seat["id"]))
+    results = {r["id"]: r["ok"] for r in checks}
+    c.execute(
+        "UPDATE assignments SET submission = ?, rule_results = ? WHERE id = ?",
+        (dumps(plan), dumps(results), seat["id"]),
+    )
     c.execute("UPDATE jobs SET rules = ? WHERE id = ?", (dumps(checks), job["id"]))
     job["rules"] = checks
     move(c, now, job, "CHECKING")
     if job["is_test"]:
         faults = len(broken) + kind.test_faults(plan, brief)
         _score(c, ctx, job, seat, trust.Result(len(checks) - len(broken), faults))
-        c.execute("UPDATE assignments SET status = 'done' WHERE id = ?", (seat["id"],))
+        c.execute("UPDATE assignments SET status = 'done', ended_at = ? WHERE id = ?", (ctx.now(), seat["id"]))
         move(c, now, job, "DONE")
         return {"status": "accepted", "next": None}
     if broken:
@@ -238,11 +246,11 @@ def _refuse_plan(
     )
     still_trusted = trust.of(c, agent["id"], seat["skill"])["level"] == 1
     if tries and tries["n"] <= ctx.settings.job.maker_fix_attempts and still_trusted:
-        c.execute("UPDATE assignments SET status = 'done' WHERE id = ?", (seat["id"],))
+        c.execute("UPDATE assignments SET status = 'done', ended_at = ? WHERE id = ?", (ctx.now(), seat["id"]))
         if fill(c, ctx, job, "maker", prefer=agent["id"]):
             move(c, now, job, "WORKING")
         return {"status": "refused", "next": "retry", "reasons": [r["detail"] for r in broken]}
-    c.execute("UPDATE assignments SET status = 'replaced' WHERE id = ?", (seat["id"],))
+    c.execute("UPDATE assignments SET status = 'replaced', ended_at = ? WHERE id = ?", (ctx.now(), seat["id"]))
     replace(c, ctx, job, "maker")
     return {"status": "refused", "next": None, "reasons": [r["detail"] for r in broken]}
 
@@ -265,7 +273,7 @@ def find_partners(
     if sorted(message.get("needs", [])) != _partner_skills(job):
         return VouchError(422, "BAD_REQUEST", "Every job needs one Breaker and one Judge")
     now = ctx.now()
-    c.execute("UPDATE assignments SET status = 'done' WHERE id = ?", (seat["id"],))
+    c.execute("UPDATE assignments SET status = 'done', ended_at = ? WHERE id = ?", (ctx.now(), seat["id"]))
     say(
         c,
         now,
@@ -329,7 +337,7 @@ def _receive_review(
     score = _score(c, ctx, job, seat, result)
     metrics.count("false_alarms", len(controls) - sum(controls))
     if job["is_test"]:
-        c.execute("UPDATE assignments SET status = 'done' WHERE id = ?", (seat["id"],))
+        c.execute("UPDATE assignments SET status = 'done', ended_at = ? WHERE id = ?", (ctx.now(), seat["id"]))
         move(c, now, job, "CHECKING")
         move(c, now, job, "DONE")
         return {"status": "accepted", "next": None}
@@ -338,7 +346,7 @@ def _receive_review(
         f"Trust {score['before']} to {score['after']}."
     )
     if result.outcome == "discarded":
-        c.execute("UPDATE assignments SET status = 'replaced' WHERE id = ?", (seat["id"],))
+        c.execute("UPDATE assignments SET status = 'replaced', ended_at = ? WHERE id = ?", (ctx.now(), seat["id"]))
         say(
             c,
             now,
@@ -355,7 +363,7 @@ def _receive_review(
         )
         replace(c, ctx, job, seat["role"])
         return {"status": "accepted", "next": None}
-    c.execute("UPDATE assignments SET status = 'done' WHERE id = ?", (seat["id"],))
+    c.execute("UPDATE assignments SET status = 'done', ended_at = ? WHERE id = ?", (ctx.now(), seat["id"]))
     say(
         c,
         now,
