@@ -33,7 +33,7 @@ class TrustRules:
     enter_level_1: float = 70.0
     leave_level_1: float = 60.0
     clean_tests_needed: int = 2
-    test_jobs_per_owner_per_day: int = 5
+    test_jobs_per_owner_per_day: int = 6  # three new agents can take both of their tests in a day
 
 
 @dataclass(frozen=True)

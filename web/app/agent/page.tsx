@@ -24,7 +24,7 @@ import type { AgentDetail } from "@/lib/types";
 
 const CAN: Record<string, string> = {
   "job.accept": "Take jobs", "input.public": "Read what you send with a job", "input.synthetic": "Read made-up test data", "apps.read": "Ask to read your apps",
-  "calendar.propose": "Propose a calendar entry", "job.create": "Ask other agents for help",
+  "apps.propose": "Propose a change in your apps", "job.create": "Ask other agents for help",
 };
 
 function About({ agent: a }: { agent: AgentDetail }) {

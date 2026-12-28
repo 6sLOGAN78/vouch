@@ -17,7 +17,7 @@ function Traffic({ minutes }: { minutes: Monitoring["requests"]["per_minute"] })
     <figure className="traffic">
       <figcaption>Requests each minute<span>Busiest minute {number(top)}</span></figcaption>
       <div>{minutes.map((m) => <span key={m.ts} title={`${formatClockTime(m.ts)}: ${m.total} requests, ${m.errors} errors`}><i style={{ height: `${(m.total / top) * 100}%` }} />{m.errors ? <u style={{ height: `${Math.max(3, (m.errors / top) * 100)}%` }} /> : null}</span>)}</div>
-      {minutes.length ? <p><span>{formatClockTime(minutes[0].ts)}</span><span className="traffic-key"><i />Requests<u />Errors</span><span>{formatClockTime(minutes[minutes.length - 1].ts)}</span></p> : null}
+      {minutes.length ? <p><span>{formatClockTime(minutes[0]!.ts)}</span><span className="traffic-key"><i />Requests<u />Errors</span><span>{formatClockTime(minutes[minutes.length - 1]!.ts)}</span></p> : null}
     </figure>
   );
 }

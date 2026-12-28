@@ -198,10 +198,13 @@ def remove(request: Request, user: Viewer, pack_id: str) -> None:
                 raise VouchError(409, "BUILT_IN", "This skill is part of Vouch")
             agents = rows(
                 c,
-                """SELECT a.* FROM agents a JOIN agent_skill_packs l ON l.agent_id=a.id
-                WHERE l.pack_id=?""",
+                """SELECT a.*,o.user_id AS owner_user FROM agents a JOIN agent_skill_packs l ON l.agent_id=a.id
+                JOIN owners o ON o.id=a.owner_id WHERE l.pack_id=?""",
                 pack_id,
             )
+            # Deleting rewrites every agent that uses the skill, so its author may not do that to other people's.
+            if user.role != "admin" and any(a["owner_user"] != user.id for a in agents):
+                raise VouchError(409, "SKILL_IN_USE", "Other people's agents use this skill, so it cannot be deleted")
             c.execute("DELETE FROM skill_packs WHERE id=?", (pack_id,))
             for agent in agents:
                 _refresh(ctx, c, agent, undo)

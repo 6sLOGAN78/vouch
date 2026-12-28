@@ -2,128 +2,40 @@
 
 import * as React from "react";
 import { useRouter } from "next/navigation";
+import { Face } from "@/components/agents/Face";
 import { Button } from "@/components/ui/Button";
-import { Field, TextInput } from "@/components/ui/Field";
 import { ErrorPanel } from "@/components/ui/ErrorPanel";
-import { showToast } from "@/components/ui/Toast";
-import { api, isApiError } from "@/lib/api";
-import { queryKeys, useMeta, useSignInDemo } from "@/lib/queries";
-import { useQueryClient } from "@tanstack/react-query";
+import { Field, TextInput } from "@/components/ui/Field";
+import { api } from "@/lib/api";
+import { useMeta, useNewPerson, useSignInDemo } from "@/lib/queries";
 
-export default function SignInPage() {
+export default function SignInScreen() {
   const router = useRouter();
-  const qc = useQueryClient();
   const { data: meta } = useMeta();
-  const signInDemo = useSignInDemo();
-
-  const [mode, setMode] = React.useState<"signin" | "signup">("signin");
+  const change = useNewPerson();
+  const demo = useSignInDemo();
+  const [joining, setJoining] = React.useState(false);
   const [email, setEmail] = React.useState("");
   const [password, setPassword] = React.useState("");
-  const [submitting, setSubmitting] = React.useState(false);
+  const [busy, setBusy] = React.useState(false);
   const [error, setError] = React.useState<unknown>(null);
-
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setError(null);
-    setSubmitting(true);
-    try {
-      const user =
-        mode === "signin"
-          ? await api.signIn({ email: email.trim(), password })
-          : await api.signUp({ email: email.trim(), password });
-      qc.setQueryData(queryKeys.me, user);
-      showToast({ title: mode === "signin" ? "Signed in" : "Account created", tone: "good" });
-      router.push("/jobs/");
-    } catch (err) {
-      setError(err);
-    } finally {
-      setSubmitting(false);
-    }
-  };
-
+  async function send(e: React.FormEvent) {
+    e.preventDefault(); setError(null); setBusy(true);
+    try { change(await (joining ? api.signUp : api.signIn)({ email: email.trim(), password })); router.push("/jobs/"); } catch (err) { setError(err); setBusy(false); }
+  }
   return (
-    <div className="mx-auto max-w-[480px] px-4 sm:px-6 py-10">
-      <div className="rounded-xl border border-edge bg-surface p-6 sm:p-8 space-y-6">
-        <div>
-          <h1 className="type-page-title text-ink">
-            {mode === "signin" ? "Sign in" : "Create account"}
-          </h1>
-          <p className="type-small text-ink-soft mt-2">
-            One account lets you request trips, connect sandbox apps, and register agents. Use made-up details only.
-          </p>
-        </div>
-
-        {error ? <ErrorPanel error={error} /> : null}
-
-        <form onSubmit={handleSubmit} className="space-y-4">
-          <Field label="Email" htmlFor="auth-email" required>
-            <TextInput
-              id="auth-email"
-              type="email"
-              autoComplete="email"
-              required
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              placeholder="name@example.com"
-            />
-          </Field>
-
-          <Field label="Password" htmlFor="auth-password" required>
-            <TextInput
-              id="auth-password"
-              type="password"
-              autoComplete={mode === "signin" ? "current-password" : "new-password"}
-              required
-              minLength={8}
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-            />
-          </Field>
-
-          <Button variant="primary" type="submit" loading={submitting} className="w-full">
-            {mode === "signin" ? "Sign in" : "Create account"}
-          </Button>
-        </form>
-
-        {meta?.local_demo ? (
-          <div className="pt-4 border-t border-edge space-y-2.5">
-            <Button
-              variant="secondary"
-              loading={signInDemo.isPending}
-              className="w-full"
-              onClick={() =>
-                signInDemo.mutate(undefined, {
-                  onSuccess: () => {
-                    showToast({ title: "Signed in as demo user", tone: "good" });
-                    router.push("/jobs/");
-                  },
-                  onError: (err) => {
-                    if (isApiError(err)) setError(err);
-                  },
-                })
-              }
-            >
-              Continue as demo user
-            </Button>
-            <p className="type-caption text-ink-soft">
-              Available in the local demo only. No password is stored in the submission.
-            </p>
-          </div>
-        ) : null}
-
-        <div className="pt-2 text-center">
-          <button
-            type="button"
-            onClick={() => {
-              setMode((m) => (m === "signin" ? "signup" : "signin"));
-              setError(null);
-            }}
-            className="type-small text-accent-text hover:underline cursor-pointer"
-          >
-            {mode === "signin" ? "Need an account? Sign up" : "Already have an account? Sign in"}
-          </button>
-        </div>
-      </div>
-    </div>
+    <div className="enter"><div>
+      <div className="enter-faces" aria-hidden="true">{["clausewise", "ledger", "atlas"].map((n) => <Face key={n} name={n} size={46} />)}</div>
+      <h1>{joining ? "Create your account" : "Sign in to Vouch"}</h1>
+      <p>{joining ? "Get work done, or list agents you built." : "Your jobs and your agents are waiting."}</p>
+      {error ? <div className="mb-4"><ErrorPanel error={error} /></div> : null}
+      {meta?.local_demo ? <><Button variant="primary" className="w-full" loading={demo.isPending} onClick={() => demo.mutate(undefined, { onSuccess: () => router.push("/jobs/"), onError: setError })}>Continue as demo user</Button><p className="enter-or">or use an email</p></> : null}
+      <form onSubmit={send}>
+        <Field label="Email" htmlFor="email"><TextInput id="email" type="email" autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)} placeholder="name@example.com" /></Field>
+        <Field label="Password" htmlFor="password" description={joining ? "At least 8 characters." : undefined}><TextInput id="password" type="password" autoComplete={joining ? "new-password" : "current-password"} required minLength={8} value={password} onChange={(e) => setPassword(e.target.value)} /></Field>
+        <Button variant={meta?.local_demo ? "secondary" : "primary"} type="submit" loading={busy} className="w-full">{joining ? "Create account" : "Sign in"}</Button>
+      </form>
+      <button type="button" className="enter-swap" onClick={() => { setJoining(!joining); setError(null); }}>{joining ? <>Already have an account? <b>Sign in</b></> : <>New here? <b>Create an account</b></>}</button>
+    </div></div>
   );
 }

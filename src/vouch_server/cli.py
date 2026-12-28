@@ -229,7 +229,8 @@ def run_demo(data: Path, port: int, fresh: bool, live: bool) -> None:
             children.watch()
             time.sleep(0.5)
     finally:
-        signal.signal(signal.SIGINT, signal.SIG_IGN)  # a second Ctrl-C must not leave children behind
+        for number in (signal.SIGINT, signal.SIGTERM, signal.SIGHUP):
+            signal.signal(number, signal.SIG_IGN)  # a second signal must not leave children behind
         children.stop()
         if ctx:
             ctx.db.close()

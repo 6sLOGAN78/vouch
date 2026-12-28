@@ -98,7 +98,7 @@ def test_the_first_run_earns_every_trust_number(tmp_path: Path, monkeypatch: pyt
             assert [before for before, _ in chain] == [25, *(after for _, after in chain[:-1])]
             assert chain[-1][1] == now
         owners = rows(c, "SELECT o.name, o.user_id, u.verified FROM owners o JOIN users u ON u.id = o.user_id")
-        assert len({o["user_id"] for o in owners}) == len(owners) == 10 and all(o["verified"] for o in owners)
+        assert len({o["user_id"] for o in owners}) == len(owners) == 8 and all(o["verified"] for o in owners)
         assert {o["name"]: o["user_id"] for o in owners}["vouch"] == "u_vouch"
         jobs_before = one(c, "SELECT COUNT(*) AS n FROM jobs")
 

@@ -1,11 +1,11 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient, type InfiniteData } from "@tanstack/react-query";
 import { api, isApiError } from "@/lib/api";
 import { keepLooks } from "@/lib/looks";
 import { isJobUnfinished } from "@/lib/format";
-import type { AttackReport, Brief, Avatar, ConnectedApp, FeedPage, FeedPost, Job, NewHostedAgent, WorkBrief } from "@/lib/types";
+import type { AttackReport, Brief, Avatar, ConnectedApp, FeedPage, FeedPost, Job, NewHostedAgent, User, WorkBrief } from "@/lib/types";
 
 export const queryKeys = {
   meta: ["meta"] as const,
@@ -158,29 +158,24 @@ export function useMonitoring(enabled = true) {
 
 // Mutations
 
-export function useSignInDemo() {
+/** Another person is here now, or nobody. Everything read for the last one is forgotten. Only the public facts about the server stay. */
+export function useNewPerson() {
   const qc = useQueryClient();
-  return useMutation({
-    mutationFn: () => api.signInDemo(),
-    onSuccess: (user) => {
-      qc.setQueryData(queryKeys.me, user);
-      void qc.invalidateQueries({ queryKey: queryKeys.jobs });
-      void qc.invalidateQueries({ queryKey: queryKeys.notifications });
-    },
-  });
+  return useCallback((user: User | null) => {
+    qc.setQueryData(queryKeys.me, user);
+    const kept = new Set<unknown>([queryKeys.me[0], queryKeys.meta[0]]);
+    void qc.resetQueries({ predicate: (q) => !kept.has(q.queryKey[0]) });
+  }, [qc]);
+}
+
+export function useSignInDemo() {
+  const change = useNewPerson();
+  return useMutation({ mutationFn: () => api.signInDemo(), onSuccess: change });
 }
 
 export function useSignOut() {
-  const qc = useQueryClient();
-  return useMutation({
-    mutationFn: () => api.signOut(),
-    onSuccess: () => {
-      qc.setQueryData(queryKeys.me, null);
-      qc.removeQueries({ queryKey: queryKeys.jobs });
-      qc.removeQueries({ queryKey: queryKeys.notifications });
-      qc.removeQueries({ queryKey: ["approvals"] });
-    },
-  });
+  const change = useNewPerson();
+  return useMutation({ mutationFn: () => api.signOut(), onSuccess: () => change(null) });
 }
 
 export function useStopAll() {
@@ -480,4 +475,8 @@ export function usePackActions() {
   const remove = useMutation({ mutationFn: (id: string) => api.removePack(id), onSuccess: settle });
   const use = useMutation({ mutationFn: ({ agent, pack, on }: { agent: string; pack: string; on: boolean }) => api.usePack(agent, pack, on), onSuccess: settle });
   return { add, remove, use };
+}
+
+export function useAttack() {
+  return useMutation({ mutationFn: (id: AttackReport["id"]) => api.runAttack(id) });
 }

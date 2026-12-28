@@ -34,11 +34,16 @@ function useCollapsed(): [boolean, () => void] {
   return [collapsed, toggle];
 }
 
+const never = () => () => {};
+/** App pages depend on who is signed in, so they are drawn only in the browser. The built HTML holds the frame alone. */
+const useInBrowser = () => React.useSyncExternalStore(never, () => true, () => false);
+
 export function AppShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname() || "/";
   const [collapsed, toggle] = useCollapsed();
   const [menuOpen, setMenuOpen] = React.useState(false);
   const page = React.useRef<HTMLElement>(null);
+  const ready = useInBrowser();
   const { data: meta } = useMeta();
   const { data: user } = useMe();
   const resumeAll = useResumeAll();
@@ -72,7 +77,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             {isAdmin ? <Button variant="secondary" size="sm" loading={resumeAll.isPending} onClick={() => resumeAll.mutate()}>Resume</Button> : null}
           </div>
         ) : null}
-        <main ref={page} id="main-content" tabIndex={-1} className="shell-main">{children}</main>
+        <main ref={page} id="main-content" tabIndex={-1} className="shell-main">{ready ? children : null}</main>
       </div>
     </div>
   );

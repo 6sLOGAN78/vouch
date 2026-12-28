@@ -148,8 +148,9 @@ def check_public_name(
 ) -> str:
     name = unicodedata.normalize("NFKC", name).strip(" ")
     key = _display_key(name)
-    if not 2 <= len(name) <= 40 or not key or not all(ch.isalnum() or ch in " -'’" for ch in name):
-        raise VouchError(422, "BAD_NAME", "Use 2 to 40 letters, numbers, spaces, apostrophes or dashes")
+    # Other alphabets have letters that look the same as these, and nobody could tell two such names apart.
+    if not re.fullmatch(r"[A-Za-z0-9 '’-]{2,40}", name) or not key:
+        raise VouchError(422, "BAD_NAME", "Use 2 to 40 English letters, numbers, spaces, apostrophes or dashes")
     names = [r[0] for r in c.execute("SELECT name FROM users WHERE name IS NOT NULL AND id<>?", (user_id,))]
     for signed, title in c.execute("SELECT name,title FROM agents WHERE owner_id<>?", (title_owner,)):
         if title:

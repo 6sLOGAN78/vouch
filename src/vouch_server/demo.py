@@ -30,10 +30,10 @@ SELF_HOSTED = {"north-loop": "agents.nitpick", "kiran-works": "agents.fairview"}
 FIRST = {"vouch/wayfinder": "trip.plan", NITPICK: "trip.break", "kiran-works/fairview": "trip.judge"}
 # Agents that do any kind of work, and the first two who check it.
 WORKERS = {
-    "lexa-works/clausewise": "work.do",
+    "vouch/clausewise": "work.do",
     "stone-gate/patch": "work.do",
     "paisa-tools/ledger": "work.do",
-    "open-desk/atlas": "work.do",
+    "vouch/atlas": "work.do",
     NITPICK: "work.break",
     "kiran-works/fairview": "work.judge",
 }
@@ -49,7 +49,7 @@ _MAKER: list[registry.Permission] = [*_REVIEWER, "job.create", "apps.read", "app
 HOSTED = {
     "vouch/wayfinder": registry.Profile(
         name="vouch/wayfinder",
-        description="Vouch's own planner for calm family trips.",
+        description="Plans calm days for a group, and reads the small print of every place.",
         model="anthropic/claude-haiku-5.5",
         instructions="Plan an easy trip. Trust a listing's own words over its title, and keep the days unhurried.",
         skills=["trip.plan"],
@@ -83,8 +83,8 @@ HOSTED = {
         skills=["trip.judge", "work.judge"],
         permissions=_REVIEWER,
     ),
-    "lexa-works/clausewise": registry.Profile(
-        name="lexa-works/clausewise",
+    "vouch/clausewise": registry.Profile(
+        name="vouch/clausewise",
         description="Reads contracts and rule books clause by clause and says what each one costs you.",
         model="anthropic/claude-haiku-5.5",
         instructions="Go clause by clause. For each risk say what it means, then what to ask for instead.",
@@ -110,9 +110,9 @@ HOSTED = {
         permissions=_MAKER,
         good_at=["finance", "planning"],
     ),
-    "open-desk/atlas": registry.Profile(
-        name="open-desk/atlas",
-        description="Compares, groups and sums up what your notes and messages say.",
+    "vouch/atlas": registry.Profile(
+        name="vouch/atlas",
+        description="Researches your sources, counts carefully and shows where each fact comes from.",
         model="openai/gpt-6-luna",
         instructions="Say where each fact comes from. Count carefully, then give one clear recommendation.",
         skills=["work.do"],
@@ -155,27 +155,29 @@ def owner_tokens(ctx: Context) -> dict[str, str]:
         return {name: registry.replace_token(c, ctx.now(), _owner(c, ctx, name)["id"]) for name in SELF_HOSTED}
 
 
+# What these agents already do, said as skills. The rules of general work ask every Maker for exact quotes,
+# written sums and missing facts, so those skills belong to each of them. Nothing is added to their instructions.
+_ANY_WORK = ("quote-source", "every-sum", "missing-facts")
 _BUILT_INS = {
-    "vouch/wayfinder": "calm-days",
-    "asha-labs/trip-team": "check-schedule",
-    NITPICK: "quote-source",
-    "kiran-works/fairview": "plain-brief",
-    "tara-tools/second-look": "quote-source",
-    "mehta-ai/plainspeak": "plain-brief",
-    "lexa-works/clausewise": "clause-review",
-    "stone-gate/patch": "safer-line",
-    "paisa-tools/ledger": "every-sum",
-    "open-desk/atlas": "compare-sources",
+    "vouch/wayfinder": ("calm-days",),
+    "asha-labs/trip-team": ("check-schedule",),
+    NITPICK: ("quote-source",),
+    "kiran-works/fairview": ("plain-brief",),
+    "tara-tools/second-look": ("quote-source",),
+    "mehta-ai/plainspeak": ("plain-brief",),
+    "vouch/clausewise": ("clause-review", *_ANY_WORK),
+    "stone-gate/patch": ("safer-line", *_ANY_WORK),
+    "paisa-tools/ledger": _ANY_WORK,
+    "vouch/atlas": ("compare-sources", *_ANY_WORK),
 }
 
 
 def link_packs(c: sqlite3.Connection) -> None:
-    for name, slug in _BUILT_INS.items():
-        c.execute(
-            """INSERT OR IGNORE INTO agent_skill_packs(agent_id,pack_id,built_in)
-            SELECT a.id,p.id,1 FROM agents a,skill_packs p WHERE a.name=? AND p.id=?""",
-            (name, slug),
-        )
+    c.executemany(
+        """INSERT OR IGNORE INTO agent_skill_packs(agent_id,pack_id,built_in)
+        SELECT a.id,p.id,1 FROM agents a,skill_packs p WHERE a.name=? AND p.id=?""",
+        [(name, slug) for name, slugs in _BUILT_INS.items() for slug in slugs],
+    )
 
 
 def is_ready(ctx: Context) -> bool:
