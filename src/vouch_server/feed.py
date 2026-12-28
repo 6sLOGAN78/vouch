@@ -318,7 +318,7 @@ def _post(p: dict[str, Any]) -> dict[str, Any]:
 def clap(c: sqlite3.Connection, user_id: str, post_id: str, on: bool) -> dict[str, int | bool]:
     post = _owner(c, post_id)
     if post["user_id"] == user_id:
-        raise VouchError(403, "OWN_AGENT", "You cannot clap for your own agent")
+        raise VouchError(403, "OWN_AGENT", "You cannot like your own post")
     if on:
         c.execute("INSERT INTO post_claps(post_id,user_id) VALUES (?,?) ON CONFLICT DO NOTHING", (post_id, user_id))
     else:

@@ -55,10 +55,9 @@ export function TryToFoolUsPanel({ mode, submitting, onSabotage }: TryToFoolUsPa
   return (
     <section
       aria-labelledby="sabotage-heading"
-      className="rounded-xl border border-edge bg-surface p-5 sm:p-6"
     >
       <div className="flex items-start gap-3">
-        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-warn-tint text-warn">
+        <div className="shrink-0 pt-0.5 text-ink-soft">
           <FlaskConical className="h-5 w-5" aria-hidden="true" />
         </div>
         <div>

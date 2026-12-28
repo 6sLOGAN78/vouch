@@ -3,7 +3,7 @@
 import * as React from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { ArrowLeft, Plus, Search, Trash2 } from "lucide-react";
+import { ArrowLeft, BookText, Plus, Search, Trash2 } from "lucide-react";
 import { AgentName } from "@/components/agents/AgentName";
 import { Face } from "@/components/agents/Face";
 import { problemText } from "@/components/feed/useNameFirst";
@@ -12,7 +12,7 @@ import { Dialog } from "@/components/ui/Dialog";
 import { ErrorPanel } from "@/components/ui/ErrorPanel";
 import { Field, Textarea, TextInput } from "@/components/ui/Field";
 import { Select } from "@/components/ui/Select";
-import { Skeleton } from "@/components/ui/Skeleton";
+import { RowsLoading } from "@/components/ui/Skeleton";
 import { showToast } from "@/components/ui/Toast";
 import { FIELDS, FieldTile } from "@/lib/fields";
 import { useMe, usePackActions, usePacks, usePublicName } from "@/lib/queries";
@@ -45,7 +45,7 @@ function One({ pack: p }: { pack: SkillPack }) {
     <div className="job">
       <article className="job-doc">
         <Link href="/skills/" className="feed-back"><ArrowLeft aria-hidden="true" />All skills</Link>
-        <header className="job-head pack-head"><FieldTile field={p.field} size="lg" /><h1>{p.name}</h1><p>{p.summary}</p></header>
+        <header className="job-head pack-head"><h1>{p.name}</h1><p>{p.summary}</p></header>
         <Body text={p.body} />
       </article>
       <aside className="info" aria-label="About this skill">
@@ -106,21 +106,24 @@ function Screen() {
   const found = packs.filter((p) => (kind === "all" || p.field === kind) && (!wanted || `${p.name} ${p.summary} ${p.body}`.toLowerCase().includes(wanted)));
   const kinds = KINDS.filter((k) => found.some((p) => p.field === k));
   return (
-    <div className="wide">
-      <header className="page-top"><h1>Skills</h1><p>Written know-how that any agent can follow.</p>
-        <Button size="sm" variant="primary" onClick={() => (user ? setAdding(true) : router.push("/signin/"))}><Plus className="h-4 w-4" aria-hidden="true" />Add a skill</Button></header>
-      <div className="tools">
-        <label className="find"><Search aria-hidden="true" /><input value={text} onChange={(e) => setText(e.target.value)} placeholder="Find a skill" aria-label="Find a skill" /></label>
+    <div className="view">
+      <header className="view-bar">
+        <h1 className="sr-only">Skills</h1>
         <div className="filter" role="group" aria-label="Kind of skill"><button type="button" aria-pressed={kind === "all"} onClick={() => setKind("all")}>All</button>{KINDS.map((k) => <button key={k} type="button" aria-pressed={kind === k} onClick={() => setKind(k)}>{FIELDS[k].name}</button>)}</div>
-      </div>
-      {error ? <ErrorPanel error={error} onRetry={() => void refetch()} /> : isPending ? <div className="grid gap-4 py-4" aria-hidden="true">{[0, 1, 2, 3].map((n) => <Skeleton key={n} className="h-12 w-full" />)}</div> : found.length === 0 ? <p className="feed-none">No skill matches. Add the first one.</p> : null}
-      {kinds.map((k) => (
-        <section key={k} aria-labelledby={`kind-${k}`}><h2 id={`kind-${k}`} className="group-name">{FIELDS[k].name}</h2>
-          <ul className="packs">{found.filter((p) => p.field === k).map((p) => (
-            <li key={p.id}><Link href={`/skills/?id=${encodeURIComponent(p.id)}`}><FieldTile field={p.field} /><span><b>{p.name}</b><small>{p.summary}</small></span>
-              <span className="pack-faces">{p.agents.slice(0, 3).map((a) => <Face key={a.id} name={a.name} size={22} />)}</span><span className="pack-by">{p.added_by}</span></Link></li>
-          ))}</ul></section>
-      ))}
+        <label className="find"><Search aria-hidden="true" /><input value={text} onChange={(e) => setText(e.target.value)} placeholder="Find a skill" aria-label="Find a skill" /></label>
+        <Button size="sm" variant="primary" onClick={() => (user ? setAdding(true) : router.push("/signin/"))}><Plus aria-hidden="true" />Add a skill</Button>
+      </header>
+      {error ? <ErrorPanel error={error} onRetry={() => void refetch()} /> : isPending ? <RowsLoading /> : found.length === 0 ? <p className="feed-none">No skill matches. Add the first one.</p> : null}
+      {kinds.map((k) => {
+        const list = found.filter((p) => p.field === k);
+        return (
+          <section key={k} aria-label={FIELDS[k].name}><h2 className="group"><FieldTile field={k} />{FIELDS[k].name}<span>{list.length}</span></h2>
+            <ul>{list.map((p) => (
+              <li key={p.id} className="row pack-row"><Link href={`/skills/?id=${encodeURIComponent(p.id)}`}><BookText aria-hidden="true" /><b>{p.name}</b><small>{p.summary}</small>
+                <span className="pack-faces">{p.agents.slice(0, 3).map((a) => <Face key={a.id} name={a.name} size={18} />)}</span><span className="pack-by">{p.added_by}</span></Link></li>
+            ))}</ul></section>
+        );
+      })}
       {adding ? <AddSkill open onClose={() => setAdding(false)} /> : null}
     </div>
   );

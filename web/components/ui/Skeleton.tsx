@@ -20,3 +20,8 @@ export function Skeleton({ className, rounded = "md", ...props }: SkeletonProps)
     />
   );
 }
+
+/** A list that is still loading, in the shape of its rows. */
+export const RowsLoading = () => (
+  <div aria-hidden="true">{[46, 62, 38, 54, 42].map((w) => <div key={w} className="row-loading"><Skeleton className="h-4 w-4" /><Skeleton className="h-3" style={{ width: `${w}%` }} /></div>)}</div>
+);

@@ -21,7 +21,7 @@ export function JobList({ jobs }: { jobs: JobSummary[] }) {
         if (list.length === 0) return null;
         return (
           <section key={name} aria-label={name}>
-            <h2><StateIcon state={list[0]?.state ?? "CREATED"} />{name}<span>{list.length}</span></h2>
+            <h2 className="group"><StateIcon state={list[0]?.state ?? "CREATED"} />{name}<span>{list.length}</span></h2>
             <ul>
               {list.map((j) => (
                 <li key={j.id}>

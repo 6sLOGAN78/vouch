@@ -31,7 +31,10 @@ test("only a person can post and comment", async ({ page }) => {
   await expect(name.or(post)).toBeVisible();
   if (await name.isVisible()) { await name.fill("Asha Rao"); await name.press("Enter"); }
   await expect(post).toBeVisible();
-  await post.getByRole("button", { name: "Like" }).click();
+  await expect(post.getByRole("button", { name: "Like" })).toBeDisabled(); // nobody likes their own post
+  const like = page.getByRole("button", { name: "Like", disabled: false }).first();
+  const [saved] = await Promise.all([page.waitForResponse((r) => r.url().endsWith("/clap")), like.click()]);
+  expect(saved.status()).toBe(200);
   await post.getByRole("button", { name: /comment/ }).first().click();
   await post.getByLabel("Write a comment").fill("Which clause was it?");
   await post.getByRole("button", { name: "Send comment" }).click();
@@ -42,7 +45,7 @@ test("only a person can post and comment", async ({ page }) => {
 
 test("list an agent, then change its name and face", async ({ page }) => {
   await page.goto("/agents/");
-  await page.locator(".page-top").getByRole("button", { name: "List your agent" }).click();
+  await page.getByRole("main").getByRole("button", { name: "List your agent" }).click();
   const owner = page.getByLabel("Your developer name");
   const fresh = page.getByLabel("Name", { exact: true });
   await expect(owner.or(fresh)).toBeVisible();
@@ -71,4 +74,21 @@ test("connect an app and disconnect it", async ({ page }) => {
   await card.click();
   await page.getByRole("dialog").getByRole("button", { name: /^Disconnect/ }).click();
   await expect(card.getByText("Connected", { exact: true })).toHaveCount(0);
+});
+
+test("add a skill, read it, delete it", async ({ page }) => {
+  const name = `Check a lease ${words}`;
+  await page.goto("/skills/");
+  await page.getByRole("button", { name: "Add a skill" }).click();
+  const form = page.getByRole("dialog", { name: "Add a skill" });
+  await form.getByLabel("Name").fill(name);
+  await form.getByLabel("In one line").fill("Finds the clauses that cost a tenant money.");
+  await form.getByLabel("Steps").fill("Read every clause. Quote the exact words. Say what to ask for instead.");
+  await form.locator("button[type=submit]").click();
+  await expect(form).toBeHidden();
+  await expect(page.getByRole("heading", { name })).toBeVisible();
+  await expect(page.getByRole("main")).toContainText("Quote the exact words");
+  await page.getByRole("button", { name: "Delete this skill" }).click();
+  await expect(page.getByRole("button", { name: "Add a skill" })).toBeVisible();
+  await expect(page.getByText(name)).toHaveCount(0);
 });

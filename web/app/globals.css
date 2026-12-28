@@ -46,6 +46,13 @@
   --font-mono: "Geist Mono Variable", ui-monospace, Menlo, monospace;
   --font-sans: "Inter Variable", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
 
+  /* Linear's scale: 12 for details, 13 for the interface, 15 for reading, 20 and 24 for titles */
+  --text-xs: 0.75rem;
+  --text-sm: 0.8125rem;
+  --text-base: 0.9375rem;
+  --font-weight-medium: 510;
+  --font-weight-semibold: 590;
+
   --color-canvas: var(--canvas);
   --color-surface: var(--surface);
   --color-surface-subtle: var(--surface-subtle);
@@ -109,50 +116,12 @@ body {
   margin: 0;
 }
 
-/* Type scale roles from docs/DESIGN.md */
-.type-page-title {
-  font-family: var(--font-display);
-  font-size: 1.75rem;
-  line-height: 1.2;
-  font-weight: 600;
-  letter-spacing: -0.022em;
-  text-wrap: balance;
-}
-
-@media (min-width: 768px) {
-  .type-page-title {
-    font-size: 2.25rem;
-    line-height: 1.15;
-  }
-}
-
-.type-section-title {
-  font-family: var(--font-display);
-  font-size: 1.25rem;
-  line-height: 1.3;
-  font-weight: 600;
-  letter-spacing: -0.016em;
-  text-wrap: balance;
-}
-
-.type-body {
-  font-size: 1rem;
-  line-height: 1.55;
-  font-weight: 400;
-  text-wrap: pretty;
-}
-
-.type-small {
-  font-size: 0.875rem;
-  line-height: 1.43;
-  font-weight: 420;
-}
-
-.type-caption {
-  font-size: 0.8125rem;
-  line-height: 1.4;
-  font-weight: 420;
-}
+/* Type roles from docs/DESIGN.md */
+.type-page-title { font-size: 1.5rem; line-height: 1.25; font-weight: 590; letter-spacing: -0.018em; text-wrap: balance; }
+.type-section-title { font-size: 0.9375rem; line-height: 1.4; font-weight: 590; letter-spacing: -0.012em; text-wrap: balance; }
+.type-body { font-size: 0.9375rem; line-height: 1.6; text-wrap: pretty; }
+.type-small { font-size: 0.8125rem; line-height: 1.5; }
+.type-caption { font-size: 0.75rem; line-height: 1.45; }
 
 .tabular-nums {
   font-variant-numeric: tabular-nums;
@@ -245,6 +214,14 @@ body {
 .vouch-pressable:active:not(:disabled) {
   transform: scale(0.97);
 }
+
+/* Dialogs and menus open outside the frame, so they get the interface's text size here. */
+:is(.vouch-modal, .vouch-popup, .command-results) { font-size: 0.8125rem; letter-spacing: -0.006em; }
+:is(.shell, .vouch-modal, .vouch-popup, .command-results) .lucide { width: 16px; height: 16px; stroke-width: 1.9; }
+
+.vouch-button { min-height: 32px; font-size: 0.8125rem; } .vouch-button[data-size="sm"] { min-height: 28px; } .vouch-button[data-size="lg"] { min-height: 36px; }
+.field-input { min-height: 32px; font-size: 0.8125rem; line-height: 1.5; }
+@media (hover: none) { .vouch-button, .vouch-button[data-size], .field-input { min-height: 44px; } .field-input { font-size: 1rem; } }
 
 /* Signature scan mark: see-through organic orange with four corner brackets */
 .scan-mark {

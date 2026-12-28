@@ -37,7 +37,7 @@ export function Dialog({
         <BaseDialog.Viewport className="fixed inset-0 z-50 flex items-center justify-center p-4 overflow-y-auto">
           <BaseDialog.Popup
             className={cn(
-              "vouch-modal w-full rounded-xl border border-edge bg-surface p-6 text-ink my-auto",
+              "vouch-modal w-full rounded-xl border border-edge bg-surface p-5 text-ink my-auto",
               WIDTH_CLASSES[size]
             )}
             style={{ boxShadow: "var(--shadow-modal)" }}
@@ -48,23 +48,23 @@ export function Dialog({
                   {title}
                 </BaseDialog.Title>
                 {description ? (
-                  <BaseDialog.Description className="type-small text-ink-soft mt-1.5">
+                  <BaseDialog.Description className="type-small text-ink-soft mt-1">
                     {description}
                   </BaseDialog.Description>
                 ) : null}
               </div>
               <BaseDialog.Close
                 aria-label="Close dialog"
-                className="vouch-pressable -mt-1.5 -mr-1.5 inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-ink-soft hover:bg-surface-subtle hover:text-ink cursor-pointer"
+                className="vouch-pressable icon-button -mt-1 -mr-1 inline-flex shrink-0 items-center justify-center rounded-lg text-ink-soft hover:bg-surface-subtle hover:text-ink cursor-pointer"
               >
-                <X className="h-5 w-5" aria-hidden="true" />
+                <X aria-hidden="true" />
               </BaseDialog.Close>
             </div>
 
-            <div className="mt-5">{children}</div>
+            <div className="mt-4">{children}</div>
 
             {footer ? (
-              <div className="mt-6 flex flex-col-reverse sm:flex-row sm:justify-end gap-2.5 pt-4 border-t border-edge">
+              <div className="mt-5 flex flex-col-reverse sm:flex-row sm:justify-end gap-2.5 pt-4 border-t border-edge">
                 {footer}
               </div>
             ) : null}

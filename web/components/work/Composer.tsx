@@ -175,6 +175,7 @@ function Examples({ examples, onPick, onTrip }: { examples: (WorkBrief & { field
   const pick = (e: WorkBrief) => { onPick(e); showToast({ title: "Example added", description: "Read it, then press the arrow to start.", tone: "good" }); };
   return (
     <section className="examples" aria-label="Examples">
+      <h2 className="group">Examples<span>{examples.length + 1}</span></h2>
       {examples.map((e, i) => (
         <button key={e.ask} type="button" onClick={() => pick(e)} style={{ "--n": i } as React.CSSProperties}>
           <FieldTile field={e.field} /><b>{e.ask}</b><span>{FIELDS[e.field].name}, {e.needs.length} must-haves</span>

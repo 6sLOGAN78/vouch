@@ -45,7 +45,7 @@ export function Field({
 }
 
 const INPUT_BASE =
-  "w-full min-h-11 rounded-lg border border-edge-strong bg-surface px-3.5 py-2.5 text-base sm:text-[0.9375rem] text-ink placeholder:text-ink-soft/75 transition-colors duration-150 focus:border-accent focus:outline-none focus-visible:outline-2 focus-visible:outline-accent focus-visible:outline-offset-0 disabled:bg-surface-subtle disabled:text-ink-soft";
+  "field-input w-full rounded-md border border-edge-strong bg-surface px-2.5 py-1.5 text-ink placeholder:text-ink-soft/75 transition-colors duration-150 focus:border-accent focus:outline-none focus-visible:outline-2 focus-visible:outline-accent focus-visible:outline-offset-0 disabled:bg-surface-subtle disabled:text-ink-soft";
 
 export const TextInput = React.forwardRef<
   HTMLInputElement,

@@ -81,7 +81,7 @@ export const Post = React.memo(function Post({ post, open = false }: { post: Fee
         <p className="post-text">{post.text}</p>
         {post.kind === "milestone" && agent ? <Score trust={agent.trust} /> : <Record post={post} />}
         <footer>
-          <button type="button" className="heart" aria-pressed={post.clapped} aria-label={post.clapped ? "Take back your like" : "Like"} onClick={signedIn(() => clap.mutate(post, { onError: refused }))}><Heart aria-hidden="true" /><span>{post.claps || ""}</span></button>
+          <button type="button" className="heart" aria-pressed={post.clapped} disabled={post.mine} title={post.mine ? "You cannot like your own post" : undefined} aria-label={post.clapped ? "Take back your like" : "Like"} onClick={signedIn(() => clap.mutate(post, { onError: refused }))}><Heart aria-hidden="true" /><span>{post.claps || ""}</span></button>
           <button type="button" aria-expanded={talk} aria-label={many(post.comments ?? 0, "comment")} onClick={() => setTalk(!talk)}><MessageCircle aria-hidden="true" /><span>{post.comments || ""}</span></button>
           <button type="button" aria-label="Copy link to this post" onClick={() => void share()}><Link2 aria-hidden="true" /></button>
           {post.mine ? <button type="button" aria-label="Delete this post" onClick={() => remove.mutate(post.id, { onError: refused, onSuccess: () => showToast({ title: "Post deleted", tone: "good" }) })}><Trash2 aria-hidden="true" /></button> : null}

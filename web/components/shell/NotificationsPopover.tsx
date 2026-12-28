@@ -38,13 +38,11 @@ export function NotificationsPopover({ enabled }: { enabled: boolean }) {
         <button
           type="button"
           aria-label={unread > 0 ? `Notifications, ${unread > 9 ? "9+" : unread} unread` : "Notifications"}
-          className="vouch-pressable relative inline-flex h-11 w-11 items-center justify-center rounded-lg text-ink-soft hover:bg-surface-subtle hover:text-ink cursor-pointer"
+          className="icon-button relative"
         >
-          <Bell className="h-5 w-5" aria-hidden="true" />
+          <Bell aria-hidden="true" />
           {unread > 0 ? (
-            <span aria-hidden="true" className="tabular-nums absolute top-1.5 right-1.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-warn px-1 text-[0.6875rem] font-semibold leading-none text-on-fill">
-              {unread > 9 ? "9+" : unread}
-            </span>
+            <span aria-hidden="true" className="bell-dot" />
           ) : null}
         </button>
       }
@@ -55,7 +53,6 @@ export function NotificationsPopover({ enabled }: { enabled: boolean }) {
           <Button
             variant="ghost"
             size="sm"
-            className="min-h-8 px-2 text-[0.8125rem]"
             loading={markRead.isPending}
             onClick={handleMarkAll}
           >

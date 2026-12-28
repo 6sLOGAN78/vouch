@@ -17,7 +17,9 @@ Dark only. There is no light theme and no theme switch.
 - Every status has an icon and words, never colour alone. Text contrast is at least 4.5:1.
 
 ## Type
-Inter for everything, Geist Mono for code and quotes, and Instrument Serif for the one large headline on the home page. Sizes follow Linear: 56, 40, 28, 22, 20, 16, 14, 13 and 12 px.
+Inter for everything, Geist Mono for code and quotes, and Instrument Serif for the one large headline on the home page. In the app there are only five sizes, as in Linear: 12 px for details, 13 px for the interface, 15 px for reading, and 20 or 24 px for a title. Three weights: 400, 510 and 590. The home page also uses larger headings.
+
+Icons in the app are plain 16 px line drawings in a quiet colour, never inside a coloured square. Lists are single-line rows from edge to edge, under a group name with a count, with one toolbar at the top. Buttons are 28 or 32 px high with a mouse and 44 px with a finger. Stop everything is quiet until you point at it.
 
 ## Layout
 - **App:** a sidebar on the left with pages, past jobs and the account, and one bar at the top with search, Stop and notifications.

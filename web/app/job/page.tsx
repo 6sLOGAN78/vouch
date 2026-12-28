@@ -36,11 +36,10 @@ function Heading({ job, busy, onStop, onInfo }: { job: Job; busy: boolean; onSto
   const state = describeJobState(job.state);
   return (
     <header className="job-head">
-      <FieldTile field={field} size="lg" />
       <h1>{job.title}</h1>
       <div className="job-props">
         <span data-tone={state.tone}><StateIcon state={job.state} />{state.label}</span>
-        <span>{FIELDS[field].name}</span>
+        <span><FieldTile field={field} />{FIELDS[field].name}</span>
         {job.revision > 0 ? <span>Version {job.revision}</span> : null}
         <span>Asked {formatRelativeTime(job.created_at).toLowerCase()}</span>
         {job.actions.includes("stop") ? <button type="button" disabled={busy} onClick={onStop}><OctagonX aria-hidden="true" />Stop this job</button> : null}

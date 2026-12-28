@@ -9,7 +9,7 @@ import { Button } from "@/components/ui/Button";
 import { Dialog } from "@/components/ui/Dialog";
 import { Empty } from "@/components/ui/Empty";
 import { ErrorPanel } from "@/components/ui/ErrorPanel";
-import { Skeleton } from "@/components/ui/Skeleton";
+import { RowsLoading } from "@/components/ui/Skeleton";
 import { Switch } from "@/components/ui/Switch";
 import { showToast } from "@/components/ui/Toast";
 import { AppTile } from "@/lib/apps";
@@ -56,21 +56,24 @@ export default function AppsScreen() {
   const chosen = apps.find((a) => a.app === open);
   const kinds = [...new Set(apps.map((a) => a.category))];
   return (
-    <div className="wide">
-      <header className="page-top"><h1>Connected apps</h1><p>Practice versions with made-up data. An agent asks you before each use.</p></header>
+    <div className="view">
+      <header className="view-bar"><h1 className="sr-only">Connected apps</h1><p>Practice versions with made-up data. An agent asks you before each use.</p></header>
       {!user && !findingOut ? <Empty title="Sign in to connect an app" description="Your connections belong to your account." action={<Button variant="primary" onClick={() => router.push("/signin/")}>Sign in</Button>} />
         : error ? <ErrorPanel error={error} onRetry={() => void refetch()} />
-        : !data ? <div className="grid gap-4" aria-hidden="true">{[0, 1, 2, 3].map((n) => <Skeleton key={n} className="h-14 w-full" />)}</div> : null}
-      {kinds.map((kind) => (
-        <section key={kind} aria-labelledby={`apps-${kind}`}><h2 id={`apps-${kind}`} className="group-name">{kind}</h2>
-          <ul className="app-cards">{apps.filter((a) => a.category === kind).map((a) => (
-            <li key={a.app}><button type="button" onClick={() => setOpen(a.app)}>
-              <span className="app-top"><AppTile app={a.app} /><b>{plain(a.name)}</b><em data-on={a.connected || undefined}>{a.connected ? "Connected" : "Connect"}</em></span>
-              <span className="app-about">{a.description}</span>
-              <span className="app-can"><span><Eye aria-hidden="true" />{a.scopes.some((s) => s.kind === "read") ? "Looks" : "Cannot look"}</span>{a.scopes.some((s) => s.kind === "change") ? <span><PenLine aria-hidden="true" />Prepares</span> : null}<span><Ban aria-hidden="true" />Never {a.never[0]?.toLowerCase()}</span></span>
-            </button></li>
-          ))}</ul></section>
-      ))}
+        : !data ? <RowsLoading /> : null}
+      {kinds.map((kind) => {
+        const list = apps.filter((a) => a.category === kind);
+        return (
+          <section key={kind} aria-label={kind}><h2 className="group">{kind}<span>{list.length}</span></h2>
+            <ul>{list.map((a) => (
+              <li key={a.app} className="row app-row"><button type="button" onClick={() => setOpen(a.app)}>
+                <AppTile app={a.app} /><b>{plain(a.name)}</b><small>{a.description}</small>
+                <span className="app-can"><span><Eye aria-hidden="true" />{a.scopes.some((s) => s.kind === "read") ? "Looks" : "Cannot look"}</span>{a.scopes.some((s) => s.kind === "change") ? <span><PenLine aria-hidden="true" />Prepares</span> : null}<span><Ban aria-hidden="true" />Never {a.never[0]?.toLowerCase()}</span></span>
+                <em data-on={a.connected || undefined}>{a.connected ? "Connected" : "Connect"}</em>
+              </button></li>
+            ))}</ul></section>
+        );
+      })}
       {chosen ? <Access key={chosen.app} app={chosen} onClose={() => setOpen(null)} /> : null}
     </div>
   );

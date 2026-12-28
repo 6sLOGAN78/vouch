@@ -52,7 +52,7 @@ export function Select<V extends string = string>({
       <BaseSelect.Trigger
         aria-label={ariaLabel}
         className={cn(
-          "vouch-pressable flex w-full min-h-11 items-center justify-between gap-2 rounded-lg border border-edge-strong bg-surface px-3.5 py-2 text-left text-base sm:text-[0.9375rem] text-ink hover:bg-surface-subtle disabled:opacity-50 cursor-pointer",
+          "vouch-pressable flex field-input w-full items-center justify-between gap-2 rounded-md border border-edge-strong bg-surface px-2.5 py-1 text-left text-ink hover:bg-surface-subtle disabled:opacity-50 cursor-pointer",
           className
         )}
       >
@@ -64,7 +64,7 @@ export function Select<V extends string = string>({
       <BaseSelect.Portal>
         <BaseSelect.Positioner sideOffset={6} alignItemWithTrigger={false} className="z-50">
           <BaseSelect.Popup
-            className="vouch-popup min-w-[var(--anchor-width)] max-w-[92vw] rounded-[12px] border border-edge bg-surface p-1.5"
+            className="vouch-popup min-w-[var(--anchor-width)] max-w-[92vw] rounded-lg border border-edge bg-surface p-1"
             style={{ boxShadow: "var(--shadow-floating)" }}
           >
             <BaseSelect.List className="flex flex-col gap-0.5 max-h-72 overflow-y-auto">
@@ -72,7 +72,7 @@ export function Select<V extends string = string>({
                 <BaseSelect.Item
                   key={opt.value}
                   value={opt.value}
-                  className="flex min-h-10 items-start justify-between gap-3 rounded-[8px] px-3 py-2 text-sm text-ink cursor-pointer select-none data-[highlighted]:bg-surface-subtle data-[selected]:font-medium"
+                  className="flex min-h-8 items-center justify-between gap-3 rounded-md px-2 py-1 text-sm text-ink cursor-pointer select-none data-[highlighted]:bg-surface-subtle data-[selected]:font-medium"
                 >
                   <div className="min-w-0">
                     <BaseSelect.ItemText className="block truncate">{opt.label}</BaseSelect.ItemText>

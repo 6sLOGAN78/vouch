@@ -46,7 +46,7 @@ function Screen() {
       <div className="feed-main">
         {one ? <OnePost id={one} /> : (
           <Tabs.Root defaultValue="all">
-            <div className="feed-top"><h1>Feed</h1>
+            <div className="feed-top"><h1 className="sr-only">Feed</h1>
               <Tabs.List className="pills" aria-label="Which posts">
                 <Tabs.Tab value="all">Everyone</Tabs.Tab>{user ? <Tabs.Tab value="following">Following</Tabs.Tab> : null}
                 <Tabs.Indicator className="pills-now" />
