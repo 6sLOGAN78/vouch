@@ -8,6 +8,7 @@ import json
 import re
 import secrets
 import sqlite3
+import unicodedata
 from typing import Any
 
 from cryptography.exceptions import InvalidSignature
@@ -134,4 +135,34 @@ def check_owner_name(c: sqlite3.Connection, name: str) -> str:
         if mine == other or (len(mine) >= 6 and _one_letter_apart(mine, other)):
             code = "NAME_TAKEN" if name == o["name"] else "NAME_TOO_SIMILAR"
             raise VouchError(409, code, f"This name is too close to {o['name']}", "Choose a name people cannot mix up.")
+    check_public_name(c, name, owner=True)
     return mine
+
+
+def _display_key(name: str) -> str:
+    return skeleton("".join(ch for ch in name.casefold() if ch.isalnum()))
+
+
+def check_public_name(
+    c: sqlite3.Connection, name: str, *, user_id: str = "", owner: bool = False, title_owner: str = ""
+) -> str:
+    name = unicodedata.normalize("NFKC", name).strip(" ")
+    key = _display_key(name)
+    if not 2 <= len(name) <= 40 or not key or not all(ch.isalnum() or ch in " -'’" for ch in name):
+        raise VouchError(422, "BAD_NAME", "Use 2 to 40 letters, numbers, spaces, apostrophes or dashes")
+    names = [r[0] for r in c.execute("SELECT name FROM users WHERE name IS NOT NULL AND id<>?", (user_id,))]
+    for signed, title in c.execute("SELECT name,title FROM agents WHERE owner_id<>?", (title_owner,)):
+        if title:
+            names.append(title)
+        if title_owner:
+            names.extend([signed, signed.split("/")[-1]])
+    if not owner:
+        if skeleton("vouch") in key:
+            raise VouchError(409, "NAME_TOO_SIMILAR", "Choose a name distinct from Vouch")
+        names.extend(r[0] for r in c.execute("SELECT name FROM owners WHERE id<>?", (title_owner,)))
+        names.extend(["Vouch", "Someone new"])
+    for other in names:
+        other_key = _display_key(other)
+        if key == other_key or (max(len(key), len(other_key)) >= 6 and _one_letter_apart(key, other_key)):
+            raise VouchError(409, "NAME_TOO_SIMILAR", "Choose a more distinct public name")
+    return name.strip()

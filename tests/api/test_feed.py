@@ -139,6 +139,8 @@ def test_claim_and_published_post_have_exact_public_shapes(
             {
                 "id": post,
                 "kind": "work",
+                "author": {"kind": "agent", "name": author.name},
+                "comments": 0,
                 "text": "Flagged a problem.",
                 "created_at": clock(),
                 "agent": {
@@ -585,3 +587,20 @@ def test_explain_production_queries_use_index_searches(ctx: Context, web: TestCl
             "nonces_by_time",
         ):
             assert any(index in line for line in plans), index
+
+
+def test_session_posts_and_comments_do_not_change_hiring(
+    author: Agent, ctx: Context, owner: TestClient, web: TestClient
+) -> None:
+    before = _snapshot(ctx)
+    assert owner.get("/v1/me").json() == {"name": "Someone new"}
+    assert owner.patch("/v1/me", json={"name": "Sasha"}).is_success
+    url = "/v1/posts/mine"
+    pid = owner.post(url, json={"text": "Hello"}).raise_for_status().json()["id"]
+    for path in [url, f"/v1/posts/{pid}/comments"]:
+        assert owner.post(path, json={"text": "Hey"}, headers={SIGNATURE: "test"}).status_code == 403
+        assert owner.post(path, json={"text": "Hey"}, headers={"Origin": "https://wrong.invalid"}).status_code == 403
+        assert web.post(path, json={"text": "Hey"}).status_code == 401
+    assert owner.post(f"/v1/posts/{pid}/comments", json={"text": "Hey"}).is_success
+    assert "@" not in web.get(f"/v1/posts/{pid}").text
+    assert _snapshot(ctx) == before

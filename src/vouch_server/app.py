@@ -16,9 +16,10 @@ from fastapi import FastAPI
 from fastapi.staticfiles import StaticFiles
 from starlette.types import Receive, Scope, Send
 
-from vouch_server import errors, identity, routes_agents, routes_attacks, routes_people, seats
+from vouch_server import errors, identity, packs, routes_agents, routes_attacks, routes_people, seats
 from vouch_server.context import Context
 from vouch_server.db import Database, one
+from vouch_server.feed_store import Replica
 from vouch_server.platform import logs, metrics, middleware
 from vouch_server.platform import routes as platform_routes
 from vouch_server.settings import BadSetup, Settings
@@ -30,7 +31,13 @@ def create_app(settings: Settings, clock: Callable[[], float] = time.time) -> Fa
         logs.configure(settings.log_level, settings.log_file, settings.log_max_bytes, settings.log_backups)
     try:
         ctx = Context(settings, Database(settings.db_path), clock)
+        if settings.cassandra:
+            from vouch_server.feed_cassandra import CassandraFeed
+
+            ctx.replica = Replica(CassandraFeed(settings.cassandra))
         _system_user(ctx)
+        with ctx.db.tx() as c:
+            packs.sync(c, ctx.now())
     except sqlite3.Error:
         raise BadSetup("Cannot open or initialise VOUCH_DB. Check its permissions and schema.") from None
 
@@ -62,6 +69,8 @@ def create_app(settings: Settings, clock: Callable[[], float] = time.time) -> Fa
         finally:
             if listen:
                 signal.signal(signal.SIGTERM, previous)
+            if ctx.replica:
+                await asyncio.to_thread(ctx.replica.close)
             await asyncio.to_thread(ctx.db.close)
             logs.log("database_closed")
             logs.flush()
@@ -108,6 +117,8 @@ def tidy(ctx: Context) -> None:
     with ctx.db.tx() as c:
         seats.sweep(c, ctx)
         identity.forget_old_nonces(c, ctx.now(), ctx.settings.job)
+    if ctx.replica:
+        ctx.replica.deliver(ctx.db)
 
 
 async def _every_second(ctx: Context) -> None:

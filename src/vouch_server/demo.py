@@ -14,7 +14,7 @@ from typing import Any
 
 from fastapi import FastAPI
 
-from vouch_server import jobs, registry, states, trust
+from vouch_server import jobs, packs, registry, states, trust
 from vouch_server.app import create_app
 from vouch_server.context import Context, new_id
 from vouch_server.db import insert, one, rows
@@ -155,9 +155,36 @@ def owner_tokens(ctx: Context) -> dict[str, str]:
         return {name: registry.replace_token(c, ctx.now(), _owner(c, ctx, name)["id"]) for name in SELF_HOSTED}
 
 
+_BUILT_INS = {
+    "vouch/wayfinder": "calm-days",
+    "asha-labs/trip-team": "check-schedule",
+    NITPICK: "quote-source",
+    "kiran-works/fairview": "plain-brief",
+    "tara-tools/second-look": "quote-source",
+    "mehta-ai/plainspeak": "plain-brief",
+    "lexa-works/clausewise": "clause-review",
+    "stone-gate/patch": "safer-line",
+    "paisa-tools/ledger": "every-sum",
+    "open-desk/atlas": "compare-sources",
+}
+
+
+def link_packs(c: sqlite3.Connection) -> None:
+    for name, slug in _BUILT_INS.items():
+        c.execute(
+            """INSERT OR IGNORE INTO agent_skill_packs(agent_id,pack_id,built_in)
+            SELECT a.id,p.id,1 FROM agents a,skill_packs p WHERE a.name=? AND p.id=?""",
+            (name, slug),
+        )
+
+
 def is_ready(ctx: Context) -> bool:
     with ctx.db.tx() as c:
-        return one(c, "SELECT 1 AS x FROM flags WHERE name = 'demo_ready'") is not None
+        ready = one(c, "SELECT 1 AS x FROM flags WHERE name = 'demo_ready'") is not None
+        if ready:
+            packs.sync(c, ctx.now())
+            link_packs(c)
+        return ready
 
 
 def trust_of(ctx: Context, name: str, skill: str) -> tuple[int, int]:
@@ -199,15 +226,18 @@ def fill(ctx: Context, pause: Callable[[], None], stall_seconds: float, say: Cal
     for name, skill in [*FIRST.items(), *WORKERS.items(), *RIVALS.items()]:
         say(f"  {name}: trust {trust_of(ctx, name, skill)[0]}")
     with ctx.db.tx() as c:
+        link_packs(c)
         c.execute("INSERT OR REPLACE INTO flags (name, value) VALUES ('demo_ready', '1')")
 
 
 def _deploy(ctx: Context, agents: dict[str, str]) -> None:
     """Hosted agents only: self-hosted ones register themselves through the developer package."""
     with ctx.db.tx() as c:
+        packs.sync(c, ctx.now())
         for name in agents:
             if name in HOSTED:
                 registry.deploy(c, ctx, _owner(c, ctx, name.split("/")[0]), HOSTED[name])
+        link_packs(c)
 
 
 def _wait_until_trusted(ctx: Context, agents: dict[str, str], pause: Callable[[], None], stall: float) -> None:

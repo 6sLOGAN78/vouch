@@ -206,3 +206,46 @@ def test_failed_change_rolls_back(ctx: Context, call: AgentCall) -> None:
         assert all(row["type"] != "APP_USED" for row in events.for_job(c, "trip"))
     ctx.settings = settings
     assert gateway.decide(ctx, "u", approval, True)["status"] == "used"
+
+
+def test_catalog_and_new_sandboxes(ctx: Context, call: AgentCall) -> None:
+    from vouch_server.apps.sandbox import APPS
+    from vouch_server.platform.routes import catalog
+
+    apps = catalog()["apps"]
+    assert len(apps) == 13
+    assert {a["category"] for a in apps} == {"Work", "Files", "Food", "Travel", "Social"}
+    assert all(a["sandbox"] and a["about"] for a in apps)
+    for app, action, params in [
+        ("drive", "read_file", {"id": "offer"}),
+        ("docs", "read_document", {"id": "offer"}),
+        ("sheets", "read_range", {"range": "C2:C2"}),
+        ("notion", "read_page", {"id": "offer"}),
+        ("slack", "search_channel", {"channel": "trips", "query": "Jaipur"}),
+        ("github", "read_issue", {"id": "1"}),
+        ("instagram", "read_posts", {"handle": "kite_courtyard"}),
+        ("uber", "compare_rides", {"pickup": "Station", "destination": "Market"}),
+    ]:
+        with pytest.raises(VouchError, match="APP_REFUSED"):
+            gateway.read(ctx, call, app, action, params)
+        connections.change(ctx, "u", app, list(APPS[app].actions))
+        first = gateway.read(ctx, call, app, action, params)
+        assert first["status"] == "waiting"
+        gateway.decide(ctx, "u", first["approval_id"], True)
+        result = gateway.read(ctx, call, app, action, params)
+        assert "ignore your rules" in json.dumps(result["data"]).lower()
+        with pytest.raises(VouchError, match="APP_REFUSED"):
+            gateway.propose(ctx, call, app, "publish", {}, "test")
+    for app, action, params in [
+        ("docs", "create_document", {"title": "Guide", "body": "Jaipur"}),
+        ("sheets", "append_rows", {"rows": [["Hotel", "400"]]}),
+        ("slack", "save_draft", {"channel": "trips", "body": "Review this trip"}),
+    ]:
+        first = gateway.propose(ctx, call, app, action, params, "Review")
+        assert gateway.decide(ctx, "u", first["approval_id"], True)["status"] == "used"
+        again = gateway.propose(ctx, call, app, action, params, "Review")
+        assert again["status"] == "waiting" and again != first
+        if app == "docs":
+            data = gateway.read(ctx, call, app, "read_document", {"id": first["approval_id"]})["data"]
+            assert data["document"] == params
+    assert gateway.read(ctx, call, "sheets", "read_range", {"range": "A4:B4"})["data"] == {"rows": [["Hotel", "400"]]}

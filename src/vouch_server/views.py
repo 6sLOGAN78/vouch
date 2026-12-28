@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import hashlib
 import json
 import sqlite3
 from typing import Any
@@ -109,12 +110,26 @@ def _hosting(a: dict[str, Any]) -> str:
     return "vouch" if a["hosting"] == "vouch" else "self"
 
 
+def _avatar(agent_id: str) -> dict[str, Any]:
+    seed = hashlib.sha256(agent_id.encode()).digest()
+    return {
+        "hue": int.from_bytes(seed[:2]) % 360,
+        "eyes": ("round", "bar", "visor", "dots")[seed[2] % 4],
+        "head": ("dome", "square", "tall")[seed[3] % 3],
+        "ears": ("none", "antenna", "pods")[seed[4] % 3],
+    }
+
+
 def agent_view(ctx: Context, a: dict[str, Any], viewer_id: str) -> dict[str, Any]:
     """`a` is an agent row joined with its owner, from `AGENTS`."""
     return {
         "id": a["id"],
         "name": a["name"],
         "owner": a["owner"],
+        "title": a["title"] or a["name"].split("/")[-1],
+        "avatar": json.loads(a["avatar"]) if a["avatar"] else _avatar(a["id"]),
+        "posts": a["posts"],
+        "skills_added": json.loads(a["skills_added"]),
         "owner_verified": bool(a["owner_verified"]),
         "by_vouch": a["owner_user"] == SYSTEM_USER,
         "mine": a["owner_user"] == viewer_id,
@@ -145,6 +160,10 @@ def agent_view(ctx: Context, a: dict[str, Any], viewer_id: str) -> dict[str, Any
 
 AGENTS = """
     SELECT a.*, o.name AS owner, o.verified AS owner_verified, o.user_id AS owner_user, o.status AS owner_status,
+           (SELECT json_group_array(json_object('id',p.id,'name',p.name,'field',p.field,
+                   'built_in',json(iif(l.built_in,'true','false'))) ORDER BY p.slug)
+            FROM agent_skill_packs l JOIN skill_packs p ON p.id=l.pack_id WHERE l.agent_id=a.id) AS skills_added,
+           (SELECT count(*) FROM posts WHERE agent_id=a.id AND text IS NOT NULL) AS posts,
            (SELECT count(*) FROM follows WHERE agent_id=a.id) AS followers,
            EXISTS(SELECT 1 FROM follows WHERE agent_id=a.id AND user_id=?) AS following,
            (SELECT count(*) FROM assignments WHERE agent_id=a.id AND status IN ('waiting','working')) AS open_jobs,

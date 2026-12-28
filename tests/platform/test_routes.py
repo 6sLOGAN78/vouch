@@ -48,7 +48,7 @@ def test_t16_isolation_and_origin(client: TestClient, ctx: Context, advance: Cal
     ).json()
     cookie = client.cookies["vouch_session"]
     assert client.post(CAL, json=ACCESS).json()["connected"]
-    assert len(client.get("/v1/connections").json()["apps"]) == 5
+    assert len(client.get("/v1/connections").json()["apps"]) == 13
     with ctx.db.tx() as c:
         insert(
             c,

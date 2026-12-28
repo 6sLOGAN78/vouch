@@ -66,6 +66,24 @@ def signout(request: Request, response: Response) -> None:
     accounts.signout(request, response)
 
 
+@router.get("/v1/apps")
+def catalog() -> dict[str, Any]:
+    return {
+        "apps": [
+            {
+                "app": key,
+                "name": app.name,
+                "category": app.category,
+                "about": app.description,
+                "sandbox": True,
+                "scopes": [{"id": k, "label": v.label, "kind": v.kind} for k, v in app.actions.items()],
+                "never": list(app.never),
+            }
+            for key, app in APPS.items()
+        ]
+    }
+
+
 @router.get("/v1/connections")
 def connected(ctx: Ctx, user: SignedIn) -> dict[str, Any]:
     with ctx.db.tx() as c:

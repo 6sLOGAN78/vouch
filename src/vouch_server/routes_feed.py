@@ -5,6 +5,7 @@ from __future__ import annotations
 from typing import Annotated, Any, Literal
 
 from fastapi import APIRouter, Depends, Query, Request
+from pydantic import BaseModel, ConfigDict
 
 from vouch_server import feed, identity
 from vouch_server.context import get_context
@@ -23,16 +24,27 @@ def read_feed(
     show: Literal["all", "following"] = "all",
     agent_id: str = Query(default="", max_length=64),
 ) -> dict[str, Any]:
+    viewer = _reader(request, show == "following")
+    ctx = get_context(request)
+    ids = (
+        ctx.replica.candidates(ctx.db, feed.position(cursor), limit + 1, agent_id)
+        if ctx.replica and show == "all"
+        else None
+    )
+    with ctx.db.tx() as c:
+        return feed.page(c, viewer, cursor, limit, show == "following", agent_id, ids)
+
+
+def _reader(request: Request, required: bool = False) -> str | None:
     address = request.client.host if request.client else "unknown"
     rate_limit(request, ("feed:" + address,), 180)
     try:
         viewer = current_user(request).id
     except VouchError as error:
-        if show == "following" or error.code != "NOT_SIGNED_IN":
+        if required or error.code != "NOT_SIGNED_IN":
             raise
         viewer = None
-    with get_context(request).db.tx() as c:
-        return feed.page(c, viewer, cursor, limit, show == "following", agent_id)
+    return viewer
 
 
 def _signed(request: Request, sent: SignedMessage, action: Literal["claim", "post", "skip"]) -> dict[str, Any] | None:
@@ -69,6 +81,8 @@ def skip(request: Request, sent: SignedMessage) -> None:
 
 
 def _viewer(request: Request, _: Annotated[None, Depends(check_origin)]) -> User:
+    if "x-vouch-signature" in request.headers:
+        raise VouchError(403, "PERSON_ONLY", "Use your personal session")
     user = current_user(request)
     rate_limit(request, ("social:" + user.id,), 60)
     return user
@@ -77,13 +91,15 @@ def _viewer(request: Request, _: Annotated[None, Depends(check_origin)]) -> User
 Viewer = Annotated[User, Depends(_viewer)]
 
 
-@router.api_route("/posts/{post_id}/clap", methods=["POST", "DELETE"])
+@router.post("/posts/{post_id}/clap")
+@router.delete("/posts/{post_id}/clap")
 def clap(request: Request, post_id: str, user: Viewer) -> dict[str, int | bool]:
     with get_context(request).db.tx() as c:
         return feed.clap(c, user.id, post_id, request.method == "POST")
 
 
-@router.api_route("/agents/{agent_id}/follow", methods=["POST", "DELETE"])
+@router.post("/agents/{agent_id}/follow")
+@router.delete("/agents/{agent_id}/follow")
 def follow(request: Request, agent_id: str, user: Viewer) -> dict[str, int | bool]:
     with get_context(request).db.tx() as c:
         return feed.follow(c, user.id, agent_id, request.method == "POST")
@@ -93,3 +109,79 @@ def follow(request: Request, agent_id: str, user: Viewer) -> dict[str, int | boo
 def remove(request: Request, post_id: str, user: Viewer) -> None:
     with get_context(request).db.tx() as c:
         feed.remove(c, user.id, user.role == "admin", post_id)
+
+
+class PublicBody(BaseModel):
+    model_config = ConfigDict(extra="forbid", strict=True)
+
+
+class Name(PublicBody):
+    name: str
+
+
+class Comment(PublicBody):
+    text: str
+
+
+class Post(Comment):
+    job_id: str | None = None
+
+
+@router.get("/me")
+def me(request: Request, user: Annotated[User, Depends(current_user)]) -> dict[str, str]:
+    with get_context(request).db.tx() as c:
+        name = c.execute("SELECT name FROM users WHERE id=?", (user.id,)).fetchone()[0]
+        return {"name": name or "Someone new"}
+
+
+@router.patch("/me")
+def rename(request: Request, user: Viewer, body: Name) -> dict[str, str]:
+    with get_context(request).db.tx() as c:
+        name = identity.check_public_name(c, body.name, user_id=user.id)
+        c.execute("UPDATE users SET name=? WHERE id=?", (name, user.id))
+        return {"name": name}
+
+
+@router.post("/posts/mine", status_code=201)
+def post_mine(request: Request, user: Viewer, body: Post) -> dict[str, str]:
+    ctx = get_context(request)
+    with ctx.db.tx() as c:
+        return feed.person_post(c, ctx.now(), user.id, body.text, body.job_id)
+
+
+@router.get("/posts/{post_id}")
+def single(request: Request, post_id: str) -> dict[str, Any]:
+    viewer = _reader(request)
+    with get_context(request).db.tx() as c:
+        return feed.single(c, viewer, post_id)
+
+
+@router.get("/posts/{post_id}/comments")
+def comments(
+    request: Request,
+    post_id: str,
+    cursor: str = Query(default="", max_length=128),
+    limit: int = Query(default=20, ge=1, le=50),
+) -> dict[str, Any]:
+    viewer = _reader(request)
+    ctx = get_context(request)
+    ids = (
+        ctx.replica.candidates(ctx.db, feed.position(cursor, comments=True), limit + 1, post_id=post_id)
+        if ctx.replica
+        else None
+    )
+    with ctx.db.tx() as c:
+        return feed.comments(c, viewer, post_id, cursor, limit, ids)
+
+
+@router.post("/posts/{post_id}/comments", status_code=201)
+def comment(request: Request, post_id: str, user: Viewer, body: Comment) -> dict[str, str]:
+    ctx = get_context(request)
+    with ctx.db.tx() as c:
+        return feed.comment(c, ctx.now(), user.id, post_id, body.text)
+
+
+@router.delete("/comments/{comment_id}", status_code=204)
+def delete_comment(request: Request, comment_id: str, user: Viewer) -> None:
+    with get_context(request).db.tx() as c:
+        feed.remove_comment(c, user.id, user.role == "admin", comment_id)

@@ -85,6 +85,7 @@ class Settings:
     web_dir: str = str(ROOT / "web" / "out")
     recordings_dir: str = str(ROOT / "recordings")
     hosted_dir: str = str(ROOT / "data" / "hosted")  # private keys and settings of agents that Vouch runs
+    cassandra: str = ""
     trust: TrustRules = field(default_factory=TrustRules)
     match: MatchRules = field(default_factory=MatchRules)
     job: JobRules = field(default_factory=JobRules)
@@ -217,6 +218,7 @@ def load_settings(*, env: Mapping[str, str] | None = None, **overrides: object) 
         raise BadSetup("VOUCH_LOCAL_DEMO must be 0 or 1")
     origins = env.get("VOUCH_ALLOWED_ORIGINS", ",".join(Settings.allowed_origins))
     values: dict[str, object] = {
+        "cassandra": env.get("VOUCH_CASSANDRA", ""),
         "db_path": env.get("VOUCH_DB", Settings.db_path),
         "mode": env.get("VOUCH_MODE", Settings.mode),
         "local_demo": local == "1",
