@@ -148,6 +148,8 @@ def test_start_up_reuses_the_network_and_keeps_tokens_to_their_owners(tmp_path: 
     monkeypatch.setattr(cli.Children, "watch", ctrl_c)
     monkeypatch.setattr(cli, "_wait_for_server", lambda *_: None)
     monkeypatch.setattr(cli, "check_port", lambda _: None)
+    monkeypatch.setattr(cli, "read_env_file", lambda _: {"VOUCH_LOG_BACKUPS": "4"})
+    monkeypatch.delenv("VOUCH_LOG_BACKUPS", raising=False)
     monkeypatch.setattr(demo, "fill", fill)
     monkeypatch.setenv("VOUCH_OWNER_TOKEN", "planted-fake-token")
 
@@ -160,6 +162,7 @@ def test_start_up_reuses_the_network_and_keeps_tokens_to_their_owners(tmp_path: 
     assert len(set(tokens)) == 4 and all(t and t.startswith("vouch_owner_") for t in tokens)
     others = [env for name, env in started if not name.startswith("agents.")]
     assert len(others) == 4 and not any("VOUCH_OWNER_TOKEN" in env for env in others)
+    assert all(env["VOUCH_LOG_BACKUPS"] == "4" for name, env in started if name == "web server")
 
 
 def test_the_secret_key_is_private_and_reused(tmp_path: Path):
@@ -223,6 +226,7 @@ def test_the_web_server_starts_on_this_computer_only_and_is_ended(tmp_path: Path
     finally:
         children.stop()
     assert web.process.poll() is not None
+    assert "database_closed" in web.log.read_text()
     cli.check_port(port)
 
 

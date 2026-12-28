@@ -18,6 +18,7 @@ class Context:
     settings: Settings
     db: Database
     clock: Callable[[], float] = field(default=time.time)
+    shutting_down: bool = False
 
     def now(self) -> float:
         return self.clock()

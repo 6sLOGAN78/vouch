@@ -53,6 +53,7 @@ def create(
 ) -> dict[str, Any]:
     refuse_if_stopped(c)
     now, job_id = ctx.now(), new_id("job")
+    logs.bind(job_id=job_id)
     edit: dict[str, Any] | None = (
         {
             "edit": challenge,

@@ -94,11 +94,11 @@ def join(c: sqlite3.Connection, ctx: Context, owner: dict[str, Any], path: str, 
         key = Ed25519PublicKey.from_public_bytes(bytes.fromhex(public_key))
         key.verify(bytes.fromhex(signature), identity.signed_bytes("POST", path, body))
     except InvalidSignature as e:
-        raise VouchError(401, "BAD_SIGNATURE", "The signature does not match this key") from e
+        raise identity.signature_refused("BAD_SIGNATURE", "The signature does not match this key") from e
     except (ValueError, KeyError, TypeError) as e:
         raise VouchError(422, "INVALID_INPUT", "This registration is not in the agreed form") from e
     if abs(ctx.now() - ts) > ctx.settings.job.message_age_seconds or not nonce:
-        raise VouchError(401, "MESSAGE_TOO_OLD", "This message was sent too long ago")
+        raise identity.signature_refused("MESSAGE_TOO_OLD", "This message was sent too long ago")
     return _save(c, ctx, owner, profile, "self", public_key)
 
 
@@ -163,6 +163,7 @@ def _save(c: sqlite3.Connection, ctx: Context, owner: dict[str, Any], p: Profile
     for skill in p.skills:
         if one(c, "SELECT 1 AS x FROM skills WHERE agent_id = ? AND skill = ?", agent_id, skill) is None:
             trust.add_skill(c, ctx.settings.trust, agent_id, owner["id"], skill)
+    logs.bind(agent_id=agent_id)
     logs.log("agent_saved", agent_id=agent_id, hosting=hosting, new=old is None)
     return agent_id
 

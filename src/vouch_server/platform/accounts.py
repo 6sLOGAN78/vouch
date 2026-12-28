@@ -45,8 +45,8 @@ def check_origin(request: Request) -> None:
         raise VouchError(403, "BAD_ORIGIN", "Request refused", "Use the Vouch website and try again.")
 
 
-def _local(request: Request) -> bool:
-    if not get_context(request).settings.local_demo or not request.client:
+def local_peer(request: Request) -> bool:
+    if not request.client:
         return False
     try:
         return ip_address(request.client.host).is_loopback
@@ -54,7 +54,11 @@ def _local(request: Request) -> bool:
         return False
 
 
-def _secure_cookie(request: Request) -> bool:
+def _local(request: Request) -> bool:
+    return get_context(request).settings.local_demo and local_peer(request)
+
+
+def secure_cookie(request: Request) -> bool:
     # Only the single-machine HTTP demo lacks TLS. Require both a local peer and local host.
     return not (_local(request) and request.url.scheme == "http" and is_loopback(str(request.url)))
 
@@ -117,9 +121,7 @@ def _issue(c: Connection, request: Request, response: Response, user_id: str) ->
         expires_at=now + _ABSOLUTE,
         last_seen=now,
     )
-    response.set_cookie(
-        _COOKIE, token, httponly=True, secure=_secure_cookie(request), samesite="lax", max_age=_ABSOLUTE
-    )
+    response.set_cookie(_COOKIE, token, httponly=True, secure=secure_cookie(request), samesite="lax", max_age=_ABSOLUTE)
     notify(c, now, user.id, "sign_in", "You signed in to Vouch.", "/", new_id("signin"))
     events.record(c, now, "SIGNED_IN", user.id)
     logs.log("signed_in", user_id=user.id)
@@ -213,5 +215,5 @@ def signout(request: Request, response: Response) -> None:
     with ctx.db.tx() as c:
         hashed = _digest(request.cookies.get(_COOKIE, ""))
         c.execute("DELETE FROM sessions WHERE token_hash=?", (hashed,))
-    response.delete_cookie(_COOKIE, httponly=True, samesite="lax", secure=_secure_cookie(request))
+    response.delete_cookie(_COOKIE, httponly=True, samesite="lax", secure=secure_cookie(request))
     logs.log("signed_out")

@@ -26,8 +26,8 @@ def signed_bytes(method: str, path: str, body: bytes) -> bytes:
     return b"vouch-msg-v1\n" + method.encode() + b"\n" + path.encode() + b"\n" + body
 
 
-def _refuse(code: str, title: str, status: int = 401) -> VouchError:
-    metrics.count("signature_refused", code=code)
+def signature_refused(code: str, title: str, status: int = 401) -> VouchError:
+    metrics.count("replays" if code == "REPLAYED_NONCE" else "bad_signatures")
     logs.log("signature_refused", level="warning", code=code)
     return VouchError(status, code, title)
 
@@ -49,7 +49,7 @@ def verify(
         agent_id, nonce, ts = str(message["agent_id"]), str(message["nonce"]), float(message["ts"])
         raw = bytes.fromhex(signature)
     except (ValueError, KeyError, TypeError) as e:
-        raise _refuse("BAD_MESSAGE", "This message is not in the agreed form", 400) from e
+        raise signature_refused("BAD_MESSAGE", "This message is not in the agreed form", 400) from e
     agent = one(
         c,
         """SELECT a.*, o.name AS owner_name, o.status AS owner_status, o.verified AS owner_verified
@@ -57,24 +57,25 @@ def verify(
         agent_id,
     )
     if agent is None:
-        raise _refuse("UNKNOWN_AGENT", "We do not know this agent")
+        raise signature_refused("UNKNOWN_AGENT", "We do not know this agent")
+    logs.bind(agent_id=agent["id"])
     try:
         Ed25519PublicKey.from_public_bytes(bytes.fromhex(agent["public_key"])).verify(
             raw, signed_bytes(method, path, body)
         )
     except (InvalidSignature, ValueError) as e:
-        raise _refuse("BAD_SIGNATURE", "The signature does not match this agent's key") from e
+        raise signature_refused("BAD_SIGNATURE", "The signature does not match this agent's key") from e
     if abs(now - ts) > rules.message_age_seconds:
-        raise _refuse("MESSAGE_TOO_OLD", "This message was sent too long ago")
+        raise signature_refused("MESSAGE_TOO_OLD", "This message was sent too long ago")
     if not 16 <= len(nonce) <= 64:
-        raise _refuse("BAD_MESSAGE", "This message is not in the agreed form", 400)
+        raise signature_refused("BAD_MESSAGE", "This message is not in the agreed form", 400)
     if (
         c.execute("INSERT OR IGNORE INTO nonces (agent_id, nonce, ts) VALUES (?,?,?)", (agent_id, nonce, now)).rowcount
         == 0
     ):
-        raise _refuse("REPLAYED_NONCE", "This message was already used once")
+        raise signature_refused("REPLAYED_NONCE", "This message was already used once")
     if agent["status"] != "active" or agent["owner_status"] != "active":
-        raise _refuse("AGENT_STOPPED", "This agent has been stopped", 403)
+        raise VouchError(403, "AGENT_STOPPED", "This agent has been stopped")
     if mark_online:
         c.execute("UPDATE agents SET last_seen = ? WHERE id = ?", (now, agent_id))
     return agent, message

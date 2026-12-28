@@ -9,6 +9,7 @@ from typing import Any
 
 from vouch_server import feed
 from vouch_server.db import dumps, insert, one, rows
+from vouch_server.platform import logs
 
 
 def _digest(prev: str, ts: float, type_: str, actor: str, job_id: str | None, data: str) -> str:
@@ -16,6 +17,8 @@ def _digest(prev: str, ts: float, type_: str, actor: str, job_id: str | None, da
 
 
 def record(c: sqlite3.Connection, now: float, type_: str, actor: str, job_id: str | None = None, **data: Any) -> None:
+    if request_id := logs.request_id():
+        data["request_id"] = request_id
     last = one(c, "SELECT hash FROM events ORDER BY seq DESC LIMIT 1")
     prev, body = last["hash"] if last else "", dumps(data)
     insert(

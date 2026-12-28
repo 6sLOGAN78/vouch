@@ -8,9 +8,11 @@ from fastapi import APIRouter, Depends, Query, Request, Response
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel, ConfigDict, Field
 
+from vouch_server import errors
 from vouch_server.apps import connections, gateway
 from vouch_server.apps.sandbox import APPS
 from vouch_server.context import Context, get_context
+from vouch_server.migrations import MIGRATIONS
 from vouch_server.platform import accounts, metrics, notifications
 from vouch_server.platform.accounts import User, check_origin, current_user
 from vouch_server.settings import BadSetup
@@ -116,21 +118,29 @@ def monitoring(ctx: Ctx) -> dict[str, Any]:
     return metrics.snapshot(ctx)
 
 
+@router.get("/metrics")
+def prometheus(request: Request, ctx: Ctx) -> Response:
+    if not accounts.local_peer(request):
+        accounts.require_admin(request)
+    return Response(metrics.prometheus(ctx), media_type="text/plain; version=0.0.4; charset=utf-8")
+
+
 @router.get("/healthz")
 def health() -> dict[str, Any]:
     return {"ok": True, "checks": {"process": True}}
 
 
 @router.get("/readyz")
-def ready(ctx: Ctx) -> JSONResponse:
-    checks = {"database": False, "settings": False}
-    try:
+def ready(request: Request, ctx: Ctx) -> JSONResponse:
+    checks = {"database": False, "schema": False, "settings": False, "serving": not ctx.shutting_down}
+    with contextlib.suppress(sqlite3.Error):
         with ctx.db.tx() as c:
-            c.execute("SELECT id FROM users LIMIT 1")
+            version = c.execute("PRAGMA user_version").fetchone()[0]
         checks["database"] = True
-    except sqlite3.Error:
-        pass
+        checks["schema"] = version == len(MIGRATIONS)
     with contextlib.suppress(BadSetup):
-        checks["settings"] = bool(ctx.settings.check().secret_key)
-    ok = all(checks.values())
-    return JSONResponse({"ok": ok, "checks": checks}, status_code=200 if ok else 503)
+        ctx.settings.check(server=True)
+        checks["settings"] = True
+    if not all(checks.values()):
+        return errors.problem(request, 503, "NOT_READY", "The server is not ready", "Try again soon.", checks=checks)
+    return JSONResponse({"ok": True, "checks": checks})

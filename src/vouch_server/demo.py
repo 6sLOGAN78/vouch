@@ -9,6 +9,7 @@ import json
 import os
 import sqlite3
 from collections.abc import Callable
+from pathlib import Path
 from typing import Any
 
 from fastapi import FastAPI
@@ -20,7 +21,7 @@ from vouch_server.db import insert, one, rows
 from vouch_server.jobtypes import trip
 from vouch_server.jobtypes.examples import EXAMPLES
 from vouch_server.seats import SYSTEM_USER
-from vouch_server.settings import load_settings
+from vouch_server.settings import Settings, demo_origins, load_settings, secret_key
 
 NITPICK = "north-loop/nitpick"
 TARGET_TRUST = 91
@@ -127,11 +128,9 @@ class DemoFailed(Exception):
 
 def web_app() -> FastAPI:
     """The web server's process builds its app here (`uvicorn --factory`)."""
-    port = os.environ["VOUCH_DEMO_PORT"]
-    origins: tuple[str, ...] = (f"http://127.0.0.1:{port}", f"http://localhost:{port}")
-    if dev := os.environ.get("VOUCH_DEV_ORIGIN"):  # `next dev` on another port. Settings refuse any other computer
-        origins = (*origins, dev)
-    return create_app(load_settings(local_demo=True, allowed_origins=origins))
+    origins = demo_origins(os.environ.get("VOUCH_DEMO_PORT", ""))
+    key = os.environ.get("VOUCH_SECRET_KEY") or secret_key(Path(os.environ.get("VOUCH_DB", Settings.db_path)).parent)
+    return create_app(load_settings(env=os.environ, local_demo=True, allowed_origins=origins, secret_key=key))
 
 
 def _owner(c: sqlite3.Connection, ctx: Context, name: str) -> dict[str, Any]:

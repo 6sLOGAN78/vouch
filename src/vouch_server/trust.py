@@ -131,7 +131,7 @@ def score(
         is_test=is_test,
     )
     if s["level"] == 1 and level == 0:
-        metrics.count("agents_lost_trust")
+        metrics.count("trust_lost")
         logs.log("agent_lost_trust", level="warning", agent_id=agent_id, job_id=job_id, before=before, after=after)
     return before, after
 
@@ -174,5 +174,7 @@ def of(c: sqlite3.Connection, agent_id: str, skill: str) -> dict[str, Any]:
 
 def back_to_tests(c: sqlite3.Connection, now: float, agent_id: str, why: str) -> None:
     """A changed agent is a new agent in practice, so it must pass test jobs again. Its past stays on record."""
+    if one(c, "SELECT 1 FROM skills WHERE agent_id = ? AND level = 1", agent_id):
+        metrics.count("trust_lost")
     c.execute("UPDATE skills SET level = 0, clean_tests = 0 WHERE agent_id = ?", (agent_id,))
     events.record(c, now, "back_to_tests", "vouch", agent_id=agent_id, why=why)
