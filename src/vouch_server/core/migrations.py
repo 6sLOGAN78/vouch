@@ -588,7 +588,7 @@ def _reminders(c: sqlite3.Connection) -> None:
         attempts INTEGER NOT NULL DEFAULT 0,
         first_attempt REAL,
         status TEXT NOT NULL DEFAULT 'pending' CHECK(status IN ('pending','sent','failed','cancelled')),
-        reminder_id TEXT REFERENCES reminders(id) ON DELETE CASCADE,
+        reminder_id TEXT REFERENCES reminders(id) ON DELETE SET NULL,
         UNIQUE(user_id,kind,dedupe_key))""")
     c.execute("INSERT INTO mail_outbox SELECT *,NULL FROM old_outbox")
     c.execute("DROP TABLE old_outbox")

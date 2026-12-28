@@ -90,3 +90,24 @@ def test_a_job_that_waits_an_hour_reminds_once(client, ctx, resend, advance):  #
     assert [(n["type"], n["link"], n["needs_you"]) for n in notes(ctx, uid)] == [
         ("job_waiting", "/job/?id=job_a", True)
     ]
+
+
+def test_removing_reminders_stops_the_email_but_never_resets_the_daily_limit(client, ctx, resend, advance):  # noqa: F811
+    verified(client, ctx, resend)
+    resend.messages.clear()
+
+    def remind(send_first):
+        made = client.post(URL, json={"text": "x", "due_at": ctx.now() + 1}).raise_for_status().json()
+        advance(2)
+        with ctx.db.tx() as c:
+            reminders.send_due(c, ctx)
+        if send_first:
+            delivery.deliver(ctx)
+        client.delete(f"{URL}/{made['id']}").raise_for_status()
+        delivery.deliver(ctx)
+
+    remind(send_first=False)
+    assert not resend.messages
+    for _ in range(ctx.settings.mail_daily_limit + 3):
+        remind(send_first=True)
+    assert len(resend.messages) == ctx.settings.mail_daily_limit - 1  # the confirmation was the first of the day

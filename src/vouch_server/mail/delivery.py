@@ -68,6 +68,8 @@ def _claim(ctx: Context, mid: str) -> dict[str, Any] | None:
             return None
         user_id = row["user_id"]
         email = outbox.recipient(c, ctx.settings, user_id, row["kind"])
+        if row["kind"] == "reminder" and row["reminder"] is None:
+            email = None  # The person removed it. The row stays, because the daily limit counts it.
         if not email or row["expires_at"] <= now or outbox.address_hash(ctx.settings, email) != row["address_hash"]:
             c.execute("UPDATE mail_outbox SET status='cancelled',token_hash=NULL WHERE id=?", (mid,))
             return None
