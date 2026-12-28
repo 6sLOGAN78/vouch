@@ -20,7 +20,7 @@ from cryptography.fernet import Fernet
 
 from vouch_server import demo
 from vouch_server.context import Context
-from vouch_server.db import Database
+from vouch_server.db import Database, backup
 from vouch_server.platform import logs
 from vouch_server.settings import ROOT, BadSetup, Settings, read_env_file
 
@@ -194,9 +194,27 @@ def run_demo(data: Path, port: int, fresh: bool, live: bool) -> None:
         children.stop()
 
 
+def _backup(destination: Path) -> int:
+    source = Path(os.environ.get("VOUCH_DB") or Settings.db_path)
+    if "VOUCH_DB" not in os.environ and not source.exists():
+        source = DATA / "demo.db"
+    try:
+        backup(source, destination)
+    except FileExistsError:
+        say("Backup refused. Choose a file that does not already exist.")
+        return 1
+    except (sqlite3.Error, OSError, BadSetup):
+        say("Backup failed. Check the source database, destination directory and available space.")
+        return 1
+    say(f"Saved and verified a backup of {source} at {destination}.")
+    return 0
+
+
 def main(argv: list[str] | None = None, run: Callable[[Path, int, bool, bool], None] = run_demo) -> int:
     parser = argparse.ArgumentParser(prog="vouch")
     commands = parser.add_subparsers(dest="command", required=True)
+    copy = commands.add_parser("backup", help="back up VOUCH_DB, vouch.db or the local demo database")
+    copy.add_argument("file", type=Path)
     options = commands.add_parser("demo", help="start a working network on this computer")
     options.add_argument("--fresh", action="store_true", help="delete the demo database and start over")
     options.add_argument("--live", action="store_true", help="use live AI instead of recorded replies")
@@ -205,6 +223,8 @@ def main(argv: list[str] | None = None, run: Callable[[Path, int, bool, bool], N
     )
     options.add_argument("--port", type=int, default=8000)
     args = parser.parse_args(argv)
+    if args.command == "backup":
+        return _backup(args.file)
 
     def interrupt(*_: object) -> None:
         raise KeyboardInterrupt

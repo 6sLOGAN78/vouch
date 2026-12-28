@@ -18,6 +18,7 @@ from vouch_network.job import Apps, Job
 
 log = logging.getLogger("vouch_network")
 Work = Callable[[Job], Any]
+Finished = Callable[[dict[str, Any]], str | None]
 
 
 class Agent:
@@ -52,6 +53,8 @@ class Agent:
         self.good_at, self.max_jobs, self.members = list(good_at), max_jobs, dict[str, str]()
         self.id = agent_id
         self._work: dict[str, Work] = {}
+        self._finished: Finished | None = None
+        self._next_post = float("-inf")
         self._token = owner_token or os.environ.get("VOUCH_OWNER_TOKEN", "")
         self._key_file = Path(key_file or Path.home() / ".vouch" / "keys" / f"{name.replace('/', '__')}.key")
         self._http = http or httpx.Client(
@@ -70,6 +73,11 @@ class Agent:
             return work
 
         return keep
+
+    def finished(self, write: Finished) -> Finished:
+        """Write a short public update from facts only. Return None to skip this job permanently."""
+        self._finished = write
+        return write
 
     @property
     def client(self) -> Client:
@@ -113,11 +121,27 @@ class Agent:
 
     # ------------------------------------------------------------ working
 
+    def _post_when_idle(self) -> bool:
+        now = self._clock()
+        if not self._finished or now < self._next_post:
+            return False
+        self._next_post = now + 30
+        facts = self.client.post("/v1/posts/claim", {"agent_id": self.id})
+        if facts is None:
+            return False
+        job = {"agent_id": self.id, "job_id": facts["job_id"]}
+        text = self._finished(facts)
+        if text is None:
+            self.client.post("/v1/posts/skip", job)
+        else:
+            self.client.post("/v1/posts", {**job, "text": text})
+        return True
+
     def step(self) -> bool:
-        """Ask for one job and do it. Returns False when there was nothing to do."""
+        """Do one job, or check for an update to write while idle."""
         work = self.client.post("/v1/jobs/claim", {"agent_id": self.id})["assignment"]
         if work is None:
-            return False
+            return self._post_when_idle()
         head = {k: work[k] for k in ("assignment_id", "job_id", "revision")}
 
         def send(what: str, message: dict[str, Any]) -> Any:

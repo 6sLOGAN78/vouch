@@ -1,4 +1,3 @@
-import asyncio
 from collections.abc import Callable, Iterator
 
 import pytest
@@ -8,7 +7,7 @@ from fastapi.testclient import TestClient
 
 from vouch_server import errors
 from vouch_server.context import Context
-from vouch_server.db import Database
+from vouch_server.db import Database, insert
 from vouch_server.platform import metrics, middleware, routes
 from vouch_server.settings import Settings
 
@@ -44,6 +43,26 @@ def ctx(clock: Clock) -> Iterator[Context]:
 
 
 @pytest.fixture
+def app_agents(ctx: Context) -> None:
+    """Approvals must reference registered agents, even in isolated gateway tests."""
+    with ctx.db.tx() as c:
+        insert(c, "owners", id="o", name="owner", name_skeleton="owner", token_hash="", created_at=ctx.now())
+        for agent in ("ag", "ag2"):
+            insert(
+                c,
+                "agents",
+                id=agent,
+                owner_id="o",
+                name=f"owner/{agent}",
+                kind="single",
+                hosting="self",
+                public_key="",
+                permissions='["apps.read","apps.propose"]',
+                created_at=ctx.now(),
+            )
+
+
+@pytest.fixture
 def app(ctx: Context) -> FastAPI:
     app = FastAPI()
     app.state.ctx = ctx
@@ -53,22 +72,10 @@ def app(ctx: Context) -> FastAPI:
     return app
 
 
-def _test_loop() -> asyncio.AbstractEventLoop:
-    # Restricted runners block asyncio's socket-pair wakeups from TestClient worker threads.
-    loop = asyncio.new_event_loop()
-
-    def poll() -> None:
-        loop.call_later(0.003, poll)
-
-    poll()
-    return loop
-
-
 @pytest.fixture
 def client(app: FastAPI) -> Iterator[TestClient]:
     with TestClient(
         app,
-        backend_options={"loop_factory": _test_loop},
         base_url=ORIGIN,
         client=("127.0.0.1", 1234),
         headers={"Origin": ORIGIN},

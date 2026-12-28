@@ -26,6 +26,7 @@ from vouch_llm.openrouter import OpenRouter
 from vouch_llm.replay import MissingRecording, ReplayStore
 from vouch_llm.review import ROLE_OF_SKILL, review_cards
 from vouch_network import Agent, Job, Refused
+from vouch_network.updates import write_update
 from vouch_server.db import Database, insert
 from vouch_server.settings import ROOT, Settings, load_settings, read_env_file
 
@@ -187,6 +188,7 @@ def build_agent(profile: dict[str, Any], services: Services, http: httpx.Client 
     works: dict[str, Callable[[Job], Any]] = {"trip.plan": plan, "work.do": do} | dict.fromkeys(ROLE_OF_SKILL, review)
     for skill in agent.skills:
         agent.job(skill)(once(works[skill]))
+    agent.finished(write_update)
     return agent
 
 

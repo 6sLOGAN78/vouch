@@ -18,7 +18,7 @@ EVENT = {**DATES, "title": "Jaipur trip"}
 
 
 @pytest.fixture
-def call(ctx: Context) -> AgentCall:
+def call(ctx: Context, app_agents: None) -> AgentCall:
     with ctx.db.tx() as c:
         insert(c, "users", id="u", email="u@example.com", created_at=ctx.now())
         for job in ("trip", "other"):
@@ -148,19 +148,6 @@ def test_stored_job_and_maker_checks(ctx: Context, call: AgentCall) -> None:
         gateway.read(ctx, call, "calendar", "busy_times", DATES)
     with ctx.db.tx() as c:
         c.execute("UPDATE jobs SET is_test=0 WHERE id='trip'")
-        insert(c, "owners", id="o", name="owner", name_skeleton="owner", token_hash="", created_at=ctx.now())
-        insert(
-            c,
-            "agents",
-            id="ag",
-            owner_id="o",
-            name="owner/maker",
-            kind="single",
-            hosting="self",
-            public_key="",
-            permissions='["apps.read","apps.propose"]',
-            created_at=ctx.now(),
-        )
         insert(c, "skills", agent_id="ag", skill="trip.plan", good=8, bad=2, level=1)
         insert(
             c,
