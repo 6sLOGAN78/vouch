@@ -65,6 +65,10 @@ def prune(c: sqlite3.Connection, now: float) -> None:
     """Bound each pass so clearing a backlog does not block new work."""
     cutoff = now - 30 * 86400
     c.execute(
+        "DELETE FROM google_flows WHERE rowid IN (SELECT rowid FROM google_flows WHERE expires_at<=? LIMIT ?)",
+        (now, BATCH),
+    )
+    c.execute(
         """DELETE FROM sessions WHERE rowid IN (
             SELECT rowid FROM sessions WHERE expires_at<=? OR last_seen<=? LIMIT ?)""",
         (now, now - SESSION_IDLE_SECONDS, BATCH),

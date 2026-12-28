@@ -87,3 +87,21 @@ These Claude Code skills helped build Vouch. None of their code ships in Vouch.
 | `hyperframes` | Launch video, around real product footage |
 | `ponytail` | Keeping code small |
 | `icm-architect` | Giving small jobs to small models |
+
+## Optional integrations
+
+| Tool | Version or API | Licence | Use |
+|---|---|---|---|
+| [OpenTelemetry Python](https://github.com/open-telemetry/opentelemetry-python) | opentelemetry-proto 1.46.2 | Apache-2.0 | Encodes existing measurements as OTLP traces |
+| [Langfuse](https://github.com/langfuse/langfuse) | OTLP v1, public scores API | MIT core, separate enterprise licence | External trace viewer and evaluation scores |
+| [Prometheus](https://github.com/prometheus/prometheus) | 3.17.0 | Apache-2.0 | Local metrics and alerts |
+| [Grafana](https://github.com/grafana/grafana) | 13.4.1 | AGPL-3.0 | Provisioned local dashboard |
+| [Loki](https://github.com/grafana/loki) | 3.6.24 | AGPL-3.0 | Local log storage |
+| [Alloy](https://github.com/grafana/alloy) | 1.23.0 | Apache-2.0 | Selects fields from JSON logs |
+| [Sentry Python SDK](https://github.com/getsentry/sentry-python) | 2.78.0 | MIT | Optional error reporting |
+| [Sentry server](https://github.com/getsentry/sentry/blob/master/LICENSE.md) | External service | FSL-1.1-Apache-2.0 for self-hosting or [service terms](https://sentry.io/terms/) | Receives scrubbed error events |
+| [redis-py](https://github.com/redis/redis-py) | 8.2.1 | MIT | Shared rate windows and short feed cache on a separately managed Redis service |
+| [Redis](https://redis.io/legal/licenses/) | External service | Redis 8 offers AGPLv3, RSALv2 or SSPLv1. Earlier versions vary. | Holds short-lived shared state |
+| [Qdrant client](https://github.com/qdrant/qdrant-client) and [Qdrant](https://github.com/qdrant/qdrant) | qdrant-client 1.21.0 | Apache-2.0 | Agent-specific lesson storage and cosine search |
+| [PyJWT](https://github.com/jpadilla/pyjwt) | 2.15.1 with crypto | MIT | Verifies Google ID tokens using the existing cryptography dependency |
+| [Google OpenID Connect](https://developers.google.com/identity/openid-connect/openid-connect) | OAuth 2.0 and OIDC | [Google APIs Terms of Service](https://developers.google.com/terms) | Optional browser sign-in through Google's service |

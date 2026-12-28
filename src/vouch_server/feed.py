@@ -271,6 +271,7 @@ def page(
     following: bool,
     agent_id: str,
     ids: list[str] | None = None,
+    snapshot: list[str] | None = None,
 ) -> dict[str, Any]:
     sql = _PAGE + " AND (p.created_at,p.id) < (?,?)"
     params: list[Any] = [viewer, viewer, viewer, *position(cursor)]
@@ -283,8 +284,10 @@ def page(
         sql += " AND p.id IN (SELECT value FROM json_each(?))"
         params.append(dumps(ids))
     found = rows(c, sql + " ORDER BY p.created_at DESC,p.id DESC LIMIT ?", *params, limit + 1)
-    if ids is not None and len(found) <= limit:
-        return page(c, viewer, cursor, limit, following, agent_id)
+    if ids is not None and len(found) < len(ids):
+        return page(c, viewer, cursor, limit, following, agent_id, snapshot=snapshot)
+    if snapshot is not None:
+        snapshot.extend(p["id"] for p in found)
     last = found[limit - 1] if len(found) > limit else None
     return {
         "posts": [_post(p) for p in found[:limit]],

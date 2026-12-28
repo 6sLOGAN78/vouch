@@ -9,5 +9,55 @@ services:
       HEAP_NEWSIZE: 100M
     volumes:
       - feed-data:/var/lib/cassandra
+  # Host networking lets Prometheus reach the loopback-only Vouch server on Linux.
+  prometheus:
+    image: prom/prometheus:v3.17.0
+    profiles: [monitoring]
+    network_mode: host
+    command:
+      - --web.listen-address=127.0.0.1:9090
+      - --config.file=/etc/prometheus/prometheus.yml
+      - --storage.tsdb.path=/prometheus
+    volumes:
+      - ./deploy/monitoring/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - ./deploy/monitoring/alerts.yml:/etc/prometheus/alerts.yml:ro
+      - metrics-data:/prometheus
+  grafana:
+    image: grafana/grafana:13.4.1
+    profiles: [monitoring]
+    network_mode: host
+    environment:
+      GF_SERVER_HTTP_ADDR: 127.0.0.1
+      GF_SERVER_HTTP_PORT: "3001"
+      GF_SECURITY_ADMIN_PASSWORD__FILE: /run/secrets/grafana_password
+      GF_ANALYTICS_REPORTING_ENABLED: "false"
+      GF_ANALYTICS_CHECK_FOR_UPDATES: "false"
+      GF_ANALYTICS_CHECK_FOR_PLUGIN_UPDATES: "false"
+      GF_PLUGINS_PREINSTALL_DISABLED: "true"
+    secrets: [grafana_password]
+    volumes:
+      - ./deploy/monitoring/provisioning:/etc/grafana/provisioning:ro
+      - ./deploy/monitoring/dashboards:/var/lib/vouch-dashboards:ro
+      - dashboard-data:/var/lib/grafana
+  loki:
+    image: grafana/loki:3.6.24
+    profiles: [monitoring]
+    command: [-config.file=/etc/loki/local-config.yaml, -reporting.enabled=false]
+    ports:
+      - "127.0.0.1:3100:3100"
+  alloy:
+    image: grafana/alloy:v1.23.0
+    profiles: [monitoring]
+    command: [run, --disable-reporting, --storage.path=/var/lib/alloy, /etc/alloy/config.alloy]
+    volumes:
+      - ./deploy/monitoring/config.alloy:/etc/alloy/config.alloy:ro
+      - ./data/logs:/var/log/vouch:ro
+      - alloy-data:/var/lib/alloy
+secrets:
+  grafana_password:
+    environment: VOUCH_GRAFANA_PASSWORD
 volumes:
   feed-data:
+  metrics-data:
+  dashboard-data:
+  alloy-data:

@@ -130,8 +130,10 @@ class Harness:
         max_seconds: float = 90,
         max_output: int = 32000,
         max_result: int = 4000,
+        on_recall: Callable[[tuple[str, ...]], None] | None = None,
     ):
         self.model, self.instructions = model, instructions
+        self.on_recall = on_recall
         self.skills = [Path(p) for p in skills]
         self.tools = list(tools)
         self.answer = TypeAdapter(schema)
@@ -178,6 +180,11 @@ class Harness:
                 return draft(team[-1], answer, faults)
         return answer
 
+    @staticmethod
+    def recall(job: Any) -> tuple[str, ...]:
+        """Lessons delivered with this seat. Never add them to a prompt or a recording key."""
+        return tuple(getattr(job, "lessons", ()))
+
     def run(self, job: Any) -> Any:
         # A stuck third-party callback cannot hold the caller. Check the deadline before any further actions.
         until = time.monotonic() + self.max_seconds
@@ -185,6 +192,8 @@ class Harness:
 
         def work() -> None:
             try:
+                if self.on_recall and (lessons := self.recall(job)):
+                    self.on_recall(lessons)
                 result.set_result(self._loop(job, until))
             except HarnessStopped as e:
                 result.set_exception(e)

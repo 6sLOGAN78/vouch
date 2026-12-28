@@ -131,17 +131,15 @@ def _issue(c: Connection, request: Request, response: Response, user_id: str) ->
     return user
 
 
+def valid_email(email: str) -> bool:
+    return bool(len(email) <= 254 and email.isprintable() and re.fullmatch(r"[^\s@]+@[^\s@.]+(?:\.[^\s@.]+)+", email))
+
+
 def signup(request: Request, response: Response, email: str, password: str) -> User:
     check_origin(request)
     email = email.strip().lower()
     _throttle(request, email)
-    if (
-        not re.fullmatch(r"[^\s@]+@[^\s@.]+(?:\.[^\s@.]+)+", email)
-        or len(email) > 254
-        or not email.isprintable()
-        or not 8 <= len(password) <= 256
-        or not password.strip()
-    ):
+    if not valid_email(email) or not 8 <= len(password) <= 256 or not password.strip():
         raise VouchError(422, "INVALID_ACCOUNT", "Check your email and use a password of 8 to 256 characters")
     hashed = _HASHER.hash(password)
     ctx = get_context(request)
@@ -150,6 +148,39 @@ def signup(request: Request, response: Response, email: str, password: str) -> U
             raise VouchError(409, "ACCOUNT_EXISTS", "Try signing in or use another email")
         user_id = new_id("usr")
         insert(c, "users", id=user_id, email=email, password_hash=hashed, created_at=ctx.now())
+        return _issue(c, request, response, user_id)
+
+
+def google_signin(request: Request, response: Response, subject: str, email: str, verified: bool) -> User:
+    """Bind one Google subject to one verified account, in the session transaction."""
+    email = email.strip().lower()
+    if verified is not True or not valid_email(email) or email == _DEMO or email.endswith(".invalid"):
+        raise VouchError(403, "GOOGLE_EMAIL_UNVERIFIED", "Use a verified Google email address")
+    ctx = get_context(request)
+    subject_hash = _digest(subject)
+    with ctx.db.tx() as c:
+        local = one(c, "SELECT id, verified FROM users WHERE email=?", email)
+        if local and not local["verified"]:
+            raise VouchError(
+                409,
+                "ACCOUNT_UNVERIFIED",
+                "The existing Vouch email is unverified",
+                "Sign in with your password. Google sign-in cannot link this account.",
+            )
+        linked = one(c, "SELECT user_id FROM google_accounts WHERE subject_hash=?", subject_hash)
+        if linked:
+            if not local or linked["user_id"] != local["id"]:
+                raise VouchError(409, "GOOGLE_MISMATCH", "This Google identity belongs to a different account")
+            return _issue(c, request, response, local["id"])
+        if local:
+            user_id = local["id"]
+            if one(c, "SELECT 1 FROM google_accounts WHERE user_id=?", user_id):
+                raise VouchError(409, "GOOGLE_MISMATCH", "This account already has a different Google sign-in")
+        else:
+            user_id = new_id("usr")
+            insert(c, "users", id=user_id, email=email, verified=1, created_at=ctx.now())
+        insert(c, "google_accounts", subject_hash=subject_hash, user_id=user_id)
+        events.record(c, ctx.now(), "GOOGLE_LINKED", user_id)
         return _issue(c, request, response, user_id)
 
 
@@ -202,6 +233,9 @@ def _throttle(request: Request, email: str) -> None:
 def rate_limit(request: Request, keys: tuple[str, ...], per_minute: int) -> None:
     ctx = get_context(request)
     now = ctx.now()
+    if ctx.shared and ctx.shared.refused(keys, per_minute, now):
+        raise VouchError(429, "TOO_MANY_ATTEMPTS", "Too many attempts", "Try again in a minute.")
+    # Mirror allowed requests here so an outage does not reset this process's budget.
     with _lock:
         attempts = _attempts.setdefault(ctx.db, {})
         for key, times in list(attempts.items()):
