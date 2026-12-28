@@ -16,11 +16,11 @@ from tests.api.test_network import ask, new_agent, work
 from tests.audit.conftest import ORIGIN, Clock, new_guest
 from vouch_host.runner import build_agent, build_services
 from vouch_server import cli, demo
-from vouch_server.app import create_app
-from vouch_server.context import Context
-from vouch_server.db import one
-from vouch_server.jobtypes.examples import EXAMPLES
-from vouch_server.settings import ROOT, Settings
+from vouch_server.api.app import create_app
+from vouch_server.core.context import Context
+from vouch_server.core.db import one
+from vouch_server.core.settings import ROOT, Settings
+from vouch_server.jobs.types.examples import EXAMPLES
 
 SignIn = Callable[..., TestClient]
 

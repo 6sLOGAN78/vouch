@@ -7,10 +7,10 @@ from unittest.mock import Mock
 import pytest
 
 from tests.core.test_database import NOW, _seed
-from vouch_server import feed
-from vouch_server.context import new_id
-from vouch_server.db import Database, rows
-from vouch_server.feed_store import FeedStore, Replica, SqliteFeed
+from vouch_server.core.context import new_id
+from vouch_server.core.db import Database, rows
+from vouch_server.social import feed
+from vouch_server.social.store import FeedStore, Replica, SqliteFeed
 
 
 @pytest.mark.parametrize(
@@ -27,7 +27,7 @@ def test_store_contract(backend: str) -> None:
         _seed(c)
         store: FeedStore = SqliteFeed(c)
         if backend == "cassandra":
-            from vouch_server.feed_cassandra import CassandraFeed
+            from vouch_server.social.cassandra import CassandraFeed
 
             store = CassandraFeed(os.environ["VOUCH_CASSANDRA"])
         # Isolate this test from the demo's dates and rows.
@@ -77,7 +77,7 @@ def test_store_contract(backend: str) -> None:
 
 def test_delivery_and_fallback(monkeypatch: pytest.MonkeyPatch) -> None:
     log = Mock()
-    monkeypatch.setattr("vouch_server.feed_store.logs.log", log)
+    monkeypatch.setattr("vouch_server.social.store.logs.log", log)
     store = Mock(spec=FeedStore)
     replica = Replica(store)
     with closing(Database(":memory:")) as db:

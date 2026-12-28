@@ -24,11 +24,11 @@ from tests.demo import fake_replies
 from vouch_host.runner import build_agent, build_services
 from vouch_llm.replay import ReplayStore
 from vouch_server import cli, demo
-from vouch_server.app import create_app
-from vouch_server.context import Context
-from vouch_server.db import Database, one, rows
-from vouch_server.jobtypes import trip
-from vouch_server.settings import ROOT, BadSetup, Settings, demo_origins
+from vouch_server.api.app import create_app
+from vouch_server.core.context import Context
+from vouch_server.core.db import Database, one, rows
+from vouch_server.core.settings import ROOT, BadSetup, Settings, demo_origins
+from vouch_server.jobs.types import trip
 
 ORIGIN = "http://127.0.0.1:8000"
 

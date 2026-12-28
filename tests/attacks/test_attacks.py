@@ -17,8 +17,11 @@ from fastapi.testclient import TestClient
 
 from attacks import bad_work, fake_reviews, impersonation, lab
 from vouch_network import Refused
-from vouch_server import events, identity, jobs, trust
-from vouch_server.db import rows
+from vouch_server.agents import identity
+from vouch_server.core import events
+from vouch_server.core.db import rows
+from vouch_server.jobs import service as jobs
+from vouch_server.trust import score as trust
 
 ATTACKS = {"impersonation": impersonation, "fake_reviews": fake_reviews, "bad_work": bad_work}
 

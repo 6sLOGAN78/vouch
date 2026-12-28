@@ -9,8 +9,8 @@ from fastapi.testclient import TestClient
 
 from tests.api.test_network import ask, new_agent, work
 from tests.audit.conftest import Clock, new_guest
-from vouch_server.context import Context
-from vouch_server.db import rows
+from vouch_server.core.context import Context
+from vouch_server.core.db import rows
 
 SignIn = Callable[..., TestClient]
 

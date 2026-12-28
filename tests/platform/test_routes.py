@@ -6,8 +6,8 @@ import pytest
 from fastapi.testclient import TestClient
 
 from vouch_server.apps import gateway
-from vouch_server.context import Context
-from vouch_server.db import insert
+from vouch_server.core.context import Context
+from vouch_server.core.db import insert
 
 AUTH = "/v1/auth/"
 CAL = "/v1/connections/calendar"

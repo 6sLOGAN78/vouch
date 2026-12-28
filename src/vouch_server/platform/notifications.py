@@ -3,8 +3,8 @@
 import sqlite3
 from typing import Any
 
-from vouch_server.context import new_id
-from vouch_server.db import rows
+from vouch_server.core.context import new_id
+from vouch_server.core.db import rows
 
 
 def notify(

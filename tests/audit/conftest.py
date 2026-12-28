@@ -10,9 +10,9 @@ import pytest
 from cryptography.fernet import Fernet
 from fastapi.testclient import TestClient
 
-from vouch_server.app import create_app
-from vouch_server.context import Context
-from vouch_server.settings import Settings
+from vouch_server.api.app import create_app
+from vouch_server.core.context import Context
+from vouch_server.core.settings import Settings
 
 ORIGIN = "http://127.0.0.1:8000"
 

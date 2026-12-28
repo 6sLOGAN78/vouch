@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import pytest
 
-from vouch_server import permissions
+from vouch_server.agents import permissions
 
 EVERYTHING = {"job.accept", "input.public", "job.create", "apps.read", "apps.propose", "payments.send"}
 

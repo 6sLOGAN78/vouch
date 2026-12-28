@@ -4,8 +4,8 @@ from types import SimpleNamespace
 import pytest
 
 from vouch_network import span, trace
-from vouch_server.errors import VouchError
-from vouch_server.routes_traces import detail, listing, save
+from vouch_server.api.traces import detail, listing, save
+from vouch_server.core.errors import VouchError
 
 
 def test_isolation():
@@ -65,9 +65,9 @@ def test_trace(net, crew):
 
 
 def test_trace_privacy_and_measured_usage(net, crew):
-    from vouch_server.db import insert
-    from vouch_server.evaluation import scores
-    from vouch_server.routes_traces import tree
+    from vouch_server.api.traces import tree
+    from vouch_server.core.db import insert
+    from vouch_server.trust.evaluation import scores
 
     with trace() as spans:
         with span("model", "ask", prompt="private words"):

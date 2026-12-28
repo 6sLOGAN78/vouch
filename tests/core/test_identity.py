@@ -7,11 +7,11 @@ from cryptography.hazmat.primitives import serialization
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
 
 from tests.core.conftest import Net
-from vouch_server import identity
-from vouch_server.context import new_id
-from vouch_server.db import insert, one
-from vouch_server.errors import VouchError
-from vouch_server.settings import Settings
+from vouch_server.agents import identity
+from vouch_server.core.context import new_id
+from vouch_server.core.db import insert, one
+from vouch_server.core.errors import VouchError
+from vouch_server.core.settings import Settings
 
 RULES = Settings().job
 PATH = "/api/jobs"

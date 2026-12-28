@@ -24,7 +24,7 @@ export const FIELDS: Record<AnyField, { name: string; Icon: LucideIcon; tone: st
   travel: { name: "Travel", Icon: Map, tone: "b", tool: "plan" },
 };
 
-// The same words, in the same order, as `field_of` in src/vouch_server/jobtypes/task.py. The server's answer is the one that counts.
+// The same words, in the same order, as `field_of` in src/vouch_server/jobs/types/task.py. The server's answer is the one that counts.
 const WORDS: [FieldOfWork, RegExp][] = [
   ["patents", /patent|prior art|invention/i],
   ["clinical", /clinical|trial protocol|patients?\b|ethics review/i],

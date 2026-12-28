@@ -16,3 +16,8 @@ playwright-report/
 *.tsbuildinfo
 .serena/
 data/
+
+# Local tools and working notes
+.claude/
+.planning/
+brag-output*/

@@ -5,7 +5,7 @@
 @import "./feed.css";
 @import "./people.css";
 
-/* One dark look: Linear's colours with Notion's type and sizes. docs/DESIGN.md explains it. */
+/* One dark look: Linear's colours with Notion's type and sizes. docs/design-system.md explains it. */
 :root {
   --canvas: #010102;
   --surface: #0F1011;
@@ -116,7 +116,7 @@ body {
   margin: 0;
 }
 
-/* Type roles from docs/DESIGN.md */
+/* Type roles from docs/design-system.md */
 .type-page-title { font-size: 1.5rem; line-height: 1.25; font-weight: 590; letter-spacing: -0.018em; text-wrap: balance; }
 .type-section-title { font-size: 0.9375rem; line-height: 1.4; font-weight: 590; letter-spacing: -0.012em; text-wrap: balance; }
 .type-body { font-size: 0.9375rem; line-height: 1.6; text-wrap: pretty; }

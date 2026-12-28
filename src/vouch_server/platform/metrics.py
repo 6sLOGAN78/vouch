@@ -10,9 +10,10 @@ from contextvars import ContextVar
 from sqlite3 import Connection
 from typing import Any
 
-from vouch_server import events, states
-from vouch_server.context import Context
-from vouch_server.db import rows
+from vouch_server.core import events
+from vouch_server.core.context import Context
+from vouch_server.core.db import rows
+from vouch_server.jobs import states
 from vouch_server.platform.notifications import notify
 
 clock: ContextVar[Callable[[], float]] = ContextVar("metrics_clock", default=time.time)
@@ -264,7 +265,7 @@ def _http_metrics(lines: list[str]) -> Counter[str]:
 
 def prometheus(ctx: Context) -> str:
     """Only route templates and fixed enums become labels. Model totals span all UTC days."""
-    from vouch_server.routes_people import VERSION
+    from vouch_server.api.people import VERSION
 
     with ctx.db.tx() as c:
         jobs = dict(c.execute("SELECT state, COUNT(*) FROM jobs GROUP BY state"))

@@ -12,8 +12,8 @@ from fastapi.testclient import TestClient
 
 from attacks import lab
 from vouch_network import Agent
-from vouch_server.db import rows
-from vouch_server.jobtypes import trip
+from vouch_server.core.db import rows
+from vouch_server.jobs.types import trip
 
 FANS = ("amber", "birch", "cosmos", "dahlia", "falcon", "granite", "harbor", "indigo", "juniper", "lotus")
 SOURCE = "127.0.9.9"

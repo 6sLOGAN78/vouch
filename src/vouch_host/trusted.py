@@ -17,11 +17,11 @@ from vouch_host.planner import Ask, _object, _text
 from vouch_host.writer import SCHEMA, SYSTEM
 from vouch_llm.client import Request
 from vouch_network import Harness, HarnessStopped, Job, tool
-from vouch_server import registry
-from vouch_server.context import Context
-from vouch_server.db import one
-from vouch_server.jobtypes import task
-from vouch_server.seats import SYSTEM_USER
+from vouch_server.agents import registry
+from vouch_server.core.context import Context
+from vouch_server.core.db import one
+from vouch_server.jobs.seats import SYSTEM_USER
+from vouch_server.jobs.types import task
 
 _PERMS: list[registry.Permission] = [
     "job.accept",

@@ -6,10 +6,11 @@ import httpx
 import pytest
 
 from vouch_network import span, trace
-from vouch_server import jobs, routes_traces
-from vouch_server.db import insert
+from vouch_server.api import traces as routes_traces
+from vouch_server.core.db import insert
+from vouch_server.core.settings import BadSetup, ModelRules, load_settings
+from vouch_server.jobs import service as jobs
 from vouch_server.platform import exports, langfuse
-from vouch_server.settings import BadSetup, ModelRules, load_settings
 
 
 def test_tracing_settings():

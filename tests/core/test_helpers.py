@@ -9,11 +9,13 @@ from examples.hiring import question, reply, research, work
 from tests.scripted import honest_breaker, honest_judge
 from vouch_network import Apps, Job
 from vouch_network.client import signed_bytes
-from vouch_server import jobs, seats, views
-from vouch_server.errors import VouchError
-from vouch_server.jobtypes import task
-from vouch_server.routes_agents import Signed, find, hire, poll, read_app, result
-from vouch_server.routes_traces import submit
+from vouch_server.api import views
+from vouch_server.api.agents import Signed, find, hire, poll, read_app, result
+from vouch_server.api.traces import submit
+from vouch_server.core.errors import VouchError
+from vouch_server.jobs import seats
+from vouch_server.jobs import service as jobs
+from vouch_server.jobs.types import task
 
 
 @pytest.fixture

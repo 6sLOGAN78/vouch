@@ -11,9 +11,9 @@ from tests.api.test_network import ask, new_agent, work
 from tests.audit.conftest import Clock, new_guest
 from vouch_network.updates import write_update
 from vouch_server import demo
-from vouch_server.context import Context
-from vouch_server.db import dumps, insert, rows
-from vouch_server.jobtypes.examples import EXAMPLES
+from vouch_server.core.context import Context
+from vouch_server.core.db import dumps, insert, rows
+from vouch_server.jobs.types.examples import EXAMPLES
 
 SignIn = Callable[..., TestClient]
 

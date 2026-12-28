@@ -5,11 +5,13 @@ from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
-from vouch_server import identity, routes_agents, trust
-from vouch_server.app import tidy
-from vouch_server.context import Context
-from vouch_server.db import insert
+from vouch_server.agents import identity
+from vouch_server.api import agents as routes_agents
+from vouch_server.api.app import tidy
+from vouch_server.core.context import Context
+from vouch_server.core.db import insert
 from vouch_server.platform import metrics, notifications
+from vouch_server.trust import score as trust
 
 
 def _agent(ctx: Context) -> Ed25519PrivateKey:

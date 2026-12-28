@@ -9,11 +9,12 @@ from pathlib import Path
 
 import pytest
 
-from vouch_server import cli, events, migrations
-from vouch_server.app import tidy
-from vouch_server.context import Context
-from vouch_server.db import BATCH, Database, dumps, insert
-from vouch_server.settings import SESSION_IDLE_SECONDS, BadSetup, Settings
+from vouch_server import cli
+from vouch_server.api.app import tidy
+from vouch_server.core import events, migrations
+from vouch_server.core.context import Context
+from vouch_server.core.db import BATCH, Database, dumps, insert
+from vouch_server.core.settings import SESSION_IDLE_SECONDS, BadSetup, Settings
 
 OLD_SCHEMA = Path(__file__).with_name("legacy.sql").read_text()
 NOW = 1_800_000_000.0

@@ -10,8 +10,8 @@ from importlib import import_module
 from typing import Any
 from urllib.parse import urlsplit
 
+from vouch_server.core.settings import BadSetup
 from vouch_server.platform import logs
-from vouch_server.settings import BadSetup
 
 # Match the existing sliding window. An attempt consumes either all budgets or none.
 _WINDOW = """

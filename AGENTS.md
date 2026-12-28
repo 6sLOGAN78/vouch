@@ -2,12 +2,12 @@
 
 Instructions for every AI agent working in this folder (Claude Code, Codex, Antigravity).
 
-- **Product and rules:** [SPEC.md](SPEC.md)
+- **Product and rules:** [SPEC.md](docs/product/SPEC.md)
 - **For UI packages and effects, this file wins.**
 
 ## Current design (this wins over older notes below)
 
-The look changed after the first screens were rejected. [docs/DESIGN.md](docs/DESIGN.md) is the current design:
+The look changed after the first screens were rejected. [docs/design-system.md](docs/design-system.md) is the current design:
 
 - Dark only, calm Linear colours, Inter, and Instrument Serif for the home headline only. No theme switch, no play or pause button.
 - A sidebar on the left and one bar at the top. The home page is always animated.
@@ -46,7 +46,7 @@ If two skills disagree, follow this order: SPEC.md, this file, accessibility, th
 | Finding layout faults | `break-ui`, `fix-layout-shift` |
 | Launch video, around real product footage | `explainer-default`, `howseen-motion`, `sound-effects`, `hyperframes` |
 | Keeping code small | `ponytail` |
-| Giving small jobs to small models | `icm-architect`, see `.planning/workers/CONTEXT.md` |
+| Giving small jobs to small models | `icm-architect` |
 
 - Interface movement: `emil-design-eng`, `transitions-dev`, `transitions-polish`. Tuning values by hand while developing: DialKit.
 - Timing recipes for single parts (row enters, panel opens, success tick): `transitions-ds`. Physical feel for drag and sheets: `apple-design`. Research before a hard pattern: `ui-research`.
@@ -88,7 +88,7 @@ All of these versions were confirmed on npm on 27 Dec 2026. They have not yet be
 
 ## Component collections
 
-Collections give us parts and behaviour, never the look: colours, type and spacing always come from `docs/DESIGN.md`. While agents are really checking a trip, the job page may use a scan sweep like the one on transitions.dev.
+Collections give us parts and behaviour, never the look: colours, type and spacing always come from `docs/design-system.md`. While agents are really checking a trip, the job page may use a scan sweep like the one on transitions.dev.
 
 Code may be adapted from these:
 
@@ -126,7 +126,7 @@ Rules:
 - Say in one word what a movement is for: feedback, place, state, explanation or delight. If you cannot, remove it.
 - Delight is only for rare moments: the first finished trip, the logo, the 404 page. Never on warnings, permissions, Stop or errors.
 - Every control has rest, hover, focus, pressed, busy, done and disabled states. A busy button keeps its width, shows a spinner only after 300 ms, then a tick.
-- 100 to 250 ms, only `transform`, `opacity` and `clip-path`, using the curves in `docs/DESIGN.md`. It must be interruptible, and hover effects only run on devices that can hover.
+- 100 to 250 ms, only `transform`, `opacity` and `clip-path`, using the curves in `docs/design-system.md`. It must be interruptible, and hover effects only run on devices that can hover.
 - With reduced motion, show the end state. Nothing may be understood only through movement, hover, sound or holding a button.
 
 ## Footer
@@ -184,7 +184,7 @@ The user asked for a hyperspace tunnel in the launch video. It is used once, wit
 - Use made-up data and test accounts only.
 - Nothing in the product may contact real people, spend money or post publicly.
 - Never write API keys, passwords or private signing keys into files, logs or commits.
-- Work only on the files you were given. Do not edit `SPEC.md` or `IDEA-LOG.md` unless asked.
+- Work only on the files you were given. Do not edit `docs/product/SPEC.md` or `docs/product/IDEA-LOG.md` unless asked.
 - Follow SPEC.md sections 22 to 28 for errors, logs and security. Never log private data, prompts or tokens.
 - An agent may only prepare an order or booking. It is placed, in the sandbox, by the person's approval. No agent can pay, send messages or delete.
 - Report honestly what was tested and what was not.

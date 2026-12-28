@@ -5,11 +5,12 @@ from cryptography.fernet import Fernet
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
-from vouch_server import errors
-from vouch_server.context import Context
-from vouch_server.db import Database, insert
-from vouch_server.platform import metrics, middleware, routes
-from vouch_server.settings import Settings
+from vouch_server.api import platform as routes
+from vouch_server.core import errors
+from vouch_server.core.context import Context
+from vouch_server.core.db import Database, insert
+from vouch_server.core.settings import Settings
+from vouch_server.platform import metrics, middleware
 
 ORIGIN = "http://127.0.0.1:8000"
 

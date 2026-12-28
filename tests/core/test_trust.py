@@ -5,8 +5,8 @@ from pathlib import Path
 
 import pytest
 
-from vouch_server.settings import TrustRules
-from vouch_server.trust import Result, next_level, next_numbers, percent, shown
+from vouch_server.core.settings import TrustRules
+from vouch_server.trust.score import Result, next_level, next_numbers, percent, shown
 
 RULES = TrustRules()
 CLEAN = Result(5, 0)
@@ -65,8 +65,8 @@ def test_level_1_needs_trust_clean_tests_and_a_verified_owner():
 
 def test_only_the_scoring_function_writes_trust():
     writers = [
-        p.name
+        str(p)
         for p in Path("src").rglob("*.py")
         if re.search(r"UPDATE skills SET[^\"']*\b(good|bad|level|clean_tests)\b", p.read_text())
     ]
-    assert writers == ["trust.py"]
+    assert writers == ["src/vouch_server/trust/score.py"]

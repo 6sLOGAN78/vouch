@@ -7,8 +7,11 @@ import json
 import pytest
 
 from tests.scripted import Net, good_plan, honest_breaker, lazy_breaker, text_of
-from vouch_server import events, jobs, seats, trust
-from vouch_server.errors import VouchError
+from vouch_server.core import events
+from vouch_server.core.errors import VouchError
+from vouch_server.jobs import seats
+from vouch_server.jobs import service as jobs
+from vouch_server.trust import score as trust
 
 
 def test_the_full_story_with_a_stairs_problem(net: Net, crew: dict[str, str]):

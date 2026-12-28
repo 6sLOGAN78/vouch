@@ -4,12 +4,12 @@ from types import SimpleNamespace
 import pytest
 from fastapi import Request
 
-from vouch_server.context import Context
-from vouch_server.db import Database
-from vouch_server.errors import VouchError
+from vouch_server.accounts.service import rate_limit
+from vouch_server.core.context import Context
+from vouch_server.core.db import Database
+from vouch_server.core.errors import VouchError
+from vouch_server.core.settings import BadSetup, load_settings
 from vouch_server.platform import shared
-from vouch_server.platform.accounts import rate_limit
-from vouch_server.settings import BadSetup, load_settings
 
 
 class FakeRedis:

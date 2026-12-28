@@ -6,8 +6,8 @@ import secrets
 
 from cryptography.fernet import Fernet, InvalidToken
 
-from vouch_server.errors import VouchError
-from vouch_server.settings import Settings
+from vouch_server.core.errors import VouchError
+from vouch_server.core.settings import Settings
 
 
 def _cipher(settings: Settings) -> Fernet:

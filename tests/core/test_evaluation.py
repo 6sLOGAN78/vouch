@@ -2,8 +2,9 @@ import json
 from types import SimpleNamespace
 
 from vouch_network import Agent, evaluate
-from vouch_server import cli, jobs
-from vouch_server.routes_traces import evaluation, rankings
+from vouch_server import cli
+from vouch_server.api.traces import evaluation, rankings
+from vouch_server.jobs import service as jobs
 
 
 def test_evaluation(net, crew):
@@ -37,8 +38,8 @@ def test_local(capsys):
 
 def test_replaced_reviewer_and_timeout(net, crew):
     from tests.scripted import lazy_breaker
-    from vouch_server import seats
-    from vouch_server.evaluation import scores
+    from vouch_server.jobs import seats
+    from vouch_server.trust.evaluation import scores
 
     lazy = net.agent("lazy", "worker", "trip.break", lambda i: lazy_breaker(i["cards"]), good=19)
     net.ask()

@@ -7,10 +7,10 @@ from typing import Any
 
 import httpx
 
-from vouch_server.context import Context
-from vouch_server.db import rows
-from vouch_server.routes_traces import tree
-from vouch_server.settings import BadSetup, ModelRules
+from vouch_server.api.traces import tree
+from vouch_server.core.context import Context
+from vouch_server.core.db import rows
+from vouch_server.core.settings import BadSetup, ModelRules
 
 type Row = dict[str, Any]
 

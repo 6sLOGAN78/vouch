@@ -4,8 +4,8 @@ import pytest
 
 from vouch_server.apps import vault
 from vouch_server.apps.sandbox import APPS
-from vouch_server.context import Context
-from vouch_server.errors import VouchError
+from vouch_server.core.context import Context
+from vouch_server.core.errors import VouchError
 
 
 def test_sandboxes(ctx: Context) -> None:

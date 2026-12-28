@@ -12,7 +12,7 @@ from logging.handlers import RotatingFileHandler
 from typing import Any
 from urllib.parse import unquote
 
-from vouch_server.settings import LOG_LEVELS, BadSetup, Settings
+from vouch_server.core.settings import LOG_LEVELS, BadSetup, Settings
 
 _minimum = 1
 _file: RotatingFileHandler | None = None

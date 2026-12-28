@@ -21,10 +21,9 @@ import httpx
 
 from vouch_network import evaluate
 from vouch_server import demo
-from vouch_server.context import Context
-from vouch_server.db import Database, backup
-from vouch_server.platform import logs
-from vouch_server.settings import (
+from vouch_server.core.context import Context
+from vouch_server.core.db import Database, backup
+from vouch_server.core.settings import (
     DRAIN_SECONDS,
     ROOT,
     SERVER_OPTIONS,
@@ -37,6 +36,7 @@ from vouch_server.settings import (
     read_env_file,
     secret_key,
 )
+from vouch_server.platform import logs
 
 DATA = ROOT / "data"  # Settings.hosted_dir is DATA / "hosted", where the runner looks
 MAX_RESTARTS = 3

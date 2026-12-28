@@ -14,10 +14,10 @@ from fastapi.testclient import TestClient
 
 from tests import scripted
 from vouch_network import Agent, Refused
-from vouch_server.app import tidy
-from vouch_server.context import Context
-from vouch_server.db import one
-from vouch_server.jobtypes import trip
+from vouch_server.api.app import tidy
+from vouch_server.core.context import Context
+from vouch_server.core.db import one
+from vouch_server.jobs.types import trip
 
 ORIGIN = "http://127.0.0.1:8000"
 SignIn = Callable[..., TestClient]

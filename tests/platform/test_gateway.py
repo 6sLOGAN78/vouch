@@ -6,12 +6,12 @@ from dataclasses import replace
 
 import pytest
 
-from vouch_server import events
 from vouch_server.apps import connections, gateway, vault
 from vouch_server.apps.gateway import AgentCall
-from vouch_server.context import Context
-from vouch_server.db import insert
-from vouch_server.errors import VouchError
+from vouch_server.core import events
+from vouch_server.core.context import Context
+from vouch_server.core.db import insert
+from vouch_server.core.errors import VouchError
 
 DATES = {"start": "2027-01-12", "end": "2027-01-14"}
 EVENT = {**DATES, "title": "Jaipur trip"}
@@ -209,8 +209,8 @@ def test_failed_change_rolls_back(ctx: Context, call: AgentCall) -> None:
 
 
 def test_catalog_and_new_sandboxes(ctx: Context, call: AgentCall) -> None:
+    from vouch_server.api.platform import catalog
     from vouch_server.apps.sandbox import APPS
-    from vouch_server.platform.routes import catalog
 
     apps = catalog()["apps"]
     assert len(apps) == 13

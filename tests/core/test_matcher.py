@@ -5,10 +5,10 @@ from __future__ import annotations
 import pytest
 
 from tests.core.conftest import Net
-from vouch_server import matcher
-from vouch_server.context import new_id
-from vouch_server.db import insert
-from vouch_server.settings import Settings
+from vouch_server.core.context import new_id
+from vouch_server.core.db import insert
+from vouch_server.core.settings import Settings
+from vouch_server.jobs import matcher
 
 SETTINGS = Settings()
 ASKER = "u_asha"

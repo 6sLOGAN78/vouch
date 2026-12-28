@@ -8,8 +8,8 @@ import pytest
 from fastapi.testclient import TestClient
 
 from tests.api.test_network import new_agent
-from vouch_server.context import Context
-from vouch_server.db import one
+from vouch_server.core.context import Context
+from vouch_server.core.db import one
 
 ORIGIN = "http://127.0.0.1:8000"
 

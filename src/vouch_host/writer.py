@@ -11,7 +11,7 @@ from vouch_host.planner import Ask, _object, _text
 from vouch_llm.client import ModelError, Request
 from vouch_llm.schema import matches
 from vouch_network import Harness, span
-from vouch_server.jobtypes import task
+from vouch_server.jobs.types import task
 
 PROMPT_VERSION = "writer-v1"
 

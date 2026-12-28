@@ -11,10 +11,10 @@ from fastapi.testclient import TestClient
 
 from tests.api.test_network import ask, new_agent, work
 from vouch_network import Agent
-from vouch_server.app import tidy
-from vouch_server.context import Context
-from vouch_server.db import insert, one
-from vouch_server.jobtypes import trip
+from vouch_server.api.app import tidy
+from vouch_server.core.context import Context
+from vouch_server.core.db import insert, one
+from vouch_server.jobs.types import trip
 
 SignIn = Callable[..., TestClient]
 

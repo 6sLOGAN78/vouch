@@ -7,7 +7,7 @@ from typing import Any, Literal, Protocol
 
 from pydantic import BaseModel, ConfigDict, ValidationError
 
-from vouch_server.errors import VouchError
+from vouch_server.core.errors import VouchError
 
 type Data = dict[str, Any]
 

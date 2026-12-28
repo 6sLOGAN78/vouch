@@ -1,5 +1,5 @@
 // The contract between the browser and the server. Both sides are tested against it.
-// Change it only together with src/vouch_server/api.py.
+// Change it only together with src/vouch_server/api/.
 
 export type Mode = "replay" | "live";
 export type Skill = "trip.plan" | "trip.break" | "trip.judge" | "work.do" | "work.break" | "work.judge";

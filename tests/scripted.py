@@ -7,12 +7,15 @@ import re
 from collections.abc import Callable
 from typing import Any
 
-from vouch_server import identity, jobs, seats, states, trust
-from vouch_server.context import Context, new_id
-from vouch_server.db import Database, dumps, insert, one, rows
-from vouch_server.jobtypes import task, trip
-from vouch_server.jobtypes.known_work import KNOWN
-from vouch_server.settings import Settings
+from vouch_server.agents import identity
+from vouch_server.core.context import Context, new_id
+from vouch_server.core.db import Database, dumps, insert, one, rows
+from vouch_server.core.settings import Settings
+from vouch_server.jobs import seats, states
+from vouch_server.jobs import service as jobs
+from vouch_server.jobs.types import task, trip
+from vouch_server.jobs.types.known_work import KNOWN
+from vouch_server.trust import score as trust
 
 ALL = ["job.accept", "input.synthetic", "input.public", "job.create", "apps.read", "apps.propose"]
 GOOD_DAYS = [

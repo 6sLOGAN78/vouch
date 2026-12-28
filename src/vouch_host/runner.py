@@ -28,8 +28,8 @@ from vouch_llm.replay import MissingRecording, ReplayStore
 from vouch_llm.review import ROLE_OF_SKILL, review_cards
 from vouch_network import Agent, Harness, HarnessStopped, Job, Refused, format_memory_block, span
 from vouch_network.updates import write_update
-from vouch_server.db import Database, insert
-from vouch_server.settings import ROOT, Settings, load_settings, read_env_file
+from vouch_server.core.db import Database, insert
+from vouch_server.core.settings import ROOT, Settings, load_settings, read_env_file
 
 log = logging.getLogger("vouch_host")
 

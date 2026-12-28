@@ -32,10 +32,15 @@ from vouch_network import (
     tool,
     trace,
 )
-from vouch_server import evaluation, jobs, packs, release, routes_agents, seats
-from vouch_server.db import dumps, insert, one, rows
-from vouch_server.platform import exports, memory
-from vouch_server.settings import Settings, load_settings
+from vouch_server.agents import packs
+from vouch_server.api import agents as routes_agents
+from vouch_server.core.db import dumps, insert, one, rows
+from vouch_server.core.settings import Settings, load_settings
+from vouch_server.jobs import release, seats
+from vouch_server.jobs import service as jobs
+from vouch_server.memory import service as memory
+from vouch_server.platform import exports
+from vouch_server.trust import evaluation
 
 
 def test_disabled_and_replay_never_open_qdrant_and_sqlite_works_alone(net, crew, monkeypatch):
@@ -559,7 +564,7 @@ def test_live_vs_recorded_and_recording_mode_byte_for_byte(tmp_path: Path):
 
     # Runner injects memory ONLY in live non-recording mode; in recording mode (seed='recorded'),
     # wire request bytes stay byte-for-byte identical even if Job carries lessons/memory!
-    from vouch_server.db import Database
+    from vouch_server.core.db import Database
 
     runner_wires: dict[str, bytes] = {}
     for label, seed_val, lessons_val in [

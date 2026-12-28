@@ -12,11 +12,11 @@ from fastapi import FastAPI, HTTPException
 from fastapi.responses import PlainTextResponse
 from fastapi.testclient import TestClient
 
-from vouch_server import events
-from vouch_server.app import create_app
-from vouch_server.context import Context
+from vouch_server.api.app import create_app
+from vouch_server.core import events
+from vouch_server.core.context import Context
+from vouch_server.core.settings import Settings
 from vouch_server.platform import logs, middleware
-from vouch_server.settings import Settings
 
 
 @pytest.fixture(autouse=True)

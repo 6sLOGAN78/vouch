@@ -7,10 +7,11 @@ from starlette.datastructures import MutableHeaders
 from starlette.middleware.gzip import DEFAULT_EXCLUDED_CONTENT_TYPES, GZipMiddleware
 from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
-from vouch_server import errors
-from vouch_server.context import get_context, new_id
-from vouch_server.platform import accounts, logs, metrics
-from vouch_server.settings import SLOW_REQUEST_MS
+from vouch_server.accounts import service as accounts
+from vouch_server.core import errors
+from vouch_server.core.context import get_context, new_id
+from vouch_server.core.settings import SLOW_REQUEST_MS
+from vouch_server.platform import logs, metrics
 
 # Static Next exports embed hydration data and bootstrap scripts, and use inline styles.
 # The files are immutable at request time, so there is no per-response nonce.

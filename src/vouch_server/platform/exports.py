@@ -4,7 +4,7 @@ import queue
 import threading
 from collections.abc import Callable
 
-from vouch_server.db import Database
+from vouch_server.core.db import Database
 from vouch_server.platform import logs
 
 

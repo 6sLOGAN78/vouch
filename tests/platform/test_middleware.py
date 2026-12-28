@@ -2,7 +2,7 @@ import pytest
 from fastapi import FastAPI, Request
 from fastapi.testclient import TestClient
 
-from vouch_server.errors import VouchError
+from vouch_server.core.errors import VouchError
 
 
 def test_t20_errors(app: FastAPI, client: TestClient, capsys: pytest.CaptureFixture[str]) -> None:

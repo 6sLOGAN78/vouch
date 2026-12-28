@@ -8,11 +8,12 @@ import pytest
 
 from tests.core.test_database import NOW, _seed
 from vouch_network.updates import write_update
-from vouch_server import feed, identity
-from vouch_server.context import Context
-from vouch_server.db import Database, dumps, insert, prune, rows
-from vouch_server.errors import VouchError
-from vouch_server.settings import Settings
+from vouch_server.agents import identity
+from vouch_server.core.context import Context
+from vouch_server.core.db import Database, dumps, insert, prune, rows
+from vouch_server.core.errors import VouchError
+from vouch_server.core.settings import Settings
+from vouch_server.social import feed
 
 
 @pytest.fixture
@@ -142,9 +143,9 @@ def test_profile(site: Context, c: sqlite3.Connection) -> None:
     from fastapi import FastAPI, Request
     from pydantic import ValidationError
 
-    from vouch_server import events
-    from vouch_server.platform.accounts import User
-    from vouch_server.routes_people import ProfileEdit, edit_agent, one_agent
+    from vouch_server.accounts.service import User
+    from vouch_server.api.people import ProfileEdit, edit_agent, one_agent
+    from vouch_server.core import events
 
     app = FastAPI()
     app.state.ctx = site
@@ -197,9 +198,11 @@ def test_library_and_hosted(site: Context, c: sqlite3.Connection) -> None:
     from fastapi import FastAPI, Request
     from pydantic import ValidationError
 
-    from vouch_server import demo, packs, registry, views
-    from vouch_server.db import one
-    from vouch_server.platform.accounts import User
+    from vouch_server import demo
+    from vouch_server.accounts.service import User
+    from vouch_server.agents import packs, registry
+    from vouch_server.api import views
+    from vouch_server.core.db import one
 
     app = FastAPI()
     app.state.ctx = site
@@ -259,7 +262,7 @@ def test_library_and_hosted(site: Context, c: sqlite3.Connection) -> None:
 
 
 def test_social_activity_keeps_hiring_and_trust(c: sqlite3.Connection, site: Context) -> None:
-    from vouch_server import matcher
+    from vouch_server.jobs import matcher
 
     def ranked():
         return matcher.candidates(
@@ -280,8 +283,8 @@ def test_person_session_boundary(site: Context) -> None:
     from fastapi import FastAPI, Request
 
     from tests.platform.test_accounts import request
-    from vouch_server.platform import accounts
-    from vouch_server.routes_feed import Name, _viewer, me, rename
+    from vouch_server.accounts import service as accounts
+    from vouch_server.api.feed import Name, _viewer, me, rename
 
     app = FastAPI()
     app.state.ctx = site
@@ -307,8 +310,9 @@ def test_person_session_boundary(site: Context) -> None:
 
 
 def test_demo_links_do_not_change_profiles(site: Context, c: sqlite3.Connection) -> None:
-    from vouch_server import demo, registry
-    from vouch_server.app import _system_user
+    from vouch_server import demo
+    from vouch_server.agents import registry
+    from vouch_server.api.app import _system_user
 
     _system_user(site)
     demo._deploy(site, {name: profile.skills[0] for name, profile in demo.HOSTED.items()})

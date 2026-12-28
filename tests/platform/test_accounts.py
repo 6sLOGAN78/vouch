@@ -6,9 +6,9 @@ import pytest
 from argon2 import PasswordHasher
 from fastapi import FastAPI, Request, Response
 
-from vouch_server.context import Context
-from vouch_server.errors import VouchError
-from vouch_server.platform import accounts
+from vouch_server.accounts import service as accounts
+from vouch_server.core.context import Context
+from vouch_server.core.errors import VouchError
 
 
 def request(app: FastAPI, host: str = "127.0.0.1", cookie: str = "") -> Request:

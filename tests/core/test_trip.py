@@ -2,9 +2,9 @@ import json
 
 import pytest
 
-from vouch_server.jobtypes import trip
-from vouch_server.jobtypes.catalogue import public_catalogue
-from vouch_server.jobtypes.trip import EXAMPLE, Submission, check_rules, expected_lines
+from vouch_server.jobs.types import trip
+from vouch_server.jobs.types.catalogue import public_catalogue
+from vouch_server.jobs.types.trip import EXAMPLE, Submission, check_rules, expected_lines
 
 
 def plan(**changes) -> Submission:

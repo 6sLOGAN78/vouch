@@ -10,12 +10,12 @@ from typing import Any
 
 from fastapi.testclient import TestClient
 
-from vouch_server import events, prepared
-from vouch_server.apps import gateway
+from vouch_server.apps import gateway, prepared
 from vouch_server.apps.sandbox import APPS
-from vouch_server.context import Context
-from vouch_server.db import insert
-from vouch_server.jobtypes.examples import VOUCH_EXAMPLES
+from vouch_server.core import events
+from vouch_server.core.context import Context
+from vouch_server.core.db import insert
+from vouch_server.jobs.types.examples import VOUCH_EXAMPLES
 
 ORIGIN = "http://127.0.0.1:8000"
 

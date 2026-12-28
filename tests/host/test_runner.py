@@ -21,12 +21,12 @@ from vouch_llm.budget import Budget
 from vouch_llm.replay import ReplayStore
 from vouch_network import Job
 from vouch_network.job import Apps
-from vouch_server import identity
-from vouch_server.app import create_app
-from vouch_server.context import Context
-from vouch_server.db import Database, insert, one, rows
-from vouch_server.settings import Settings
-from vouch_server.trust import of
+from vouch_server.agents import identity
+from vouch_server.api.app import create_app
+from vouch_server.core.context import Context
+from vouch_server.core.db import Database, insert, one, rows
+from vouch_server.core.settings import Settings
+from vouch_server.trust.score import of
 
 PERMISSIONS = ["job.accept", "input.synthetic", "input.public", "job.create"]
 DRAFT = {"summary": "Easy days.", "hotel": "H1", "days": []}
@@ -263,7 +263,7 @@ def test_sigterm_ends_the_program_within_two_seconds(tmp_path: Path) -> None:
     write(tmp_path, "one", hosted_file("one"))
     # Settings are built here, so the child never reads a .env file. Nothing listens on port 1.
     code = (
-        "from vouch_host import runner; from vouch_server.settings import Settings; "
+        "from vouch_host import runner; from vouch_server.core.settings import Settings; "
         f"runner.load_settings = lambda: Settings(hosted_dir={str(tmp_path)!r}); runner.main()"
     )
     env = {"PYTHONPATH": os.pathsep.join(sys.path), "VOUCH_SERVER": "http://127.0.0.1:1"}

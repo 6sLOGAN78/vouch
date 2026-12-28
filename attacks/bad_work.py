@@ -10,9 +10,10 @@ from fastapi.testclient import TestClient
 
 from attacks import lab
 from vouch_network import Agent, Job
-from vouch_server import jobs, seats
-from vouch_server.db import rows
-from vouch_server.jobtypes import trip
+from vouch_server.core.db import rows
+from vouch_server.jobs import seats
+from vouch_server.jobs import service as jobs
+from vouch_server.jobs.types import trip
 
 SKIPS = 0.1
 TRIALS = 500

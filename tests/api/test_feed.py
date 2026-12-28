@@ -15,11 +15,15 @@ from tests.api.conftest import Clock
 from vouch_network import Agent, Refused
 from vouch_network.client import SIGNATURE, signed_bytes
 from vouch_network.updates import write_update
-from vouch_server import events, feed, identity, matcher, routes_people, seats
-from vouch_server.context import Context, new_id
-from vouch_server.db import dumps, insert, rows
+from vouch_server.accounts.service import User
+from vouch_server.agents import identity
+from vouch_server.api import people as routes_people
+from vouch_server.core import events
+from vouch_server.core.context import Context, new_id
+from vouch_server.core.db import dumps, insert, rows
+from vouch_server.jobs import matcher, seats
 from vouch_server.platform import notifications
-from vouch_server.platform.accounts import User
+from vouch_server.social import feed
 
 SignIn = Callable[..., TestClient]
 CLAIM, POSTS = "/v1/posts/claim", "/v1/posts"

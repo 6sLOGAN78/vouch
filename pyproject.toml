@@ -42,7 +42,6 @@ addopts = "-q"
 [tool.ruff]
 line-length = 120
 target-version = "py312"
-extend-exclude = ["brag-output"]  # one-off film scripts
 [tool.ruff.lint]
 select = ["E", "F", "I", "B", "UP", "S", "SIM"]
 [tool.ruff.lint.per-file-ignores]

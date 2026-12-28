@@ -21,13 +21,14 @@ from tests.api.scripted_vouch import build_vouch_agent
 from tests.api.test_network import new_agent
 from vouch_host.trusted import deploy_vouch_agents
 from vouch_network import Agent
-from vouch_server import billing, events
-from vouch_server.app import tidy
-from vouch_server.context import Context
-from vouch_server.db import one
-from vouch_server.jobtypes.examples import EXAMPLES, VOUCH_EXAMPLES
+from vouch_server.api.app import tidy
+from vouch_server.billing import service as billing
+from vouch_server.core import events
+from vouch_server.core.context import Context
+from vouch_server.core.db import one
+from vouch_server.core.settings import BadSetup, Settings
+from vouch_server.jobs.types.examples import EXAMPLES, VOUCH_EXAMPLES
 from vouch_server.platform import logs
-from vouch_server.settings import BadSetup, Settings
 
 ORIGIN = "http://127.0.0.1:8000"
 

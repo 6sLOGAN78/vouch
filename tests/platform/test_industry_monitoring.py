@@ -3,9 +3,9 @@ import secrets
 
 import pytest
 
-from vouch_server.db import insert
+from vouch_server.core.db import insert
+from vouch_server.core.settings import ROOT, BadSetup, load_settings
 from vouch_server.platform import sentry
-from vouch_server.settings import ROOT, BadSetup, load_settings
 
 
 def test_live_spending_resets_at_utc_midnight(ctx, client, advance):

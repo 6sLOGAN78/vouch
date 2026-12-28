@@ -12,12 +12,12 @@ import pytest
 import uvicorn
 from fastapi.testclient import TestClient
 
-from vouch_server import seats
-from vouch_server.app import create_app
-from vouch_server.context import Context
-from vouch_server.db import insert, one
+from vouch_server.api.app import create_app
+from vouch_server.core.context import Context
+from vouch_server.core.db import insert, one
+from vouch_server.core.settings import BadSetup, Settings
+from vouch_server.jobs import seats
 from vouch_server.platform import logs
-from vouch_server.settings import BadSetup, Settings
 
 
 def test_readiness_checks_columns_and_shutdown(client: TestClient, ctx: Context) -> None:

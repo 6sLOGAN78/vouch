@@ -4,7 +4,7 @@ const inrFormatter = new Intl.NumberFormat("en-IN", {
   maximumFractionDigits: 0,
 });
 
-/** Formats rupee amounts as ₹18,400 per docs/DESIGN.md. */
+/** Formats rupee amounts as ₹18,400 per docs/design-system.md. */
 export function formatInr(amount: number): string {
   const safe = Number.isFinite(amount) ? Math.round(amount) : 0;
   if (safe < 0) {

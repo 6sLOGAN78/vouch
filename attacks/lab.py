@@ -21,10 +21,10 @@ from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
 from fastapi.testclient import TestClient
 
 from vouch_network import Agent, Job, Refused
-from vouch_server.app import create_app
-from vouch_server.context import Context
-from vouch_server.jobtypes import trip
-from vouch_server.settings import Settings
+from vouch_server.api.app import create_app
+from vouch_server.core.context import Context
+from vouch_server.core.settings import Settings
+from vouch_server.jobs.types import trip
 
 ORIGIN = "http://127.0.0.1:8000"
 PERMISSIONS = ["job.accept", "input.synthetic", "input.public", "job.create"]

@@ -12,9 +12,9 @@ import pytest
 from cryptography.hazmat.primitives.asymmetric import rsa
 from fastapi.testclient import TestClient
 
-from vouch_server.app import create_app
-from vouch_server.platform import google
-from vouch_server.settings import BadSetup, load_settings
+from vouch_server.accounts import google
+from vouch_server.api.app import create_app
+from vouch_server.core.settings import BadSetup, load_settings
 
 ORIGIN = "https://vouch.example"
 START = "/v1/auth/google/start"

@@ -20,16 +20,19 @@ from tests.api.test_network import ask, new_agent, work
 from tests.api.test_prepared_actions import _setup_maker_job
 from vouch_host.trusted import deploy_vouch_agents
 from vouch_network import Agent
-from vouch_server import billing, evaluation, events, matcher, migrations
-from vouch_server.app import tidy
+from vouch_server.api.app import tidy
 from vouch_server.apps import gateway
 from vouch_server.apps.sandbox import APPS
-from vouch_server.context import Context
-from vouch_server.db import Database, insert, one
-from vouch_server.jobtypes import trip
-from vouch_server.jobtypes.examples import VOUCH_EXAMPLES
-from vouch_server.platform import memory
-from vouch_server.settings import GUEST_HOSTED_AGENTS, GUEST_OPEN_JOBS, GUEST_POST_CLAPS
+from vouch_server.billing import service as billing
+from vouch_server.core import events, migrations
+from vouch_server.core.context import Context
+from vouch_server.core.db import Database, insert, one
+from vouch_server.core.settings import GUEST_HOSTED_AGENTS, GUEST_OPEN_JOBS, GUEST_POST_CLAPS
+from vouch_server.jobs import matcher
+from vouch_server.jobs.types import trip
+from vouch_server.jobs.types.examples import VOUCH_EXAMPLES
+from vouch_server.memory import service as memory
+from vouch_server.trust import evaluation
 
 ORIGIN = "http://127.0.0.1:8000"
 SignIn = Callable[..., TestClient]

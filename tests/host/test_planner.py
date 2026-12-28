@@ -9,8 +9,8 @@ import pytest
 from vouch_host.planner import make_plan
 from vouch_llm.client import Request
 from vouch_llm.replay import MissingRecording, ReplayStore
-from vouch_server.jobtypes import trip
-from vouch_server.jobtypes.catalogue import public_catalogue
+from vouch_server.jobs.types import trip
+from vouch_server.jobs.types.catalogue import public_catalogue
 
 DAYS = [
     [("M5", "08:00", "08:45"), ("P1", "09:30", "11:30"), ("M1", "11:45", "12:45")],

@@ -1,8 +1,8 @@
 from collections.abc import Callable
 from concurrent.futures import ThreadPoolExecutor
 
-from vouch_server.context import Context
-from vouch_server.db import insert
+from vouch_server.core.context import Context
+from vouch_server.core.db import insert
 from vouch_server.platform import metrics, notifications
 
 
@@ -65,7 +65,7 @@ def test_concurrent_metrics(ctx: Context) -> None:
 
 
 def test_budget_boundary_and_audit(ctx: Context) -> None:
-    from vouch_server import events
+    from vouch_server.core import events
 
     with ctx.db.tx() as c:
         insert(

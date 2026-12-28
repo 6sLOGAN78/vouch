@@ -10,10 +10,10 @@ import pytest
 from pydantic import ValidationError
 
 from tests.scripted import Net, good_work, honest_breaker, honest_judge
-from vouch_server import jobs
-from vouch_server.jobtypes import task
-from vouch_server.jobtypes.examples import EXAMPLES, is_example
-from vouch_server.jobtypes.known_work import KNOWN
+from vouch_server.jobs import service as jobs
+from vouch_server.jobs.types import task
+from vouch_server.jobs.types.examples import EXAMPLES, is_example
+from vouch_server.jobs.types.known_work import KNOWN
 
 BRIEF = task.Brief(
     ask="Sum up this bill for me", needs=["Give the total"], material="Tea 40. Rice 60. Call 9876543210."

@@ -15,14 +15,18 @@ from typing import Any
 from fastapi import FastAPI
 
 from vouch_host.trusted import VOUCH_AGENT_NAMES, deploy_vouch_agents
-from vouch_server import feed, jobs, packs, registry, states, trust
-from vouch_server.app import create_app
-from vouch_server.context import Context, new_id
-from vouch_server.db import insert, one, rows
-from vouch_server.jobtypes import trip
-from vouch_server.jobtypes.examples import EXAMPLES
-from vouch_server.seats import SYSTEM_USER
-from vouch_server.settings import Settings, demo_origins, load_settings, public_url, secret_key
+from vouch_server.agents import packs, registry
+from vouch_server.api.app import create_app
+from vouch_server.core.context import Context, new_id
+from vouch_server.core.db import insert, one, rows
+from vouch_server.core.settings import Settings, demo_origins, load_settings, public_url, secret_key
+from vouch_server.jobs import service as jobs
+from vouch_server.jobs import states
+from vouch_server.jobs.seats import SYSTEM_USER
+from vouch_server.jobs.types import trip
+from vouch_server.jobs.types.examples import EXAMPLES
+from vouch_server.social import feed
+from vouch_server.trust import score as trust
 
 NITPICK = "north-loop/nitpick"
 TARGET_TRUST = 91
