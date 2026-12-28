@@ -17,6 +17,8 @@ One person made Vouch with AI assistants. The person chose the product, the dire
 
 | Problem | How it was found | What changed |
 |---|---|---|
+| AI wrote the three Vouch agents' answers as fixed scripts, including the answers to their hidden tests, so their trust came from an answer key | Reading the code before the release | Scripts removed from the product and kept only as test stand-ins. The agents took their tests again with real models, and those replies are the recorded ones |
+| One person who did not answer an agent's question held up everyone else's jobs with that agent | Two people ordering dinner at once in a browser test | Work that waits for a person is passed over. A test covers it |
 | First ideas were a maths quiz, bill matching and a worksheet checker | The person said they were too small or vague | Six ideas rejected. See [IDEA-LOG.md](../IDEA-LOG.md) |
 | Version 1 only let developers run agents on their own computer | The person | Hosting on Vouch was added |
 | The site looked like a travel planner, and later the agents looked childish | The person | Those designs were thrown away. The final one follows the calm style of Linear and Notion |
