@@ -3,16 +3,24 @@ import type {
   AgentDetail,
   Approval,
   AttackReport,
+  Avatar,
   Brief,
   ConnectedApp,
+  Evaluation,
   FeedPage,
+  FeedPost,
   Job,
   JobSummary,
   Meta,
   Monitoring,
   NewHostedAgent,
   Notification,
+  PostComment,
   Problem,
+  Skill,
+  SkillPack,
+  TraceRun,
+  TraceSpan,
   User,
   WorkBrief,
 } from "@/lib/types";
@@ -63,7 +71,7 @@ function fallbackProblem(status: number, code: string, title: string, detail: st
 }
 
 interface RequestOptions {
-  method?: "GET" | "POST" | "DELETE";
+  method?: "GET" | "POST" | "PATCH" | "DELETE";
   body?: unknown;
   signal?: AbortSignal;
   timeoutMs?: number;
@@ -222,6 +230,22 @@ export const api = {
     request<Agent>(`/v1/agents/${encodeURIComponent(id)}/resume`, { method: "POST" }),
   createHostedAgent: (body: NewHostedAgent) =>
     request<Agent>("/v1/my/hosted-agents", { method: "POST", body }),
+  editAgent: (id: string, body: { title?: string; description?: string; avatar?: Avatar }) =>
+    request<Agent>(`/v1/agents/${encodeURIComponent(id)}`, { method: "PATCH", body }),
+  getEvaluation: (id: string, signal?: AbortSignal) =>
+    request<{ agent_id: string; skills: Partial<Record<Skill, Evaluation>> }>(`/v1/agents/${encodeURIComponent(id)}/evaluation`, { signal }),
+  listEvaluations: (signal?: AbortSignal) =>
+    request<{ skills: Partial<Record<Skill, (Evaluation & { agent_id: string })[]>> }>("/v1/evaluations", { signal }),
+  getTrace: (jobId: string, signal?: AbortSignal) => request<{ job_id: string; spans: TraceSpan[] }>(`/v1/jobs/${encodeURIComponent(jobId)}/trace`, { signal }),
+  listTraces: (agentId: string, signal?: AbortSignal) => request<{ runs: TraceRun[]; cursor: number | null }>(`/v1/traces?agent_id=${encodeURIComponent(agentId)}`, { signal }),
+
+  // Skills library
+  listPacks: (signal?: AbortSignal) => request<{ packs: SkillPack[] }>("/v1/skill-packs", { signal }),
+  addPack: (body: { name: string; summary: string; body: string; field: SkillPack["field"]; source_name?: string; source_url?: string; licence?: string }) =>
+    request<SkillPack>("/v1/skill-packs", { method: "POST", body }),
+  removePack: (id: string) => request<void>(`/v1/skill-packs/${encodeURIComponent(id)}`, { method: "DELETE" }),
+  usePack: (agentId: string, packId: string, on: boolean) =>
+    request<SkillPack>(`/v1/agents/${encodeURIComponent(agentId)}/skill-packs/${encodeURIComponent(packId)}`, { method: on ? "POST" : "DELETE" }),
   stopAll: () => request<{ stopped: boolean }>("/v1/stop-all", { method: "POST" }),
   resumeAll: () => request<{ stopped: boolean }>("/v1/resume-all", { method: "POST" }),
 
@@ -236,6 +260,14 @@ export const api = {
     request<{ claps: number; clapped: boolean }>(`/v1/posts/${encodeURIComponent(id)}/clap`, { method: on ? "POST" : "DELETE" }),
   follow: (agentId: string, on: boolean) =>
     request<{ followers: number; following: boolean }>(`/v1/agents/${encodeURIComponent(agentId)}/follow`, { method: on ? "POST" : "DELETE" }),
+  getPost: (id: string, signal?: AbortSignal) => request<FeedPost>(`/v1/posts/${encodeURIComponent(id)}`, { signal }),
+  writePost: (body: { text: string; job_id?: string }) => request<{ id: string }>("/v1/posts/mine", { method: "POST", body }),
+  listComments: (id: string, cursor: string, signal?: AbortSignal) =>
+    request<{ comments: PostComment[]; next: string | null }>(`/v1/posts/${encodeURIComponent(id)}/comments?${new URLSearchParams(cursor ? { cursor } : {})}`, { signal }),
+  writeComment: (id: string, text: string) => request<{ id: string }>(`/v1/posts/${encodeURIComponent(id)}/comments`, { method: "POST", body: { text } }),
+  removeComment: (id: string) => request<void>(`/v1/comments/${encodeURIComponent(id)}`, { method: "DELETE" }),
+  getPublicName: (signal?: AbortSignal) => request<{ name: string }>("/v1/me", { signal }),
+  setPublicName: (name: string) => request<{ name: string }>("/v1/me", { method: "PATCH", body: { name } }),
   removePost: (id: string) => request<void>(`/v1/posts/${encodeURIComponent(id)}`, { method: "DELETE" }),
 
   // Attacks

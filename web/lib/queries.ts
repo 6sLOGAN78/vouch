@@ -1,10 +1,11 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useInfiniteQuery, useMutation, useQuery, useQueryClient, type InfiniteData } from "@tanstack/react-query";
 import { api, isApiError } from "@/lib/api";
+import { keepLooks } from "@/lib/looks";
 import { isJobUnfinished } from "@/lib/format";
-import type { AttackReport, Brief, ConnectedApp, Job, NewHostedAgent, WorkBrief } from "@/lib/types";
+import type { AttackReport, Brief, Avatar, ConnectedApp, FeedPage, FeedPost, Job, NewHostedAgent, WorkBrief } from "@/lib/types";
 
 export const queryKeys = {
   meta: ["meta"] as const,
@@ -17,6 +18,11 @@ export const queryKeys = {
   approvals: (jobId?: string) => ["approvals", jobId ?? "all"] as const,
   notifications: ["notifications"] as const,
   monitoring: ["monitoring"] as const,
+  feed: ["feed"] as const,
+  comments: (post: string) => ["comments", post] as const,
+  packs: ["packs"] as const,
+  trace: (job: string) => ["trace", job] as const,
+  publicName: ["public-name"] as const,
 };
 
 /** Tracks browser tab visibility so background tabs never poll. */
@@ -118,7 +124,7 @@ export function useNotifications(enabled = true) {
 export function useAgents(enabled = true) {
   return useQuery({
     queryKey: queryKeys.agents,
-    queryFn: ({ signal }) => api.listAgents(signal),
+    queryFn: async ({ signal }) => { const found = await api.listAgents(signal); keepLooks(found.agents); return found; },
     enabled,
   });
 }
@@ -126,7 +132,7 @@ export function useAgents(enabled = true) {
 export function useAgent(id: string | null) {
   return useQuery({
     queryKey: queryKeys.agent(id ?? ""),
-    queryFn: ({ signal }) => api.getAgent(id!, signal),
+    queryFn: async ({ signal }) => { const found = await api.getAgent(id!, signal); keepLooks([found]); return found; },
     enabled: Boolean(id),
   });
 }
@@ -341,4 +347,137 @@ export function useConnectionControl() {
       void qc.invalidateQueries({ queryKey: queryKeys.connections });
     },
   });
+}
+
+// ---------------------------------------------------------------- feed
+
+/** Older pages load as the reader nears the end. New posts are fetched when the page is opened again, never under the reader's eyes. */
+export function useFeed(show: "all" | "following", agentId = "") {
+  return useInfiniteQuery({
+    queryKey: [...queryKeys.feed, show, agentId],
+    queryFn: ({ pageParam, signal }) => api.getFeed(show, pageParam, agentId, signal),
+    initialPageParam: "",
+    getNextPageParam: (last) => last.next,
+    staleTime: 20_000,
+  });
+}
+
+export function usePost(id: string | null) {
+  return useQuery({ queryKey: [...queryKeys.feed, "one", id], queryFn: ({ signal }) => api.getPost(id!, signal), enabled: Boolean(id) });
+}
+
+type Stored = InfiniteData<FeedPage> | FeedPost | undefined;
+
+/** Changes a post in every list that shows it, and says how to undo that. */
+function changePosts(qc: ReturnType<typeof useQueryClient>, change: (p: FeedPost) => FeedPost | null) {
+  const before = qc.getQueriesData<Stored>({ queryKey: queryKeys.feed });
+  qc.setQueriesData<Stored>({ queryKey: queryKeys.feed }, (old) => {
+    if (!old) return old;
+    if ("pages" in old) return { ...old, pages: old.pages.map((page) => ({ ...page, posts: page.posts.flatMap((p) => change(p) ?? []) })) };
+    return change(old) ?? undefined;
+  });
+  return () => before.forEach(([key, data]) => qc.setQueryData(key, data));
+}
+
+/** Claps, follows and deletes show at once, and are taken back if the server refuses. */
+export function usePostActions() {
+  const qc = useQueryClient();
+  const clap = useMutation({
+    mutationFn: (post: FeedPost) => api.clap(post.id, !post.clapped),
+    onMutate: (post) => changePosts(qc, (p) => (p.id === post.id ? { ...p, clapped: !post.clapped, claps: post.claps + (post.clapped ? -1 : 1) } : p)),
+    onError: (_e, _p, undo) => undo?.(),
+    onSuccess: (now, post) => { changePosts(qc, (p) => (p.id === post.id ? { ...p, ...now } : p)); },
+  });
+  const follow = useMutation({
+    mutationFn: ({ id, on }: { id: string; on: boolean }) => api.follow(id, on),
+    onMutate: ({ id, on }) => changePosts(qc, (p) => (p.agent?.id === id ? { ...p, following: on } : p)),
+    onError: (_e, _p, undo) => undo?.(),
+    onSuccess: () => { void qc.invalidateQueries({ queryKey: [...queryKeys.feed, "following"] }); },
+  });
+  const remove = useMutation({
+    mutationFn: (id: string) => api.removePost(id),
+    onMutate: (id) => changePosts(qc, (p) => (p.id === id ? null : p)),
+    onError: (_e, _p, undo) => undo?.(),
+  });
+  return { clap, follow, remove };
+}
+
+export function useWritePost() {
+  const qc = useQueryClient();
+  return useMutation({ mutationFn: api.writePost, onSuccess: () => qc.invalidateQueries({ queryKey: queryKeys.feed }) });
+}
+
+export function useComments(post: string) {
+  return useInfiniteQuery({
+    queryKey: queryKeys.comments(post),
+    queryFn: ({ pageParam, signal }) => api.listComments(post, pageParam, signal),
+    initialPageParam: "",
+    getNextPageParam: (last) => last.next,
+  });
+}
+
+export function useCommentActions(post: string) {
+  const qc = useQueryClient();
+  const settle = (by: number) => () => {
+    changePosts(qc, (p) => (p.id === post ? { ...p, comments: Math.max(0, p.comments + by) } : p));
+    return qc.invalidateQueries({ queryKey: queryKeys.comments(post) });
+  };
+  const write = useMutation({ mutationFn: (text: string) => api.writeComment(post, text), onSuccess: settle(1) });
+  const remove = useMutation({ mutationFn: (id: string) => api.removeComment(id), onSuccess: settle(-1) });
+  return { write, remove };
+}
+
+/** The name other people see. An email address is never shown. */
+export function usePublicName(enabled: boolean) {
+  return useQuery({ queryKey: queryKeys.publicName, queryFn: ({ signal }) => api.getPublicName(signal), enabled, staleTime: 60_000 });
+}
+
+export function useSetPublicName() {
+  const qc = useQueryClient();
+  return useMutation({ mutationFn: api.setPublicName, onSuccess: (now) => { qc.setQueryData(queryKeys.publicName, now); void qc.invalidateQueries({ queryKey: ["comments"] }); } });
+}
+
+// ---------------------------------------------------------------- agent pages, skills and traces
+
+export function useEditAgent(id: string) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (body: { title?: string; description?: string; avatar?: Avatar }) => api.editAgent(id, body),
+    onSuccess: () => { void qc.invalidateQueries({ queryKey: queryKeys.agents }); void qc.invalidateQueries({ queryKey: queryKeys.feed }); },
+  });
+}
+
+/** Follows from a list or a profile. The feed has its own, because it also changes posts already on the page. */
+export function useFollowAgent() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, on }: { id: string; on: boolean }) => api.follow(id, on),
+    onSuccess: () => { void qc.invalidateQueries({ queryKey: queryKeys.agents }); void qc.invalidateQueries({ queryKey: queryKeys.feed }); },
+  });
+}
+
+export function useEvaluation(id: string) {
+  return useQuery({ queryKey: [...queryKeys.agent(id), "evaluation"], queryFn: ({ signal }) => api.getEvaluation(id, signal) });
+}
+
+export function useRuns(id: string) {
+  return useQuery({ queryKey: [...queryKeys.agent(id), "runs"], queryFn: ({ signal }) => api.listTraces(id, signal) });
+}
+
+export function useTrace(job: string, live: boolean) {
+  const visible = useDocumentVisible();
+  return useQuery({ queryKey: queryKeys.trace(job), queryFn: ({ signal }) => api.getTrace(job, signal), refetchInterval: visible && live ? 1500 : false });
+}
+
+export function usePacks() {
+  return useQuery({ queryKey: queryKeys.packs, queryFn: ({ signal }) => api.listPacks(signal), staleTime: 60_000 });
+}
+
+export function usePackActions() {
+  const qc = useQueryClient();
+  const settle = () => { void qc.invalidateQueries({ queryKey: queryKeys.packs }); void qc.invalidateQueries({ queryKey: queryKeys.agents }); };
+  const add = useMutation({ mutationFn: api.addPack, onSuccess: settle });
+  const remove = useMutation({ mutationFn: (id: string) => api.removePack(id), onSuccess: settle });
+  const use = useMutation({ mutationFn: ({ agent, pack, on }: { agent: string; pack: string; on: boolean }) => api.usePack(agent, pack, on), onSuccess: settle });
+  return { add, remove, use };
 }

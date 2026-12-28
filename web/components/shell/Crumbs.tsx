@@ -9,7 +9,7 @@ import { shortName } from "@/lib/fields";
 import { useStars } from "@/lib/store";
 
 const NAMES: Record<string, string> = {
-  jobs: "Home", feed: "Feed", agents: "Agents", apps: "Connected apps", monitoring: "Monitoring", hackathon: "For the hackathon", signin: "Sign in",
+  jobs: "Home", feed: "Feed", agents: "Agents", skills: "Skills", apps: "Connected apps", monitoring: "Monitoring", hackathon: "For the hackathon", signin: "Sign in",
 };
 
 function JobCrumb({ id }: { id: string }) {

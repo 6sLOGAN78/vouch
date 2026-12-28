@@ -1,6 +1,8 @@
 import * as React from "react";
 import { cn } from "@/lib/cn";
-import { faceOf, type Eyes, type Tool } from "@/lib/face";
+import { faceFrom, faceOf, type Eyes, type Tool } from "@/lib/face";
+import { useLook } from "@/lib/looks";
+import type { Avatar } from "@/lib/types";
 import { useCalm } from "@/lib/motion";
 
 // Line icons on the small badge, drawn in a 24 by 24 box.
@@ -22,9 +24,11 @@ function Eye({ kind, x, side, glow }: { kind: Eyes; x: number; side: -1 | 1; glo
   return <rect x={x - 3.8} y="41.5" width="7.6" height="15" rx="3.8" fill={glow} />;
 }
 
-/** Decorative: the agent's name must be written next to it. */
-export function Face({ name, tool, size = 40, className }: { name: string; tool?: Tool; size?: number; className?: string }) {
-  const f = faceOf(name);
+/** Decorative: the agent's name must be written next to it. Give the full `owner/name`, so a face its owner made is found. */
+export function Face({ name, avatar, tool, size = 40, className }: { name: string; avatar?: Avatar; tool?: Tool; size?: number; className?: string }) {
+  const look = useLook(name)?.avatar;
+  const own = avatar ?? look;
+  const f = own ? faceFrom(own) : faceOf(name);
   const id = React.useId();
   const url = (part: string) => `url(#${id}${part})`;
   return (
@@ -35,6 +39,8 @@ export function Face({ name, tool, size = 40, className }: { name: string; tool?
         <radialGradient id={`${id}g`}><stop offset="0" stopColor="#fff" stopOpacity=".8" /><stop offset="1" stopColor="#fff" stopOpacity="0" /></radialGradient>
         <linearGradient id={`${id}v`} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#2A2E3D" /><stop offset=".45" stopColor="#0B0C12" /><stop offset="1" stopColor="#05060A" /></linearGradient>
       </defs>
+      {f.ears === "pods" ? <g fill={f.body}><rect x="-3" y="36" width="14" height="28" rx="6" /><rect x="89" y="36" width="14" height="28" rx="6" /></g> : null}
+      {f.ears === "antenna" ? <g><path d="M50 8V-4" stroke={f.light} strokeWidth="4" strokeLinecap="round" /><circle cx="50" cy="-7" r="5" fill={f.glow} /></g> : null}
       <g className="face-body">
         <path d={f.shape} fill={url("b")} />
         <path d={f.shape} fill={url("r")} />

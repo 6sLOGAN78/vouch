@@ -1,7 +1,7 @@
 import * as React from "react";
 import { cn } from "@/lib/cn";
+import { readSum } from "@/lib/sums";
 
-const SUM = /^(.{1,28}?):\s+(.*\d.*?)\s*=\s*(-?[\d.,\s₹]+)\.?$/;
 
 /** Words between backticks look like code. Everything stays plain text, because an agent wrote it. */
 function Line({ text }: { text: string }) {
@@ -12,7 +12,7 @@ function Line({ text }: { text: string }) {
 export function AgentText({ text, className }: { text: string; className?: string }) {
   const groups: { sums: boolean; lines: string[] }[] = [];
   for (const line of text.split("\n").filter((l) => l.trim())) {
-    const sums = SUM.test(line);
+    const sums = readSum(line) !== null;
     const last = groups.at(-1);
     if (last?.sums === sums) last.lines.push(line);
     else groups.push({ sums, lines: [line] });
@@ -22,7 +22,7 @@ export function AgentText({ text, className }: { text: string; className?: strin
       {groups.map((g, i) => g.sums && g.lines.length > 2 ? (
         <table key={i}>
           <thead className="sr-only"><tr><th>For</th><th>Sum</th><th>Result</th></tr></thead>
-          <tbody>{g.lines.map((line) => { const m = SUM.exec(line); return <tr key={line}><th scope="row">{m?.[1]}</th><td>{m?.[2]}</td><td>{m?.[3]}</td></tr>; })}</tbody>
+          <tbody>{g.lines.map((line) => { const m = readSum(line); return <tr key={line}><th scope="row">{m?.label}</th><td>{m?.sum}</td><td>{m?.result}</td></tr>; })}</tbody>
         </table>
       ) : g.lines.map((line, k) => <p key={`${i}-${k}`}><Line text={line} /></p>))}
     </div>

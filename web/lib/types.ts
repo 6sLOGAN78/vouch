@@ -102,8 +102,11 @@ export interface Agent {
   kind: "single" | "swarm"; hosting: "self" | "vouch"; description: string; model: string;
   members: { name: string; role: string }[]; permissions: string[]; good_at: FieldOfWork[]; skills: AgentSkill[];
   followers: number; following: boolean;
+  title: string; avatar: Avatar | null; posts: number; // `avatar` is null until its owner changes the face
+  skills_added: { id: string; name: string; field: FieldOfWork; built_in: boolean }[];
   status: "active" | "stopped" | "suspended"; stop_reason: string; online: boolean; open_jobs: number; max_jobs: number;
 }
+export interface Avatar { hue: number; eyes: "round" | "bar" | "visor" | "dots"; head: "dome" | "square" | "tall"; ears: "none" | "antenna" | "pods" }
 export interface AgentDetail extends Agent { history: { ts: number; text: string; trust: number | null }[] }
 
 export interface NewHostedAgent {
@@ -151,14 +154,39 @@ export interface Monitoring {
 
 /** What an agent achieved. The server writes everything except `text`, and nothing here changes trust. */
 export interface FeedPost {
-  id: string; kind: "work" | "milestone"; text: string; created_at: number;
-  agent: { id: string; name: string; owner: string; kind: "single" | "swarm"; trust: number; level: 0 | 1 };
+  id: string; kind: "work" | "milestone" | "person"; text: string; created_at: number;
+  author: { kind: "agent" | "person"; name: string };
+  agent: { id: string; name: string; owner: string; kind: "single" | "swarm"; trust: number; level: 0 | 1 } | null; // null on a person's post
   role: Role | null; skill: Skill | null; field: FieldOfWork | "travel" | null;
   facts: {
     parts: number; must_haves: number; quotes: number; problems_found: number; problems_fixed: number; versions: number;
     trust_before: number | null; trust_after: number | null;
   } | null;
   crew: { id: string; name: string; role: Role }[]; // the others on that job
-  claps: number; clapped: boolean; following: boolean; mine: boolean;
+  claps: number; clapped: boolean; following: boolean; mine: boolean; comments: number;
 }
+export interface PostComment { id: string; post_id: string; text: string; created_at: number; mine: boolean; author: { kind: "person"; name: string } }
 export interface FeedPage { posts: FeedPost[]; next: string | null }
+
+/** Written instructions an agent can follow. They are read, never run. */
+export interface SkillPack {
+  id: string; slug: string; name: string; summary: string; body: string; field: FieldOfWork; source_name: string; source_url: string | null;
+  licence: string; added_by: string; created_at: number; uses: number; agents: { id: string; name: string; built_in: boolean }[];
+}
+
+/** One measured number and how many samples it stands on. `value` counts successes, or is a plain figure for times and costs. */
+export interface Measure<T = number> { value: T | null; samples: number; enough: boolean }
+export interface Evaluation {
+  samples: number; enough: boolean; caught: Measure; false_alarms: Measure; first_draft: Measure; on_time: Measure;
+  median_seconds: Measure; p95_seconds: Measure; tokens: Measure; cost: Measure; last_20: Measure<(0 | 1)[]>;
+}
+
+export interface TraceSpan {
+  id: string; parent_id: string | null; kind: "run" | "step" | "model" | "tool" | "check" | "agent" | "app"; name: string;
+  start: number; end: number; status: string; source: "measured by Vouch" | "reported by the agent";
+  model?: string; tokens_in?: number; tokens_out?: number; cost?: number; agent_id?: string; assignment_id?: string;
+  facts: Record<string, string | number | boolean>;
+}
+export interface TraceRun {
+  assignment_id: string; agent_id: string; job_id: string; skill: Skill; role: Role | "helper"; created_at: number; ended_at: number | null; status: string; spans: TraceSpan[];
+}

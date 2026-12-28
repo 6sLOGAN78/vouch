@@ -6,6 +6,7 @@ import { ArrowDownRight, ArrowUpRight, Check, Lock, ShieldCheck, ShieldX } from 
 import type { CrewSeat, Job, Role } from "@/lib/types";
 import { describeJobState, formatClockTime, formatInr, formatIsoDate, plainActivity } from "@/lib/format";
 import { fieldOf, FIELDS, shortName } from "@/lib/fields";
+import { AgentName } from "@/components/agents/AgentName";
 import { Face } from "@/components/agents/Face";
 import { Dialog } from "@/components/ui/Dialog";
 import { StateIcon } from "@/components/ui/StateIcon";
@@ -22,9 +23,9 @@ function Seat({ seat, onWhy }: { seat: CrewSeat; onWhy: () => void }) {
   const Shield = checks?.outcome === "discarded" ? ShieldX : ShieldCheck;
   return (
     <li className="seat" data-left={LEFT[seat.status] ? "" : undefined}>
-      <Face name={shortName(seat.agent.name)} size={34} />
+      <Face name={seat.agent.name} size={34} />
       <div>
-        <p><Link href={`/agent/?id=${encodeURIComponent(seat.agent.id)}`}>{shortName(seat.agent.name)}</Link><span>{LEFT[seat.status] ?? PART_OF[seat.role]}</span></p>
+        <p><Link href={`/agent/?id=${encodeURIComponent(seat.agent.id)}`}><AgentName name={seat.agent.name} /></Link><span>{LEFT[seat.status] ?? PART_OF[seat.role]}</span></p>
         <p className="seat-facts">
           <span title="Trust in this skill">Trust {after ?? seat.agent.trust}{moved !== 0 ? <em data-up={moved > 0 || undefined}>{moved > 0 ? <ArrowUpRight aria-label="up" /> : <ArrowDownRight aria-label="down" />}{Math.abs(moved)}</em> : null}</span>
           {checks ? <span data-bad={checks.outcome === "discarded" || undefined}><Shield aria-hidden="true" />{checks.passed} of {checks.total} hidden checks</span> : null}
@@ -65,7 +66,7 @@ export function Info({ job, onAll }: { job: Job; onAll: () => void }) {
         <ul className="candidates">
           {why?.candidates.map((c) => (
             <li key={c.agent_id} data-chosen={c.chosen || undefined}>
-              <Face name={shortName(c.name)} size={30} /><b>{shortName(c.name)}</b><span>Trust {c.trust}, {c.open_jobs} of {c.max_jobs} jobs open</span>
+              <Face name={c.name} size={30} /><b>{shortName(c.name)}</b><span>Trust {c.trust}, {c.open_jobs} of {c.max_jobs} jobs open</span>
               <em>{c.chosen ? "Chosen" : (c.excluded ?? "Could have done it, but ranked lower")}</em>
             </li>
           ))}
@@ -81,7 +82,7 @@ export function Activity({ job, last }: { job: Job; last?: number }) {
     <ol className="activity">
       {(last ? job.timeline.slice(-last) : job.timeline).map((e) => (
         <li key={e.seq} data-tone={e.tone}>
-          {agents.has(e.actor) ? <Face name={shortName(e.actor)} size={20} /> : <i aria-hidden="true" />}
+          {agents.has(e.actor) ? <Face name={e.actor} size={20} /> : <i aria-hidden="true" />}
           <p><b>{shortName(e.actor)}</b> {plainActivity(e.actor, e.text)}</p>
           <time>{formatClockTime(e.ts)}</time>
         </li>

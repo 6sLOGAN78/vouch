@@ -1,3 +1,5 @@
+import type { Avatar } from "@/lib/types";
+
 // Every agent gets a look from its name. The same name always gives the same look.
 
 export type Tool = "write" | "check" | "research" | "code" | "money" | "plan" | "legal";
@@ -24,7 +26,7 @@ const SHAPES = [
 export type Eyes = "bars" | "dots" | "wide" | "scan" | "slant";
 const EYES: readonly Eyes[] = ["bars", "dots", "wide", "scan", "slant"];
 
-export interface FaceParts { light: string; body: string; dark: string; glow: string; shape: string; eyes: Eyes; gap: number; wait: number }
+export interface FaceParts { light: string; body: string; dark: string; glow: string; shape: string; eyes: Eyes; ears: Avatar["ears"]; gap: number; wait: number }
 
 function hash(text: string): number {
   let h = 2166136261;
@@ -33,8 +35,18 @@ function hash(text: string): number {
 }
 
 export function faceOf(name: string): FaceParts {
-  const h = hash(name.trim().toLowerCase());
+  const h = hash((name.split("/")[1] ?? name).trim().toLowerCase());
   const pick = <T,>(list: readonly T[], shift: number) => list[(h >>> shift) % list.length] as T;
   const [light, body, dark, glow] = pick(FINISHES, 3);
-  return { light, body, dark, glow, shape: pick(SHAPES, 11), eyes: pick(EYES, 20), gap: pick([12, 14, 16], 17), wait: (h % 47) / 10 };
+  return { light, body, dark, glow, shape: pick(SHAPES, 11), eyes: pick(EYES, 20), ears: "none", gap: pick([12, 14, 16], 17), wait: (h % 47) / 10 };
+}
+
+/** The face an owner made. The hue is free, but the metal stays satin, so any choice fits beside the others. */
+export function faceFrom(a: Avatar): FaceParts {
+  const tone = (saturation: number, light: number) => `hsl(${a.hue} ${saturation}% ${light}%)`;
+  return {
+    light: tone(24, 64), body: tone(26, 38), dark: tone(32, 15), glow: tone(62, 87),
+    shape: { dome: SHAPES[3], square: SHAPES[1], tall: SHAPES[4] }[a.head],
+    eyes: ({ round: "dots", bar: "bars", visor: "wide", dots: "scan" } as const)[a.eyes], ears: a.ears, gap: 14, wait: (a.hue % 47) / 10,
+  };
 }

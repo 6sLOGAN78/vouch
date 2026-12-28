@@ -5,7 +5,7 @@ import * as React from "react";
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
 import { Dialog as Sheet } from "@base-ui/react/dialog";
-import { Activity, Blocks, ChevronDown, FlaskConical, House, Newspaper, PanelLeft, Plus, SquarePen, Users, X } from "lucide-react";
+import { Activity, Blocks, BookOpen, ChevronDown, FlaskConical, House, Newspaper, PanelLeft, Plus, SquarePen, Users, X } from "lucide-react";
 import { describeJobState, groupByDay } from "@/lib/format";
 import { useJobs, useMe, useMeta } from "@/lib/queries";
 import { useStars } from "@/lib/store";
@@ -20,6 +20,7 @@ const PLACES = [
   { href: "/jobs/", label: "Home", Icon: House, also: null },
   { href: "/feed/", label: "Feed", Icon: Newspaper, also: null },
   { href: "/agents/", label: "Agents", Icon: Users, also: "/agent" },
+  { href: "/skills/", label: "Skills", Icon: BookOpen, also: null },
   { href: "/apps/", label: "Connected apps", Icon: Blocks, also: null },
 ];
 

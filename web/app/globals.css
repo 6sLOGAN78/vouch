@@ -2,6 +2,8 @@
 @import "tw-animate-css";
 @import "./shell.css";
 @import "./work.css";
+@import "./feed.css";
+@import "./people.css";
 
 /* One dark look: Linear's colours with Notion's type and sizes. docs/DESIGN.md explains it. */
 :root {

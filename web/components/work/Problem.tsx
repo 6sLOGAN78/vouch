@@ -26,7 +26,7 @@ export function Problem({ problem, busy, onKeep }: { problem: JobProblem; busy: 
       {problem.quote ? <blockquote>{problem.quote}</blockquote> : null}
       <p>{problem.explanation}</p>
       <div className="problem-by">
-        {agents.map((n) => <Face key={n} name={shortName(n)} size={20} />)}
+        {agents.map((n) => <Face key={n} name={n} size={20} />)}
         <span>
           {agents.length === 0 ? "Found by plain code." : agents.length > 1 ? `Found by ${agents.map(shortName).join(" and ")}, who worked separately.` : `Found by ${shortName(agents[0] ?? "")}.`}
           {problem.judge_agrees === true && agents.length === 1 ? " The second checker agrees." : problem.judge_agrees === false ? " The second checker does not agree." : ""}

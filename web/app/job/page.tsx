@@ -4,7 +4,7 @@ import * as React from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { Tabs } from "@base-ui/react/tabs";
-import { Activity as ActivityIcon, FileText, ListChecks, OctagonX, PanelRight, ScrollText } from "lucide-react";
+import { Activity as ActivityIcon, FileText, ListChecks, OctagonX, PanelRight, Route, ScrollText } from "lucide-react";
 import type { Job } from "@/lib/types";
 import { useApprovalDecision, useApprovals, useJob, useJobAction, useMe } from "@/lib/queries";
 import { describeJobState, formatRelativeTime, isJobUnfinished } from "@/lib/format";
@@ -21,9 +21,10 @@ import { Decision, type Act } from "@/components/work/Decision";
 import { Activity, fieldOfJob, Info } from "@/components/work/Info";
 import { PlanView } from "@/components/work/PlanView";
 import { DocSkeleton, Steps } from "@/components/work/Steps";
+import { JobTrace } from "@/components/work/Trace";
 import { FileView, WorkDoc } from "@/components/work/WorkDoc";
 
-type Tab = "work" | "file" | "checks" | "activity";
+type Tab = "work" | "file" | "checks" | "activity" | "trace";
 
 const Loading = () => <div className="job"><div className="job-doc" aria-busy="true"><Skeleton className="h-9 w-80 max-w-full" /><DocSkeleton /></div></div>;
 
@@ -80,6 +81,7 @@ function JobScreen() {
     ...(job.type === "task" ? [{ value: "file" as const, name: "Your file", Icon: ScrollText }] : []),
     { value: "checks" as const, name: "Checks", Icon: ListChecks },
     { value: "activity" as const, name: "Activity", Icon: ActivityIcon },
+    { value: "trace" as const, name: "Trace", Icon: Route },
   ];
 
   return (
@@ -103,6 +105,7 @@ function JobScreen() {
         {job.type === "task" ? <Tabs.Panel value="file"><FileView job={job} chosen={source} onPart={openPart} /></Tabs.Panel> : null}
         <Tabs.Panel value="checks"><Checks job={job} busy={actions.dismiss.isPending} onKeep={keep} /></Tabs.Panel>
         <Tabs.Panel value="activity"><Activity job={job} /></Tabs.Panel>
+        <Tabs.Panel value="trace"><JobTrace job={job.id} live={working} who={(s) => (s.kind === "agent" ? job.crew.find((c) => c.assignment_id === s.assignment_id)?.agent.name.split("/")[1] ?? null : null)} /></Tabs.Panel>
 
         <Decision job={job} busy={busy} onAct={act} />
       </Tabs.Root>
